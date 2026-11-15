@@ -1,0 +1,52 @@
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Dependencias y compilación JavaScript
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# Cachés y temporales
+.cache/
+*.tmp
+*.temp
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Pesos: recursos descargables, no código fuente
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.pth
+*.ckpt
+
+# Estado local; conservar la regla de exclusión del directorio
+/runtime/*
+!/runtime/.gitignore
+
+# No ignorar globalmente corpus, informes, lockfiles o avatares.
+# Los recursos voluminosos/privados se guardan en runtime/.
