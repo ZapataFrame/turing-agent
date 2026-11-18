@@ -43,6 +43,8 @@ El objetivo es elegir la opción que mejor satisfaga los requisitos y la evidenc
 
 **Depende de:** M0. **Resultado:** conocimiento y comportamientos esperados revisables antes de implementar.
 
+Avance: [respuestas registradas y requisito offline acordado](docs/architecture/m1-scope-and-offline.md); [decisión 0004](docs/decisions/0004-m1-scope-and-tentative-dates.md) para la excepción acotada de fechas. No se generan rangos ni se habilitan correos hasta aclarar sus condiciones; las casillas de entrega permanecen pendientes de integración y aceptación aplicables.
+
 ### Investigación y fundamentos
 
 - [x] M1-R1 Explicar documentos, metadatos, procedencia, evidencia, citas y abstención; mostrar cómo una pregunta pasa de una necesidad del visitante a documentos y respuesta esperada.
@@ -50,7 +52,7 @@ El objetivo es elegir la opción que mejor satisfaga los requisitos y la evidenc
 
 ### Tareas
 
-- [ ] M1-01 Revisar con el usuario la tabla de alcance: universidad, procesos, personal con información institucional pública, matrículas, mapa, ubicación y uso del kiosco. Aclarar preguntas generales y si los procesos serán solo informativos; registrar incluidos, excluidos y pendientes.
+- [ ] M1-01 Consolidar las respuestas del usuario: prioridad a estudiantes; primer alcance de carreras/admisión/contacto, enlaces con finalidad y uso, y dirección general del campus. Mantener la necesidad de matrículas pendiente de definición, sin habilitarla mientras se aclara ni atribuir una exclusión definitiva; conservar la ampliación de servicios como objetivo posterior. Aclarar condición del correo y modalidad/rangos de fechas tentativas; registrar incluidos, excluidos y pendientes sin dar por oficiales datos estimados o simulados.
 - [ ] M1-02 Acordar qué funciones deben operar sin Internet, separando preparación, atención y mantenimiento; mantener sin activar proveedores cloud o envíos externos implícitos.
 - [ ] M1-03 Definir contrato de consulta con identificadores de kiosco, sesión y solicitud, texto, límites de tamaño y validación. Definir respuesta con texto, estado, citas y acciones permitidas como mostrar mapa; especificar errores y expiración.
 - [ ] M1-04 Definir citas con identificador de documento, versión, fragmento, URL pública original y localización en la fuente; sesiones con inicio, nueva consulta, cierre y cancelación. Precisar si «nueva consulta» conserva contexto o inicia sesión limpia; distinguirla de «terminar sesión» y fijar el comportamiento esperado.
@@ -276,4 +278,4 @@ El objetivo es elegir la opción que mejor satisfaga los requisitos y la evidenc
 
 ## Próxima actividad
 
-Resolver **M1-01 y M1-02** con el [cuestionario de opciones y respuesta libre](docs/architecture/m1-scope-questionnaire.md), sin asumir seleccionadas las recomendaciones. Revisar la [inspección pública inicial](docs/research/m1-public-source-survey.md) y preparar M1-03/M1-04 con fuentes reales conforme a la [decisión 0003](docs/decisions/0003-public-knowledge-corpus.md). La investigación M1-R1/M1-R2 fue integrada en PR #12; sus ejemplos inventados se mantienen solo como antecedentes didácticos fuera del corpus activo. No descargar modelos ni instalar el stack como consecuencia de este cambio.
+Con las [respuestas registradas](docs/architecture/m1-scope-questionnaire.md), avanzar M1-03/M1-04 sobre el [alcance inicial y requisito offline acordados](docs/architecture/m1-scope-and-offline.md). Resolver en paralelo las aclaraciones de correo y modalidad de fechas de M1-01, sin elegir las recomendaciones por defecto. Revisar la [inspección pública inicial](docs/research/m1-public-source-survey.md) y conservar hechos públicos conforme a la [decisión 0003](docs/decisions/0003-public-knowledge-corpus.md), con la excepción acotada y todavía no materializada de la [decisión 0004](docs/decisions/0004-m1-scope-and-tentative-dates.md). La investigación M1-R1/M1-R2 fue integrada en PR #12; sus ejemplos inventados se mantienen solo como antecedentes didácticos fuera del corpus activo. No descargar modelos ni instalar el stack como consecuencia de este cambio.

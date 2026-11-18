@@ -6,7 +6,7 @@ Construir un prototipo de kiosco conversacional por voz sobre la UPV. LivLiv Pla
 
 ## Reglas del conocimiento
 
-- Desde el 2026-11-18, el corpus debe basarse únicamente en información pública real y verificable. La decisión 0003 sustituye la autorización anterior de inventarlo.
+- Desde el 2026-11-18, el conocimiento real del corpus debe basarse en información pública verificable. La decisión 0003 sustituye la autorización anterior de inventarlo. La decisión 0004 registra una excepción posterior limitada a fechas tentativas/simuladas: su modalidad y valores siguen pendientes y nunca se presentarán como fechas oficiales ni se mezclarán con hechos públicos.
 - Responder desde documentos recuperados con procedencia verificable; abstenerse cuando no haya evidencia. No inventar información de la universidad para completar el corpus o las respuestas.
 - Conservar identificador, título, versión, procedencia, URL, entidad publicadora, fecha de consulta y vigencia. Usar `official_public` para fuentes institucionales públicas; etiquetar otras según su origen real. Citar referencias válidas y no inventar URLs.
 - Consultar solo recursos públicos sin credenciales ni evasión de restricciones. No recopilar expedientes, calificaciones, matrículas individuales ni información privada; limitar datos de personal a su función y contacto institucional publicados y pertinentes.

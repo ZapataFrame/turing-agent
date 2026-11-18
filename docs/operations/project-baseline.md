@@ -23,29 +23,19 @@ Probar en el lugar de instalación en un momento tranquilo y otro de mayor ruido
 
 En cada prueba registrar equipo de audio, distancia, condiciones de ruido, consultas utilizadas, errores de transcripción, comprensión de la respuesta audible y observaciones de las personas participantes. Los umbrales de aceptación quedan pendientes de acuerdo; no hay resultados medidos todavía. No conservar audio o conversaciones por defecto.
 
-## Alcance de consultas propuesto
+## Alcance acordado y pendientes
 
-La intención indicada por el usuario abarca preguntas básicas, información universitaria, procesos, profesores, matrículas, mapa y ubicación del kiosco. Se propone la siguiente delimitación para revisión:
+Las respuestas del usuario están en el [cuestionario](../architecture/m1-scope-questionnaire.md) y el [alcance consolidado](../architecture/m1-scope-and-offline.md). Prioridad: estudiantes, incluyendo aspirantes y visitantes. Primera cobertura pública: carreras, admisión y contacto, complementada por enlaces de plataformas con finalidad/uso respaldado y dirección general del campus. El objetivo posterior es ampliar trámites, servicios y orientación cuando haya evidencia suficiente.
 
-| Categoría | Consultas de ejemplo | Comportamiento propuesto |
-| --- | --- | --- |
-| Uso del kiosco | «¿Qué puedo preguntarte?», «¿Cómo inicio otra consulta?» | Explicar sus funciones y controles a partir de información del producto versionada. |
-| Información general de la universidad | «¿Qué carreras hay?», «¿Qué servicios ofrece la biblioteca?» | Responder con los datos y horarios disponibles en el corpus. |
-| Procesos universitarios | «¿Cómo me inscribo?», «¿Qué necesito para reinscribirme?» | Explicar pasos, requisitos, fechas y área responsable solo cuando consten en los documentos. El alcance inicial es informativo; realizar trámites requiere una decisión posterior. |
-| Profesores y áreas | «¿Dónde está el cubículo del profesor?», «¿A qué área pertenece?» | Consultar información institucional pública verificada y pertinente a la función del personal; no inventar identidades ni acceder a datos privados. |
-| Mapa y destinos | «Muéstrame el mapa», «¿Dónde está la biblioteca?» | Mostrar un mapa público verificable, disponible localmente cuando se prepare, y señalar destinos documentados. No dar indicaciones de recorrido si el mapa no las respalda. |
-| Ubicación del kiosco | «¿Dónde estoy?», «¿En qué edificio estamos?» | Usar la ubicación configurada de ese kiosco, vinculada a un punto del mapa. No presupone GPS ni seguimiento del visitante. Si falta la configuración, indicar que la ubicación no está disponible. |
-| Preguntas básicas fuera de esos temas | «¿Puedo hacer preguntas generales?» | Pendiente delimitar qué temas adicionales se incluirán en el corpus. La amplitud de la pregunta no habilita respuestas sin evidencia. |
+Se solicitan nombre, cargo y carrera públicos del personal; el tratamiento del correo «solo válido para estudiantes» requiere aclaración. La necesidad de matrículas queda pendiente de definición y no se habilita mientras se aclara; no se interpreta la respuesta como exclusión definitiva. Se inicia ubicación con dirección y enlaces públicos, sin fabricar plano interno o ubicación exacta del kiosco.
 
-En todos los casos: responder desde evidencia recuperada, citar identificadores válidos y pedir precisión ante ambigüedad. Si falta evidencia o hay contradicciones sin resolver, explicarlo sin completar los vacíos. Los datos del mapa y la ubicación también deben tener referencias resolubles.
+El usuario autorizó una excepción acotada para fechas tentativas/simuladas de inscripción basadas en antecedentes. La [decisión 0004](../decisions/0004-m1-scope-and-tentative-dates.md) conserva pendiente distinguir estimación histórica de demostración simulada y definir rangos concretos; ninguna se presentará como calendario oficial. No se inventan otras categorías del conocimiento.
 
-La instrucción del 2026-11-18 sustituye el corpus sintético por información pública real, según la [decisión 0003](../decisions/0003-public-knowledge-corpus.md). El mapa, edificios, directorio y procedimientos deben estar respaldados por fuentes verificables; los datos ausentes quedan pendientes y no se inventan. Las decisiones de alcance se recogerán en el [cuestionario](../architecture/m1-scope-questionnaire.md).
+## Requisito offline acordado
 
-## Condiciones offline propuestas
+Después de preparar recursos, la atención por texto, recuperación, voz, documentos descargados, mapa disponible y avatar debe funcionar localmente. Se permite conexión para preparación y actualización; abrir enlaces externos requiere Internet. La frecuencia/responsable/procedimiento de actualización no se ha acordado con la respuesta sobre fechas.
 
-Pendiente de aprobación: una vez instalados los componentes y descargados los modelos y recursos autorizados, realizar la consulta por texto y voz, recuperación, visualización del mapa y animación con recursos locales, sin necesitar Internet durante la atención. Las descargas iniciales y las actualizaciones serían tareas de preparación o mantenimiento separadas.
-
-No hay una garantía offline validada. Deben comprobarse las dependencias de todos los componentes, incluidos LivLiv y sus recursos. No activar servicios cloud ni envíos externos implícitos. La validación posterior incluirá arranque sin Internet y revisión de conexiones externas.
+Este es un requisito confirmado, no una garantía validada. Deben comprobarse dependencias de todos los componentes, incluidos LivLiv y recursos. No activar proveedores cloud ni envíos externos implícitos. La validación posterior incluirá arranque sin Internet y revisión de conexiones externas.
 
 ## Avatar
 
@@ -53,11 +43,10 @@ Dirección indicada por el usuario: personaje personalizado con forma de jaguar,
 
 Antes de incorporar cualquiera de las opciones: comprobar compatibilidad con LivLiv, procedencia, autoría, permisos de uso y modificación y atribuciones necesarias. Revisar por separado las condiciones del personaje, código, modelos y voces. La propuesta del jaguar no acredita autorización para utilizar un diseño o emblema institucional existente.
 
-## Revisión pendiente del usuario
+## Aclaraciones pendientes y seguimiento
 
-1. Aprobar o ajustar las categorías y el carácter informativo de los procesos.
-2. Precisar qué significa «matrículas»: procedimiento de inscripción/obtención/recuperación o cifras públicas de estudiantes con fecha y fuente. Se excluye consultar matrículas individuales, expedientes y otros datos privados.
-3. Definir si las preguntas generales se limitan a la universidad y al uso del kiosco o incluyen otros temas concretos.
-4. Aprobar o ajustar la operación local propuesta y la separación de descargas y actualizaciones.
+1. Correo: distinguir contacto para consultas de estudiantes de acceso restringido a estudiantes verificados. No añadir autenticación ni publicar correos bajo una interpretación supuesta.
+2. Fechas: elegir estimaciones históricas no confirmadas o demostración simulada; después fijar rangos y representación separada de fechas oficiales.
+3. Definir calendario, responsable y mecanismo de revisión/actualización de fuentes reales.
 
-La fase 0 queda cerrada como base documental por indicación del usuario. Los pendientes pasan al roadmap: aclaración del alcance y condiciones offline en M1; evaluación de voz en M6; elección inicial y derechos del avatar en M7; confirmación del equipo y montaje definitivos en M8; pruebas acústicas y aceptación en sitio en M9. Este cierre no da por realizadas esas verificaciones ni por aprobadas las propuestas pendientes.
+La fase 0 documental sigue cerrada. M1 contiene acuerdos de alcance/requisito offline y sus aclaraciones; M6 evalúa voz, M7 personaje/derechos, M8 equipo/montaje definitivos y M9 pruebas y aceptación en sitio. Registrar respuestas no da por implementadas ni validadas esas funciones.

@@ -1,10 +1,10 @@
 # 0003 — Conocimiento real procedente únicamente de información pública
 
-Estado: decisión aceptada por instrucción explícita del usuario el 2026-11-18; implementación e ingesta pendientes. Sustituye la decisión 0001 respecto del corpus que se construirá. La documentación se entrega mediante PR; no implica que el cambio ya esté integrado en main.
+Estado: decisión aceptada por instrucción explícita del usuario el 2026-11-18; implementación e ingesta pendientes. Sustituye la decisión 0001 respecto del corpus que se construirá. La documentación se entrega mediante PR; no implica que el cambio ya esté integrado en main. La excepción posterior acotada a fechas se documenta en la decisión 0004.
 
 ## Contexto y decisión
 
-El usuario indicó que el conocimiento ya no será inventado y autorizó investigar https://www.upvictoria.edu.mx/, https://siisu.upvictoria.edu.mx/, https://eclass.upvictoria.edu.mx/ y otros documentos que revelen información pública. El uso exclusivo de fuentes públicas ya está decidido; las categorías y condiciones offline aún requieren respuestas al cuestionario M1.
+El usuario indicó que el conocimiento ya no será inventado y autorizó investigar https://www.upvictoria.edu.mx/, https://siisu.upvictoria.edu.mx/, https://eclass.upvictoria.edu.mx/ y otros documentos que revelen información pública. La base real de fuentes públicas está decidida. El usuario ya respondió el cuestionario: véanse [alcance y operación](../architecture/m1-scope-and-offline.md) y [decisión 0004](0004-m1-scope-and-tentative-dates.md), que registra la excepción posterior limitada a fechas tentativas/simuladas y sus aclaraciones pendientes. No convierte esas fechas en información oficial ni amplía la excepción a otros hechos.
 
 - Usar solo contenido público, real, verificable y pertinente a la Universidad Politécnica de Victoria. Priorizar publicaciones de la universidad y contrastar otras fuentes públicas institucionales cuando sea necesario.
 - No iniciar sesión, usar credenciales, evadir restricciones ni acceder a expedientes, calificaciones, matrículas individuales u otro contenido privado. Que una plataforma tenga una portada pública no convierte en públicos sus cursos, usuarios o documentos internos.
@@ -29,4 +29,4 @@ La propuesta de formatos 0002 sigue siendo útil, con el cambio de metadatos de 
 
 ## Evidencia y acuerdos pendientes
 
-La [inspección inicial de fuentes](../research/m1-public-source-survey.md) documenta lecturas, problemas de acceso y límites. El [cuestionario](../architecture/m1-scope-questionnaire.md) recoge las decisiones abiertas de M1-01/M1-02. Ninguna opción recomendada se considera seleccionada hasta recibir respuesta.
+La [inspección inicial de fuentes](../research/m1-public-source-survey.md) documenta lecturas, problemas de acceso y límites. El [cuestionario respondido](../architecture/m1-scope-questionnaire.md) y el [alcance consolidado](../architecture/m1-scope-and-offline.md) distinguen acuerdos explícitos y aclaraciones pendientes. Ninguna recomendación adicional se considera seleccionada por defecto.

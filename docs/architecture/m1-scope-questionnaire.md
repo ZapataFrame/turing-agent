@@ -1,12 +1,12 @@
 # M1 — Cuestionario de alcance y operación
 
-Fecha: 2026-11-18. Estado: propuesta para evaluación del usuario; respuestas pendientes. Este documento ayuda a resolver [M1-01, issue #3](https://github.com/ZapataFrame/turing-agent/issues/3) y [M1-02, issue #4](https://github.com/ZapataFrame/turing-agent/issues/4). No cierra ninguna issue ni acredita funcionamiento del prototipo.
+Fecha: 2026-11-18. Estado: ocho respuestas registradas del usuario; quedan aclaraciones sobre correos, modalidad de fechas tentativas y política de actualización. Requisitos documentados, sin implementación. Este documento ayuda a resolver [M1-01, issue #3](https://github.com/ZapataFrame/turing-agent/issues/3) y [M1-02, issue #4](https://github.com/ZapataFrame/turing-agent/issues/4). No cierra ninguna issue ni acredita funcionamiento del prototipo.
 
 ## Instrucciones y límites ya acordados
 
 Elegir A, B o C en cada pregunta, o escribir una respuesta libre que precise o sustituya las opciones. La opción A es la recomendada; no se considera aprobada hasta recibir una respuesta explícita. Se pueden añadir condiciones a cualquier elección.
 
-Por instrucción del usuario, el conocimiento universitario procederá únicamente de información pública real y verificable. Esto ya es una regla del proyecto, no una pregunta de este cuestionario. Las fuentes iniciales indicadas son el [sitio institucional](https://www.upvictoria.edu.mx/), [SIISU](https://siisu.upvictoria.edu.mx/) y [Eclass](https://eclass.upvictoria.edu.mx/), además de otros documentos públicos cuya procedencia se pueda comprobar.
+Por instrucción del usuario, el conocimiento real de la universidad procederá de información pública verificable. Su respuesta posterior sobre fechas admite una excepción acotada de estimación/simulación pendiente de modalidad, documentada en la decisión 0004; no cambia el origen real del resto del corpus. Las fuentes iniciales indicadas son el [sitio institucional](https://www.upvictoria.edu.mx/), [SIISU](https://siisu.upvictoria.edu.mx/) y [Eclass](https://eclass.upvictoria.edu.mx/), además de otros documentos públicos cuya procedencia se pueda comprobar.
 
 No se usarán credenciales, expedientes, calificaciones, datos privados ni contenido tras inicio de sesión. No se inventarán personas, edificios, mapas, requisitos o respuestas para cubrir información ausente. La presencia de un documento en Internet tampoco acredita por sí sola su vigencia. Los datos que falten o no puedan verificarse quedarán pendientes.
 
@@ -20,7 +20,7 @@ No se usarán credenciales, expedientes, calificaciones, datos privados ni conte
 - B. Principalmente aspirantes y sus familias.
 - C. Principalmente estudiantes actuales.
 
-**Respuesta elegida o libre:** [PENDIENTE]
+**Respuesta registrada:** A con precisión: aspirantes, estudiantes y visitantes, con orientación prioritaria a estudiantes.
 
 ### 2. Categorías iniciales — M1-01 / #3
 
@@ -30,7 +30,7 @@ No se usarán credenciales, expedientes, calificaciones, datos privados ni conte
 - B. Solo carreras, admisión y contacto institucional.
 - C. Todas las categorías públicas disponibles desde el inicio.
 
-**Respuesta elegida o libre:** [PENDIENTE]
+**Respuesta registrada:** B para el primer alcance con fuentes públicas: carreras, admisión y contacto institucional. El objetivo posterior es A, ampliado con más funciones cuando se disponga de evidencia suficiente; no se considera satisfecha esa ampliación por inventar contenido.
 
 ### 3. Trámites y plataformas — M1-01 / #3
 
@@ -42,7 +42,7 @@ No se usarán credenciales, expedientes, calificaciones, datos privados ni conte
 
 Ninguna opción permite acceder a cuentas o consultar información privada. Elegir C exige comprobar que cada paso descrito está publicado y sigue vigente.
 
-**Respuesta elegida o libre:** [PENDIENTE]
+**Respuesta registrada:** Respuesta libre: indicar el enlace, para qué sirve y cómo se usa. La explicación de uso debe estar respaldada por contenido público; no implica iniciar sesión ni realizar trámites por el visitante.
 
 ### 4. Profesores y personal — M1-01 / #3
 
@@ -54,7 +54,7 @@ Ninguna opción permite acceder a cuentas o consultar información privada. Eleg
 
 En todas las opciones se excluyen datos personales privados y expedientes. No se deducirán horarios, ubicaciones o contactos ausentes de las fuentes.
 
-**Respuesta elegida o libre:** [PENDIENTE]
+**Respuesta registrada:** Respuesta libre: nombres, cargo, carrera y correo; «esto de correo solo valido para estudiantes». Nombre/cargo/carrera públicos están solicitados; [PENDIENTE] aclarar si el correo se restringe a estudiantes verificados o se publica para consultas estudiantiles. No se implementa verificación de identidad ni se asume una restricción resuelta.
 
 ### 5. Significado de «matrículas» — M1-01 / #3
 
@@ -64,7 +64,7 @@ Cuando se menciona «matrículas», ¿a qué consultas se hace referencia?
 - B. Cifras públicas de estudiantes inscritos, con fecha y fuente.
 - C. Ambas: procedimientos y estadísticas públicas.
 
-**Respuesta elegida o libre:** [PENDIENTE]
+**Respuesta registrada:** El usuario no identifica a qué se refiere «matrícula». Aclaración: puede significar número de estudiante o inscripción. Necesidad pendiente de definición; no se habilita como categoría independiente mientras se aclara, sin atribuir al usuario una exclusión definitiva. Cualquier propuesta posterior deberá excluir expedientes e identificadores individuales privados.
 
 ### 6. Mapa y ubicación del kiosco — M1-01 / #3
 
@@ -76,7 +76,7 @@ Cuando se menciona «matrículas», ¿a qué consultas se hace referencia?
 
 La ubicación exacta del kiosco requiere confirmar su instalación. Ninguna opción supone GPS o seguimiento del visitante, ni autoriza inventar un plano. Un enlace de ubicación general no equivale a un mapa interior del campus.
 
-**Respuesta elegida o libre:** [PENDIENTE]
+**Respuesta registrada:** B: empezar con dirección general del campus y enlaces públicos de ubicación. No inventar plano interno, edificios o ubicación exacta del kiosco.
 
 ### 7. Operación sin Internet — M1-02 / #4
 
@@ -88,7 +88,7 @@ La ubicación exacta del kiosco requiere confirmar su instalación. Ninguna opci
 
 La elección define el requisito a investigar y validar; no acredita que los componentes ya funcionen offline. Ninguna opción habilita proveedores cloud o envíos externos implícitos.
 
-**Respuesta elegida o libre:** [PENDIENTE]
+**Respuesta registrada:** A: texto, voz, documentos descargados, mapa disponible y avatar locales tras preparación; conexión para actualizar. Abrir enlaces externos requiere conexión. Es un requisito acordado, todavía sin validación técnica.
 
 ### 8. Actualización y vigencia — M1-01 y M1-02 / #3 y #4
 
@@ -100,16 +100,18 @@ La elección define el requisito a investigar y validar; no acredita que los com
 
 La frecuencia de comprobación no garantiza que la institución publique información nueva. Si no hay una fuente vigente, el asistente debe indicar ese límite. Las opciones B y C requerirán investigación y tareas concretas de actualización, sin presuponer que ese mecanismo exista.
 
-**Respuesta elegida o libre:** [PENDIENTE]
+**Respuesta registrada:** Respuesta libre: «Esto sera con datos falsos inventados, podemos poner rango de fechas fijas donde tentativamente se abren inscripciones en base a datos anteriores». Se registra autorización limitada para fechas tentativas/simuladas; [PENDIENTE] distinguir estimación histórica de demostración simulada y definir intervalos concretos. No se presentan como calendario oficial ni se inventan otras categorías. La frecuencia, responsable y mecanismo de actualización de fuentes reales no fueron elegidos con esta respuesta.
 
 ## Registro y tareas posteriores
 
+Los acuerdos consolidados y los pendientes están en [alcance y operación](m1-scope-and-offline.md). La [decisión 0004](../decisions/0004-m1-scope-and-tentative-dates.md) registra la excepción acotada de fechas tentativas; no vuelve ficticio el corpus público ni considera aceptadas las preguntas aclaratorias.
+
 | Decisión | Preguntas | Issue y resultado pendiente |
 | --- | --- | --- |
-| Audiencia, categorías y límites del servicio | 1–6 | #3: registrar las respuestas y una tabla de incluidos, excluidos y pendientes. |
-| Requisito local y dependencias de red | 7 | #4: separar preparación, atención y mantenimiento, con excepciones explícitas. |
-| Política de actualización y vigencia | 8 | #3 y #4: acordar responsable y mecanismo; detallar implementación y validación en sus etapas. |
+| Audiencia, categorías y límites del servicio | 1–6 | #3: respuestas registradas; tabla consolidada en alcance y operación; aclaración de correos/fechas pendiente. |
+| Requisito local y dependencias de red | 7 | #4: requisito offline acordado y fases separadas; actualización exacta aún por concretar. |
+| Política de actualización y vigencia | 8 | #3 y #4: no se eligió frecuencia/responsable/mecanismo; se solicitó una excepción de fechas tentativas, pendiente de modalidad y valores. |
 
-Después de recibir las respuestas: concretar contratos y referencias en M1-03/M1-04, seleccionar documentos públicos en M1-05, verificar entidades y relaciones reales en M1-06 y preparar casos respaldados por esas fuentes en M1-07. M1-08 conserva la revisión humana de coherencia y evidencia. Los acuerdos de este cuestionario tampoco acreditan implementación o aceptación del producto.
+Con las respuestas ya registradas, avanzar sobre las categorías acordadas: concretar contratos y referencias en M1-03/M1-04, seleccionar documentos públicos en M1-05, verificar entidades y relaciones reales en M1-06 y preparar casos respaldados por esas fuentes en M1-07. M1-08 conserva la revisión humana de coherencia y evidencia. Los acuerdos de este cuestionario tampoco acreditan implementación o aceptación del producto.
 
 La investigación de tecnologías y fundamentos de cada proceso seguirá siendo obligatoria antes de implementarlo, según el ROADMAP y CONTRIBUTING.
