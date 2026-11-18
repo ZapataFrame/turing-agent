@@ -35,6 +35,21 @@ Los controles visuales y de audio requieren revisión en navegador y hardware ap
 
 ## Git y entregas
 
+### Flujo obligatorio al iniciar cada hito
+
+Esta instrucción se aplica a cada milestone que se comience del ROADMAP. El cambio inicial que incorpora este flujo es una contribución de mantenimiento independiente, sin pertenecer a M1 ni a otro hito del producto.
+
+1. Revisar instrucciones, árbol de trabajo, rama base, estado remoto y dependencias del hito. Consultar milestones, issues y pull requests existentes para reutilizarlos y evitar duplicados.
+2. Crear o actualizar en GitHub el milestone correspondiente al identificador y título del ROADMAP. Describir resultado, dependencias y criterios de aceptación sin inventar fechas de entrega.
+3. Crear issues asociados al milestone con los identificadores de las tareas del ROADMAP, contexto, alcance, entregables, dependencias y verificaciones esperadas. Separar investigación de implementación; registrar decisiones que requieran respuesta del usuario sin asumir su aprobación.
+4. Comenzar con la investigación de fundamentos y herramientas exigida por el roadmap. Se pueden utilizar skills y subagentes para investigar, desarrollar o revisar; su trabajo no sustituye la revisión humana de contribuidores.
+5. Resolver incrementos en ramas `codex/` y abrir pull requests hacia la rama base; incluir referencias a issues, descripción del resultado, verificaciones ejecutadas y límites. Mantener cambios de mantenimiento ajenos al hito en una PR separada y sin asignarles ese milestone.
+6. Vincular cada PR con los issues que resuelve (`Closes #N` cuando corresponda). Conservar abiertos los issues cuya entrega o aceptación siga pendiente; una PR preparada no equivale a un cambio fusionado. No marcar entregables del ROADMAP como integrados en la rama base antes del merge; documentar el avance en las PR y los issues.
+7. Cuando todas las entregas del hito estén preparadas y verificadas, publicar un resumen con PR, evidencia y pendientes y solicitar revisión a los contribuidores elegibles del proyecto en las PR correspondientes. Consultar colaboradores/contribuidores actuales; excluir bots y al autor de cada PR. Si no hay un revisor independiente con permisos, registrar ese impedimento y pedir que se designe o incorpore uno; no inventar una aprobación ni usar autoaprobación.
+8. La solicitud de revisión está autorizada como parte de este flujo. No fusionar PR automáticamente: las revisiones y el merge se realizarán después. Cerrar el milestone solo cuando se hayan integrado los cambios, resuelto los issues obligatorios y registrado la aceptación que requiera el roadmap. Actualizar su estado sin confundir investigado, propuesto, implementado, validado, revisado e integrado.
+
+### Archivos y commits
+
 Conservar `.gitkeep` solo en directorios vacíos. Usar `runtime/` para modelos, índices, cachés, audios y salidas temporales. Revisar con `git check-ignore -v RUTA` si una regla excluye un archivo necesario. Los informes de evaluación seleccionados no se ignoran globalmente.
 
 Antes de proponer un commit, revisar el diff y confirmar que no incluye datos privados, artefactos voluminosos o resultados que no puedan justificarse. Los commits, cuando se soliciten, usarán Conventional Commits. No publicar ni desplegar como consecuencia automática de una contribución.
