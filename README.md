@@ -2,7 +2,7 @@
 
 Prototipo de kiosco conversacional por voz sobre la Universidad Politécnica de Victoria, con un personaje animado mediante LivLiv Player y un LLM local servido por Ollama.
 
-**Estado:** documentación y estructura inicial. No existe todavía una aplicación ejecutable ni se han validado modelos, voz o rendimiento.
+**Estado:** fase 0 de base documental completada por indicación del usuario; siguientes milestones detallados en el [roadmap](ROADMAP.md), con investigación de fundamentos y alternativas antes de implementar cada etapa. No existe todavía una aplicación ejecutable ni se han validado modelos, voz o rendimiento.
 
 ## Conocimiento del prototipo
 
@@ -73,10 +73,11 @@ Los archivos generados se guardarán por defecto en `runtime/`, ignorado por Git
 - [Plan y criterios de aceptación](ROADMAP.md)
 - [Cómo contribuir](CONTRIBUTING.md)
 - [Política del corpus sintético](docs/decisions/0001-synthetic-corpus.md)
+- [Equipo candidato, avatar y alcance para revisión](docs/operations/project-baseline.md)
 
 ## Decisiones pendientes
 
-Hardware y sistema operativo; pantalla táctil y entorno acústico; STT/TTS y modelo Ollama; alcance temático; operación completamente sin Internet; avatar y licencia; administración y actualización del corpus; objetivos de latencia; licencia del proyecto.
+Confirmación del equipo candidato (Ryzen 7 5800X, 32 GB de RAM, RTX 4060 Ti de 8 GB, Windows 11 Pro y pantalla MSI G273 a 1920 × 1080); montaje, controles y audio definitivo; pruebas acústicas en sitio; STT/TTS y modelo Ollama; aprobación del alcance temático y condiciones offline; diseño del jaguar personalizado o elección temporal y verificación de derechos; administración y actualización del corpus; objetivos de latencia; licencia del proyecto. El detalle y la propuesta de alcance están en la [base del proyecto](docs/operations/project-baseline.md).
 
 ## Referencias técnicas
 

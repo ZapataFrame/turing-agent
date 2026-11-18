@@ -21,6 +21,8 @@ El conocimiento sintético está autorizado. Debe ser consistente, versionado y 
 
 ## Dependencias y configuración
 
+Cada milestone debe comenzar con investigación documentada en `docs/research/`: conceptos fundamentales, entradas/salidas y papel en el sistema, alternativas de herramientas o tecnologías, fuentes primarias, versiones, licencias y criterios de comparación. Usar el formato y las tareas del [roadmap](ROADMAP.md); registrar la decisión antes de introducir dependencias permanentes y separar lo investigado de lo implementado y validado.
+
 Al introducir un runtime, definir su versión compatible, manifiesto y lockfile correspondiente. Justificar servicios adicionales y comprobar las licencias de código, personajes, modelos y voces por separado. Documentar las variables de entorno con valores de ejemplo; nunca publicar secretos. `.env.example` se puede versionar.
 
 No instalar skills ni activar integraciones externas como parte incidental de un cambio. La selección de una skill no la convierte en dependencia del producto.
