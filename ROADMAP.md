@@ -1,6 +1,6 @@
 # Roadmap
 
-Plan de desarrollo del prototipo de kiosco UPV con LivLiv Player, Ollama y corpus sintético. La fase 0 está completada por indicación del usuario; M1–M9 están pendientes y M10 es una evolución condicional. El repositorio todavía contiene documentación y estructura, sin aplicación ejecutable.
+Plan de desarrollo del prototipo de kiosco UPV con LivLiv Player, Ollama y conocimiento público real. La fase 0 está completada; M1 está en curso con investigación inicial integrada mediante PR #12; M2–M9 están pendientes y M10 es una evolución condicional. La decisión 0003 del 2026-11-18 sustituye el corpus inventado y adelanta el trabajo con fuentes públicas a M1. El repositorio todavía contiene documentación y estructura, sin aplicación ejecutable.
 
 ## Cómo usar este plan
 
@@ -29,7 +29,7 @@ El objetivo es elegir la opción que mejor satisfaga los requisitos y la evidenc
 **Objetivo:** disponer de una base documentada para comenzar el prototipo.
 
 - [x] M0-01 Confirmar kiosco conversacional, LivLiv Player y Ollama.
-- [x] M0-02 Aceptar corpus sintético temporal como evidencia válida para desarrollar y evaluar el RAG.
+- [x] M0-02 Registrar la decisión inicial de corpus sintético temporal (antecedente sustituido el 2026-11-18 por fuentes públicas reales; ver decisión 0003).
 - [x] M0-03 Crear estructura, reglas Git, README, AGENTS y CONTRIBUTING.
 - [x] M0-04 Registrar equipo candidato: Ryzen 7 5800X, 32 GB de RAM, RTX 4060 Ti de 8 GB de VRAM y Windows 11 Pro de 64 bits.
 - [x] M0-05 Registrar pantalla MSI G273 a 1920 × 1080 y micrófono de audífonos para pruebas iniciales.
@@ -37,31 +37,31 @@ El objetivo es elegir la opción que mejor satisfaga los requisitos y la evidenc
 - [x] M0-07 Registrar dirección del avatar: jaguar personalizado y posibilidad de un personaje temporal existente.
 - [x] M0-08 Identificar pendientes y trasladarlos a tareas posteriores: alcance en M1, audio en M6, derechos en M7, equipo e instalación definitivos en M8 y pruebas en sitio en M9.
 
-**Evidencia:** [base del proyecto](docs/operations/project-baseline.md), [decisión del corpus](docs/decisions/0001-synthetic-corpus.md) y documentación del repositorio. El cierre corresponde a la preparación documental solicitada por el usuario; no acredita rendimiento, derechos verificados, aprobación del alcance detallado ni instalación definitiva. La investigación técnica se ejecutará en cada milestone siguiente.
+**Evidencia:** [base del proyecto](docs/operations/project-baseline.md), [decisión inicial del corpus](docs/decisions/0001-synthetic-corpus.md), sustituida por la [política vigente de fuentes públicas](docs/decisions/0003-public-knowledge-corpus.md) y documentación del repositorio. El cierre corresponde a la preparación documental solicitada por el usuario; no acredita rendimiento, derechos verificados, aprobación del alcance detallado ni instalación definitiva. La investigación técnica se ejecutará en cada milestone siguiente.
 
-## M1. Alcance, contratos y corpus sintético
+## M1. Alcance, contratos y corpus público verificable
 
 **Depende de:** M0. **Resultado:** conocimiento y comportamientos esperados revisables antes de implementar.
 
 ### Investigación y fundamentos
 
-- [ ] M1-R1 Explicar documentos, metadatos, procedencia, evidencia, citas y abstención; mostrar cómo una pregunta pasa de una necesidad del visitante a documentos y respuesta esperada.
-- [ ] M1-R2 Comparar formatos de corpus y casos (por ejemplo, Markdown con metadatos frente a JSON/JSONL) y formatos de contrato (por ejemplo, JSON Schema y OpenAPI); evaluar legibilidad, validación y evolución. Registrar investigación y decisión.
+- [x] M1-R1 Explicar documentos, metadatos, procedencia, evidencia, citas y abstención; mostrar cómo una pregunta pasa de una necesidad del visitante a documentos y respuesta esperada.
+- [x] M1-R2 Comparar formatos de corpus y casos (por ejemplo, Markdown con metadatos frente a JSON/JSONL) y formatos de contrato (por ejemplo, JSON Schema y OpenAPI); evaluar legibilidad, validación y evolución. Registrar investigación y decisión.
 
 ### Tareas
 
-- [ ] M1-01 Revisar con el usuario la tabla de alcance: universidad, procesos, profesores ficticios, matrículas, mapa, ubicación y uso del kiosco. Aclarar preguntas generales y si los procesos serán solo informativos; registrar incluidos, excluidos y pendientes.
+- [ ] M1-01 Revisar con el usuario la tabla de alcance: universidad, procesos, personal con información institucional pública, matrículas, mapa, ubicación y uso del kiosco. Aclarar preguntas generales y si los procesos serán solo informativos; registrar incluidos, excluidos y pendientes.
 - [ ] M1-02 Acordar qué funciones deben operar sin Internet, separando preparación, atención y mantenimiento; mantener sin activar proveedores cloud o envíos externos implícitos.
 - [ ] M1-03 Definir contrato de consulta con identificadores de kiosco, sesión y solicitud, texto, límites de tamaño y validación. Definir respuesta con texto, estado, citas y acciones permitidas como mostrar mapa; especificar errores y expiración.
-- [ ] M1-04 Definir citas con identificador de documento, versión y fragmento; sesiones con inicio, nueva consulta, cierre y cancelación. Precisar si «nueva consulta» conserva contexto o inicia sesión limpia; distinguirla de «terminar sesión» y fijar el comportamiento esperado.
-- [ ] M1-05 Crear el corpus en `evaluation/datasets/` con al menos un documento por categoría incluida; usar `document_id`, `title`, `version`, `source_type: synthetic` y procedencia. Añadir vigencia cuando influya en una respuesta.
-- [ ] M1-06 Crear entidades ficticias coherentes para directorio, procesos y edificios; relacionar sus identificadores con el mapa de demostración. Evitar datos sensibles de personas reales y URLs oficiales inventadas.
-- [ ] M1-07 Crear casos con pregunta, categoría, documentos esperados y comportamiento esperado: respuesta respaldada, falta de evidencia, ambigüedad, contradicción, fuera de alcance e instrucciones maliciosas dentro de documentos. Incluir al menos un caso por categoría incluida y por comportamiento indicado; separar casos de desarrollo y casos reservados para la evaluación final antes de ajustar prompts o recuperación.
+- [ ] M1-04 Definir citas con identificador de documento, versión, fragmento, URL pública original y localización en la fuente; sesiones con inicio, nueva consulta, cierre y cancelación. Precisar si «nueva consulta» conserva contexto o inicia sesión limpia; distinguirla de «terminar sesión» y fijar el comportamiento esperado.
+- [ ] M1-05 Crear el corpus público en `evaluation/datasets/` con al menos un documento revisado por categoría incluida; conservar `document_id`, `title`, `version`, tipo de fuente real, URL, publicador, consulta, vigencia y procedencia. Inventariar y leer originales públicos sin login; distinguir candidatos, extraídos y aceptados, y guardar referencia/hash de captura al incorporar documentos. No convertir snippets de buscador en corpus validado.
+- [ ] M1-06 Identificar entidades reales de directorio, procesos y edificios respaldadas por fuentes públicas; relacionar identificadores con un mapa público verificable si existe. Registrar ubicaciones y relaciones no disponibles como pendientes, sin inventar personas, edificios, recorridos o datos privados.
+- [ ] M1-07 Crear casos con pregunta, categoría, documentos esperados y comportamiento esperado: respuesta respaldada, falta de evidencia, ambigüedad, contradicción y fuera de alcance. Basar hechos y expectativas universitarias en fuentes públicas; documentar contradicciones reales si existen, sin inventarlas para completar cobertura. Probar inyección y conflictos artificiales solo como pruebas técnicas aisladas, identificadas y excluidas del corpus universitario. Incluir cobertura por categoría y comportamiento, indicando lo no aplicable; separar desarrollo y reserva antes de ajustar recuperación o prompts.
 - [ ] M1-08 Revisar manualmente corpus y casos; comprobar identificadores únicos, referencias resolubles, consistencia de fechas, ubicaciones y requisitos. Guardar revisión y preguntas no resueltas en `evaluation/reports/`.
 
 **Entregables previstos:** investigación y decisiones; contratos en `docs/architecture/`; corpus y casos versionados; revisión humana registrada.
 
-**Aceptación:** categorías acordadas y casos revisados; ningún caso exige hechos ausentes del corpus; todas las referencias resuelven; alcance offline descrito sin afirmar que ya funciona. Si una categoría sigue ambigua, dejarla pendiente y avanzar solo con las categorías acordadas.
+**Aceptación:** categorías acordadas y casos revisados; ningún caso exige hechos inventados o ausentes del corpus; todas las referencias locales y fuentes públicas originales son trazables; alcance offline descrito sin afirmar que ya funciona. Si una categoría sigue ambigua, dejarla pendiente y avanzar solo con las categorías acordadas.
 
 ## M2. Entorno reproducible y evaluación de Ollama
 
@@ -146,8 +146,8 @@ El objetivo es elegir la opción que mejor satisfaga los requisitos y la evidenc
 
 ### Tareas
 
-- [ ] M5-01 Especificar pantallas y estados: inicio, consulta, espera, respuesta, aclaración, falta de evidencia, error y mapa. Escribir los textos de controles y el aviso de conocimiento simulado.
-- [ ] M5-02 Crear mapa sintético versionado con edificios y puntos cuyos identificadores coincidan con el corpus; registrar procedencia y licencia de sus recursos.
+- [ ] M5-01 Especificar pantallas y estados: inicio, consulta, espera, respuesta, aclaración, falta de evidencia, error y mapa. Escribir los textos de controles y avisos sobre fuentes, fechas y límites de la información pública.
+- [ ] M5-02 Obtener un plano público verificable y versionarlo con edificios/puntos cuyos identificadores coincidan con el corpus; registrar procedencia y condiciones de sus recursos. Si falta plano público, limitar la presentación a ubicaciones respaldadas según el alcance acordado, sin fabricarlo.
 - [ ] M5-03 Definir configuración de kiosco con identificador, edificio, punto de mapa y versión; validarla en backend y mostrar ubicación desconocida cuando falte o sea inconsistente.
 - [ ] M5-04 Implementar acción tipada de mostrar mapa o señalar destino, validada por backend contra lugares permitidos; impedir que una salida del modelo ejecute instrucciones, HTML o destinos arbitrarios.
 - [ ] M5-05 Integrar mapa con respuestas «¿dónde estoy?», «¿en qué edificio estamos?» y búsqueda de destinos; mostrar referencias y no generar recorridos sin datos que los respalden.
@@ -156,7 +156,7 @@ El objetivo es elegir la opción que mejor satisfaga los requisitos y la evidenc
 
 **Entregables previstos:** investigación, especificación de pantallas, interfaz, mapa autorizado, configuración de ubicación y evidencias visuales.
 
-**Aceptación:** la ubicación mostrada coincide con la configuración y el mapa; cada destino válido se señala correctamente; un destino desconocido no se inventa; controles utilizables por teclado y texto disponible ante fallos. La prueba sintética no valida la geografía real de la UPV.
+**Aceptación:** la ubicación mostrada coincide con la configuración y el mapa; cada destino válido se señala correctamente; un destino desconocido no se inventa; controles utilizables por teclado y texto disponible ante fallos. Los edificios, puntos y recorridos deben corresponder a evidencia real; una prueba automática no sustituye la comprobación de ubicación y accesibilidad en sitio.
 
 ## M6. Voz local: captura, STT, TTS y cancelación
 
@@ -170,7 +170,7 @@ El objetivo es elegir la opción que mejor satisfaga los requisitos y la evidenc
 
 ### Tareas
 
-- [ ] M6-01 Preparar frases de prueba con preguntas de cada categoría, nombres ficticios y edificios; definir evaluación de errores de transcripción e inteligibilidad sin grabar visitantes por defecto.
+- [ ] M6-01 Preparar frases de prueba con preguntas de cada categoría, nombres públicos institucionales y edificios documentados; definir evaluación de errores de transcripción e inteligibilidad sin grabar visitantes por defecto.
 - [ ] M6-02 Ejecutar comparativa preliminar en el equipo disponible con audífonos; registrar modelo/voz, versiones, licencia, tiempos, errores y consumo. Seleccionar STT/TTS iniciales y fijar sus configuraciones.
 - [ ] M6-03 Implementar selección y permiso de micrófono, captura acotada, indicador visible de escucha y fin de captura según el modo elegido; manejar silencio y permiso denegado.
 - [ ] M6-04 Integrar STT con transcripción visible y posibilidad de corregir o enviar texto; no enviar una transcripción vacía como consulta al RAG.
@@ -218,7 +218,7 @@ El objetivo es elegir la opción que mejor satisfaga los requisitos y la evidenc
 ### Tareas
 
 - [ ] M8-01 Confirmar PC definitiva, resolución, montaje, altura, distancia de uso y controles; elegir micrófono y altavoces y registrar diferencias frente al equipo candidato y los audífonos.
-- [ ] M8-02 Configurar ubicación física del kiosco y mapa correspondiente; mantener entorno sintético separado de una eventual instalación con datos reales.
+- [ ] M8-02 Configurar ubicación física del kiosco y mapa correspondiente; distinguir configuración de instalación, información pública recuperable y entornos de evaluación sin inventar hechos universitarios.
 - [ ] M8-03 Implementar reinicio por inactividad configurable con aviso y extensión cuando corresponda; al cerrar limpiar historial, texto, mapa temporal y colas de audio, invalidando el trabajo previo.
 - [ ] M8-04 Configurar arranque ordenado de inferencia, backend e interfaz, estado de salud y reinicio ante caída; mostrar al visitante un estado recuperable si un servicio aún no está listo.
 - [ ] M8-05 Separar funciones de visitante y administración; restringir servicios de inferencia al acceso local necesario y validar que el frontend solo use el backend.
@@ -236,7 +236,7 @@ El objetivo es elegir la opción que mejor satisfaga los requisitos y la evidenc
 
 ### Investigación y fundamentos
 
-- [ ] M9-R1 Explicar evaluación de recuperación frente a fidelidad, errores de transcripción, inteligibilidad, latencia por etapas, arranque frío/caliente y pruebas de usabilidad; distinguir pruebas sintéticas de exactitud institucional y aceptación humana.
+- [ ] M9-R1 Explicar evaluación de recuperación frente a fidelidad, errores de transcripción, inteligibilidad, latencia por etapas, arranque frío/caliente y pruebas de usabilidad; distinguir pruebas técnicas de fidelidad a fuentes, vigencia institucional y aceptación humana.
 - [ ] M9-R2 Comparar evaluación manual estructurada con herramientas automatizadas, incluyendo Ragas solo si aporta valor y se puede configurar sin envíos externos implícitos. Elegir instrumentos para tiempos, recursos y observación de conexiones sin conservar conversaciones.
 
 ### Tareas
@@ -257,23 +257,23 @@ El objetivo es elegir la opción que mejor satisfaga los requisitos y la evidenc
 
 ## M10. Evoluciones condicionales
 
-**Activación:** solo cuando se solicite la evolución correspondiente; no bloquea la aceptación del prototipo sintético.
+**Activación:** solo cuando se solicite la evolución correspondiente; no bloquea la aceptación del prototipo con fuentes públicas. La incorporación inicial de fuentes públicas ya forma parte de M1, no es una evolución opcional.
 
 ### Investigación y fundamentos
 
-- [ ] M10-R1 Para datos oficiales, explicar procedencia, vigencia, revisión editorial, datos personales y migración de índices. Para el jaguar definitivo, explicar preparación de recursos y sustitución mediante el adaptador.
-- [ ] M10-R2 Investigar fuentes y formatos realmente autorizados para datos oficiales, y alternativas de autoría/exportación compatibles con LivLiv para el jaguar; registrar viabilidad, derechos y decisiones antes de ejecutar cada evolución.
+- [ ] M10-R1 Para ampliar fuentes públicas, explicar vigencia, revisión editorial, datos personales y migración de índices, reutilizando la política ya definida en M1. Para el jaguar definitivo, explicar preparación de recursos y sustitución mediante el adaptador.
+- [ ] M10-R2 Investigar nuevas fuentes públicas y formatos adicionales a los incorporados en M1, y alternativas de autoría/exportación compatibles con LivLiv para el jaguar; registrar viabilidad, derechos y decisiones antes de ejecutar cada evolución.
 
 ### Tareas
 
-- [ ] M10-01 Si se solicita corpus oficial, inventariar fuentes, responsables, permisos, vigencia y política de actualización; delimitar qué información puede exponerse a visitantes.
-- [ ] M10-02 Preparar documentos oficiales con procedencia verificable y revisión humana; conservar separado el corpus sintético y evitar mezclar resultados de evaluación.
-- [ ] M10-03 Reconstruir índice oficial, ejecutar un conjunto nuevo de evaluación y comprobar retirada de fuentes caducadas; habilitar reversión al entorno previo.
+- [ ] M10-01 Si se solicita ampliar el corpus público, inventariar las nuevas fuentes, responsables, condiciones, vigencia y política de actualización; conservar la exclusión de información privada.
+- [ ] M10-02 Preparar las nuevas versiones de documentos públicos con procedencia verificable y revisión humana; conservar historial y separar resultados de evaluación por versión de corpus.
+- [ ] M10-03 Reconstruir el índice de fuentes públicas, ejecutar un conjunto nuevo de evaluación y comprobar retirada de fuentes caducadas; habilitar reversión al entorno previo.
 - [ ] M10-04 Si se utilizó avatar temporal, producir e incorporar el jaguar personalizado con derechos y atribuciones registrados; repetir sincronización, cancelación, recursos y revisión visual humana.
 - [ ] M10-05 Actualizar alcance, informes y revisión humana según el cambio; incorporar nuevas funciones solo mediante investigación, tareas y criterios específicos.
 
-**Aceptación:** cada evolución activada tiene sus propios permisos, evidencia y aceptación; una prueba sintética no acredita exactitud sobre la universidad real. Los elementos no solicitados se mantienen condicionales.
+**Aceptación:** cada evolución activada tiene sus propios permisos, evidencia y aceptación; ni la publicación de una fuente ni una prueba automática acreditan por sí solas la vigencia completa o aceptación institucional del sistema. Los elementos no solicitados se mantienen condicionales.
 
 ## Próxima actividad
 
-Comenzar **M1-R1 y M1-R2**: documentar cómo se representarán conocimiento, citas y casos de prueba, y comparar formatos/validadores. En paralelo, resolver **M1-01 y M1-02** con el usuario antes de fijar el contenido detallado del corpus y las condiciones offline. No descargar modelos ni instalar el stack como consecuencia de actualizar este plan.
+Resolver **M1-01 y M1-02** con el [cuestionario de opciones y respuesta libre](docs/architecture/m1-scope-questionnaire.md), sin asumir seleccionadas las recomendaciones. Revisar la [inspección pública inicial](docs/research/m1-public-source-survey.md) y preparar M1-03/M1-04 con fuentes reales conforme a la [decisión 0003](docs/decisions/0003-public-knowledge-corpus.md). La investigación M1-R1/M1-R2 fue integrada en PR #12; sus ejemplos inventados se mantienen solo como antecedentes didácticos fuera del corpus activo. No descargar modelos ni instalar el stack como consecuencia de este cambio.

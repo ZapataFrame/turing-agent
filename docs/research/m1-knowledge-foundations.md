@@ -1,5 +1,7 @@
 # M1-R1 — Fundamentos del conocimiento y la evidencia
 
+> Cambio de alcance del 2026-11-18: la [decisión 0003](../decisions/0003-public-knowledge-corpus.md) exige conocimiento público real. Los ejemplos sintéticos de esta investigación se conservan como antecedentes didácticos, fuera del corpus activo; no autorizan inventar información universitaria. Los conceptos y comparación de formatos siguen siendo referencias para M1.
+
 Fecha de consulta: 2026-11-18. Estado: investigación documental y propuesta para revisión mediante pull request; sin implementación, ejecución del RAG ni aceptación humana. Responsable de esta redacción: agente de desarrollo; revisores y aprobación pendientes.
 
 ## Problema y papel dentro del kiosco

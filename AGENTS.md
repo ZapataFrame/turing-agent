@@ -2,15 +2,15 @@
 
 ## Propósito y estado
 
-Construir un prototipo de kiosco conversacional por voz sobre la UPV. LivLiv Player representa al personaje; Ollama sirve el LLM local. Actualmente solo hay documentación y estructura. Leer [README.md](README.md), [ROADMAP.md](ROADMAP.md), [CONTRIBUTING.md](CONTRIBUTING.md) y la [decisión sobre corpus](docs/decisions/0001-synthetic-corpus.md) antes de implementar.
+Construir un prototipo de kiosco conversacional por voz sobre la UPV. LivLiv Player representa al personaje; Ollama sirve el LLM local. Actualmente solo hay documentación y estructura. Leer [README.md](README.md), [ROADMAP.md](ROADMAP.md), [CONTRIBUTING.md](CONTRIBUTING.md) y la [decisión vigente sobre fuentes públicas](docs/decisions/0003-public-knowledge-corpus.md) antes de implementar.
 
 ## Reglas del conocimiento
 
-- El corpus sintético es una decisión aprobada y constituye evidencia válida para las pruebas RAG. No exigir una ingesta oficial para avanzar con el prototipo.
-- Responder desde los documentos recuperados. La autorización para inventar el corpus no autoriza al modelo a inventar respuestas que no estén respaldadas por él.
-- Identificar documentos como `synthetic`; conservar identificador, título, versión y procedencia. Citar identificadores válidos, no inventar URLs oficiales.
-- No fabricar datos sensibles sobre personas reales. Usar entidades ficticias cuando hagan falta ejemplos.
-- Mantener separado el corpus sintético del futuro corpus oficial. Su sustitución debe permitir reindexación completa y evaluación independiente.
+- Desde el 2026-11-18, el corpus debe basarse únicamente en información pública real y verificable. La decisión 0003 sustituye la autorización anterior de inventarlo.
+- Responder desde documentos recuperados con procedencia verificable; abstenerse cuando no haya evidencia. No inventar información de la universidad para completar el corpus o las respuestas.
+- Conservar identificador, título, versión, procedencia, URL, entidad publicadora, fecha de consulta y vigencia. Usar `official_public` para fuentes institucionales públicas; etiquetar otras según su origen real. Citar referencias válidas y no inventar URLs.
+- Consultar solo recursos públicos sin credenciales ni evasión de restricciones. No recopilar expedientes, calificaciones, matrículas individuales ni información privada; limitar datos de personal a su función y contacto institucional publicados y pertinentes.
+- Mantener ejemplos sintéticos históricos fuera del corpus activo. Verificar entidades reales, fuentes y vigencia; permitir reindexación completa y evaluación independiente ante cambios.
 
 ## Límites de implementación
 
@@ -37,4 +37,4 @@ No hay aún comandos de compilación o pruebas del producto. No afirmar que este
 
 ## Archivos y Git
 
-Identificadores y rutas en inglés; documentación en español. No versionar secretos, audios de visitantes, modelos ni índices reconstruibles. Usar `runtime/` para archivos generados; corpus sintéticos pequeños en `evaluation/datasets/`. Mantener lockfiles y resultados de evaluación seleccionados. Quitar `.gitkeep` cuando una carpeta tenga contenido versionado real. No publicar, crear commits o desplegar fuera del alcance solicitado.
+Identificadores y rutas en inglés; documentación en español. No versionar secretos, audios de visitantes, modelos ni índices reconstruibles. Usar `runtime/` para archivos generados; corpus pequeños de fuentes públicas y casos en `evaluation/datasets/`. Mantener lockfiles y resultados de evaluación seleccionados. Quitar `.gitkeep` cuando una carpeta tenga contenido versionado real. No publicar, crear commits o desplegar fuera del alcance solicitado.

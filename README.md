@@ -6,16 +6,16 @@ Prototipo de kiosco conversacional por voz sobre la Universidad Politécnica de 
 
 ## Conocimiento del prototipo
 
-El corpus RAG será sintético por decisión del proyecto. Durante las pruebas constituye la fuente de verdad del asistente: este debe responder con base en los documentos recuperados y abstenerse si no contienen la respuesta. Esto permite desarrollar recuperación, citas y conversación antes de integrar fuentes universitarias.
+El corpus RAG se construirá únicamente a partir de información pública real y verificable por instrucción del usuario del 2026-11-18. Se priorizarán el sitio de la UPV y las partes públicas de SIISU/Eclass, junto con documentos institucionales públicos pertinentes. El asistente deberá responder con base en documentos recuperados y abstenerse si no contienen evidencia suficiente.
 
-Los documentos sintéticos deben identificarse en sus metadatos y en la documentación. No representan información oficial de la UPV. Una respuesta basada en ese corpus es correcta para la prueba, sin constituir una validación institucional. No se usarán personas reales para fabricar datos sensibles ni enlaces oficiales ficticios.
+Cada documento deberá conservar fuente, URL, entidad publicadora, versión, consulta y vigencia. No se accederá a contenido con inicio de sesión ni a información privada. Los ejemplos ficticios anteriores son antecedentes didácticos, separados del corpus activo. Aún no hay corpus público final incorporado ni validación institucional de respuestas.
 
 ## Decisiones confirmadas
 
 - Formato de kiosco con comunicación por voz.
 - LivLiv Player para representación visual y sincronización labial.
 - Ollama como servicio local del LLM.
-- Corpus sintético temporal, sustituible por fuentes oficiales más adelante.
+- Corpus de información pública real; sustituye la decisión anterior de inventar conocimiento universitario.
 - Estructura de directorios aprobada; `.gitkeep` conserva carpetas vacías.
 
 ## Arquitectura propuesta
@@ -54,7 +54,7 @@ No se han instalado estas dependencias. Se fijarán versiones y lockfiles al cre
 | `config/` | Configuración sin secretos y registro de fuentes |
 | `prompts/` | Instrucciones versionadas |
 | `tests/` | Pruebas unitarias, de integración y de extremo a extremo |
-| `evaluation/datasets/` | Casos y corpus sintéticos pequeños versionados |
+| `evaluation/datasets/` | Casos y corpus públicos pequeños versionados |
 | `evaluation/reports/` | Informes seleccionados de evaluación |
 | `docs/` | Investigación, arquitectura, decisiones y operación |
 | `assets/avatars/` | Recursos autorizados y atribuciones |
@@ -72,7 +72,9 @@ Los archivos generados se guardarán por defecto en `runtime/`, ignorado por Git
 - [Reglas para agentes](AGENTS.md)
 - [Plan y criterios de aceptación](ROADMAP.md)
 - [Cómo contribuir](CONTRIBUTING.md)
-- [Política del corpus sintético](docs/decisions/0001-synthetic-corpus.md)
+- [Política vigente de fuentes públicas](docs/decisions/0003-public-knowledge-corpus.md)
+- [Cuestionario de alcance y offline](docs/architecture/m1-scope-questionnaire.md)
+- [Inspección inicial de fuentes públicas](docs/research/m1-public-source-survey.md)
 - [Equipo candidato, avatar y alcance para revisión](docs/operations/project-baseline.md)
 
 ## Decisiones pendientes

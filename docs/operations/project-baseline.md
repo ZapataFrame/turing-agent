@@ -32,14 +32,14 @@ La intención indicada por el usuario abarca preguntas básicas, información un
 | Uso del kiosco | «¿Qué puedo preguntarte?», «¿Cómo inicio otra consulta?» | Explicar sus funciones y controles a partir de información del producto versionada. |
 | Información general de la universidad | «¿Qué carreras hay?», «¿Qué servicios ofrece la biblioteca?» | Responder con los datos y horarios disponibles en el corpus. |
 | Procesos universitarios | «¿Cómo me inscribo?», «¿Qué necesito para reinscribirme?» | Explicar pasos, requisitos, fechas y área responsable solo cuando consten en los documentos. El alcance inicial es informativo; realizar trámites requiere una decisión posterior. |
-| Profesores y áreas | «¿Dónde está el cubículo del profesor?», «¿A qué área pertenece?» | Consultar un directorio autorizado. En el prototipo, usar personas ficticias; no inventar datos sobre personas reales. |
-| Mapa y destinos | «Muéstrame el mapa», «¿Dónde está la biblioteca?» | Mostrar un mapa local versionado y señalar destinos documentados. No dar indicaciones de recorrido si el mapa no las respalda. |
+| Profesores y áreas | «¿Dónde está el cubículo del profesor?», «¿A qué área pertenece?» | Consultar información institucional pública verificada y pertinente a la función del personal; no inventar identidades ni acceder a datos privados. |
+| Mapa y destinos | «Muéstrame el mapa», «¿Dónde está la biblioteca?» | Mostrar un mapa público verificable, disponible localmente cuando se prepare, y señalar destinos documentados. No dar indicaciones de recorrido si el mapa no las respalda. |
 | Ubicación del kiosco | «¿Dónde estoy?», «¿En qué edificio estamos?» | Usar la ubicación configurada de ese kiosco, vinculada a un punto del mapa. No presupone GPS ni seguimiento del visitante. Si falta la configuración, indicar que la ubicación no está disponible. |
 | Preguntas básicas fuera de esos temas | «¿Puedo hacer preguntas generales?» | Pendiente delimitar qué temas adicionales se incluirán en el corpus. La amplitud de la pregunta no habilita respuestas sin evidencia. |
 
 En todos los casos: responder desde evidencia recuperada, citar identificadores válidos y pedir precisión ante ambigüedad. Si falta evidencia o hay contradicciones sin resolver, explicarlo sin completar los vacíos. Los datos del mapa y la ubicación también deben tener referencias resolubles.
 
-El corpus sintético está aprobado para desarrollar y evaluar estas consultas. El mapa, los edificios y el directorio de demostración deberán ser coherentes y reconocibles como simulados; no acreditan ubicaciones o información reales de la UPV. No hace falta una ingesta oficial para avanzar.
+La instrucción del 2026-11-18 sustituye el corpus sintético por información pública real, según la [decisión 0003](../decisions/0003-public-knowledge-corpus.md). El mapa, edificios, directorio y procedimientos deben estar respaldados por fuentes verificables; los datos ausentes quedan pendientes y no se inventan. Las decisiones de alcance se recogerán en el [cuestionario](../architecture/m1-scope-questionnaire.md).
 
 ## Condiciones offline propuestas
 
@@ -56,7 +56,7 @@ Antes de incorporar cualquiera de las opciones: comprobar compatibilidad con Liv
 ## Revisión pendiente del usuario
 
 1. Aprobar o ajustar las categorías y el carácter informativo de los procesos.
-2. Precisar qué significa «matrículas»: procedimiento, cifras de estudiantes o consulta individual.
+2. Precisar qué significa «matrículas»: procedimiento de inscripción/obtención/recuperación o cifras públicas de estudiantes con fecha y fuente. Se excluye consultar matrículas individuales, expedientes y otros datos privados.
 3. Definir si las preguntas generales se limitan a la universidad y al uso del kiosco o incluyen otros temas concretos.
 4. Aprobar o ajustar la operación local propuesta y la separación de descargas y actualizaciones.
 
