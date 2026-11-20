@@ -1,0 +1,151 @@
+{
+  "version": "1.0.0",
+  "review_status": "review_pending",
+  "entities": [
+    {
+      "entity_id": "upv-campus-victoria",
+      "entity_type": "campus",
+      "name": "Universidad Politécnica de Victoria — ubicación general",
+      "attributes": {
+        "address": "Av. Nuevas Tecnologías 5902, Parque Científico y Tecnológico de Tamaulipas, carretera Victoria–Soto la Marina km 5.5, CP 87138, Victoria, Tamaulipas",
+        "institutional_phone": "(834) 171 1100",
+        "extensions": [
+          "1001",
+          "2000"
+        ],
+        "institutional_email": "rectoria@upvictoria.edu.mx",
+        "external_location_url": "https://www.google.com/maps?q=23.730110943350000,-99.076192974848000",
+        "current_validity": "unknown"
+      },
+      "evidence": [
+        {
+          "document_id": "sic-upv-location-contact",
+          "document_version": "1.0.0",
+          "source_location": "Ficha Universidad Politécnica de Victoria: dirección, teléfonos, correo genérico, enlace Google Maps y última modificación."
+        }
+      ]
+    },
+    {
+      "entity_id": "upv-eclass",
+      "entity_type": "public_platform",
+      "name": "Eclass — UPVictoria",
+      "attributes": {
+        "public_home_url": "https://eclass.upvictoria.edu.mx/",
+        "purpose": "Apoyo al aprendizaje en línea",
+        "public_navigation": "Búsqueda de cursos y categorías desde la portada; el contenido de cada curso puede requerir autenticación.",
+        "institutional_email": "adm_eclass@upv.edu.mx",
+        "current_validity": "unknown"
+      },
+      "evidence": [
+        {
+          "document_id": "upv-eclass-public-home",
+          "document_version": "1.0.0",
+          "source_location": "Portada: bienvenida, Buscar cursos, navegación, categorías y pie Contacto."
+        }
+      ]
+    },
+    {
+      "entity_id": "upv-program-mechatronics",
+      "entity_type": "academic_program",
+      "name": "Ingeniería Mecatrónica",
+      "attributes": {
+        "documented_period": "ciclo escolar 2025–2026",
+        "current_admission_status": "not_verified"
+      },
+      "evidence": [
+        {
+          "document_id": "tamaulipas-upv-programs-2025",
+          "document_version": "1.0.0",
+          "source_location": "Boletín UPV-026-2025: fecha, inicio del ciclo y párrafo que enumera carreras."
+        }
+      ]
+    },
+    {
+      "entity_id": "upv-program-information-technology-digital-innovation",
+      "entity_type": "academic_program",
+      "name": "Ingeniería en Tecnologías de la Información e Innovación Digital",
+      "attributes": {
+        "documented_period": "ciclo escolar 2025–2026",
+        "current_admission_status": "not_verified"
+      },
+      "evidence": [
+        {
+          "document_id": "tamaulipas-upv-programs-2025",
+          "document_version": "1.0.0",
+          "source_location": "Boletín UPV-026-2025: fecha, inicio del ciclo y párrafo que enumera carreras."
+        }
+      ]
+    },
+    {
+      "entity_id": "upv-program-automotive-systems",
+      "entity_type": "academic_program",
+      "name": "Ingeniería en Sistemas Automotrices",
+      "attributes": {
+        "documented_period": "ciclo escolar 2025–2026",
+        "current_admission_status": "not_verified"
+      },
+      "evidence": [
+        {
+          "document_id": "tamaulipas-upv-programs-2025",
+          "document_version": "1.0.0",
+          "source_location": "Boletín UPV-026-2025: fecha, inicio del ciclo y párrafo que enumera carreras."
+        }
+      ]
+    },
+    {
+      "entity_id": "upv-program-advanced-manufacturing",
+      "entity_type": "academic_program",
+      "name": "Ingeniería en Manufactura Avanzada",
+      "attributes": {
+        "documented_period": "ciclo escolar 2025–2026",
+        "current_admission_status": "not_verified"
+      },
+      "evidence": [
+        {
+          "document_id": "tamaulipas-upv-programs-2025",
+          "document_version": "1.0.0",
+          "source_location": "Boletín UPV-026-2025: fecha, inicio del ciclo y párrafo que enumera carreras."
+        }
+      ]
+    },
+    {
+      "entity_id": "upv-program-international-trade-customs-bis",
+      "entity_type": "academic_program",
+      "name": "Licenciatura en Comercio Internacional y Aduanas BIS",
+      "attributes": {
+        "documented_period": "ciclo escolar 2025–2026",
+        "current_admission_status": "not_verified"
+      },
+      "evidence": [
+        {
+          "document_id": "tamaulipas-upv-programs-2025",
+          "document_version": "1.0.0",
+          "source_location": "Boletín UPV-026-2025: fecha, inicio del ciclo y párrafo que enumera carreras."
+        }
+      ]
+    },
+    {
+      "entity_id": "upv-program-administration",
+      "entity_type": "academic_program",
+      "name": "Licenciatura en Administración",
+      "attributes": {
+        "documented_period": "ciclo escolar 2025–2026",
+        "current_admission_status": "not_verified"
+      },
+      "evidence": [
+        {
+          "document_id": "tamaulipas-upv-programs-2025",
+          "document_version": "1.0.0",
+          "source_location": "Boletín UPV-026-2025: fecha, inicio del ciclo y párrafo que enumera carreras."
+        }
+      ]
+    }
+  ],
+  "unresolved": [
+    "Oferta y admisión vigente para noviembre de 2026.",
+    "Directorio de profesores con nombre, cargo, carrera y correo corroborados en una fuente pública pertinente.",
+    "Propósito y uso de SIISU leídos directamente en fuente accesible.",
+    "Plano interior público, identificación de edificios y ubicación exacta del kiosco.",
+    "Ventanas estimadas: no calculadas porque las fuentes originales de convocatorias no pudieron verificarse y una noticia aislada no basta."
+  ]
+}

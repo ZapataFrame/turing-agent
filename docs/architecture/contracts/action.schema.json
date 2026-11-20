@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:upv-kiosk:contracts:action:1.0.0",
+  "title": "action contract 1.0.0",
+  "type": "object",
+  "properties": {
+    "action_id": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
+    },
+    "type": {
+      "enum": [
+        "show_map",
+        "display_location",
+        "open_external_link"
+      ]
+    },
+    "target_id": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
+    },
+    "citation_ids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
+      }
+    },
+    "requires_network": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "action_id",
+    "type",
+    "target_id",
+    "citation_ids",
+    "requires_network"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "open_external_link"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "requires_network": {
+            "const": true
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "requires_network": {
+            "const": false
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:upv-kiosk:contracts:error:1.0.0",
+  "title": "error contract 1.0.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/schema_version"
+    },
+    "error_id": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
+    },
+    "code": {
+      "enum": [
+        "invalid_request",
+        "unsupported_schema_version",
+        "session_conflict",
+        "session_not_found",
+        "session_expired",
+        "stale_generation",
+        "request_in_progress",
+        "idempotency_conflict",
+        "request_conflict",
+        "request_cancelled",
+        "request_timeout",
+        "evidence_unavailable",
+        "invalid_reference",
+        "invalid_action",
+        "invalid_output",
+        "service_unavailable",
+        "internal_error"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "retryable": {
+      "type": "boolean"
+    },
+    "kiosk_id": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
+    },
+    "session_id": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
+    },
+    "request_id": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
+    },
+    "generation_epoch": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/generation_epoch"
+    },
+    "field_errors": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "field",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "error_id",
+    "code",
+    "message",
+    "retryable"
+  ],
+  "additionalProperties": false
+}

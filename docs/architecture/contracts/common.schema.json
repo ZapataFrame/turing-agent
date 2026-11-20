@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:upv-kiosk:contracts:common:1.0.0",
+  "title": "common contract 1.0.0",
+  "type": "object",
+  "$defs": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "generation_epoch": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "utc_timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "date_or_unknown": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "public_url": {
+      "type": "string",
+      "minLength": 9,
+      "maxLength": 2048,
+      "format": "uri",
+      "pattern": "^https://[^\\s]+$"
+    },
+    "basis_reference": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
+        },
+        "document_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "fragment_id": {
+          "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
+        },
+        "source_url": {
+          "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/public_url"
+        }
+      },
+      "required": [
+        "document_id",
+        "document_version",
+        "fragment_id",
+        "source_url"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

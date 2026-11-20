@@ -1,0 +1,192 @@
+"""Validate M1 artifacts locally. Does not run a backend, RAG, or voice service."""
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+from urllib.parse import urldefrag
+
+from jsonschema import Draft202012Validator, FormatChecker
+from referencing import Registry, Resource
+from referencing.exceptions import NoSuchResource
+
+ROOT = Path(__file__).resolve().parents[1]
+CONTRACTS = ROOT / "docs/architecture/contracts"
+PUBLIC = ROOT / "evaluation/datasets/public"
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
+def reject_constant(value):
+    raise ValueError(f"Non-JSON numeric constant: {value}")
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object,
+                      parse_constant=reject_constant)
+
+
+def deny_retrieval(uri):
+    raise NoSuchResource(ref=uri)
+
+
+def references(value):
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if key in ("$ref", "$dynamicRef"):
+                yield item
+            yield from references(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from references(item)
+
+
+def validators(paths):
+    schemas = {path.name: read_json(path) for path in paths}
+    if not schemas:
+        raise ValueError("No schemas found")
+    ids = [schema["$id"] for schema in schemas.values()]
+    if len(ids) != len(set(ids)):
+        raise ValueError("Duplicate schema $id")
+    registry = Registry(retrieve=deny_retrieval).with_resources(
+        (schema["$id"], Resource.from_contents(schema)) for schema in schemas.values())
+    checker = FormatChecker()
+    for required in ("uri", "date-time", "date"):
+        if required not in checker.checkers:
+            raise ValueError(f"Missing format checker: {required}; use the locked tools environment")
+    for name, schema in schemas.items():
+        Draft202012Validator.check_schema(schema)
+        for reference in references(schema):
+            target, _ = urldefrag(reference)
+            if target and target not in ids:
+                raise ValueError(f"Unregistered schema reference in {name}: {reference}")
+    return {name: Draft202012Validator(schema, registry=registry, format_checker=checker)
+            for name, schema in schemas.items()}
+
+
+def errors_for(validator, instance):
+    return sorted(validator.iter_errors(instance), key=lambda e: str(list(e.absolute_path)))
+
+
+def check_contracts():
+    checked = validators(sorted(CONTRACTS.glob("*.schema.json")))
+    cases = read_json(CONTRACTS / "examples/contract-cases.json")
+    if not isinstance(cases, list) or not cases:
+        raise ValueError("Contract cases must be a nonempty list")
+    case_ids, coverage = set(), set()
+    for case in cases:
+        case_id = case["case_id"]
+        if case_id in case_ids:
+            raise ValueError(f"Duplicate case_id: {case_id}")
+        case_ids.add(case_id)
+        expected = case["valid"]
+        if type(expected) is not bool:
+            raise ValueError(f"{case_id}: valid must be boolean")
+        name = case["schema_file"]
+        if name not in checked:
+            raise ValueError(f"{case_id}: unknown schema {name}")
+        errors = errors_for(checked[name], case["payload"])
+        if (not errors) != expected:
+            details = "; ".join(e.message for e in errors[:3]) or "unexpected acceptance"
+            raise ValueError(f"{case_id}: {details}")
+        coverage.add((name, expected))
+    for name in checked:
+        if name == "common.schema.json":
+            continue
+        for expected in (True, False):
+            if (name, expected) not in coverage:
+                raise ValueError(f"Missing {'positive' if expected else 'negative'} case: {name}")
+    print(f"Contracts: {len(checked)} schemas; {len(cases)} positive/negative cases passed")
+
+
+def check_public(check_captures):
+    checked = validators(sorted(PUBLIC.glob("*.schema.json")))
+    document_paths = sorted((PUBLIC / "documents").glob("*.json"))
+    if not document_paths:
+        raise ValueError("No public documents found")
+    documents, captures = {}, 0
+    for path in document_paths:
+        document = read_json(path)
+        errors = errors_for(checked["document.schema.json"], document)
+        if errors:
+            raise ValueError(f"{path.name}: {errors[0].message}")
+        key = document["document_id"]
+        if key in documents:
+            raise ValueError(f"Duplicate document_id: {key}")
+        if len(document["content"].split()) > 150:
+            raise ValueError(f"{key}: selected summary exceeds 150 words")
+        documents[key] = document
+        if check_captures:
+            capture = (ROOT / document["provenance"]["capture_path"]).resolve()
+            capture.relative_to((ROOT / "runtime/sources").resolve())
+            with capture.open("rb") as source:
+                digest = hashlib.file_digest(source, "sha256").hexdigest()
+            if digest != document["provenance"]["sha256"]:
+                raise ValueError(f"{key}: capture hash mismatch")
+            captures += 1
+    entities = read_json(PUBLIC / "entities.json")
+    entity_ids = set()
+    if not isinstance(entities.get("entities"), list) or not entities["entities"]:
+        raise ValueError("Public entities must be a nonempty list")
+    for entity in entities["entities"]:
+        key = entity["entity_id"]
+        if key in entity_ids:
+            raise ValueError(f"Duplicate entity_id: {key}")
+        entity_ids.add(key)
+        if not entity["evidence"]:
+            raise ValueError(f"{key}: missing evidence")
+        for ref in entity["evidence"]:
+            if ref["document_id"] not in documents:
+                raise ValueError(f"{key}: unresolved document reference")
+            if documents[ref["document_id"]]["version"] != ref["document_version"]:
+                raise ValueError(f"{key}: evidence version mismatch")
+    case_ids, case_total = set(), 0
+    for partition in ("development", "reserved"):
+        path = PUBLIC / f"{partition}.jsonl"
+        partition_count = 0
+        for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if not line.strip():
+                raise ValueError(f"{path.name}:{line_no}: empty JSONL line")
+            case = json.loads(line, object_pairs_hook=unique_object, parse_constant=reject_constant)
+            errors = errors_for(checked["case.schema.json"], case)
+            if errors:
+                raise ValueError(f"{path.name}:{line_no}: {errors[0].message}")
+            if case["case_id"] in case_ids or case["partition"] != partition:
+                raise ValueError(f"{path.name}:{line_no}: duplicate case or partition mismatch")
+            case_ids.add(case["case_id"])
+            for reference in case["expected_document_ids"]:
+                if reference not in documents:
+                    raise ValueError(f"{case['case_id']}: unresolved expected document")
+            case_total += 1
+            partition_count += 1
+        if not partition_count:
+            raise ValueError(f"{path.name}: partition must contain at least one case")
+    print(f"Public artifacts: {len(documents)} documents; {len(entity_ids)} entities; {case_total} cases checked")
+    print(f"Captures checked: {captures}; no website, RAG or answer model was executed")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--contracts-only", action="store_true")
+    parser.add_argument("--check-captures", action="store_true")
+    args = parser.parse_args()
+    check_contracts()
+    if not args.contracts_only:
+        check_public(args.check_captures)
+    print("M1 artifact checks passed; human review and product behavior remain separate")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        print(f"Artifact validation failed: {exc}", file=sys.stderr)
+        raise SystemExit(1) from exc

@@ -2,7 +2,7 @@
 
 Prototipo de kiosco conversacional por voz sobre la Universidad Politécnica de Victoria, con un personaje animado mediante LivLiv Player y un LLM local servido por Ollama.
 
-**Estado:** fase 0 de base documental completada por indicación del usuario; siguientes milestones detallados en el [roadmap](ROADMAP.md), con investigación de fundamentos y alternativas antes de implementar cada etapa. No existe todavía una aplicación ejecutable ni se han validado modelos, voz o rendimiento.
+**Estado:** base documental y alcance integrados por PR #13; M1 avanza con contratos comprobables y un conjunto público inicial pendiente de revisión, según el [roadmap](ROADMAP.md). No existe todavía una aplicación ejecutable ni se han validado modelos, voz o rendimiento.
 
 ## Conocimiento del prototipo
 
@@ -65,7 +65,7 @@ No se han instalado estas dependencias. Se fijarán versiones y lockfiles al cre
 
 ## Preparación y ejecución
 
-Actualmente no hay comandos de instalación o arranque de la aplicación. Las instrucciones verificadas se añadirán cuando exista la implementación. No es necesario descargar modelos para revisar este esqueleto.
+Actualmente no hay comandos de instalación o arranque de la aplicación. Las [comprobaciones de artefactos M1](CONTRIBUTING.md#comprobaciones-de-artefactos-m1) tienen un entorno separado, versiones fijadas y comandos verificados; no acreditan funcionamiento del kiosco. Las instrucciones verificadas se añadirán cuando exista la implementación. No es necesario descargar modelos para revisar este esqueleto.
 
 Los archivos generados se guardarán por defecto en `runtime/`, ignorado por Git. Modelos y almacenes externos también podrán ubicarse fuera del repositorio mediante configuración. No versionar audio de visitantes, secretos, índices reconstruibles o pesos de modelos.
 
@@ -77,6 +77,9 @@ Los archivos generados se guardarán por defecto en `runtime/`, ignorado por Git
 - [Política vigente de fuentes públicas](docs/decisions/0003-public-knowledge-corpus.md)
 - [Cuestionario respondido de alcance y offline](docs/architecture/m1-scope-questionnaire.md)
 - [Alcance acordado y requisito offline](docs/architecture/m1-scope-and-offline.md)
+- [Contratos de consulta y respuesta](docs/architecture/m1-query-response-contract.md)
+- [Sesión y cancelación](docs/architecture/m1-session-and-cancellation.md)
+- [Mantenimiento manual del corpus](docs/operations/corpus-maintenance.md)
 - [Inspección inicial de fuentes públicas](docs/research/m1-public-source-survey.md)
 - [Equipo candidato, avatar y alcance para revisión](docs/operations/project-baseline.md)
 
