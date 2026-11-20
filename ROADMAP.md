@@ -1,6 +1,13 @@
 # Roadmap
 
-Plan de desarrollo del prototipo de kiosco UPV con LivLiv Player, Ollama y conocimiento público real. La fase 0 está completada; M1 está en curso con investigación inicial integrada mediante PR #12; M2–M9 están pendientes y M10 es una evolución condicional. La decisión 0003 del 2026-11-18 sustituye el corpus inventado y adelanta el trabajo con fuentes públicas a M1. El repositorio todavía contiene documentación y estructura, sin aplicación ejecutable.
+Plan de desarrollo del prototipo de kiosco UPV con LivLiv Player, Ollama y conocimiento público real. La fase 0 está completada; M1 está en curso con investigación inicial integrada mediante PR #12; La rama local contiene avances implementados de M2–M9 y M10 sigue como evolución condicional. La decisión 0003 del 2026-11-18 sustituye el corpus inventado y adelanta el trabajo con fuentes públicas a M1. El prototipo arranca localmente. La activación del corpus, la instalación objetivo y la aceptación del producto siguen pendientes.
+
+## Estado de la rama local
+
+- M1: [corpus y contraste](evaluation/reports/m1-local-audit.md) con decisiones humanas pendientes y estimación de inscripción en borrador.
+- M2–M4: [runtime y operación](docs/operations/local-kiosk.md), [índice local](docs/research/m3-local-retrieval.md) y [conversación con sesiones](docs/research/m4-text-conversation.md) implementados. Quedan evaluaciones semánticas y de hardware.
+- M5–M7: interfaz local, ubicación general con fuente, voz opcional y LivLiv 0.5.1 con personaje temporal. La ubicación interior y el jaguar quedan pendientes.
+- M8–M9: supervisor local y [pruebas del prototipo](CONTRIBUTING.md#pruebas-del-prototipo). Instalación y evaluación humana en Windows objetivo pendientes.
 
 ## Cómo usar este plan
 

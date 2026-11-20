@@ -2,11 +2,11 @@
 
 Prototipo de kiosco conversacional por voz sobre la Universidad Politécnica de Victoria, con un personaje animado mediante LivLiv Player y un LLM local servido por Ollama.
 
-**Estado:** base documental y contratos integrados por PR #13/#14; M1 avanza con diez documentos públicos, un catálogo trazable y revisión de contenido pendiente, según el [roadmap](ROADMAP.md). No existe todavía una aplicación ejecutable ni se han validado modelos, voz o rendimiento.
+**Estado:** prototipo local ejecutable con recuperación, conversación por texto, sesiones y controles de voz y LivLiv opcionales. En esta rama hay diez documentos públicos preparados para revisión. El arranque muestra un diagnóstico de evidencia hasta que el corpus tenga decisiones humanas vigentes y se construya el índice operativo. Las pruebas del prototipo se realizaron en Linux con fixtures aisladas y ensayos locales de modelos. Quedan pendientes la aceptación del corpus y el ensayo en el equipo definitivo.
 
 ## Conocimiento del prototipo
 
-El corpus RAG se construirá únicamente a partir de información pública real y verificable por instrucción del usuario del 2026-11-18. Se priorizarán el sitio de la UPV y las partes públicas de SIISU/Eclass, junto con documentos institucionales públicos pertinentes. El asistente deberá responder con base en documentos recuperados y abstenerse si no contienen evidencia suficiente.
+El corpus RAG se construye únicamente a partir de información pública real y verificable por instrucción del usuario del 2026-11-18. Se priorizarán el sitio de la UPV y las partes públicas de SIISU/Eclass, junto con documentos institucionales públicos pertinentes. El asistente deberá responder con base en documentos recuperados y abstenerse si no contienen evidencia suficiente.
 
 La [decisión 0004](docs/decisions/0004-m1-scope-and-tentative-dates.md) registra las respuestas de alcance y la aclaración del 2026-11-20: matrículas fuera del alcance, correos institucionales públicos sin verificar identidad estudiantil y estimaciones históricas etiquetadas como no confirmadas. La propuesta de [estimación histórica](docs/research/m1-admission-history.md) conserva el método y sus fuentes. Su incorporación requiere revisión.
 
@@ -20,7 +20,7 @@ Cada documento deberá conservar fuente, URL, entidad publicadora, versión, con
 - Corpus de información pública real; sustituye la decisión anterior de inventar conocimiento universitario.
 - Estructura de directorios aprobada; `.gitkeep` conserva carpetas vacías.
 
-## Arquitectura propuesta
+## Flujo del prototipo
 
 ```text
 Voz → STT → validación de entrada → recuperación RAG
@@ -35,16 +35,16 @@ La ingesta y actualización del índice se ejecutan separadamente de la conversa
 
 | Área | Elección o candidato | Estado |
 | --- | --- | --- |
-| Avatar | LivLiv Player | Confirmado; versión y personaje pendientes |
-| LLM | Ollama | Confirmado; modelo y cuantización pendientes |
-| Interfaz | TypeScript + Vite; React opcional | Propuesto |
-| Backend | Python + FastAPI | Propuesto |
-| STT | faster-whisper | Por evaluar en el hardware real |
-| TTS | Piper u otra alternativa local con español | Por evaluar calidad y licencias de voces |
-| Recuperación | Qdrant local; comparar con opción más simple | Por evaluar |
-| Evaluación | Casos revisados por personas; Ragas opcional | Propuesto |
+| Avatar | LivLiv Player 0.5.1 con Sena temporal | Carga verificada en Chromium de desarrollo |
+| LLM | Ollama y Phi-4-mini Q4_K_M | Configuración inicial medida en CPU |
+| Interfaz | HTML/CSS y módulos JavaScript nativos | Implementado en la rama local |
+| Backend | CPython 3.14.9 + aiohttp | Implementado en la rama local |
+| STT | whisper.cpp con servidor en loopback | Adaptador probado, evaluación en hardware objetivo pendiente |
+| TTS | eSpeak NG en español (opcional) | Adaptador probado, inteligibilidad en sitio pendiente |
+| Recuperación | BM25 local | Prototipo con índice reproducible |
+| Evaluación | Artefactos, casos locales y revisión humana | Pruebas técnicas implementadas, aceptación pendiente |
 
-No se han instalado estas dependencias. Se fijarán versiones y lockfiles al crear la aplicación. El código de LivLiv y los personajes tienen condiciones de licencia distintas.
+Los manifiestos fijan las versiones del runtime, el reproductor y las pruebas. El código de LivLiv y los personajes tienen condiciones de licencia distintas.
 
 ## Estructura
 
@@ -65,7 +65,14 @@ No se han instalado estas dependencias. Se fijarán versiones y lockfiles al cre
 
 ## Preparación y ejecución
 
-Actualmente no hay comandos de instalación o arranque de la aplicación. Las [comprobaciones de artefactos M1](CONTRIBUTING.md#comprobaciones-de-artefactos-m1) tienen un entorno separado, versiones fijadas y comandos verificados; no acreditan funcionamiento del kiosco. Las instrucciones verificadas se añadirán cuando exista la implementación. No es necesario descargar modelos para revisar este esqueleto.
+Con uv 0.13.6 en el PATH, desde la raíz:
+
+```bash
+uv sync --locked
+uv run --locked --offline python -m apps.backend.server
+```
+
+Abrir `http://127.0.0.1:8765`. La [guía de operación](docs/operations/local-kiosk.md) cubre instalación de modelos y recursos, reconstrucción, configuración y diagnóstico. Las [comprobaciones](CONTRIBUTING.md#pruebas-del-prototipo) incluyen el navegador con datos de prueba apartados de la atención real.
 
 Los archivos generados se guardarán por defecto en `runtime/`, ignorado por Git. Modelos y almacenes externos también podrán ubicarse fuera del repositorio mediante configuración. No versionar audio de visitantes, secretos, índices reconstruibles o pesos de modelos.
 
@@ -87,7 +94,7 @@ Los archivos generados se guardarán por defecto en `runtime/`, ignorado por Git
 
 ## Decisiones pendientes
 
-Confirmación del equipo candidato (Ryzen 7 5800X, 32 GB de RAM, RTX 4060 Ti de 8 GB, Windows 11 Pro y pantalla MSI G273 a 1920 × 1080); montaje, controles y audio definitivo; pruebas acústicas en sitio; STT/TTS y modelo Ollama; ampliación del alcance inicial, elaboración de rangos estimados con fuentes y validación del requisito offline ya acordado; diseño del jaguar personalizado o elección temporal y verificación de derechos; administración y actualización del corpus; objetivos de latencia; licencia del proyecto. El detalle y la propuesta de alcance están en la [base del proyecto](docs/operations/project-baseline.md).
+Confirmación del equipo candidato (Ryzen 7 5800X, 32 GB de RAM, RTX 4060 Ti de 8 GB, Windows 11 Pro y pantalla MSI G273 a 1920 × 1080); montaje, controles y audio definitivo; pruebas acústicas en sitio; selección final de STT/TTS y modelo Ollama; ampliación del alcance inicial, elaboración de rangos estimados con fuentes y validación del requisito offline ya acordado; diseño del jaguar personalizado o elección temporal y verificación de derechos; administración y actualización del corpus; objetivos de latencia; licencia del proyecto. El detalle y la propuesta de alcance están en la [base del proyecto](docs/operations/project-baseline.md).
 
 ## Referencias técnicas
 

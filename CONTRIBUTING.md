@@ -70,7 +70,7 @@ Prerrequisitos comprobados: CPython 3.14.9 y uv 0.13.6. Dependencias y lockfile 
 UV_CACHE_DIR=runtime/cache/uv uv sync --project tools/artifact-checks --locked
 UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --offline python scripts/check_m1_artifacts.py
 UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --offline python scripts/check_m1_artifacts.py --check-captures
-UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --offline python -m unittest discover -s tests/unit -p 'test_*.py'
+UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --offline python -m unittest tests.unit.test_artifact_checks tests.unit.test_corpus_review tests.unit.test_source_catalog
 ```
 
 El comando con `--check-captures` requiere las capturas locales referidas en `runtime/sources/`, que no se versionan. Usar `--check-capture DOCUMENT_ID` repetidamente para comprobar solo las capturas disponibles. Un clon sin ellas puede ejecutar la comprobación estructural y de referencias; no debe fingir que comprobó hashes de archivos ausentes. `--contracts-only` limita la ejecución a esquemas/ejemplos técnicos. Los datos `review_pending` no se activan al pasar estas verificaciones.
@@ -87,3 +87,27 @@ UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --
 ```
 
 El primer comando informa el estado sin modificarlo. El segundo devuelve error si falta revisión; con los documentos pendientes actuales se comprobó ese rechazo esperado. El [procedimiento de revisión](docs/architecture/m1-corpus-review.md) distingue la consistencia del registro de la autenticación de un revisor o la activación del producto.
+
+
+## Pruebas del prototipo
+
+Desde la raíz con uv 0.13.6 y CPython 3.14.9:
+
+```bash
+uv sync --locked
+uv run --locked --offline python -m unittest discover -s tests/unit
+uv run --locked --offline python -m unittest discover -s tests/integration
+uv run --locked --offline python scripts/check_m1_artifacts.py
+uv run --locked --offline python -m evaluation.compare_retrieval --top-k 2
+```
+
+Las pruebas de navegador usan Playwright Core fijado y Chromium. Con un Chromium ya instalado, señalar su ejecutable mediante `KIOSK_CHROMIUM`. Si no se dispone de uno, instalar Chromium durante preparación con el CLI de Playwright Core. El ensayo se ejecutó con Chromium headless, resolución de 1920 × 1080 y 390 × 844:
+
+```bash
+npm ci --prefix tests/e2e --ignore-scripts --no-audit --no-fund
+KIOSK_CHROMIUM=/ruta/a/chromium node tests/e2e/kiosk.mjs
+```
+
+El servidor de prueba escucha en un puerto local efímero y usa evidencia técnica aislada, una generación simulada y micrófono virtual. Preparar el reproductor y Sena según la [guía local](docs/operations/local-kiosk.md) y definir `KIOSK_EXPECT_AVATAR=1` para exigir carga real del personaje. Los pantallazos quedan en `runtime/browser/`.
+
+El ensayo textual con Ollama local y el modelo preparado se ejecuta con `uv run --locked --offline python -m evaluation.run_text_cases`. `--partition reserved` se usa tras congelar prompt y recuperación. El programa informa estado, referencias y texto para revisar fidelidad. Las etiquetas de estado y citas por sí solas no acreditan todos los hechos esperados. Los casos usan artefactos pendientes sin producir un índice operativo.
