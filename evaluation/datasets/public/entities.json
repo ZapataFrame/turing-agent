@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "review_status": "review_pending",
   "entities": [
     {
@@ -139,13 +139,66 @@
           "source_location": "Boletín UPV-026-2025: fecha, inicio del ciclo y párrafo que enumera carreras."
         }
       ]
+    },
+    {
+      "entity_id": "upv-siisu",
+      "entity_type": "public_platform",
+      "name": "SIISU",
+      "attributes": {
+        "public_home_url": "https://siisu.upvictoria.edu.mx/",
+        "access": "Usuario y contraseña; ayuda pública de acceso. No operar cuentas.",
+        "current_validity": "unknown"
+      },
+      "evidence": [
+        {
+          "document_id": "upv-siisu-public-access",
+          "document_version": "1.0.0",
+          "source_location": "Portada SIISU: campos de acceso, botón de inicio y enlace de ayuda. Interfaz PIN observada sin activarla."
+        }
+      ]
+    },
+    {
+      "entity_id": "upv-staff-jesus-garcia-amado",
+      "entity_type": "staff_member",
+      "name": "Jesús García Amado",
+      "attributes": {
+        "role": "Profesor de tiempo completo",
+        "academic_program": "Licenciatura en Comercio Internacional y Aduanas",
+        "institutional_email": "jgarciaa@upv.edu.mx",
+        "current_validity": "unknown"
+      },
+      "evidence": [
+        {
+          "document_id": "upv-lcia-public-staff",
+          "document_version": "1.0.0",
+          "source_location": "Sección Planta Académica y dos fichas de Profesores de tiempo completo adscritos a LCIA."
+        }
+      ]
+    },
+    {
+      "entity_id": "upv-staff-arturo-perales",
+      "entity_type": "staff_member",
+      "name": "Arturo Enrique Perales Meléndez y Riestra",
+      "attributes": {
+        "role": "Profesor de tiempo completo",
+        "academic_program": "Licenciatura en Comercio Internacional y Aduanas",
+        "institutional_email": "aperalesm@upv.edu.mx",
+        "current_validity": "unknown"
+      },
+      "evidence": [
+        {
+          "document_id": "upv-lcia-public-staff",
+          "document_version": "1.0.0",
+          "source_location": "Sección Planta Académica y dos fichas de Profesores de tiempo completo adscritos a LCIA."
+        }
+      ]
     }
   ],
   "unresolved": [
-    "Oferta y admisión vigente para noviembre de 2026.",
-    "Directorio de profesores con nombre, cargo, carrera y correo corroborados en una fuente pública pertinente.",
-    "Propósito y uso de SIISU leídos directamente en fuente accesible.",
-    "Plano interior público, identificación de edificios y ubicación exacta del kiosco.",
-    "Ventanas estimadas: no calculadas porque las fuentes originales de convocatorias no pudieron verificarse y una noticia aislada no basta."
+    "Convocatoria abierta posterior al proceso 2026 documentado.",
+    "Fecha de actualización de oferta y directorio; no está publicada en las páginas consultadas.",
+    "Plano interior público y ubicación física exacta del kiosco.",
+    "Estimaciones futuras: falta una serie suficiente de ventanas de inscripción comparables y método revisado.",
+    "Servicios internos de SIISU fuera del alcance público sin credenciales."
   ]
 }

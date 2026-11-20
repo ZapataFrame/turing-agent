@@ -2,7 +2,7 @@
 
 Prototipo de kiosco conversacional por voz sobre la Universidad Politécnica de Victoria, con un personaje animado mediante LivLiv Player y un LLM local servido por Ollama.
 
-**Estado:** base documental y alcance integrados por PR #13; M1 avanza con contratos comprobables y un conjunto público inicial pendiente de revisión, según el [roadmap](ROADMAP.md). No existe todavía una aplicación ejecutable ni se han validado modelos, voz o rendimiento.
+**Estado:** base documental y contratos integrados por PR #13/#14; M1 avanza con ocho documentos públicos, un catálogo trazable y revisión de contenido pendiente, según el [roadmap](ROADMAP.md). No existe todavía una aplicación ejecutable ni se han validado modelos, voz o rendimiento.
 
 ## Conocimiento del prototipo
 
@@ -80,6 +80,8 @@ Los archivos generados se guardarán por defecto en `runtime/`, ignorado por Git
 - [Contratos de consulta y respuesta](docs/architecture/m1-query-response-contract.md)
 - [Sesión y cancelación](docs/architecture/m1-session-and-cancellation.md)
 - [Mantenimiento manual del corpus](docs/operations/corpus-maintenance.md)
+- [Registro de revisión del corpus](docs/architecture/m1-corpus-review.md)
+- [Fuentes públicas ampliadas y comprobación TLS](docs/research/m1-public-source-refresh.md)
 - [Inspección inicial de fuentes públicas](docs/research/m1-public-source-survey.md)
 - [Equipo candidato, avatar y alcance para revisión](docs/operations/project-baseline.md)
 

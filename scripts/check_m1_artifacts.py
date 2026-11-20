@@ -11,6 +11,11 @@ from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 from referencing.exceptions import NoSuchResource
 
+if __package__:
+    from .corpus_review import audit_reviews
+else:
+    from corpus_review import audit_reviews
+
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACTS = ROOT / "docs/architecture/contracts"
 PUBLIC = ROOT / "evaluation/datasets/public"
@@ -107,7 +112,37 @@ def check_contracts():
     print(f"Contracts: {len(checked)} schemas; {len(cases)} positive/negative cases passed")
 
 
-def check_public(check_captures):
+def check_source_catalog(documents):
+    catalog = read_json(ROOT / "config/sources.json")
+    validator = validators([ROOT / "config/sources.schema.json"])["sources.schema.json"]
+    errors = errors_for(validator, catalog)
+    if errors:
+        raise ValueError(f"Source catalog: {errors[0].message}")
+    source_ids, urls, covered = set(), set(), set()
+    for source in catalog["sources"]:
+        if source["source_id"] in source_ids or source["source_url"] in urls:
+            raise ValueError("Duplicate source identifier or URL")
+        source_ids.add(source["source_id"])
+        urls.add(source["source_url"])
+        status = source["status"]
+        document_ids = source["document_ids"]
+        if status == "captured_review_pending" and not document_ids:
+            raise ValueError("Captured source requires documents")
+        if status != "captured_review_pending" and document_ids:
+            raise ValueError(f"{source['source_id']}: {status} source cannot list documents")
+        for document_id in document_ids:
+            if document_id not in documents or document_id in covered:
+                raise ValueError(f"Unknown or duplicated source document: {document_id}")
+            document = documents[document_id]
+            if document["source_url"] != source["source_url"] or document["publisher"] != source["publisher"]:
+                raise ValueError(f"{document_id}: source URL/publisher mismatch")
+            covered.add(document_id)
+    if covered != set(documents):
+        raise ValueError("Every document needs a matching source-catalog entry")
+    return len(catalog["sources"])
+
+
+def check_public(check_captures, require_reviewed=False):
     checked = validators(sorted(PUBLIC.glob("*.schema.json")))
     document_paths = sorted((PUBLIC / "documents").glob("*.json"))
     if not document_paths:
@@ -169,6 +204,11 @@ def check_public(check_captures):
             partition_count += 1
         if not partition_count:
             raise ValueError(f"{path.name}: partition must contain at least one case")
+    source_count = check_source_catalog(documents)
+    review = audit_reviews(read_json(PUBLIC / "reviews.json"), documents.values(),
+                           require_reviewed=require_reviewed,
+                           schema_path=ROOT / "config/corpus-review.schema.json")
+    print(f"Source catalog: {source_count} entries; review records: {len(review['approved'])} approved, {len(review['pending'])} pending, {len(review['rejected'])} rejected")
     print(f"Public artifacts: {len(documents)} documents; {len(entity_ids)} entities; {case_total} cases checked")
     print(f"Captures checked: {captures}; no website, RAG or answer model was executed")
 
@@ -177,10 +217,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--contracts-only", action="store_true")
     parser.add_argument("--check-captures", action="store_true")
+    parser.add_argument("--require-reviewed", action="store_true",
+                        help="Require matching review records and reviewed document markers")
     args = parser.parse_args()
+    if args.contracts_only and args.require_reviewed:
+        parser.error("--require-reviewed cannot be combined with --contracts-only")
     check_contracts()
     if not args.contracts_only:
-        check_public(args.check_captures)
+        check_public(args.check_captures, args.require_reviewed)
     print("M1 artifact checks passed; human review and product behavior remain separate")
 
 

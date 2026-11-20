@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-11-20T19:13:11.331823+00:00",
+  "purpose": "Reference queue only; no human approval recorded",
+  "documents": [
+    {
+      "document_id": "sic-upv-location-contact",
+      "version": "1.0.0",
+      "document_digest": "68f8e9ff83d06acfc2bcc75ada1cdd162beef76130aaaf7795e21341534967ab",
+      "source_url": "https://sic.gob.mx/ficha.php?disciplina=&table=universidad&table_id=3497",
+      "review_status": "review_pending"
+    },
+    {
+      "document_id": "tamaulipas-upv-admission-2025",
+      "version": "1.0.0",
+      "document_digest": "b75ebda4a814eeb15e4379413b066169d52c7596477e0eb48394fa9de8de3d1c",
+      "source_url": "https://tamaulipas.gob.mx/2025/05/realiza-upv-examen-de-admision-a-aspirantes-de-nuevo-ingreso/",
+      "review_status": "review_pending"
+    },
+    {
+      "document_id": "tamaulipas-upv-programs-2025",
+      "version": "1.0.0",
+      "document_digest": "f4ee05047b350effc0105eff8a1e8cedb3a9fc21bc1d428b48f7d9cb358f3dc7",
+      "source_url": "https://tamaulipas.gob.mx/2025/09/consolidara-upv-liderazgo-academico-en-ciclo-escolar-2025-2026/",
+      "review_status": "review_pending"
+    },
+    {
+      "document_id": "upv-admission-process-2026",
+      "version": "1.0.0",
+      "document_digest": "c9b8c06fe29607e8dc5c74623155d47d8b9f597232dceb103b5f7ccbf2775a9b",
+      "source_url": "https://www.upvictoria.edu.mx/aspirantes/",
+      "review_status": "review_pending"
+    },
+    {
+      "document_id": "upv-eclass-public-home",
+      "version": "1.0.0",
+      "document_digest": "6c15a4e1c1c9b9ac71b666bb391d048fee696aa4916c6673531d9c368f0edcdc",
+      "source_url": "https://eclass.upvictoria.edu.mx/",
+      "review_status": "review_pending"
+    },
+    {
+      "document_id": "upv-lcia-public-staff",
+      "version": "1.0.0",
+      "document_digest": "fe92b6ef14cb474148c9e43c0271af0b8362bf94f14dea66d4b3efa042f46b06",
+      "source_url": "https://www.upvictoria.edu.mx/lcia/",
+      "review_status": "review_pending"
+    },
+    {
+      "document_id": "upv-public-programs",
+      "version": "1.0.0",
+      "document_digest": "4f2f24063f18994e2746bdb8e1cd63236278aebf194d8be957926a1bb2bf0719",
+      "source_url": "https://www.upvictoria.edu.mx/oferta-educativa/",
+      "review_status": "review_pending"
+    },
+    {
+      "document_id": "upv-siisu-public-access",
+      "version": "1.0.0",
+      "document_digest": "35486b226dc847c906add1aa702aa148e9e03341957569a199ada6a73997837e",
+      "source_url": "https://siisu.upvictoria.edu.mx/",
+      "review_status": "review_pending"
+    }
+  ]
+}
