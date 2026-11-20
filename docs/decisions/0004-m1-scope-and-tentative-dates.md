@@ -1,25 +1,24 @@
-# 0004 — Alcance inicial y excepción para fechas tentativas
+# 0004 — Alcance inicial y estimaciones históricas
 
-Estado: decisiones explícitas del usuario registradas el 2026-11-18; modalidad de fechas y condición del correo pendientes de aclaración. No constituye implementación ni autorización de inventar el corpus completo. Complementa la [decisión 0003](0003-public-knowledge-corpus.md).
+Estado: decisiones del 2026-11-18 aclaradas explícitamente por el usuario el 2026-11-20. Alcance definido para esta entrega: matrículas excluida, correos institucionales públicos sin verificar identidad estudiantil y estimaciones históricas no confirmadas permitidas. No constituye implementación ni autorización de inventar el corpus completo. Complementa la [decisión 0003](0003-public-knowledge-corpus.md).
 
-## Contexto
+## Contexto y aclaración
 
-El usuario respondió el cuestionario: prioridad a estudiantes, primera cobertura pública de carreras/admisión/contacto y objetivo posterior más amplio; enlaces con finalidad y uso; nombres/cargo/carrera de personal; correo «solo válido para estudiantes»; dirección general del campus y enlaces públicos; atención local offline después de preparar recursos. No identifica una necesidad concreta bajo el término matrículas.
+El cuestionario original registró prioridad a estudiantes, primera cobertura de carreras/admisión/contacto, enlaces con finalidad y uso, datos públicos del personal, ubicación general del campus y atención local offline después de preparar recursos. El correo y la modalidad de fechas admitían interpretaciones distintas.
 
-Al responder sobre actualización solicitó «datos falsos inventados» para rangos fijos tentativos de inscripción, tomando datos anteriores. Esta instrucción posterior permite una excepción limitada de fechas; no elimina la obligación de usar fuentes públicas para el conocimiento real restante.
+El 2026-11-20 el usuario indicó que no hace falta matrículas, que la información de contacto es de acceso público por estar publicada y que acepta información de estimaciones. Esto resuelve las aclaraciones sin exigirle seleccionar de nuevo opciones ya contestadas. Los antecedentes y respuestas se conservan en el [cuestionario](../architecture/m1-scope-questionnaire.md).
 
-## Decisión y separación de procedencia
+## Decisión
 
-1. Registrar los acuerdos y preguntas abiertas en [alcance y operación](../architecture/m1-scope-and-offline.md); mantener el cuestionario como evidencia de qué se contestó, sin sustituir respuestas libres por la opción recomendada.
-2. No presentar fechas inventadas, estimadas o simuladas como calendario vigente o contenido `official_public`. Los documentos reales conservan sus fechas originales y su periodo.
-3. Si se eligen estimaciones: obtener los antecedentes de fuentes históricas verificadas, documentar método y referencias, identificar la ventana como tentativa/no confirmada y revisarla antes de usarla. Un antecedente no demuestra apertura futura.
-4. Si se elige demostración simulada: guardar sus fechas en un conjunto separado, identificable y seleccionable explícitamente para demostración; no mezclarlas con el corpus real ni atribuirles una fuente oficial. No afirmar generalización institucional a partir de esa prueba.
-5. La distinción entre 3 y 4 fue presentada al usuario para precisar su intención; ninguna se selecciona por defecto. No generar valores concretos todavía. Los nombres de campos/tipos de procedencia se definirán en los contratos, conservando la separación de origen.
-6. El resto del conocimiento sigue siendo público y verificable. La excepción no habilita inventar personas, edificios, procedimientos, mapas, requisitos o respuestas sobre la universidad.
-7. Correo: no añadir autenticación estudiantil ni asumir que una declaración del visitante verifica identidad. Aclarar si la condición se refiere al destinatario del contacto o al acceso a su visualización; mientras tanto la función de mostrar correos queda pendiente.
+1. Excluir matrículas del alcance. No consultar ni recopilar identificadores individuales ni expedientes.
+2. Mostrar nombre, cargo, carrera y correo institucional cuando estén publicados en fuentes públicas verificables y sean pertinentes al directorio. No restringir esos contactos a estudiantes verificados ni añadir autenticación estudiantil. Conservar procedencia, consulta y vigencia; no inferir contactos o adscripciones ausentes.
+3. Permitir ventanas estimadas de inscripción basadas en antecedentes públicos verificados. Identificarlas como «estimación no confirmada», conservar las convocatorias históricas, sus periodos originales y el método utilizado para derivar el intervalo. No inferir una convocatoria futura oficial a partir de años anteriores.
+4. Distinguir procedencia de una estimación de `official_public`: citar los antecedentes como base del cálculo, no como publicación oficial del intervalo futuro. Definir los campos precisos en los contratos M1-03/M1-04 y preparar valores en M1-05 con revisión M1-08.
+5. Los rangos concretos quedan por elaborar después de leer y contrastar las fuentes. No se eligió un conjunto de fechas ficticias de demostración y no se generan valores para cubrir falta de evidencia. Si los antecedentes no bastan para justificar una ventana, indicarlo.
+6. El resto del conocimiento sigue siendo público y verificable. Esta decisión no permite inventar personas, edificios, procedimientos, mapas, requisitos ni respuestas institucionales.
 
-## Consecuencias y pendientes
+## Consecuencias y pendientes de implementación
 
-El requisito offline está acordado, pero no probado. Alcance ampliado, ubicación física exacta, restricción del correo, modalidad/valores de fechas y calendario/responsable de actualización conservan sus pendientes. Las tareas de contratos pueden avanzar sobre el núcleo confirmado sin introducir estas funciones ambiguas.
+El alcance y el requisito offline están acordados; la documentación se integra mediante PR #13 y no da por terminado M1. Avanzar a contratos, corpus y evaluación con los acuerdos de [alcance y operación](../architecture/m1-scope-and-offline.md).
 
-Las aclaraciones no son solicitudes de permiso para repetir decisiones ya tomadas: correo y modo de fechas tienen interpretaciones funcionales distintas. La documentación registra la autorización limitada del usuario; lo que falta es especificar su representación y comportamiento.
+Siguen pendientes la elaboración/revisión de ventanas estimadas, fuentes suficientes por categoría, frecuencia/responsable/procedimiento de actualización de fuentes reales, ubicación física exacta y validación offline. Son tareas de datos, operación o implementación; no se vuelven a pedir las aclaraciones de correos, matrículas o modalidad de fechas.

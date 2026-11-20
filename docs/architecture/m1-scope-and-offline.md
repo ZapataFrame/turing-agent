@@ -1,6 +1,6 @@
 # M1 — Alcance acordado y requisito offline
 
-Fecha: 2026-11-18. Estado: respuestas del usuario registradas; alcance definido parcialmente y requisito offline acordado. No existe implementación o validación del producto. Referencias: [cuestionario respondido](m1-scope-questionnaire.md), [política pública 0003](../decisions/0003-public-knowledge-corpus.md) y [excepción acotada 0004](../decisions/0004-m1-scope-and-tentative-dates.md).
+Fecha inicial: 2026-11-18; aclaraciones del 2026-11-20 registradas. Estado: alcance inicial y requisito offline acordados, con correo público, matrículas excluida y estimaciones históricas permitidas. No existe implementación o validación del producto. Referencias: [cuestionario respondido](m1-scope-questionnaire.md), [política pública 0003](../decisions/0003-public-knowledge-corpus.md) y [excepción acotada 0004](../decisions/0004-m1-scope-and-tentative-dates.md).
 
 ## Audiencia y alcance por etapas
 
@@ -10,13 +10,13 @@ Audiencia: estudiantes como prioridad, incluyendo también aspirantes y visitant
 | --- | --- | --- |
 | Carreras | Información pública de programas verificables | No deducir oferta vigente a partir de categorías antiguas de Eclass. |
 | Admisión | Orientación respaldada y referencias públicas | Fechas oficiales deben conservar periodo y fuente; fechas tentativas tienen tratamiento separado. |
-| Contacto y directorio mínimo | Nombre, cargo y carrera cuando consten públicamente | No inventar adscripción; condición de exposición del correo pendiente de aclaración. |
+| Contacto y directorio mínimo | Nombre, cargo, carrera y correo institucional cuando estén publicados públicamente | Acceso público sin verificar identidad estudiantil; no inventar adscripción ni contactos. |
 | Plataformas | Enlace a SIISU/Eclass, finalidad y explicación de uso publicada | Sin acceso a cuentas ni ejecución de trámites; pasos no documentados quedan pendientes. |
 | Ubicación | Dirección general del campus y enlaces públicos | No se exige plano interno en el primer incremento; ubicación exacta del kiosco sigue sin confirmar. |
-| Matrículas | Necesidad pendiente de definición; no habilitada mientras se aclara | El usuario no entendió el término; no se interpreta como exclusión definitiva y no se consultan identificadores privados. |
+| Matrículas | Excluida por indicación explícita del usuario el 2026-11-20 | No consultar ni recopilar matrículas individuales. |
 | Trámites/servicios adicionales y mapa interior | Objetivo de ampliación | Requieren fuentes y tareas concretas, no se consideran cubiertos por el corpus inicial. |
 
-Preguntas fuera del alcance o sin evidencia: aclarar o abstenerse. La respuesta debe distinguir hechos publicados, estimación o simulación cuando se defina la excepción; nunca completar con conocimiento supuesto del modelo.
+Preguntas fuera del alcance o sin evidencia: aclarar o abstenerse. La respuesta debe distinguir hechos publicados de estimaciones históricas no confirmadas; nunca completar con conocimiento supuesto del modelo.
 
 ## Preparación, atención y mantenimiento
 
@@ -34,13 +34,13 @@ El requisito no activa proveedores cloud, envíos externos implícitos ni búsqu
 
 ## Fechas tentativas y actualización
 
-El usuario propuso rangos fijos tentativos tomando años anteriores y permitió datos inventados para este punto. Se conserva esa autorización limitada en la decisión 0004, pero no se ha elegido entre estimación fundamentada y demostración simulada, ni se fijaron rangos. Hasta aclararlo no se añaden fechas tentativas al corpus.
+El 2026-11-20 el usuario aceptó información de estimaciones. Se adopta la opción de estimaciones basadas en convocatorias históricas públicas verificadas, con método documentado, referencias y aviso de fecha tentativa/no confirmada. Los rangos concretos requieren investigación y revisión en la preparación del corpus; no se inventan valores para rellenarlos.
 
-Una fecha histórica describe su convocatoria y periodo originales; una estimación se identifica como no confirmada; una simulación se identifica como demostración. No atribuir ninguna de las dos últimas a una convocatoria oficial. Pedir fechas tentativas no equivale a decidir cuándo se revisan las fuentes: el calendario de actualización permanece pendiente.
+Una fecha histórica describe su convocatoria y periodo originales; una estimación se identifica como no confirmada y conserva los antecedentes de los que deriva. No atribuir una ventana estimada a una convocatoria oficial ni etiquetarla como `official_public`. No se eligió la modalidad de fechas ficticias de demostración. Pedir fechas tentativas no equivale a decidir cuándo se revisan las fuentes: el calendario de actualización permanece pendiente.
 
 ## Estado de issues y próximos pasos
 
-- M1-01 / #3: respuestas registradas y alcance inicial documentado; queda aclarar tratamiento del correo y fechas tentativas. Las áreas acordadas pueden avanzar sin esas dos funciones.
+- M1-01 / #3: respuestas y aclaraciones registradas; matrículas excluida, correos institucionales públicos sin verificación estudiantil y estimaciones históricas permitidas. Entrega preparada para revisión e integración mediante PR #13.
 - M1-02 / #4: requisito de atención local confirmado y fases descritas. Su implementación y pruebas pertenecen a etapas posteriores; falta concretar la política de mantenimiento, sin afirmar que existe actualización automática.
-- M1-03/M1-04: concretar contratos sobre el alcance definido, distinguiendo procedencia y estados de sesión. Correo y fechas no resueltos no se habilitan implícitamente.
+- M1-03/M1-04: concretar contratos sobre el alcance definido, distinguiendo procedencia y estados de sesión. Incluir el carácter público del correo y la separación entre evidencia oficial y estimaciones; los rangos estimados se elaborarán con fuentes y método.
 - M1-05–M1-08: preparar corpus, relaciones, casos y revisión con hechos públicos, sin fabricar información para rellenar categorías pendientes.

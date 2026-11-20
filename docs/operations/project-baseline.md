@@ -27,9 +27,9 @@ En cada prueba registrar equipo de audio, distancia, condiciones de ruido, consu
 
 Las respuestas del usuario están en el [cuestionario](../architecture/m1-scope-questionnaire.md) y el [alcance consolidado](../architecture/m1-scope-and-offline.md). Prioridad: estudiantes, incluyendo aspirantes y visitantes. Primera cobertura pública: carreras, admisión y contacto, complementada por enlaces de plataformas con finalidad/uso respaldado y dirección general del campus. El objetivo posterior es ampliar trámites, servicios y orientación cuando haya evidencia suficiente.
 
-Se solicitan nombre, cargo y carrera públicos del personal; el tratamiento del correo «solo válido para estudiantes» requiere aclaración. La necesidad de matrículas queda pendiente de definición y no se habilita mientras se aclara; no se interpreta la respuesta como exclusión definitiva. Se inicia ubicación con dirección y enlaces públicos, sin fabricar plano interno o ubicación exacta del kiosco.
+Se solicitan nombre, cargo, carrera y correo institucional cuando estén publicados públicamente. El usuario confirmó el 2026-11-20 que no se requiere verificar identidad estudiantil para esos contactos y excluyó matrículas del alcance. Se inicia ubicación con dirección y enlaces públicos, sin fabricar plano interno o ubicación exacta del kiosco.
 
-El usuario autorizó una excepción acotada para fechas tentativas/simuladas de inscripción basadas en antecedentes. La [decisión 0004](../decisions/0004-m1-scope-and-tentative-dates.md) conserva pendiente distinguir estimación histórica de demostración simulada y definir rangos concretos; ninguna se presentará como calendario oficial. No se inventan otras categorías del conocimiento.
+El usuario confirmó el 2026-11-20 el uso de estimaciones históricas no confirmadas para inscripciones. La [decisión 0004](../decisions/0004-m1-scope-and-tentative-dates.md) exige antecedentes públicos verificables, método y referencias; los rangos concretos se elaborarán en el corpus y no se presentarán como calendario oficial. No se inventan otras categorías del conocimiento.
 
 ## Requisito offline acordado
 
@@ -43,10 +43,8 @@ Dirección indicada por el usuario: personaje personalizado con forma de jaguar,
 
 Antes de incorporar cualquiera de las opciones: comprobar compatibilidad con LivLiv, procedencia, autoría, permisos de uso y modificación y atribuciones necesarias. Revisar por separado las condiciones del personaje, código, modelos y voces. La propuesta del jaguar no acredita autorización para utilizar un diseño o emblema institucional existente.
 
-## Aclaraciones pendientes y seguimiento
+## Acuerdos consolidados y seguimiento
 
-1. Correo: distinguir contacto para consultas de estudiantes de acceso restringido a estudiantes verificados. No añadir autenticación ni publicar correos bajo una interpretación supuesta.
-2. Fechas: elegir estimaciones históricas no confirmadas o demostración simulada; después fijar rangos y representación separada de fechas oficiales.
-3. Definir calendario, responsable y mecanismo de revisión/actualización de fuentes reales.
+Correo y modalidad de fechas quedaron aclarados el 2026-11-20; matrículas está excluida. Queda elaborar los rangos estimados con fuentes y método, y definir calendario, responsable y mecanismo de revisión/actualización de fuentes reales.
 
 La fase 0 documental sigue cerrada. M1 contiene acuerdos de alcance/requisito offline y sus aclaraciones; M6 evalúa voz, M7 personaje/derechos, M8 equipo/montaje definitivos y M9 pruebas y aceptación en sitio. Registrar respuestas no da por implementadas ni validadas esas funciones.

@@ -8,7 +8,7 @@ Prototipo de kiosco conversacional por voz sobre la Universidad Politécnica de 
 
 El corpus RAG se construirá únicamente a partir de información pública real y verificable por instrucción del usuario del 2026-11-18. Se priorizarán el sitio de la UPV y las partes públicas de SIISU/Eclass, junto con documentos institucionales públicos pertinentes. El asistente deberá responder con base en documentos recuperados y abstenerse si no contienen evidencia suficiente.
 
-La [decisión 0004](docs/decisions/0004-m1-scope-and-tentative-dates.md) registra las respuestas de alcance y una excepción solicitada para fechas tentativas/simuladas. Su modalidad y valores siguen pendientes: no se presentan como calendario oficial ni autorizan inventar otras categorías.
+La [decisión 0004](docs/decisions/0004-m1-scope-and-tentative-dates.md) registra las respuestas de alcance y la aclaración del 2026-11-20: matrículas fuera del alcance, correos institucionales públicos sin verificar identidad estudiantil y estimaciones históricas etiquetadas como no confirmadas. Los rangos concretos se elaborarán con antecedentes verificados; no son calendario oficial ni habilitan inventar otras categorías.
 
 Cada documento deberá conservar fuente, URL, entidad publicadora, versión, consulta y vigencia. No se accederá a contenido con inicio de sesión ni a información privada. Los ejemplos ficticios anteriores son antecedentes didácticos, separados del corpus activo. Aún no hay corpus público final incorporado ni validación institucional de respuestas.
 
@@ -82,7 +82,7 @@ Los archivos generados se guardarán por defecto en `runtime/`, ignorado por Git
 
 ## Decisiones pendientes
 
-Confirmación del equipo candidato (Ryzen 7 5800X, 32 GB de RAM, RTX 4060 Ti de 8 GB, Windows 11 Pro y pantalla MSI G273 a 1920 × 1080); montaje, controles y audio definitivo; pruebas acústicas en sitio; STT/TTS y modelo Ollama; ampliación del alcance inicial, condición de correos, fechas tentativas y validación del requisito offline ya acordado; diseño del jaguar personalizado o elección temporal y verificación de derechos; administración y actualización del corpus; objetivos de latencia; licencia del proyecto. El detalle y la propuesta de alcance están en la [base del proyecto](docs/operations/project-baseline.md).
+Confirmación del equipo candidato (Ryzen 7 5800X, 32 GB de RAM, RTX 4060 Ti de 8 GB, Windows 11 Pro y pantalla MSI G273 a 1920 × 1080); montaje, controles y audio definitivo; pruebas acústicas en sitio; STT/TTS y modelo Ollama; ampliación del alcance inicial, elaboración de rangos estimados con fuentes y validación del requisito offline ya acordado; diseño del jaguar personalizado o elección temporal y verificación de derechos; administración y actualización del corpus; objetivos de latencia; licencia del proyecto. El detalle y la propuesta de alcance están en la [base del proyecto](docs/operations/project-baseline.md).
 
 ## Referencias técnicas
 
