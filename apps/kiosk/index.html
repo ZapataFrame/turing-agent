@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiosco UPV | Universidad Politécnica de Victoria</title>
+  <link rel="stylesheet" href="/kiosk.css">
+  <script type="module" src="/kiosk.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <p class="brand"><strong>UPV</strong> Universidad Politécnica de Victoria</p>
+    <div id="session-tools" class="controls" hidden>
+      <button id="new" type="button">Nueva consulta</button>
+      <button id="end" type="button">Terminar sesión</button>
+    </div>
+  </header>
+  <main>
+    <section class="conversation" aria-labelledby="title">
+      <h1 id="title">¿En qué te puedo orientar?</h1>
+      <p class="intro">Consulta información pública sobre carreras, admisión, contactos y plataformas de la UPV.</p>
+      <div class="suggestions" aria-label="Consultas sugeridas">
+        <button type="button" data-question="¿Qué carreras aparecen en la oferta educativa de la UPV?">Carreras</button>
+        <button type="button" data-question="¿Dónde se publica el proceso de admisión?">Admisión</button>
+        <button type="button" data-question="¿Para qué sirve Eclass?">Eclass</button>
+        <button id="campus" type="button">Ubicación general</button>
+      </div>
+      <section id="answer" aria-label="Respuesta" hidden>
+        <h2 id="answer-heading" tabindex="-1"></h2>
+        <p id="answer-text" class="response"></p>
+        <nav id="answer-actions" class="controls" aria-label="Acciones de la respuesta"></nav>
+        <ul id="citations" aria-label="Fuentes públicas"></ul>
+      </section>
+      <form id="query-form" autocomplete="off">
+        <label for="question">Tu pregunta</label>
+        <textarea id="question" rows="2" maxlength="2000" placeholder="Escribe una consulta" required></textarea>
+        <div class="controls">
+          <button type="submit" class="primary" id="send">Consultar</button>
+          <button type="button" id="microphone" aria-pressed="false" hidden>Hablar</button>
+          <button type="button" id="stop" hidden>Detener</button>
+        </div>
+      </form>
+      <p id="status" role="status" aria-live="polite"></p>
+      <div id="recovery" class="controls">
+        <button type="button" id="retry" hidden>Reintentar conexión</button>
+        <button type="button" id="reset" hidden>Reiniciar kiosco</button>
+      </div>
+      <aside id="idle" class="notice" hidden>
+        <p role="status">Tu sesión está por terminar por inactividad.</p>
+        <button type="button" id="extend">Continuar sesión</button>
+      </aside>
+    </section>
+    <aside class="stage" aria-label="Asistente virtual">
+      <div id="avatar" class="avatar" hidden>
+        <canvas id="character" aria-label="Personaje del kiosco"></canvas>
+        <p id="credit"></p>
+      </div>
+      <p class="privacy">Usa el kiosco sin ingresar contraseñas ni datos personales. Al terminar la sesión se borra la pantalla.</p>
+    </aside>
+  </main>
+</body>
+</html>

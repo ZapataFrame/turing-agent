@@ -1,0 +1,346 @@
+"""Start the local UPV kiosk server with the versioned HTTP contracts."""
+
+import argparse
+import asyncio
+import json
+import logging
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from uuid import uuid4
+
+import aiohttp
+from aiohttp import web
+
+from ingestion.index import DEFAULT_INDEX, Index, tokens
+from scripts.check_m1_artifacts import CONTRACTS, ROOT, errors_for, read_json, reject_constant, unique_object
+from scripts.check_m1_artifacts import validators as load_validators
+
+from .conversation import Conversation, InvalidAnswer, InvalidReference, citation, utc_stamp
+from .ollama import Ollama, OllamaInvalidOutput, OllamaTimeout, OllamaUnavailable
+from .sessions import CANCELLED, KioskError, Sessions
+from .voice import Voice, VoiceInvalidInput, VoiceInvalidOutput, VoiceTimeout, VoiceUnavailable
+
+LOG = logging.getLogger(__name__)
+UI = ROOT / "apps/kiosk"
+ASSETS = {"/": "index.html", "/kiosk.css": "kiosk.css", "/kiosk.js": "kiosk.js",
+          "/capture.js": "capture.js", "/avatar.js": "avatar.js"}
+PLAYER = ROOT / "assets/avatars/node_modules/@livliv-dev/player/dist"
+CAMPUS_ID = "upv-campus-victoria"
+CAMPUS_SOURCE = "sic-upv-location-contact"
+CAMPUS_ADDRESS = ("Av. Nuevas Tecnologías 5902, Parque Científico y Tecnológico de Tamaulipas, "
+                  "carretera Victoria–Soto la Marina km 5.5, C.P. 87138, Ciudad Victoria.")
+CAMPUS_MAP = "https://www.google.com/maps?q=23.730110943350000,-99.076192974848000"
+POLICY = (
+    "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+    "img-src 'self' blob:; media-src 'self' blob:; frame-src 'self'; "
+    "base-uri 'none'; form-action 'self'; frame-ancestors 'self'"
+)
+
+
+@dataclass(frozen=True)
+class Config:
+    kiosk_id: str = "upv-kiosk-local"
+    listen_port: int = 8765
+    ollama_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = "phi4-mini:latest"
+    ollama_digest: str | None = "78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753"
+    idle_timeout_seconds: int = 120
+    request_timeout_seconds: int = 60
+    top_k: int = 2
+    stt_url: str | None = None
+    tts_command: str | None = None
+    tts_voice: str = "es-419"
+    avatar_file: str | None = None
+    avatar_attribution: str = "Personaje: LivLiv (livliv.ai)"
+
+    def __post_init__(self):
+        if not isinstance(self.kiosk_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", self.kiosk_id):
+            raise ValueError("Invalid kiosk_id")
+        if self.avatar_file is not None:
+            if not isinstance(self.avatar_file, str) or Path(self.avatar_file).suffix != ".livliv":
+                raise ValueError("avatar_file must name a local .livliv package")
+            if not isinstance(self.avatar_attribution, str) or not self.avatar_attribution.strip():
+                raise ValueError("A configured avatar needs attribution")
+        ranges = {
+            "listen_port": (1, 65535), "idle_timeout_seconds": (15, 3600),
+            "request_timeout_seconds": (15, 180), "top_k": (1, 8),
+        }
+        for key, limits in ranges.items():
+            value = getattr(self, key)
+            if type(value) is not int or not limits[0] <= value <= limits[1]:
+                raise ValueError(f"Invalid {key}; use an integer in {limits}")
+
+
+@web.middleware
+async def protect(request, handler):
+    # The service is configured for a single local origin and never binds publicly.
+    if not re.fullmatch(r"(?:127\.0\.0\.1|localhost)(?::[0-9]{1,5})?", request.host):
+        return web.Response(status=400)
+    origin = request.headers.get("Origin")
+    if origin and origin != f"http://{request.host}":
+        return web.Response(status=403)
+    if request.headers.get("Sec-Fetch-Site") == "cross-site":
+        return web.Response(status=403)
+    try:
+        response = await handler(request)
+    except KioskError as exc:
+        result = {
+            "schema_version": "1.0.0", "error_id": uuid4().hex,
+            "code": exc.code, "message": str(exc), "retryable": exc.retryable,
+        }
+        response = web.json_response(result, status=exc.status)
+    response.headers.update({
+        "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer", "Content-Security-Policy": POLICY,
+        "Permissions-Policy": "microphone=(self), camera=(), geolocation=()",
+    })
+    return response
+
+
+def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voice=None):
+    schemas = load_validators(sorted(CONTRACTS.glob("*.schema.json")))
+    sessions = Sessions(config.kiosk_id, config.idle_timeout_seconds, config.request_timeout_seconds)
+    app = web.Application(middlewares=[protect], client_max_size=1024 * 1024)
+    conversation = None
+    campus = None
+    avatar_path = Path(config.avatar_file).resolve() if config.avatar_file else None
+
+    def avatar_ready():
+        return bool(avatar_path and avatar_path.is_file() and (PLAYER / "index.js").is_file())
+
+    invalid = ("invalid_request", "La solicitud no tiene el formato esperado.", 400)
+
+    def validated(value, schema):
+        if isinstance(value, dict) and "schema_version" in value and value["schema_version"] != "1.0.0":
+            raise KioskError("unsupported_schema_version", "Actualiza la interfaz del kiosco.", 400)
+        if errors_for(schemas[schema + ".schema.json"], value):
+            raise KioskError(*invalid)
+        if value["kiosk_id"] != config.kiosk_id:
+            raise KioskError("invalid_request", "El kiosco no coincide con la instalación.", 400)
+        return value
+
+    async def payload(request, schema, *, media=False):
+        if request.content_type != "application/json":
+            raise KioskError(*invalid)
+        try:
+            if request.content_length is not None and request.content_length > 16 * 1024:
+                raise KioskError(*invalid)
+            raw = await request.read()
+            if len(raw) > 16 * 1024:
+                raise KioskError(*invalid)
+            value = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
+                               parse_constant=reject_constant)
+        except (web.HTTPRequestEntityTooLarge, ValueError) as exc:
+            raise KioskError(*invalid) from exc
+        if media:
+            if not isinstance(value, dict) or "text" in value:
+                raise KioskError(*invalid)
+            value["text"] = "voz"
+        return validated(value, schema)
+
+    async def resources(_app):
+        nonlocal index, model, conversation, voice, campus
+        if index is None:
+            try:
+                index = Index.open(index_path)
+            except (ValueError, OSError) as exc:
+                LOG.warning("Evidence unavailable: %s", exc)
+        async with aiohttp.ClientSession(trust_env=False, cookie_jar=aiohttp.DummyCookieJar()) as client:
+            model = model or Ollama(client, config.ollama_url, config.ollama_model,
+                                    config.request_timeout_seconds, config.ollama_digest)
+            voice = voice or Voice(client, stt_url=config.stt_url, tts_command=config.tts_command,
+                                   tts_voice=config.tts_voice, max_wav_bytes=1024 * 1024,
+                                   max_wav_duration_seconds=30)
+            if index is not None:
+                conversation = Conversation(index, model, config.top_k)
+                for fragment, document in index.fragments.items():
+                    if document["document_id"] == CAMPUS_SOURCE and document["version"] == "1.0.0":
+                        campus = {"target_id": CAMPUS_ID, "address": CAMPUS_ADDRESS,
+                                  "external_url": CAMPUS_MAP, "citation": citation(fragment, document)}
+                        break
+            try:
+                yield
+            finally:
+                sessions.close()
+
+    async def health(_request):
+        try:
+            async with asyncio.timeout(2):
+                ready = await model.health()
+        except TimeoutError:
+            ready = False
+        try:
+            async with asyncio.timeout(2):
+                voice_status = await voice.health()
+        except TimeoutError:
+            voice_status = voice.available | {"stt": False}
+        return web.json_response({
+            "kiosk_id": config.kiosk_id, "ollama_ready": ready, "evidence_ready": index is not None,
+            "voice_ready": voice_status["stt"] or voice_status["tts"],
+            "stt_ready": voice_status["stt"], "tts_ready": voice_status["tts"],
+            "avatar_ready": avatar_ready(), "campus_ready": campus is not None,
+            "avatar_attribution": config.avatar_attribution if avatar_ready() else None,
+        })
+
+    async def static(request):
+        return web.FileResponse(UI / ASSETS[request.path])
+
+    async def campus_info(_request):
+        if campus is None:
+            raise KioskError("evidence_unavailable", "La referencia de ubicación aún no está disponible.", 503)
+        return web.json_response(campus)
+
+    async def player(request):
+        module = request.match_info["module"]
+        if not avatar_ready() or not re.fullmatch(r"index\.js|chunks/[A-Za-z0-9_-]+\.js", module):
+            raise web.HTTPNotFound()
+        return web.FileResponse(PLAYER / module)
+
+    async def avatar(_request):
+        if not avatar_ready():
+            raise web.HTTPNotFound()
+        return web.FileResponse(avatar_path, headers={"Content-Type": "application/octet-stream"})
+
+    async def create(request):
+        await payload(request, "session-create")
+        return web.json_response(sessions.create(), status=201)
+
+    async def command(request):
+        value = await payload(request, "session-command")
+        return web.json_response(sessions.command(value))
+
+    async def reset(request):
+        if request.headers.get("Origin") != f"http://{request.host}":
+            return web.Response(status=403)
+        sessions.reset()
+        return web.Response(status=204)
+
+    async def execute(value, history):
+        if conversation is None:
+            raise KioskError("evidence_unavailable", "La información del kiosco aún no está lista.",
+                             503, retryable=True)
+        try:
+            status, text, citations = await conversation.answer(value["text"], history)
+        except OllamaUnavailable as exc:
+            raise KioskError("service_unavailable", "El modelo local no está disponible.", 503,
+                             retryable=True) from exc
+        except OllamaTimeout as exc:
+            raise KioskError("request_timeout", "El modelo tardó demasiado.", 504, retryable=True) from exc
+        except InvalidReference as exc:
+            raise KioskError("invalid_reference", "No pude validar las fuentes de la respuesta.", 502,
+                             retryable=True) from exc
+        except (OllamaInvalidOutput, InvalidAnswer) as exc:
+            raise KioskError("invalid_output", "No pude validar la respuesta.", 502, retryable=True) from exc
+        result = {key: item for key, item in value.items() if key != "text"}
+        actions = []
+        if campus and status == "answered" and set(tokens(value["text"])) & {"mapa", "direccion", "ubicacion"}:
+            source_id = campus["citation"]["citation_id"]
+            if any(item["citation_id"] == source_id for item in citations):
+                actions = [{"action_id": "campus-location", "type": "display_location", "target_id": CAMPUS_ID,
+                            "citation_ids": [source_id], "requires_network": False}]
+        result.update(status=status, text=text, citations=citations, actions=actions, completed_at=utc_stamp())
+        if not schemas["response.schema.json"].is_valid(result):
+            raise KioskError("invalid_output", "No pude validar la respuesta.", 502, retryable=True)
+        return result
+
+    async def wait_for_job(task):
+        if not isinstance(task, asyncio.Task):
+            return task
+        try:
+            return await asyncio.shield(task)
+        except asyncio.CancelledError:
+            if task.cancelled() and not asyncio.current_task().cancelling():
+                raise KioskError(*CANCELLED) from None
+            raise
+
+    def expiry_headers(value):
+        return {"X-Kiosk-Expires-At": sessions.require(value).expiry_stamp}
+
+    async def query(request):
+        value = await payload(request, "query")
+        result = await wait_for_job(sessions.submit(value, execute))
+        return web.json_response(result, headers=expiry_headers(value))
+
+    async def with_voice_errors(operation, arg):
+        try:
+            return await operation(arg)
+        except VoiceInvalidInput as exc:
+            raise KioskError("invalid_request", "El audio debe ser WAV PCM y durar hasta 30 segundos.", 400) from exc
+        except VoiceInvalidOutput as exc:
+            raise KioskError("invalid_output", "La salida de voz no se pudo usar. Continúa por texto.", 502) from exc
+        except VoiceUnavailable as exc:
+            raise KioskError("service_unavailable", "El motor de voz no está disponible. Continúa por texto.", 503,
+                             retryable=True) from exc
+        except VoiceTimeout as exc:
+            raise KioskError("request_timeout", "El motor de voz tardó demasiado. Continúa por texto.", 504,
+                             retryable=True) from exc
+
+    async def transcribe(request):
+        if request.content_type != "audio/wav":
+            raise KioskError(*invalid)
+        try:
+            headers = request.headers
+            value = validated({
+                "schema_version": headers["X-Schema-Version"], "kiosk_id": headers["X-Kiosk-Id"],
+                "session_id": headers["X-Session-Id"], "request_id": headers["X-Request-Id"],
+                "generation_epoch": int(headers["X-Generation-Epoch"]), "text": "voz",
+            }, "query")
+            sessions.require(value)
+            audio = await request.read()
+        except (KeyError, ValueError, web.HTTPRequestEntityTooLarge) as exc:
+            raise KioskError(*invalid) from exc
+        job = sessions.start_media(value, lambda _: with_voice_errors(voice.transcribe, audio))
+        transcript = await wait_for_job(job)
+        return web.json_response(value | {"text": transcript[:2000]}, headers=expiry_headers(value))
+
+    async def speak(request):
+        value = await payload(request, "query", media=True)
+        job = sessions.start_media(value, lambda text: with_voice_errors(voice.synthesize, text), speech=True)
+        audio = await wait_for_job(job)
+        session = sessions.require(value)
+        lease = session.active.media_timer if session.active else None
+        remaining = (lease.when() - asyncio.get_running_loop().time()) if lease else 0
+        headers = expiry_headers(value) | {"X-Kiosk-Speech-Remaining-Ms": str(max(0, int(1000 * remaining)))}
+        return web.Response(body=audio, content_type="audio/wav", headers=headers)
+
+    async def activity(request):
+        value = await payload(request, "session-activity")
+        session = sessions.require(value)
+        sessions.touch(session)
+        return web.Response(status=204, headers=expiry_headers(value))
+
+    async def finish_speech(request):
+        value = await payload(request, "query", media=True)
+        sessions.finish_speech(value)
+        return web.Response(status=204)
+
+    app.cleanup_ctx.append(resources)
+    app.add_routes([web.get(path, static) for path in ASSETS])
+    app.add_routes([
+        web.get("/api/health", health), web.get("/api/campus", campus_info),
+        web.get("/avatar-player/{module:.*}", player), web.get("/avatar-model.livliv", avatar),
+        web.post("/api/sessions", create), web.post("/api/query", query),
+        web.post("/api/session-command", command), web.post("/api/session-activity", activity),
+        web.post("/api/reset", reset),
+        web.post("/api/voice/transcribe", transcribe), web.post("/api/voice/speak", speak),
+        web.post("/api/voice/finish", finish_speech),
+    ])
+    return app
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path)
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.WARNING)
+    try:
+        config = Config(**read_json(args.config)) if args.config else Config()
+        web.run_app(create_app(config), host="127.0.0.1", port=config.listen_port,
+                    access_log=None, handler_cancellation=True)
+    except (OSError, ValueError, TypeError) as exc:
+        parser.exit(1, f"No se pudo iniciar el kiosco: {exc}\n")
+
+
+if __name__ == "__main__":
+    main()

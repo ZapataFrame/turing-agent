@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
-import ipaddress
 import json
 import math
 import os
@@ -16,11 +15,11 @@ import re
 import shutil
 import struct
 from typing import Any
-from urllib.parse import urlsplit
 
 import aiohttp
 
-ALLOWED_SCHEMES = frozenset({"http", "https"})
+from .local_http import loopback_origin
+
 ALLOWED_SAMPLE_RATES = (8_000, 48_000)
 ALLOWED_CHANNELS = frozenset({1, 2})
 ALLOWED_BITS_PER_SAMPLE = frozenset({8, 16, 24, 32})
@@ -74,45 +73,6 @@ class WavInfo:
     bits_per_sample: int
     data_bytes: int
     duration_seconds: float
-
-
-def _validate_loopback_base_url(base_url: str) -> str:
-    if not isinstance(base_url, str) or not base_url.strip():
-        raise ValueError("stt_url must be a non-empty string")
-    if base_url != base_url.strip():
-        raise ValueError("stt_url must not contain leading or trailing whitespace")
-
-    parsed = urlsplit(base_url)
-    if parsed.scheme.lower() not in ALLOWED_SCHEMES:
-        raise ValueError("stt_url scheme must be http or https")
-    if parsed.username is not None or parsed.password is not None:
-        raise ValueError("stt_url must not contain credentials")
-    if parsed.query or parsed.fragment:
-        raise ValueError("stt_url must not contain query parameters or fragments")
-    if parsed.path not in ("", "/"):
-        raise ValueError("stt_url must not contain a path")
-
-    hostname = parsed.hostname
-    if not hostname:
-        raise ValueError("stt_url must specify a loopback host")
-
-    is_loopback = hostname.lower() == "localhost"
-    if not is_loopback:
-        try:
-            is_loopback = ipaddress.ip_address(hostname).is_loopback
-        except ValueError:
-            is_loopback = False
-    if not is_loopback:
-        raise ValueError("stt_url must point exclusively to a loopback address")
-
-    try:
-        port = parsed.port
-    except ValueError as exc:
-        raise ValueError("stt_url contains an invalid port") from exc
-    if port is not None and port <= 0:
-        raise ValueError("stt_url port must be positive")
-
-    return base_url.rstrip("/")
 
 
 def _validate_timeout(timeout: float) -> float:
@@ -391,7 +351,7 @@ class Voice:
         if stt_url is not None:
             if client is None:
                 raise ValueError("client is required when stt_url is configured")
-            validated_stt_url = _validate_loopback_base_url(stt_url)
+            validated_stt_url = loopback_origin(stt_url, "stt_url")
 
         validated_tts_command = (
             _validate_tts_command(tts_command) if tts_command is not None else None

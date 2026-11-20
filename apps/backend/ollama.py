@@ -3,15 +3,15 @@
 from __future__ import annotations
 
 import asyncio
-import ipaddress
 import json
 import math
+import re
 from typing import Any
-from urllib.parse import urlsplit
 
 import aiohttp
 
-ALLOWED_SCHEMES = frozenset({"http", "https"})
+from .local_http import loopback_origin
+
 ALLOWED_ROLES = frozenset({"system", "user", "assistant"})
 MAX_MODEL_LENGTH = 256
 MAX_TIMEOUT_SECONDS = 300.0
@@ -40,45 +40,6 @@ class OllamaInvalidOutput(OllamaError):
     """Raised when Ollama returns malformed, oversized, or non-conforming output."""
 
 
-def _validate_loopback_base_url(base_url: str) -> str:
-    if not isinstance(base_url, str) or not base_url.strip():
-        raise ValueError("base_url must be a non-empty string")
-    if base_url != base_url.strip():
-        raise ValueError("base_url must not contain leading or trailing whitespace")
-
-    parsed = urlsplit(base_url)
-    if parsed.scheme.lower() not in ALLOWED_SCHEMES:
-        raise ValueError("base_url scheme must be http or https")
-    if parsed.username is not None or parsed.password is not None:
-        raise ValueError("base_url must not contain credentials")
-    if parsed.query or parsed.fragment:
-        raise ValueError("base_url must not contain query parameters or fragments")
-    if parsed.path not in ("", "/"):
-        raise ValueError("base_url must not contain a path")
-
-    hostname = parsed.hostname
-    if not hostname:
-        raise ValueError("base_url must specify a loopback host")
-
-    is_loopback = hostname.lower() == "localhost"
-    if not is_loopback:
-        try:
-            is_loopback = ipaddress.ip_address(hostname).is_loopback
-        except ValueError:
-            is_loopback = False
-    if not is_loopback:
-        raise ValueError("base_url must point exclusively to a loopback address")
-
-    try:
-        port = parsed.port
-    except ValueError as exc:
-        raise ValueError("base_url contains an invalid port") from exc
-    if port is not None and port <= 0:
-        raise ValueError("base_url port must be positive")
-
-    return base_url.rstrip("/")
-
-
 def _validate_model(model: str) -> str:
     if not isinstance(model, str) or not model:
         raise ValueError("model must be a non-empty string")
@@ -86,6 +47,8 @@ def _validate_model(model: str) -> str:
         raise ValueError(f"model name exceeds {MAX_MODEL_LENGTH} characters")
     if any(ch.isspace() or ord(ch) < 32 for ch in model):
         raise ValueError("model name must not contain whitespace or control characters")
+    if model.casefold().endswith((":cloud", "-cloud")):
+        raise ValueError("Only local model tags are allowed")
     return model
 
 
@@ -207,6 +170,7 @@ class Ollama:
         base_url: str,
         model: str,
         timeout: float,
+        model_digest: str | None = None,
     ) -> None:
         if not isinstance(client, aiohttp.ClientSession):
             raise TypeError("client must be an aiohttp.ClientSession")
@@ -214,9 +178,14 @@ class Ollama:
             raise ValueError("client must disable proxy/environment trust (trust_env=False)")
 
         self._client = client
-        self._base_url = _validate_loopback_base_url(base_url)
+        self._base_url = loopback_origin(base_url, "base_url")
         self._model = _validate_model(model)
         self._timeout = _validate_timeout(timeout)
+        if model_digest is not None and (
+            not isinstance(model_digest, str) or not re.fullmatch(r"[a-f0-9]{64}", model_digest)
+        ):
+            raise ValueError("model_digest must be a lowercase SHA-256 digest")
+        self._model_digest = model_digest
 
     @property
     def base_url(self) -> str:
@@ -237,6 +206,8 @@ class Ollama:
     ) -> dict[str, Any]:
         """Send a non-streaming structured chat request to the local Ollama instance."""
         sanitized_messages = _validate_messages(messages)
+        if self._model_digest and not await self.health():
+            raise OllamaUnavailable("The configured local model digest is unavailable")
         validated_schema = _validate_output_schema(output_schema)
         payload = {
             "model": self._model,
@@ -318,4 +289,9 @@ class Ollama:
         models = payload.get("models")
         if not isinstance(models, list):
             return False
-        return any(_model_matches(self._model, entry) for entry in models)
+        return any(
+            _model_matches(self._model, entry)
+            and not entry.get("remote_model") and not entry.get("remote_host")
+            and (self._model_digest is None or entry.get("digest") == self._model_digest)
+            for entry in models
+        )

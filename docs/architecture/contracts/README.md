@@ -1,6 +1,6 @@
 # Contratos de conversación — propuesta 1.0.0
 
-Fecha: 2026-11-20. Estado: artefactos de especificación M1-03/M1-04, propuestos para revisión e integración; no existe API ejecutable. Los esquemas están escritos en JSON Schema 2020-12 y no eligen framework, transporte de streaming, modelo o biblioteca de producto.
+Fecha: 2026-11-20. Estado: especificaciones M1-03/M1-04 en JSON Schema 2020-12. La API local aplica los contratos de sesión y conversación. En la sección de transporte se detallan las rutas implementadas.
 
 ## Problema y fundamentos
 
@@ -66,3 +66,22 @@ Se comprobó localmente con CPython 3.14.9 y `jsonschema` 4.26.0 ya disponible: 
 Cobertura negativa: consulta vacía, versión incorrecta, contexto/documentos inyectados por cliente, fuente no HTTPS, estimación sin antecedentes o etiquetada oficial, URL arbitraria en acción, enlace declarado falsamente offline, respuesta sin cita, abstención con acción, conflicto con evidencia insuficiente, error con traza, estado de sesión incoherente y cancelación sin solicitud objetivo.
 
 Pendientes de M2–M4: implementación de API, configuración real del validador, pruebas de equivalencia con tipos del backend, sesiones concurrentes, resolución real de referencias, fidelidad, límites operativos y cancelación física de motores/audio. Una aprobación de esquemas no acredita esas capacidades.
+
+## Transporte del prototipo local
+
+El backend escucha en `127.0.0.1`. La interfaz usa el mismo origen.
+
+| Método y ruta | Entrada y salida |
+| --- | --- |
+| GET `/api/health` | Identificador de kiosco y disponibilidad de modelo, evidencia, voz, avatar y ubicación general. |
+| POST `/api/sessions` | `session-create` → `session` (201). |
+| POST `/api/query` | `query` → `response` o `error`. La respuesta incluye la expiración en `X-Kiosk-Expires-At`. |
+| POST `/api/session-command` | `session-command` → `session`. |
+| POST `/api/session-activity` | `session-activity` → 204 con `X-Kiosk-Expires-At`. Se usa tras interacción deliberada, no en sondeos. |
+| POST `/api/reset` | Recuperación explícita de la interfaz tras perder la sesión. Exige origen local exacto y devuelve 204. |
+| GET `/api/campus` | Dirección general y enlace externo del SIC si existe la versión aprobada que respalda el destino. |
+| POST `/api/voice/transcribe` | WAV PCM mono. Correlación en cabeceras X-Schema-Version, X-Kiosk-Id, X-Session-Id, X-Request-Id y X-Generation-Epoch. Devuelve correlación y texto editable. |
+| POST `/api/voice/speak` | Correlación de `query`, sin `text`. Devuelve WAV de la última respuesta validada y el presupuesto restante en `X-Kiosk-Speech-Remaining-Ms`. |
+| POST `/api/voice/finish` | Misma correlación de voz. Libera la reproducción activa y devuelve 204. |
+
+Transcripción y síntesis son operaciones efímeras separadas. Cada una exige sesión y generación vigentes. La síntesis reserva la solicitud hasta el acuse del navegador o el vencimiento de su plazo. Las rutas del visitante no administran el corpus, motores o modelos.
