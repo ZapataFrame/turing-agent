@@ -32,9 +32,12 @@ Diseñar una sesión activa por kiosco, nueva consulta y reinicio por inactivida
 3. Añadir configuración documentada, versiones fijadas y lockfiles al introducir herramientas.
 4. Ejecutar verificaciones proporcionales. No inventar comandos, resultados o mediciones.
 5. Actualizar documentación y distinguir propuesto, implementado, validado y pendiente.
+6. En cada pull request, solicitar revisión en GitHub a los demás contribuidores o colaboradores humanos elegibles con permisos de revisión, excluyendo al autor y a bots. Hacerlo al abrir la PR, sin esperar al cierre del milestone, y comprobar que la solicitud quedó registrada. Si no hay revisores elegibles o GitHub rechaza la solicitud, registrar el motivo; no afirmar que existe revisión o aprobación.
 
 No hay aún comandos de compilación o pruebas del producto. No afirmar que este esqueleto funciona como aplicación. Cuando existan, documentar comandos exactos en CONTRIBUTING.md.
 
 ## Archivos y Git
 
 Identificadores y rutas en inglés; documentación en español. No versionar secretos, audios de visitantes, modelos ni índices reconstruibles. Usar `runtime/` para archivos generados; corpus pequeños de fuentes públicas y casos en `evaluation/datasets/`. Mantener lockfiles y resultados de evaluación seleccionados. Quitar `.gitkeep` cuando una carpeta tenga contenido versionado real. No publicar, crear commits o desplegar fuera del alcance solicitado.
+
+Al añadir archivos versionados reales a un directorio o a sus subdirectorios, eliminar en el mismo cambio los `.gitkeep` que solo conservaban esas carpetas. Antes de publicar una PR, revisar los archivos preparados para no conservar placeholders en carpetas que ya tienen contenido real. Mantener `.gitkeep` únicamente donde siga siendo necesario para versionar carpetas vacías.
