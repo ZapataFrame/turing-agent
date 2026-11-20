@@ -1,5 +1,7 @@
 # M1-R2 — Formatos de conocimiento, casos y contratos
 
+> Cambio de alcance del 2026-11-18: la [decisión 0003](../decisions/0003-public-knowledge-corpus.md) exige conocimiento público real. Los ejemplos sintéticos de esta investigación se conservan como antecedentes didácticos, fuera del corpus activo; no autorizan inventar información universitaria. Los conceptos y comparación de formatos siguen siendo referencias para M1.
+
 Fecha: 2026-11-18. Estado: investigación realizada; recomendación y decisión propuestas para revisión en PR. No implementa ingesta, API ni RAG, ni constituye aprobación del alcance. Relacionado con [fundamentos M1-R1](m1-knowledge-foundations.md), [issue M1-R2](https://github.com/ZapataFrame/turing-agent/issues/2) y [decisión propuesta 0002](../decisions/0002-knowledge-formats.md).
 
 ## Problema, entradas, salidas y papel en el sistema

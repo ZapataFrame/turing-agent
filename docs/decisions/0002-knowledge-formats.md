@@ -1,10 +1,10 @@
 # 0002 — Formatos del conocimiento y contratos de M1
 
-Estado: propuesto en PR; pendiente de revisión e integración. No modifica la decisión aceptada de corpus sintético ni aprueba alcance temático u operación offline.
+Estado: propuesta integrada mediante PR #12; la selección de paquetes sigue pendiente. El cambio de origen del conocimiento se rige ahora por la [decisión 0003](0003-public-knowledge-corpus.md): usar documentos reales públicos y metadatos acordes a su origen, sin exigir `synthetic`. No aprueba alcance temático u operación offline.
 
 ## Contexto
 
-El primer incremento necesita documentos sintéticos con identificadores, título, versión y procedencia, y casos revisables que relacionen preguntas con evidencia esperada. El formato debe permitir validación sin decidir todavía el framework del backend. La investigación y el ensayo están en [M1-R2](../research/m1-formats-and-contracts.md).
+El primer incremento necesita documentos públicos verificables con identificadores, título, versión y procedencia, y casos revisables que relacionen preguntas con evidencia esperada. El formato debe permitir validación sin decidir todavía el framework del backend. La investigación y el ensayo están en [M1-R2](../research/m1-formats-and-contracts.md).
 
 ## Decisión propuesta
 

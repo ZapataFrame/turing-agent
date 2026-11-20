@@ -1,6 +1,6 @@
 # 0001 — Corpus sintético durante el prototipo
 
-Estado: aceptado por el usuario.
+Estado: decisión histórica sustituida el 2026-11-18 por la [decisión 0003](0003-public-knowledge-corpus.md), por instrucción del usuario de utilizar únicamente información pública real. El texto siguiente conserva el antecedente; ya no autoriza crear el corpus universitario sintético.
 
 ## Contexto
 

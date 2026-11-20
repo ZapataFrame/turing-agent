@@ -11,13 +11,13 @@ Revisar `git status` y el diff antes de editar. Trabajar en cambios pequeños co
 - Interfaz y adaptación de LivLiv en `apps/kiosk/`.
 - API, sesión, RAG y voz en `apps/backend/`.
 - Preparación de documentos en `ingestion/`; instrucciones del LLM en `prompts/`.
-- Casos y corpus sintéticos pequeños en `evaluation/datasets/`.
+- Casos y corpus pequeños basados en fuentes públicas en `evaluation/datasets/`.
 - Documentar decisiones con contexto, alternativas, motivo y consecuencias en `docs/decisions/`.
 - Documentar arranque y recuperación en `docs/operations/` cuando existan procedimientos reales.
 
 ## Corpus de prototipo
 
-El conocimiento sintético está autorizado. Debe ser consistente, versionado y distinguible de datos oficiales. Consultar la [política](docs/decisions/0001-synthetic-corpus.md). Los ejemplos no deben atribuir datos personales inventados a individuos reales. Mantener casos de abstención: el modelo no debe completar vacíos con invenciones.
+Desde el 2026-11-18 el conocimiento debe proceder únicamente de información pública real y verificable, según la [decisión 0003](docs/decisions/0003-public-knowledge-corpus.md). Registrar URL, entidad publicadora, consulta y vigencia, y distinguir fuentes localizadas de documentos leídos, revisados e incorporados. No iniciar sesión ni acceder a contenido privado de SIISU/Eclass; no inventar personas, lugares o procedimientos. Conservar los ejemplos sintéticos históricos fuera del corpus activo. Mantener casos de abstención y referencias trazables; las respuestas del cuestionario se registran explícitamente, sin asumir las opciones recomendadas. La [decisión 0004](docs/decisions/0004-m1-scope-and-tentative-dates.md) recoge la elección confirmada el 2026-11-20 de estimaciones basadas en antecedentes públicos, claramente no confirmadas y con método/referencias; sus rangos concretos requieren elaboración. No se etiquetan como oficiales ni habilitan inventar el resto del corpus. Matrículas queda fuera del alcance y los correos institucionales públicamente publicados no requieren verificar identidad estudiantil.
 
 ## Dependencias y configuración
 
