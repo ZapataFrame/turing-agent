@@ -1,0 +1,7 @@
+# 0009 — Voz local opt-in (STT loopback y TTS por subproceso)
+
+2026-11-20. Se adopta una integración de voz local **opt-in** en `apps/backend/voice.py` que procesa audio y texto únicamente en memoria, sin persistir audio de visitantes por defecto, sin descargas en arranque y sin llamadas externas. Si no se configuran `stt_url` ni `tts_command`, ambas capacidades permanecen desactivadas y el kiosco opera por texto.
+
+Para STT se adopta un adaptador HTTP loopback compatible con `whisper.cpp` (`POST /inference` con WAV PCM validado y acotado en memoria, `GET /health`), reutilizando `aiohttp.ClientSession(trust_env=False)` con `proxy=None` y `allow_redirects=False`. Para TTS inicial se adopta `eSpeak NG` invocado como subproceso directo (`create_subprocess_exec`, sin shell) pasando el texto únicamente por `stdin` (`--stdin --stdout`), normalizando la cabecera WAV en memoria y terminando y esperando al proceso hijo ante timeout o cancelación. Como modo inicial de captura se adopta pulsar para hablar para evitar escucha continua, ruido accidental y realimentación acústica.
+
+`faster-whisper` y `Piper` permanecen como alternativas para evaluación real en el equipo objetivo (Windows 11 + RTX 4060 Ti de 8 GB), conservando por separado las licencias de código, modelos y voces. El detalle técnico, los límites y las mediciones pendientes se documentan en la [investigación M6](../research/m6-voice.md).

@@ -1,0 +1,72 @@
+# M6 — Voz local: STT, TTS, captura y cancelación
+
+Investigación inicial del 2026-11-20 para integrar entrada y salida de voz local opt-in en el kiosco UPV sin persistir audio de visitantes por defecto, sin llamadas externas y sin descargas al arrancar.
+
+## Fundamentos y recorrido en el kiosco
+
+El flujo de voz rodea al servicio RAG sin mezclarse con la recuperación ni con el adaptador del avatar:
+
+```text
+Micrófono (navegador, pulsar para hablar)
+  → WAV PCM acotado en memoria (mono, 16 kHz, 16 bits)
+  → Backend Voice.transcribe(wav) → STT local en loopback → texto revisable
+  → Validación + RAG + Ollama → respuesta con citas
+  → Backend Voice.synthesize(text) → TTS local en memoria → WAV PCM
+  → Reproducción en navegador + sincronización posterior de avatar (M7)
+```
+
+- **Captura, frecuencia de muestreo y canales:** para voz humana basta audio PCM mono de 16 kHz y 16 bits (32 KB/s); limitar tamaño y duración en el backend acota RAM y latencia.
+- **Detección de voz/silencio (VAD) frente a pulsar para hablar:** en un kiosco público con ruido ambiente, la escucha continua por VAD aumenta falsos disparos, captura conversaciones ajenas y puede realimentar la propia respuesta del altavoz (eco).
+- **STT, normalización y TTS:** STT convierte audio en texto (una transcripción vacía por silencio no debe enviarse al RAG); TTS sintetiza texto validado en audio PCM.
+- **Cancelación:** detener respuesta o cerrar sesión debe cancelar la petición HTTP al STT, terminar y esperar el subproceso TTS (`kill` + `wait`), y descartar audio tardío en la sesión siguiente.
+
+## Alternativas evaluadas
+
+### STT local
+
+| Alternativa | Integración y recursos | Español, Windows 11 y licencia |
+| --- | --- | --- |
+| `whisper.cpp` (`whisper-server` HTTP loopback) | Proceso local separado en loopback (`POST /inference` con WAV en memoria, `GET /health`). Reutiliza `aiohttp.ClientSession(trust_env=False)` sin nuevas dependencias Python. Soporta CPU y GPU (CUDA/Vulkan). | Español sólido en modelos Whisper (`small`/`medium` cuantizados). Compilaciones nativas para Windows 11. Código MIT; pesos Whisper bajo licencia MIT. Medición conjunta con Ollama pendiente. |
+| `faster-whisper` (CTranslate2 en Python) | Librería Python en proceso o servicio propio; requiere `ctranslate2`, `onnxruntime`/`tokenizers` y gestión de ruedas para CPython 3.14 y CUDA en Windows. | Español equivalente a Whisper. Código MIT; modelos Whisper MIT. Añade dependencias binarias al entorno del backend; pendiente de validar compatibilidad y VRAM conjunta en Windows 11. |
+
+### TTS local
+
+| Alternativa | Integración y recursos | Español, Windows 11 y licencia |
+| --- | --- | --- |
+| `eSpeak NG` (subproceso local `--stdin --stdout`) | Disponible en el entorno de desarrollo (`1.52.0`). Sin shell, texto por `stdin`, salida WAV en memoria por `stdout` (con ajuste de cabecera RIFF/data). Consumo de RAM mínimo (~decenas de MB) y 0 VRAM. | Incluye `es` y `es-419` (español latinoamericano/`es-mx`). Voz robótica de inteligibilidad funcional pero baja naturalidad. Windows 11 soportado. Licencia GPL-3.0 (invocado como subproceso independiente). |
+| `Piper` (`piper1-gpl` / ONNX local) | Subproceso o librería local con modelos neuronales ligeros en CPU. Requiere descarga previa de voz `.onnx` + `.onnx.json` fuera de arranque. | Voces neuronales en español (`es_MX`, `es_ES`) mucho más naturales que eSpeak NG. Windows 11 soportado. Código GPL-3.0; cada voz conserva licencia y atribución propias (MIT/CC/etc.). Comparativa real pendiente al preparar voces locales. |
+
+### Modo de captura
+
+| Alternativa | Ruido, eco y privacidad | Accesibilidad y operación |
+| --- | --- | --- |
+| Pulsar para hablar (push-to-talk) | Evita escucha continua, minimiza activación accidental por ruido de pasillo y elimina la realimentación del propio altavoz si se deshabilita durante la reproducción. | Requiere botón visible y operable por teclado (además de texto siempre disponible). Recomendación inicial confirmada para el prototipo. |
+| Escucha continua con VAD | Expuesto a ruido ambiente, conversaciones cercanas y eco; exige cancelación de eco acústico (AEC) y calibración en sitio. | Reduce una pulsación pero introduce riesgos de privacidad y disparos falsos. Descartado para la etapa inicial; reevaluar solo tras pruebas acústicas en M9. |
+
+## Ensayo reproducible en el entorno de desarrollo
+
+Fecha: 2026-11-20. Equipo de desarrollo Linux (Ryzen 7 7730U, sin GPU dedicada, `espeak-ng 1.52.0`, voz `es-419`, entrada por `stdin` y salida WAV por `stdout` en memoria, sin escritura en disco):
+
+| Frase de prueba (UPV) | Caracteres | Tamaño WAV | Tiempo medido |
+| --- | --- | --- | --- |
+| «¿Dónde está la Universidad Politécnica de Victoria?» | 51 | 144 426 B | 9.0 ms |
+| «La carrera de Ingeniería en Tecnologías de la Información e Innovación Digital forma parte de la oferta pública.» | 112 | 298 362 B | 11.3 ms |
+| «El correo de contacto publicado en la portada de Eclass es adm_eclass@upv.edu.mx.» | 81 | 296 724 B | 12.0 ms |
+
+Observación técnica: `espeak-ng --stdout` escribe tamaños de relleno en la cabecera RIFF/data porque la salida estándar no permite retroceder (`seek`). El adaptador normaliza la cabecera en memoria y valida la estructura PCM WAV antes de devolver los bytes.
+
+Límites del ensayo: no había `whisper-server`, `faster-whisper` ni `piper` instalados en este entorno de desarrollo; las pruebas de transporte STT se verificaron contra un servidor HTTP loopback local controlado. La comparativa de precisión STT en español (incluyendo acrónimos como UPV, SIISU, Eclass) y la comparativa de inteligibilidad `eSpeak NG` frente a `Piper`, así como el consumo conjunto de RAM/VRAM con Ollama en Windows 11 + RTX 4060 Ti de 8 GB, quedan pendientes para el equipo objetivo y M9.
+
+## Recomendación y consecuencias
+
+1. Mantener voz local **opt-in** en `apps/backend/voice.py`: si no se configuran `stt_url` ni `tts_command`, la aplicación opera solo por texto sin fallar.
+2. Adoptar HTTP loopback compatible con `whisper.cpp` (`/inference`, `/health`) para STT en memoria reutilizando `aiohttp.ClientSession(trust_env=False)`, sin redirecciones ni proxies.
+3. Adoptar `eSpeak NG` (`--stdin --stdout`, sin shell ni texto en `argv`) como primera opción operativa de TTS verificable de inmediato, manteniendo la puerta abierta a evaluar `Piper` como alternativa neuronal en el hardware objetivo.
+4. Adoptar **pulsar para hablar** como modo inicial de captura en la interfaz, conservando siempre entrada y salida de texto ante cualquier fallo de micrófono, STT, TTS o altavoces.
+
+## Fuentes consultadas (2026-11-20)
+
+- [whisper.cpp (MIT)](https://github.com/ggml-org/whisper.cpp) y documentación de `whisper-server`.
+- [faster-whisper (MIT)](https://github.com/SYSTRAN/faster-whisper).
+- [eSpeak NG 1.52.0 (GPL-3.0)](https://github.com/espeak-ng/espeak-ng).
+- [Piper / piper1-gpl (GPL-3.0)](https://github.com/OHF-Voice/piper1-gpl).
