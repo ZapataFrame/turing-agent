@@ -20,7 +20,7 @@ class ArtifactRejectionTests(unittest.TestCase):
             return value
 
         with patch.object(checks, "read_json", side_effect=read_with_empty_entities):
-            with self.assertRaisesRegex(ValueError, "nonempty list"):
+            with self.assertRaisesRegex(ValueError, "Invalid entities"):
                 checks.check_public(False)
 
     def test_each_case_partition_must_be_nonempty(self):
@@ -47,6 +47,24 @@ class ArtifactRejectionTests(unittest.TestCase):
                 invalid = copy.deepcopy(valid_case)
                 invalid[field] = []
                 self.assertTrue(checks.errors_for(validator, invalid))
+
+    def test_relation_endpoints_types_and_evidence_must_resolve(self):
+        path = checks.PUBLIC / "entities.json"
+        original = checks.read_json
+        changes = (
+            ("to_entity_id", "missing", "Unresolved relation"),
+            ("to_entity_id", "upv-campus-victoria", "Wrong entity types"),
+            ("evidence", [{"document_id": "missing", "document_version": "1.0.0",
+                           "source_location": "Technical fixture"}], "unresolved document"),
+        )
+        for field, value, message in changes:
+            with self.subTest(field=field, value=value):
+                data = original(path)
+                data["relations"][0][field] = value
+                with patch.object(checks, "read_json",
+                                  side_effect=lambda target: data if target == path else original(target)):
+                    with self.assertRaisesRegex(ValueError, message):
+                        checks.check_public(False)
 
     def test_references_must_resolve_to_corpus_version(self):
         original = checks.read_json

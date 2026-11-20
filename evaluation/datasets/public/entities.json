@@ -1,5 +1,5 @@
 {
-  "version": "1.0.1",
+  "version": "1.1.0",
   "review_status": "review_pending",
   "entities": [
     {
@@ -192,13 +192,138 @@
           "source_location": "Sección Planta Académica y dos fichas de Profesores de tiempo completo adscritos a LCIA."
         }
       ]
+    },
+    {
+      "entity_id": "upv-program-international-trade-customs",
+      "entity_type": "academic_program",
+      "name": "Licenciatura en Comercio Internacional y Aduanas",
+      "attributes": {
+        "current_validity": "unknown"
+      },
+      "evidence": [
+        {
+          "document_id": "upv-lcia-public-staff",
+          "document_version": "1.0.0",
+          "source_location": "Página de la licenciatura y sección Planta Académica."
+        }
+      ]
+    },
+    {
+      "entity_id": "upv-admission-2024",
+      "entity_type": "admission_process",
+      "name": "Proceso de nuevo ingreso 2024",
+      "attributes": {
+        "year": 2024,
+        "validity": "historical"
+      },
+      "evidence": [
+        {
+          "document_id": "upv-admission-call-2024",
+          "document_version": "1.0.0",
+          "source_location": "Fase de solicitud de examen y calendario general."
+        }
+      ]
+    },
+    {
+      "entity_id": "upv-admission-2025",
+      "entity_type": "admission_process",
+      "name": "Proceso de nuevo ingreso 2025",
+      "attributes": {
+        "year": 2025,
+        "validity": "historical"
+      },
+      "evidence": [
+        {
+          "document_id": "upv-admission-call-2025",
+          "document_version": "1.0.0",
+          "source_location": "Fase de solicitud de examen y calendario general."
+        }
+      ]
+    },
+    {
+      "entity_id": "upv-admission-2026",
+      "entity_type": "admission_process",
+      "name": "Proceso de nuevo ingreso 2026",
+      "attributes": {
+        "year": 2026,
+        "validity": "historical"
+      },
+      "evidence": [
+        {
+          "document_id": "upv-admission-process-2026",
+          "document_version": "1.0.0",
+          "source_location": "Sección Registro en Línea del proceso 2026."
+        }
+      ]
     }
   ],
   "unresolved": [
     "Convocatoria abierta posterior al proceso 2026 documentado.",
     "Fecha de actualización de oferta y directorio; no está publicada en las páginas consultadas.",
     "Plano interior público y ubicación física exacta del kiosco.",
-    "Estimaciones futuras: falta una serie suficiente de ventanas de inscripción comparables y método revisado.",
+    "Estimación de inscripción 2027 en borrador; requiere revisión humana del método y de la comparabilidad de la fase 2026.",
     "Servicios internos de SIISU fuera del alcance público sin credenciales."
+  ],
+  "relations": [
+    {
+      "type": "uses_platform",
+      "from_entity_id": "upv-admission-2024",
+      "to_entity_id": "upv-siisu",
+      "evidence": [
+        {
+          "document_id": "upv-admission-call-2024",
+          "document_version": "1.0.0",
+          "source_location": "Fase de solicitud de examen y calendario general."
+        }
+      ]
+    },
+    {
+      "type": "uses_platform",
+      "from_entity_id": "upv-admission-2025",
+      "to_entity_id": "upv-siisu",
+      "evidence": [
+        {
+          "document_id": "upv-admission-call-2025",
+          "document_version": "1.0.0",
+          "source_location": "Fase de solicitud de examen y calendario general."
+        }
+      ]
+    },
+    {
+      "type": "uses_platform",
+      "from_entity_id": "upv-admission-2026",
+      "to_entity_id": "upv-siisu",
+      "evidence": [
+        {
+          "document_id": "upv-admission-process-2026",
+          "document_version": "1.0.0",
+          "source_location": "Sección Registro en Línea del proceso 2026."
+        }
+      ]
+    },
+    {
+      "type": "teaches_in",
+      "from_entity_id": "upv-staff-jesus-garcia-amado",
+      "to_entity_id": "upv-program-international-trade-customs",
+      "evidence": [
+        {
+          "document_id": "upv-lcia-public-staff",
+          "document_version": "1.0.0",
+          "source_location": "Fichas de profesores de tiempo completo en Planta Académica."
+        }
+      ]
+    },
+    {
+      "type": "teaches_in",
+      "from_entity_id": "upv-staff-arturo-perales",
+      "to_entity_id": "upv-program-international-trade-customs",
+      "evidence": [
+        {
+          "document_id": "upv-lcia-public-staff",
+          "document_version": "1.0.0",
+          "source_location": "Fichas de profesores de tiempo completo en Planta Académica."
+        }
+      ]
+    }
   ]
 }

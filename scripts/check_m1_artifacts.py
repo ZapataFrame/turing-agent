@@ -142,6 +142,50 @@ def check_source_catalog(documents):
     return len(catalog["sources"])
 
 
+def check_evidence(label, references, documents):
+    for ref in references:
+        document = documents.get(ref["document_id"])
+        if document is None:
+            raise ValueError(f"{label}: unresolved document reference")
+        if document["version"] != ref["document_version"]:
+            raise ValueError(f"{label}: evidence version mismatch")
+
+
+RELATION_TYPES = {
+    "uses_platform": ("admission_process", "public_platform"),
+    "teaches_in": ("staff_member", "academic_program"),
+    "located_in": ("university_service", "building"),
+    "part_of_campus": ("building", "campus"),
+}
+
+
+def check_entities(data, documents, validator):
+    errors = errors_for(validator, data)
+    if errors:
+        raise ValueError(f"Invalid entities: {errors[0].message}")
+    entities = {}
+    for entity in data["entities"]:
+        key = entity["entity_id"]
+        if key in entities:
+            raise ValueError(f"Duplicate entity_id: {key}")
+        entities[key] = entity["entity_type"]
+        check_evidence(key, entity["evidence"], documents)
+    relations = set()
+    for relation in data["relations"]:
+        kind = relation["type"]
+        origin, destination = relation["from_entity_id"], relation["to_entity_id"]
+        key = (kind, origin, destination)
+        if key in relations:
+            raise ValueError(f"Duplicate relation: {key}")
+        if origin not in entities or destination not in entities:
+            raise ValueError(f"Unresolved relation: {key}")
+        if (entities[origin], entities[destination]) != RELATION_TYPES[kind]:
+            raise ValueError(f"Wrong entity types for relation: {key}")
+        check_evidence(key, relation["evidence"], documents)
+        relations.add(key)
+    return len(entities), len(relations)
+
+
 def check_public(check_captures, require_reviewed=False):
     checked = validators(sorted(PUBLIC.glob("*.schema.json")))
     document_paths = sorted((PUBLIC / "documents").glob("*.json"))
@@ -168,21 +212,7 @@ def check_public(check_captures, require_reviewed=False):
                 raise ValueError(f"{key}: capture hash mismatch")
             captures += 1
     entities = read_json(PUBLIC / "entities.json")
-    entity_ids = set()
-    if not isinstance(entities.get("entities"), list) or not entities["entities"]:
-        raise ValueError("Public entities must be a nonempty list")
-    for entity in entities["entities"]:
-        key = entity["entity_id"]
-        if key in entity_ids:
-            raise ValueError(f"Duplicate entity_id: {key}")
-        entity_ids.add(key)
-        if not entity["evidence"]:
-            raise ValueError(f"{key}: missing evidence")
-        for ref in entity["evidence"]:
-            if ref["document_id"] not in documents:
-                raise ValueError(f"{key}: unresolved document reference")
-            if documents[ref["document_id"]]["version"] != ref["document_version"]:
-                raise ValueError(f"{key}: evidence version mismatch")
+    entity_count, relation_count = check_entities(entities, documents, checked["entities.schema.json"])
     case_ids, case_total = set(), 0
     for partition in ("development", "reserved"):
         path = PUBLIC / f"{partition}.jsonl"
@@ -209,7 +239,7 @@ def check_public(check_captures, require_reviewed=False):
                            require_reviewed=require_reviewed,
                            schema_path=ROOT / "config/corpus-review.schema.json")
     print(f"Source catalog: {source_count} entries; review records: {len(review['approved'])} approved, {len(review['pending'])} pending, {len(review['rejected'])} rejected")
-    print(f"Public artifacts: {len(documents)} documents; {len(entity_ids)} entities; {case_total} cases checked")
+    print(f"Public artifacts: {len(documents)} documents; {entity_count} entities; {relation_count} relations; {case_total} cases checked")
     print(f"Captures checked: {captures}; no website, RAG or answer model was executed")
 
 

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:upv-kiosk:public:entities:1.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "review_status", "entities", "relations", "unresolved"],
+  "properties": {
+    "version": {"$ref": "#/$defs/version"},
+    "review_status": {"const": "review_pending"},
+    "entities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity_id", "entity_type", "name", "attributes", "evidence"],
+        "properties": {
+          "entity_id": {"$ref": "#/$defs/id"},
+          "entity_type": {
+            "enum": ["campus", "public_platform", "academic_program", "staff_member", "admission_process", "building", "university_service"]
+          },
+          "name": {"$ref": "#/$defs/text"},
+          "attributes": {"type": "object"},
+          "evidence": {"$ref": "#/$defs/evidence"}
+        }
+      }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "from_entity_id", "to_entity_id", "evidence"],
+        "properties": {
+          "type": {"enum": ["uses_platform", "teaches_in", "located_in", "part_of_campus"]},
+          "from_entity_id": {"$ref": "#/$defs/id"},
+          "to_entity_id": {"$ref": "#/$defs/id"},
+          "evidence": {"$ref": "#/$defs/evidence"}
+        }
+      }
+    },
+    "unresolved": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/text"}
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,127}$"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "text": {"type": "string", "minLength": 1, "pattern": "\\S", "maxLength": 1000},
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["document_id", "document_version", "source_location"],
+        "properties": {
+          "document_id": {"$ref": "#/$defs/id"},
+          "document_version": {"$ref": "#/$defs/version"},
+          "source_location": {"$ref": "#/$defs/text"}
+        }
+      }
+    }
+  }
+}
