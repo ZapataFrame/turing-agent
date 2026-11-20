@@ -114,9 +114,9 @@ def check_contracts():
     print(f"Contracts: {len(checked)} schemas; {len(cases)} positive/negative cases passed")
 
 
-def check_source_catalog(documents):
-    catalog = read_json(ROOT / "config/sources.json")
-    validator = validators([ROOT / "config/sources.schema.json"])["sources.schema.json"]
+def check_source_catalog(documents, root=ROOT):
+    catalog = read_json(root / "config/sources.json")
+    validator = validators([root / "config/sources.schema.json"])["sources.schema.json"]
     errors = errors_for(validator, catalog)
     if errors:
         raise ValueError(f"Source catalog: {errors[0].message}")
