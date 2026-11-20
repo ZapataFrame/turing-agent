@@ -2,7 +2,7 @@
 
 Prototipo de kiosco conversacional por voz sobre la Universidad Politécnica de Victoria, con un personaje animado mediante LivLiv Player y un LLM local servido por Ollama.
 
-**Estado:** prototipo local ejecutable con recuperación, conversación por texto, sesiones y controles de voz y LivLiv opcionales. En esta rama hay diez documentos públicos preparados para revisión. El arranque muestra un diagnóstico de evidencia hasta que el corpus tenga decisiones humanas vigentes y se construya el índice operativo. Las pruebas del prototipo se realizaron en Linux con fixtures aisladas y ensayos locales de modelos. Quedan pendientes la aceptación del corpus y el ensayo en el equipo definitivo.
+**Estado:** prototipo local ejecutable con recuperación, conversación por texto, sesiones y controles de voz y LivLiv opcionales. En esta rama hay diez documentos públicos preparados para revisión. El arranque muestra un diagnóstico de evidencia hasta que el corpus tenga decisiones humanas vigentes y se construya el índice operativo. La [validación local](evaluation/reports/kiosk-local-validation.md) registra los ensayos realizados y sus límites. Quedan pendientes la aceptación del corpus y el ensayo en el equipo definitivo.
 
 ## Conocimiento del prototipo
 

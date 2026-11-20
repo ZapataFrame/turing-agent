@@ -70,3 +70,23 @@ Límites del ensayo: no había `whisper-server`, `faster-whisper` ni `piper` ins
 - [faster-whisper (MIT)](https://github.com/SYSTRAN/faster-whisper).
 - [eSpeak NG 1.52.0 (GPL-3.0)](https://github.com/espeak-ng/espeak-ng).
 - [Piper / piper1-gpl (GPL-3.0)](https://github.com/OHF-Voice/piper1-gpl).
+
+## Ensayo de reconocimiento en Linux
+
+Se compiló whisper.cpp v1.9.5 en CPU con CMake y se usaron los pesos multilingües publicados para whisper.cpp. El proceso escuchó en loopback con cuatro hilos, WAV mono de 16 kHz, salida JSON, sin conversión a archivos y sin timestamps. Las frases técnicas se sintetizaron con eSpeak NG, se remuestrearon mediante FFmpeg en memoria y se transcribieron con el adaptador real.
+
+| Pesos Whisper | Voz de entrada | Ediciones / palabras | Mediana STT (s) | Mediana TTS (s) |
+| --- | --- | ---: | ---: | ---: |
+| base | es-419 | 21 / 29 | 0.703 | 0.009 |
+| base | es | 18 / 29 | 0.706 | 0.010 |
+| small-q5_1 | es-419 | 10 / 29 | 3.217 | 0.010 |
+| small-q5_1 | es | 11 / 29 | 5.193 | 0.012 |
+
+Cuatro frases por configuración, una corrida por frase y coincidencia de palabras normalizadas sin tildes o puntuación. La prueba compara dos voces sintéticas y dos configuraciones de STT; mide un escenario controlado, con carga variable en el equipo de desarrollo. La edición automática no equivale a inteligibilidad humana. Se usó small-q5_1 y es-419 en la comprobación integrada por mejor resultado de palabras en esta muestra. Quedan pendientes voz natural, ruido, otros motores de TTS y Windows objetivo.
+
+Artefactos:
+
+- [Código fuente de whisper.cpp v1.9.5](https://github.com/ggml-org/whisper.cpp/releases/tag/v1.9.5), licencia MIT. SHA-256 del archivo fuente descargado: `ff1a9053feb509ff9d7729703355541ae9690073a6b1c40eb692c962e0dc1720`.
+- [GGML base y small-q5_1](https://huggingface.co/ggerganov/whisper.cpp/tree/main), derivados de [Whisper MIT](https://github.com/openai/whisper). SHA-256 de base: `60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe`. SHA-256 de small-q5_1: `ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb`.
+
+Con el código fuente extraído se configuró un build CMake de tipo Release y se compiló el objetivo `whisper-server`. La [guía de operación](../operations/local-kiosk.md) especifica su comando. Para reproducir la medición, iniciar cada modelo por separado y ejecutar `uv run --locked --offline python -m evaluation.run_voice_cases --stt-url http://127.0.0.1:8080` con eSpeak NG y FFmpeg instalados.
