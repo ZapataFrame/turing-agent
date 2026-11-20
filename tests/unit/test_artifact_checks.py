@@ -48,6 +48,16 @@ class ArtifactRejectionTests(unittest.TestCase):
                 invalid[field] = []
                 self.assertTrue(checks.errors_for(validator, invalid))
 
+    def test_entity_manifest_before_relationships_is_still_readable(self):
+        path = checks.PUBLIC / "entities.json"
+        original = checks.read_json
+        data = original(path)
+        data["version"] = "1.0.1"
+        del data["relations"]
+        with patch.object(checks, "read_json",
+                          side_effect=lambda target: data if target == path else original(target)):
+            checks.check_public(False)
+
     def test_relation_endpoints_types_and_evidence_must_resolve(self):
         path = checks.PUBLIC / "entities.json"
         original = checks.read_json

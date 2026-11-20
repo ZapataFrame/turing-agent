@@ -3,7 +3,9 @@
   "$id": "urn:upv-kiosk:public:entities:1.1.0",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "review_status", "entities", "relations", "unresolved"],
+  "required": ["version", "review_status", "entities", "unresolved"],
+  "if": {"properties": {"version": {"const": "1.1.0"}}},
+  "then": {"required": ["relations"]},
   "properties": {
     "version": {"$ref": "#/$defs/version"},
     "review_status": {"const": "review_pending"},

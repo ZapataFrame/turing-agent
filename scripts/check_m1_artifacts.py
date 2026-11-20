@@ -173,7 +173,7 @@ def check_entities(data, documents, validator):
         entities[key] = entity["entity_type"]
         check_evidence(key, entity["evidence"], documents)
     relations = set()
-    for relation in data["relations"]:
+    for relation in data.get("relations", []):
         kind = relation["type"]
         origin, destination = relation["from_entity_id"], relation["to_entity_id"]
         key = (kind, origin, destination)
