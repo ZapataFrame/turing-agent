@@ -80,6 +80,26 @@
         "upv-siisu-public-access"
       ],
       "status": "captured_review_pending"
+    },
+    {
+      "source_id": "source-upv-admission-call-2024",
+      "source_url": "https://www.upvictoria.edu.mx/wp-content/uploads/2024/02/CONVOCATORIA-NUEVO-INGRESO-2024-UB-ING-1.pdf",
+      "publisher": "Universidad Politécnica de Victoria",
+      "access": "public_without_credentials",
+      "document_ids": [
+        "upv-admission-call-2024"
+      ],
+      "status": "captured_review_pending"
+    },
+    {
+      "source_id": "source-upv-admission-call-2025",
+      "source_url": "https://www.upvictoria.edu.mx/wp-content/uploads/2025/01/Final_CONVOCATORIA-PARA-NUEVO-INGRESO-SEPTIEMBRE-2025-2.pdf",
+      "publisher": "Universidad Politécnica de Victoria",
+      "access": "public_without_credentials",
+      "document_ids": [
+        "upv-admission-call-2025"
+      ],
+      "status": "captured_review_pending"
     }
   ]
 }
