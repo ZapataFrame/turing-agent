@@ -70,3 +70,14 @@ UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --
 El comando con `--check-captures` requiere las capturas locales referidas en `runtime/sources/`, que no se versionan. Un clon sin ellas puede ejecutar la comprobación estructural y de referencias; no debe fingir que comprobó hashes de archivos ausentes. `--contracts-only` limita la ejecución a esquemas/ejemplos técnicos. Los datos `review_pending` no se activan al pasar estas verificaciones.
 
 Estos comandos no ejecutan RAG, API, sesiones, voz ni avatar. El [mantenimiento propuesto](docs/operations/corpus-maintenance.md) describe revisión manual por versión; los comandos de ingesta/activación y su validación se añadirán al implementarlos.
+
+### Revisión de contenido y catálogo de fuentes
+
+El comprobador M1 verifica además `config/sources.json` y el registro `evaluation/datasets/public/reviews.json`. Un marcador `reviewed` necesita una decisión coincidente con ID, versión y digest; cambiar contenido, URL, vigencia o captura invalida una revisión anterior. No escribir aprobaciones en nombre de personas ni transformar pruebas técnicas en aceptación humana.
+
+```bash
+UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --offline python scripts/corpus_review.py
+UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --offline python scripts/check_m1_artifacts.py --require-reviewed
+```
+
+El primer comando informa el estado sin modificarlo. El segundo devuelve error si falta revisión; con los ocho documentos actuales se comprobó ese rechazo esperado. El [procedimiento de revisión](docs/architecture/m1-corpus-review.md) distingue la consistencia del registro de la autenticación de un revisor o la activación del producto.
