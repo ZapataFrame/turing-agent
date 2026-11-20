@@ -95,6 +95,66 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "expected_status": {
+            "const": "conflict"
+          }
+        },
+        "required": [
+          "expected_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "required_facts": {
+            "minItems": 1
+          },
+          "expected_document_ids": {
+            "minItems": 2
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "expected_status": {
+            "const": "needs_clarification"
+          }
+        },
+        "required": [
+          "expected_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "required_facts": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "expected_status": {
+            "const": "no_evidence"
+          }
+        },
+        "required": [
+          "expected_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "required_facts": {
+            "minItems": 1
+          }
+        }
+      }
     }
   ]
 }

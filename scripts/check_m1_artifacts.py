@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import sys
+import unicodedata
 from pathlib import Path
 from urllib.parse import urldefrag
 
@@ -213,7 +214,8 @@ def check_public(check_captures, require_reviewed=False):
             captures += 1
     entities = read_json(PUBLIC / "entities.json")
     entity_count, relation_count = check_entities(entities, documents, checked["entities.schema.json"])
-    case_ids, case_total = set(), 0
+    case_ids, questions, categories = set(), set(), set()
+    case_total = 0
     for partition in ("development", "reserved"):
         path = PUBLIC / f"{partition}.jsonl"
         partition_count = 0
@@ -227,6 +229,11 @@ def check_public(check_captures, require_reviewed=False):
             if case["case_id"] in case_ids or case["partition"] != partition:
                 raise ValueError(f"{path.name}:{line_no}: duplicate case or partition mismatch")
             case_ids.add(case["case_id"])
+            question = " ".join(unicodedata.normalize("NFKC", case["question"]).casefold().split())
+            if not question or question in questions:
+                raise ValueError(f"{path.name}:{line_no}: blank or repeated question")
+            questions.add(question)
+            categories.add(case["category"])
             for reference in case["expected_document_ids"]:
                 if reference not in documents:
                     raise ValueError(f"{case['case_id']}: unresolved expected document")
@@ -234,6 +241,9 @@ def check_public(check_captures, require_reviewed=False):
             partition_count += 1
         if not partition_count:
             raise ValueError(f"{path.name}: partition must contain at least one case")
+    missing_categories = set(checked["case.schema.json"].schema["properties"]["category"]["enum"]) - categories
+    if missing_categories:
+        raise ValueError(f"Missing case categories: {', '.join(sorted(missing_categories))}")
     source_count = check_source_catalog(documents)
     review = audit_reviews(read_json(PUBLIC / "reviews.json"), documents.values(),
                            require_reviewed=require_reviewed,
