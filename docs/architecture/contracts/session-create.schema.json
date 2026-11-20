@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:upv-kiosk:contracts:session-create:1.0.0",
+  "title": "session-create contract 1.0.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/schema_version"
+    },
+    "kiosk_id": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kiosk_id"
+  ],
+  "additionalProperties": false
+}

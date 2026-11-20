@@ -1,6 +1,6 @@
 # M1 — Cuestionario de alcance y operación
 
-Fecha inicial: 2026-11-18; aclaraciones recibidas el 2026-11-20. Estado: ocho respuestas registradas; matrículas excluida, correos públicos sin restricción estudiantil y estimaciones históricas aceptadas. La política de actualización sigue pendiente. Requisitos documentados, sin implementación. Este documento ayuda a resolver [M1-01, issue #3](https://github.com/ZapataFrame/turing-agent/issues/3) y [M1-02, issue #4](https://github.com/ZapataFrame/turing-agent/issues/4). No cierra ninguna issue ni acredita funcionamiento del prototipo.
+Fecha inicial: 2026-11-18; aclaraciones recibidas el 2026-11-20. Estado: ocho respuestas registradas; matrículas excluida, correos públicos sin restricción estudiantil y estimaciones históricas aceptadas. El procedimiento técnico inicial de mantenimiento manual por versión se propone en la siguiente entrega, sin atribuirlo a una selección del usuario. Requisitos documentados, sin implementación. Este documento ayuda a resolver [M1-01, issue #3](https://github.com/ZapataFrame/turing-agent/issues/3) y [M1-02, issue #4](https://github.com/ZapataFrame/turing-agent/issues/4). No cierra ninguna issue ni acredita funcionamiento del prototipo.
 
 ## Instrucciones y límites ya acordados
 
@@ -109,7 +109,7 @@ Los acuerdos consolidados y los pendientes están en [alcance y operación](m1-s
 | Decisión | Preguntas | Issue y resultado pendiente |
 | --- | --- | --- |
 | Audiencia, categorías y límites del servicio | 1–6 | #3: respuestas registradas; tabla consolidada en alcance y operación; aclaraciones de correos/estimaciones resueltas y matrículas excluida; entrega pendiente de integración. |
-| Requisito local y dependencias de red | 7 | #4: requisito offline acordado y fases separadas; actualización exacta aún por concretar. |
+| Requisito local y dependencias de red | 7 | #4: requisito offline acordado y fases separadas; mantenimiento manual por versión propuesto, sin activación automática. |
 | Política de actualización y vigencia | 8 | #3 y #4: no se eligió frecuencia/responsable/mecanismo; se aceptaron estimaciones históricas; los rangos concretos requieren preparación y revisión. |
 
 Con las respuestas ya registradas, avanzar sobre las categorías acordadas: concretar contratos y referencias en M1-03/M1-04, seleccionar documentos públicos en M1-05, verificar entidades y relaciones reales en M1-06 y preparar casos respaldados por esas fuentes en M1-07. M1-08 conserva la revisión humana de coherencia y evidencia. Los acuerdos de este cuestionario tampoco acreditan implementación o aceptación del producto.

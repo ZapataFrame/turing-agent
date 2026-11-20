@@ -1,0 +1,534 @@
+[
+  {
+    "case_id": "common-object",
+    "schema_file": "common.schema.json",
+    "valid": true,
+    "payload": {}
+  },
+  {
+    "case_id": "query-text",
+    "schema_file": "query.schema.json",
+    "valid": true,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "request_id": "fixture-request",
+      "generation_epoch": 1,
+      "text": "Consulta técnica de prueba."
+    }
+  },
+  {
+    "case_id": "query-empty",
+    "schema_file": "query.schema.json",
+    "valid": false,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "request_id": "fixture-request",
+      "generation_epoch": 1,
+      "text": "   "
+    }
+  },
+  {
+    "case_id": "query-wrong-version",
+    "schema_file": "query.schema.json",
+    "valid": false,
+    "payload": {
+      "schema_version": "2.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "request_id": "fixture-request",
+      "generation_epoch": 1,
+      "text": "Fixture."
+    }
+  },
+  {
+    "case_id": "query-client-context",
+    "schema_file": "query.schema.json",
+    "valid": false,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "request_id": "fixture-request",
+      "generation_epoch": 1,
+      "text": "Fixture.",
+      "documents": [
+        "untrusted-client-document"
+      ]
+    }
+  },
+  {
+    "case_id": "citation-public",
+    "schema_file": "citation.schema.json",
+    "valid": true,
+    "payload": {
+      "citation_id": "fixture-citation",
+      "document_id": "fixture-document",
+      "document_version": "fixture-1",
+      "fragment_id": "fixture-fragment",
+      "source_type": "official_public",
+      "title": "Fixture técnico sin hechos universitarios",
+      "publisher": "Fixture de estructura",
+      "consulted_at": "2026-11-20T12:00:00Z",
+      "published_on": null,
+      "source_location": "fixture-content",
+      "validity": "unknown",
+      "source_url": "https://www.upvictoria.edu.mx/"
+    }
+  },
+  {
+    "case_id": "citation-estimate",
+    "schema_file": "citation.schema.json",
+    "valid": true,
+    "payload": {
+      "citation_id": "fixture-citation",
+      "document_id": "fixture-document",
+      "document_version": "fixture-1",
+      "fragment_id": "fixture-fragment",
+      "source_type": "estimate",
+      "title": "Fixture técnico sin hechos universitarios",
+      "publisher": "Fixture de estructura",
+      "consulted_at": "2026-11-20T12:00:00Z",
+      "published_on": null,
+      "source_location": "fixture-content",
+      "validity": "unconfirmed",
+      "estimate": {
+        "label": "Estimación no confirmada",
+        "method": "Fixture del método; no producir predicciones con este caso.",
+        "basis_references": [
+          {
+            "document_id": "fixture-basis",
+            "document_version": "fixture-1",
+            "fragment_id": "fixture-basis-fragment",
+            "source_url": "https://www.upvictoria.edu.mx/"
+          }
+        ],
+        "period_start": "2000-01-01",
+        "period_end": "2000-01-02"
+      }
+    }
+  },
+  {
+    "case_id": "estimate-without-basis",
+    "schema_file": "citation.schema.json",
+    "valid": false,
+    "payload": {
+      "citation_id": "fixture-citation",
+      "document_id": "fixture-document",
+      "document_version": "fixture-1",
+      "fragment_id": "fixture-fragment",
+      "source_type": "estimate",
+      "title": "Fixture técnico sin hechos universitarios",
+      "publisher": "Fixture de estructura",
+      "consulted_at": "2026-11-20T12:00:00Z",
+      "published_on": null,
+      "source_location": "fixture-content",
+      "validity": "unconfirmed",
+      "estimate": {
+        "label": "Estimación no confirmada",
+        "method": "Fixture del método; no producir predicciones con este caso.",
+        "period_start": "2000-01-01",
+        "period_end": "2000-01-02"
+      }
+    }
+  },
+  {
+    "case_id": "estimate-marked-official",
+    "schema_file": "citation.schema.json",
+    "valid": false,
+    "payload": {
+      "citation_id": "fixture-citation",
+      "document_id": "fixture-document",
+      "document_version": "fixture-1",
+      "fragment_id": "fixture-fragment",
+      "source_type": "official_public",
+      "title": "Fixture técnico sin hechos universitarios",
+      "publisher": "Fixture de estructura",
+      "consulted_at": "2026-11-20T12:00:00Z",
+      "published_on": null,
+      "source_location": "fixture-content",
+      "validity": "unconfirmed",
+      "estimate": {
+        "label": "Estimación no confirmada",
+        "method": "Fixture del método; no producir predicciones con este caso.",
+        "basis_references": [
+          {
+            "document_id": "fixture-basis",
+            "document_version": "fixture-1",
+            "fragment_id": "fixture-basis-fragment",
+            "source_url": "https://www.upvictoria.edu.mx/"
+          }
+        ],
+        "period_start": "2000-01-01",
+        "period_end": "2000-01-02"
+      }
+    }
+  },
+  {
+    "case_id": "citation-private-scheme",
+    "schema_file": "citation.schema.json",
+    "valid": false,
+    "payload": {
+      "citation_id": "fixture-citation",
+      "document_id": "fixture-document",
+      "document_version": "fixture-1",
+      "fragment_id": "fixture-fragment",
+      "source_type": "official_public",
+      "title": "Fixture técnico sin hechos universitarios",
+      "publisher": "Fixture de estructura",
+      "consulted_at": "2026-11-20T12:00:00Z",
+      "published_on": null,
+      "source_location": "fixture-content",
+      "validity": "unknown",
+      "source_url": "file:///fixture"
+    }
+  },
+  {
+    "case_id": "action-registered-link",
+    "schema_file": "action.schema.json",
+    "valid": true,
+    "payload": {
+      "action_id": "fixture-action",
+      "type": "open_external_link",
+      "target_id": "fixture-registered-link",
+      "citation_ids": [
+        "fixture-citation"
+      ],
+      "requires_network": true
+    }
+  },
+  {
+    "case_id": "action-arbitrary-url",
+    "schema_file": "action.schema.json",
+    "valid": false,
+    "payload": {
+      "action_id": "fixture-action",
+      "type": "open_external_link",
+      "target_id": "fixture-registered-link",
+      "citation_ids": [
+        "fixture-citation"
+      ],
+      "requires_network": true,
+      "url": "https://example.invalid/fixture"
+    }
+  },
+  {
+    "case_id": "action-false-offline",
+    "schema_file": "action.schema.json",
+    "valid": false,
+    "payload": {
+      "action_id": "fixture-action",
+      "type": "open_external_link",
+      "target_id": "fixture-registered-link",
+      "citation_ids": [
+        "fixture-citation"
+      ],
+      "requires_network": false
+    }
+  },
+  {
+    "case_id": "answered-with-citation",
+    "schema_file": "response.schema.json",
+    "valid": true,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "request_id": "fixture-request",
+      "generation_epoch": 1,
+      "status": "answered",
+      "text": "Mensaje técnico sin afirmaciones sobre la universidad.",
+      "citations": [
+        {
+          "citation_id": "fixture-citation",
+          "document_id": "fixture-document",
+          "document_version": "fixture-1",
+          "fragment_id": "fixture-fragment",
+          "source_type": "official_public",
+          "title": "Fixture técnico sin hechos universitarios",
+          "publisher": "Fixture de estructura",
+          "consulted_at": "2026-11-20T12:00:00Z",
+          "published_on": null,
+          "source_location": "fixture-content",
+          "validity": "unknown",
+          "source_url": "https://www.upvictoria.edu.mx/"
+        }
+      ],
+      "actions": [],
+      "completed_at": "2026-11-20T12:00:01Z"
+    }
+  },
+  {
+    "case_id": "answer-without-evidence",
+    "schema_file": "response.schema.json",
+    "valid": false,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "request_id": "fixture-request",
+      "generation_epoch": 1,
+      "status": "answered",
+      "text": "Mensaje técnico sin afirmaciones sobre la universidad.",
+      "citations": [],
+      "actions": [],
+      "completed_at": "2026-11-20T12:00:01Z"
+    }
+  },
+  {
+    "case_id": "no-evidence",
+    "schema_file": "response.schema.json",
+    "valid": true,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "request_id": "fixture-request",
+      "generation_epoch": 1,
+      "status": "no_evidence",
+      "text": "Mensaje técnico sin afirmaciones sobre la universidad.",
+      "citations": [],
+      "actions": [],
+      "completed_at": "2026-11-20T12:00:01Z"
+    }
+  },
+  {
+    "case_id": "no-evidence-with-action",
+    "schema_file": "response.schema.json",
+    "valid": false,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "request_id": "fixture-request",
+      "generation_epoch": 1,
+      "status": "no_evidence",
+      "text": "Mensaje técnico sin afirmaciones sobre la universidad.",
+      "citations": [],
+      "actions": [
+        {
+          "action_id": "fixture-action",
+          "type": "open_external_link",
+          "target_id": "fixture-registered-link",
+          "citation_ids": [
+            "fixture-citation"
+          ],
+          "requires_network": true
+        }
+      ],
+      "completed_at": "2026-11-20T12:00:01Z"
+    }
+  },
+  {
+    "case_id": "conflict-one-citation",
+    "schema_file": "response.schema.json",
+    "valid": false,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "request_id": "fixture-request",
+      "generation_epoch": 1,
+      "status": "conflict",
+      "text": "Mensaje técnico sin afirmaciones sobre la universidad.",
+      "citations": [
+        {
+          "citation_id": "fixture-citation",
+          "document_id": "fixture-document",
+          "document_version": "fixture-1",
+          "fragment_id": "fixture-fragment",
+          "source_type": "official_public",
+          "title": "Fixture técnico sin hechos universitarios",
+          "publisher": "Fixture de estructura",
+          "consulted_at": "2026-11-20T12:00:00Z",
+          "published_on": null,
+          "source_location": "fixture-content",
+          "validity": "unknown",
+          "source_url": "https://www.upvictoria.edu.mx/"
+        }
+      ],
+      "actions": [],
+      "completed_at": "2026-11-20T12:00:01Z"
+    }
+  },
+  {
+    "case_id": "clarification",
+    "schema_file": "response.schema.json",
+    "valid": true,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "request_id": "fixture-request",
+      "generation_epoch": 1,
+      "status": "needs_clarification",
+      "text": "Mensaje técnico sin afirmaciones sobre la universidad.",
+      "citations": [],
+      "actions": [],
+      "completed_at": "2026-11-20T12:00:01Z"
+    }
+  },
+  {
+    "case_id": "error-minimal",
+    "schema_file": "error.schema.json",
+    "valid": true,
+    "payload": {
+      "schema_version": "1.0.0",
+      "error_id": "fixture-error",
+      "code": "service_unavailable",
+      "message": "Servicio no disponible.",
+      "retryable": true
+    }
+  },
+  {
+    "case_id": "error-raw-stack",
+    "schema_file": "error.schema.json",
+    "valid": false,
+    "payload": {
+      "schema_version": "1.0.0",
+      "error_id": "fixture-error",
+      "code": "internal_error",
+      "message": "Error.",
+      "retryable": false,
+      "stack_trace": "fixture"
+    }
+  },
+  {
+    "case_id": "session-create",
+    "schema_file": "session-create.schema.json",
+    "valid": true,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk"
+    }
+  },
+  {
+    "case_id": "session-client-id",
+    "schema_file": "session-create.schema.json",
+    "valid": false,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "client-controlled"
+    }
+  },
+  {
+    "case_id": "session-ready",
+    "schema_file": "session.schema.json",
+    "valid": true,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "generation_epoch": 1,
+      "state": "ready",
+      "created_at": "2026-11-20T12:00:00Z",
+      "expires_at": "2026-11-20T12:02:00Z",
+      "idle_timeout_seconds": 120
+    }
+  },
+  {
+    "case_id": "session-processing",
+    "schema_file": "session.schema.json",
+    "valid": true,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "generation_epoch": 1,
+      "state": "processing",
+      "created_at": "2026-11-20T12:00:00Z",
+      "expires_at": "2026-11-20T12:02:00Z",
+      "idle_timeout_seconds": 120,
+      "active_request_id": "fixture-request"
+    }
+  },
+  {
+    "case_id": "session-processing-without-request",
+    "schema_file": "session.schema.json",
+    "valid": false,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "generation_epoch": 1,
+      "state": "processing",
+      "created_at": "2026-11-20T12:00:00Z",
+      "expires_at": "2026-11-20T12:02:00Z",
+      "idle_timeout_seconds": 120
+    }
+  },
+  {
+    "case_id": "session-ready-with-request",
+    "schema_file": "session.schema.json",
+    "valid": false,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "generation_epoch": 1,
+      "state": "ready",
+      "created_at": "2026-11-20T12:00:00Z",
+      "expires_at": "2026-11-20T12:02:00Z",
+      "idle_timeout_seconds": 120,
+      "active_request_id": "fixture-request"
+    }
+  },
+  {
+    "case_id": "stop-active-response",
+    "schema_file": "session-command.schema.json",
+    "valid": true,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "command_id": "fixture-command",
+      "generation_epoch": 1,
+      "command": "stop_response",
+      "request_id": "fixture-request"
+    }
+  },
+  {
+    "case_id": "stop-without-target",
+    "schema_file": "session-command.schema.json",
+    "valid": false,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "command_id": "fixture-command",
+      "generation_epoch": 1,
+      "command": "stop_response"
+    }
+  },
+  {
+    "case_id": "new-query",
+    "schema_file": "session-command.schema.json",
+    "valid": true,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "command_id": "fixture-command",
+      "generation_epoch": 1,
+      "command": "new_query"
+    }
+  },
+  {
+    "case_id": "end-session-with-request",
+    "schema_file": "session-command.schema.json",
+    "valid": false,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "command_id": "fixture-command",
+      "generation_epoch": 1,
+      "command": "end_session",
+      "request_id": "fixture-request"
+    }
+  }
+]

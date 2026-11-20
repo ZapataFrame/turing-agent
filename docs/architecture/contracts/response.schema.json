@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:upv-kiosk:contracts:response:1.0.0",
+  "title": "response contract 1.0.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/schema_version"
+    },
+    "kiosk_id": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
+    },
+    "session_id": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
+    },
+    "request_id": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
+    },
+    "generation_epoch": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/generation_epoch"
+    },
+    "status": {
+      "enum": [
+        "answered",
+        "no_evidence",
+        "needs_clarification",
+        "conflict"
+      ]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000,
+      "pattern": "\\S"
+    },
+    "citations": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "urn:upv-kiosk:contracts:citation:1.0.0"
+      }
+    },
+    "actions": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "urn:upv-kiosk:contracts:action:1.0.0"
+      }
+    },
+    "completed_at": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/utc_timestamp"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kiosk_id",
+    "session_id",
+    "request_id",
+    "generation_epoch",
+    "status",
+    "text",
+    "citations",
+    "actions",
+    "completed_at"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "answered"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "citations": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "no_evidence"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "citations": {
+            "maxItems": 0
+          },
+          "actions": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "needs_clarification"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "actions": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "conflict"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "citations": {
+            "minItems": 2
+          },
+          "actions": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

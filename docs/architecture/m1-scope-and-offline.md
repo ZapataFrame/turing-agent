@@ -28,7 +28,7 @@ Preguntas fuera del alcance o sin evidencia: aclarar o abstenerse. La respuesta 
 | Avatar | LivLiv y recursos locales durante atención | Revisar dependencias y carga real sin Internet; todavía no garantizado. |
 | Mapa | Usar recurso local si se dispone de uno verificable | Actualmente solo dirección y referencias públicas; no fabricar un plano para satisfacer offline. |
 | Enlaces externos | Puede mostrarse el enlace/referencia local, pero abrir el sitio requiere conexión | Avisar necesidad de Internet y mantener consulta local utilizable si falla la apertura. |
-| Mantenimiento | Conexión permitida para actualizar recursos y fuentes | Versionar cambios y reconstruir/evaluar el índice cuando corresponda. Frecuencia, responsable y procedimiento quedan pendientes. |
+| Mantenimiento | Conexión permitida para actualizar recursos y fuentes | Versionar cambios y reconstruir/evaluar el índice cuando corresponda. Procedimiento manual por versión y rol mantenedor/revisor propuestos en corpus-maintenance; implementación pendiente. |
 
 El requisito no activa proveedores cloud, envíos externos implícitos ni búsqueda web durante la conversación. Una consulta no debe depender de descargar documentos o modelos al atender a una persona. Actualizar y abrir enlaces se distinguen de realizar inferencia local. No conservar audio o conversaciones por defecto.
 
@@ -36,11 +36,11 @@ El requisito no activa proveedores cloud, envíos externos implícitos ni búsqu
 
 El 2026-11-20 el usuario aceptó información de estimaciones. Se adopta la opción de estimaciones basadas en convocatorias históricas públicas verificadas, con método documentado, referencias y aviso de fecha tentativa/no confirmada. Los rangos concretos requieren investigación y revisión en la preparación del corpus; no se inventan valores para rellenarlos.
 
-Una fecha histórica describe su convocatoria y periodo originales; una estimación se identifica como no confirmada y conserva los antecedentes de los que deriva. No atribuir una ventana estimada a una convocatoria oficial ni etiquetarla como `official_public`. No se eligió la modalidad de fechas ficticias de demostración. Pedir fechas tentativas no equivale a decidir cuándo se revisan las fuentes: el calendario de actualización permanece pendiente.
+Una fecha histórica describe su convocatoria y periodo originales; una estimación se identifica como no confirmada y conserva los antecedentes de los que deriva. No atribuir una ventana estimada a una convocatoria oficial ni etiquetarla como `official_public`. No se eligió la modalidad de fechas ficticias de demostración. Pedir fechas tentativas no equivale a decidir cuándo se revisan las fuentes: el procedimiento inicial propuesto de revisión manual por versión está en [mantenimiento](../operations/corpus-maintenance.md); no se activa automatización.
 
 ## Estado de issues y próximos pasos
 
 - M1-01 / #3: respuestas y aclaraciones registradas; matrículas excluida, correos institucionales públicos sin verificación estudiantil y estimaciones históricas permitidas. Entrega preparada para revisión e integración mediante PR #13.
-- M1-02 / #4: requisito de atención local confirmado y fases descritas. Su implementación y pruebas pertenecen a etapas posteriores; falta concretar la política de mantenimiento, sin afirmar que existe actualización automática.
+- M1-02 / #4: requisito de atención local confirmado y fases descritas. Su implementación y pruebas pertenecen a etapas posteriores; el [mantenimiento manual por versión](../operations/corpus-maintenance.md) completa la propuesta operativa; su implementación y aceptación siguen pendientes, sin actualización automática.
 - M1-03/M1-04: concretar contratos sobre el alcance definido, distinguiendo procedencia y estados de sesión. Incluir el carácter público del correo y la separación entre evidencia oficial y estimaciones; los rangos estimados se elaborarán con fuentes y método.
 - M1-05–M1-08: preparar corpus, relaciones, casos y revisión con hechos públicos, sin fabricar información para rellenar categorías pendientes.

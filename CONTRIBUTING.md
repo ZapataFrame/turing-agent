@@ -2,7 +2,7 @@
 
 ## Antes de cambiar código
 
-Leer [AGENTS.md](AGENTS.md) y [ROADMAP.md](ROADMAP.md). El repositorio contiene un esqueleto; todavía no tiene dependencias, comandos de aplicación ni suite de pruebas. No añadir instrucciones de ejecución que no hayan sido verificadas.
+Leer [AGENTS.md](AGENTS.md) y [ROADMAP.md](ROADMAP.md). El repositorio sigue sin aplicación ejecutable ni suite de pruebas de producto. Existen herramientas aisladas para comprobar contratos y artefactos de M1; sus dependencias no seleccionan el backend. No añadir instrucciones de ejecución que no hayan sido verificadas.
 
 Revisar `git status` y el diff antes de editar. Trabajar en cambios pequeños con un objetivo concreto. No sobrescribir cambios ajenos ni incluir archivos ajenos al objetivo.
 
@@ -55,3 +55,18 @@ Conservar `.gitkeep` solo en directorios vacíos. Usar `runtime/` para modelos, 
 Antes de proponer un commit, revisar el diff y confirmar que no incluye datos privados, artefactos voluminosos o resultados que no puedan justificarse. Los commits, cuando se soliciten, usarán Conventional Commits. No publicar ni desplegar como consecuencia automática de una contribución.
 
 La licencia general del proyecto está pendiente; no copiar una licencia de una dependencia como si cubriera este repositorio.
+
+## Comprobaciones de artefactos M1
+
+Prerrequisitos comprobados: CPython 3.14.9 y uv 0.13.6. Dependencias y lockfile en `tools/artifact-checks/`; no es la instalación del producto. Preparar el entorno puede descargar paquetes públicos de PyPI; las comprobaciones usan después `--offline` y un registro local de esquemas. Ejecutar desde la raíz:
+
+```bash
+UV_CACHE_DIR=runtime/cache/uv uv sync --project tools/artifact-checks --locked
+UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --offline python scripts/check_m1_artifacts.py
+UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --offline python scripts/check_m1_artifacts.py --check-captures
+UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --offline python -m unittest discover -s tests/unit -p 'test_*.py'
+```
+
+El comando con `--check-captures` requiere las capturas locales referidas en `runtime/sources/`, que no se versionan. Un clon sin ellas puede ejecutar la comprobación estructural y de referencias; no debe fingir que comprobó hashes de archivos ausentes. `--contracts-only` limita la ejecución a esquemas/ejemplos técnicos. Los datos `review_pending` no se activan al pasar estas verificaciones.
+
+Estos comandos no ejecutan RAG, API, sesiones, voz ni avatar. El [mantenimiento propuesto](docs/operations/corpus-maintenance.md) describe revisión manual por versión; los comandos de ingesta/activación y su validación se añadirán al implementarlos.
