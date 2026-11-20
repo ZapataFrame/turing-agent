@@ -37,6 +37,14 @@ class SourceCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "matching source-catalog"):
             self.check(changed)
 
+    def test_uncaptured_source_cannot_list_documents(self):
+        for status in ("candidate_not_read", "access_failed"):
+            with self.subTest(status=status):
+                changed = copy.deepcopy(self.catalog)
+                changed["sources"][0]["status"] = status
+                with self.assertRaisesRegex(ValueError, f"{status} source cannot list documents"):
+                    self.check(changed)
+
     def test_duplicate_source_id_is_rejected(self):
         changed = copy.deepcopy(self.catalog)
         duplicate = copy.deepcopy(changed["sources"][0])

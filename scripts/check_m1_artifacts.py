@@ -124,9 +124,13 @@ def check_source_catalog(documents):
             raise ValueError("Duplicate source identifier or URL")
         source_ids.add(source["source_id"])
         urls.add(source["source_url"])
-        if source["status"] == "captured_review_pending" and not source["document_ids"]:
+        status = source["status"]
+        document_ids = source["document_ids"]
+        if status == "captured_review_pending" and not document_ids:
             raise ValueError("Captured source requires documents")
-        for document_id in source["document_ids"]:
+        if status != "captured_review_pending" and document_ids:
+            raise ValueError(f"{source['source_id']}: {status} source cannot list documents")
+        for document_id in document_ids:
             if document_id not in documents or document_id in covered:
                 raise ValueError(f"Unknown or duplicated source document: {document_id}")
             document = documents[document_id]
