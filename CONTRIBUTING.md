@@ -73,7 +73,7 @@ UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --
 UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --offline python -m unittest discover -s tests/unit -p 'test_*.py'
 ```
 
-El comando con `--check-captures` requiere las capturas locales referidas en `runtime/sources/`, que no se versionan. Un clon sin ellas puede ejecutar la comprobación estructural y de referencias; no debe fingir que comprobó hashes de archivos ausentes. `--contracts-only` limita la ejecución a esquemas/ejemplos técnicos. Los datos `review_pending` no se activan al pasar estas verificaciones.
+El comando con `--check-captures` requiere las capturas locales referidas en `runtime/sources/`, que no se versionan. Usar `--check-capture DOCUMENT_ID` repetidamente para comprobar solo las capturas disponibles. Un clon sin ellas puede ejecutar la comprobación estructural y de referencias; no debe fingir que comprobó hashes de archivos ausentes. `--contracts-only` limita la ejecución a esquemas/ejemplos técnicos. Los datos `review_pending` no se activan al pasar estas verificaciones.
 
 Estos comandos no ejecutan RAG, API, sesiones, voz ni avatar. El [mantenimiento propuesto](docs/operations/corpus-maintenance.md) describe revisión manual por versión; los comandos de ingesta/activación y su validación se añadirán al implementarlos.
 
@@ -86,4 +86,4 @@ UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --
 UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --offline python scripts/check_m1_artifacts.py --require-reviewed
 ```
 
-El primer comando informa el estado sin modificarlo. El segundo devuelve error si falta revisión; con los ocho documentos actuales se comprobó ese rechazo esperado. El [procedimiento de revisión](docs/architecture/m1-corpus-review.md) distingue la consistencia del registro de la autenticación de un revisor o la activación del producto.
+El primer comando informa el estado sin modificarlo. El segundo devuelve error si falta revisión; con los documentos pendientes actuales se comprobó ese rechazo esperado. El [procedimiento de revisión](docs/architecture/m1-corpus-review.md) distingue la consistencia del registro de la autenticación de un revisor o la activación del producto.

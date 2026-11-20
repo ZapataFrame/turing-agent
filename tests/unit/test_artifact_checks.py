@@ -66,6 +66,20 @@ class ArtifactRejectionTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, message):
                         checks.check_public(False)
 
+    def test_source_dates_must_precede_or_match_consultation(self):
+        document = checks.read_json(checks.PUBLIC / "documents/upv-admission-call-2025.json")
+        document["published_at"] = "2099-01-01"
+        with self.assertRaisesRegex(ValueError, "after consultation"):
+            checks.check_document_dates(document)
+        document["published_at"] = None
+        document["validity"]["applicable_period"] = None
+        with self.assertRaisesRegex(ValueError, "historical document without a period"):
+            checks.check_document_dates(document)
+
+    def test_unknown_capture_selection_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "Unknown document for capture"):
+            checks.check_public(False, capture_ids=["missing"])
+
     def test_references_must_resolve_to_corpus_version(self):
         original = checks.read_json
 

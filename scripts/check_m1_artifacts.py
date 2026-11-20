@@ -5,6 +5,7 @@ import hashlib
 import json
 import sys
 import unicodedata
+from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urldefrag
 
@@ -187,7 +188,20 @@ def check_entities(data, documents, validator):
     return len(entities), len(relations)
 
 
-def check_public(check_captures, require_reviewed=False):
+def check_document_dates(document):
+    consultation_day = datetime.fromisoformat(document["retrieved_at"]).date()
+    published = document["published_at"]
+    updated = document.get("source_updated_at")
+    if any(day and date.fromisoformat(day) > consultation_day for day in (published, updated)):
+        raise ValueError(f"{document['document_id']}: source date after consultation")
+    if published and updated and updated < published:
+        raise ValueError(f"{document['document_id']}: update predates publication")
+    validity = document["validity"]
+    if validity["status"] == "historical" and not (validity["applicable_period"] or "").strip():
+        raise ValueError(f"{document['document_id']}: historical document without a period")
+
+
+def check_public(check_captures, require_reviewed=False, capture_ids=()):
     checked = validators(sorted(PUBLIC.glob("*.schema.json")))
     document_paths = sorted((PUBLIC / "documents").glob("*.json"))
     if not document_paths:
@@ -203,8 +217,9 @@ def check_public(check_captures, require_reviewed=False):
             raise ValueError(f"Duplicate document_id: {key}")
         if len(document["content"].split()) > 150:
             raise ValueError(f"{key}: selected summary exceeds 150 words")
+        check_document_dates(document)
         documents[key] = document
-        if check_captures:
+        if check_captures or key in capture_ids:
             capture = (ROOT / document["provenance"]["capture_path"]).resolve()
             capture.relative_to((ROOT / "runtime/sources").resolve())
             with capture.open("rb") as source:
@@ -212,6 +227,9 @@ def check_public(check_captures, require_reviewed=False):
             if digest != document["provenance"]["sha256"]:
                 raise ValueError(f"{key}: capture hash mismatch")
             captures += 1
+    missing_captures = set(capture_ids) - documents.keys()
+    if missing_captures:
+        raise ValueError(f"Unknown document for capture: {', '.join(sorted(missing_captures))}")
     entities = read_json(PUBLIC / "entities.json")
     entity_count, relation_count = check_entities(entities, documents, checked["entities.schema.json"])
     case_ids, questions, categories = set(), set(), set()
@@ -256,15 +274,18 @@ def check_public(check_captures, require_reviewed=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--contracts-only", action="store_true")
-    parser.add_argument("--check-captures", action="store_true")
+    capture = parser.add_mutually_exclusive_group()
+    capture.add_argument("--check-captures", action="store_true")
+    capture.add_argument("--check-capture", action="append", default=[], metavar="DOCUMENT_ID",
+                         help="Check a particular local capture; repeat to select several")
     parser.add_argument("--require-reviewed", action="store_true",
                         help="Require matching review records and reviewed document markers")
     args = parser.parse_args()
-    if args.contracts_only and args.require_reviewed:
-        parser.error("--require-reviewed cannot be combined with --contracts-only")
+    if args.contracts_only and (args.require_reviewed or args.check_capture or args.check_captures):
+        parser.error("--contracts-only cannot be combined with document checks")
     check_contracts()
     if not args.contracts_only:
-        check_public(args.check_captures, args.require_reviewed)
+        check_public(args.check_captures, args.require_reviewed, args.check_capture)
     print("M1 artifact checks passed; human review and product behavior remain separate")
 
 

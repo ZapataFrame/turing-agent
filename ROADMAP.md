@@ -43,7 +43,7 @@ El objetivo es elegir la opción que mejor satisfaga los requisitos y la evidenc
 
 **Depende de:** M0. **Resultado:** conocimiento y comportamientos esperados revisables antes de implementar.
 
-Avance: [respuestas registradas y requisito offline acordado](docs/architecture/m1-scope-and-offline.md); [decisión 0004](docs/decisions/0004-m1-scope-and-tentative-dates.md) para la excepción acotada de fechas. Las aclaraciones del 2026-11-20 excluyen matrículas, permiten correos institucionales públicos sin verificación estudiantil y adoptan estimaciones históricas no confirmadas. Los rangos concretos se elaborarán con fuentes y método; M1-01 quedó integrado por PR #13. M1-02/M1-03/M1-04 quedaron integrados mediante PR #14. La entrega actual amplía a ocho documentos públicos, once entidades y dieciséis casos, con registro de fuentes y revisión humana pendiente; no completa M1.
+Avance: [respuestas registradas y requisito offline acordado](docs/architecture/m1-scope-and-offline.md); [decisión 0004](docs/decisions/0004-m1-scope-and-tentative-dates.md) para la excepción acotada de fechas. Las aclaraciones del 2026-11-20 excluyen matrículas, permiten correos institucionales públicos sin verificación estudiantil y adoptan estimaciones históricas no confirmadas. Los rangos concretos se elaborarán con fuentes y método; M1-01 quedó integrado por PR #13. M1-02/M1-03/M1-04 quedaron integrados mediante PR #14. La rama local prepara diez documentos, quince entidades, cinco relaciones y veintidós casos. El [contraste de M1](evaluation/reports/m1-local-audit.md) registra verificación técnica y revisión humana pendiente.
 
 ### Investigación y fundamentos
 

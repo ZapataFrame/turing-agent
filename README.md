@@ -2,13 +2,13 @@
 
 Prototipo de kiosco conversacional por voz sobre la Universidad Politécnica de Victoria, con un personaje animado mediante LivLiv Player y un LLM local servido por Ollama.
 
-**Estado:** base documental y contratos integrados por PR #13/#14; M1 avanza con ocho documentos públicos, un catálogo trazable y revisión de contenido pendiente, según el [roadmap](ROADMAP.md). No existe todavía una aplicación ejecutable ni se han validado modelos, voz o rendimiento.
+**Estado:** base documental y contratos integrados por PR #13/#14; M1 avanza con diez documentos públicos, un catálogo trazable y revisión de contenido pendiente, según el [roadmap](ROADMAP.md). No existe todavía una aplicación ejecutable ni se han validado modelos, voz o rendimiento.
 
 ## Conocimiento del prototipo
 
 El corpus RAG se construirá únicamente a partir de información pública real y verificable por instrucción del usuario del 2026-11-18. Se priorizarán el sitio de la UPV y las partes públicas de SIISU/Eclass, junto con documentos institucionales públicos pertinentes. El asistente deberá responder con base en documentos recuperados y abstenerse si no contienen evidencia suficiente.
 
-La [decisión 0004](docs/decisions/0004-m1-scope-and-tentative-dates.md) registra las respuestas de alcance y la aclaración del 2026-11-20: matrículas fuera del alcance, correos institucionales públicos sin verificar identidad estudiantil y estimaciones históricas etiquetadas como no confirmadas. Los rangos concretos se elaborarán con antecedentes verificados; no son calendario oficial ni habilitan inventar otras categorías.
+La [decisión 0004](docs/decisions/0004-m1-scope-and-tentative-dates.md) registra las respuestas de alcance y la aclaración del 2026-11-20: matrículas fuera del alcance, correos institucionales públicos sin verificar identidad estudiantil y estimaciones históricas etiquetadas como no confirmadas. La propuesta de [estimación histórica](docs/research/m1-admission-history.md) conserva el método y sus fuentes. Su incorporación requiere revisión.
 
 Cada documento deberá conservar fuente, URL, entidad publicadora, versión, consulta y vigencia. No se accederá a contenido con inicio de sesión ni a información privada. Los ejemplos ficticios anteriores son antecedentes didácticos, separados del corpus activo. Aún no hay corpus público final incorporado ni validación institucional de respuestas.
 
