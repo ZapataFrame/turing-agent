@@ -15,5 +15,7 @@
   "piper_python": null,
   "piper_model": null,
   "avatar_name": "Personaje principal",
-  "avatar_choices": {}
+  "avatar_choices": {},
+  "voice_name": "Voz principal",
+  "voice_choices": {}
 }

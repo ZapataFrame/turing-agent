@@ -207,6 +207,33 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(answer["citations"][0]["document_id"], "fixture")
         load.assert_called_once_with(require_reviewed=False)
 
+    async def test_sample_routes_to_selected_voice_and_rejects_unknown_id(self):
+        class Engine:
+            tts_available = True
+
+            async def synthesize(self, text):
+                self.spoken = text
+                return b"alternate-wave"
+
+        engine = Engine()
+        primary = Engine()
+        config = server.Config(piper_python="python", piper_model="primary.onnx",
+                               voice_choices={"female": {"name": "Voz alternativa", "model": "other.onnx", "speaker": 1}})
+        with patch.object(server, "Voice", return_value=engine) as factory:
+            async with TestClient(TestServer(server.create_app(
+                    config, index=self.index, model=self.model, voice=primary))) as client:
+                session = await (await client.post("/api/sessions", json=self.kiosk)).json()
+                correlation = self.kiosk | {name: session[name] for name in ("session_id", "generation_epoch")}
+                request = correlation | {"request_id": "preview"}
+                wrong = await client.post("/api/voice/sample", json=request | {"voice_id": "unknown"})
+                self.assertEqual(wrong.status, 400)
+                alternate = await client.post("/api/voice/sample", json=request | {"voice_id": "female"})
+                self.assertEqual(alternate.status, 200)
+                self.assertEqual(await alternate.read(), b"alternate-wave")
+                self.assertIn("¿En qué te puedo orientar?", engine.spoken)
+                self.assertFalse(hasattr(primary, "spoken"))
+        factory.assert_called_once_with(piper_python="python", piper_model="other.onnx", piper_speaker=1)
+
     async def test_intro_can_speak_while_evidence_is_unavailable(self):
         class Voice:
             async def synthesize(self, text):

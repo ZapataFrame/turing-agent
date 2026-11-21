@@ -342,6 +342,7 @@ class Voice:
         tts_voice: str = "es-419",
         piper_python: str | None = None,
         piper_model: str | None = None,
+        piper_speaker: int | None = None,
         timeout: float = 15.0,
         max_wav_bytes: int = MAX_WAV_BYTES,
         max_wav_duration_seconds: float = MAX_WAV_DURATION_SECONDS,
@@ -370,6 +371,12 @@ class Voice:
         self._piper_model = Path(_validate_tts_command(piper_model)).resolve() if piper_model is not None else None
         if self._piper_model and self._piper_model.suffix.lower() != ".onnx":
             raise ValueError("piper_model must point to a local .onnx file")
+
+        if piper_speaker is not None and (
+            self._piper_model is None or type(piper_speaker) is not int or not 0 <= piper_speaker <= 255
+        ):
+            raise ValueError("piper_speaker needs a configured model and an integer ID from 0 to 255")
+        self._piper_speaker = piper_speaker
 
         self._client = client
         self._stt_url = validated_stt_url
@@ -536,7 +543,10 @@ class Voice:
         espeak = _resolve_executable(self._tts_command) if self._tts_command else None
         if piper:
             try:
-                return await self._run_tts([piper, str(PIPER_WORKER), str(self._piper_model)], cleaned)
+                command = [piper, str(PIPER_WORKER), str(self._piper_model)]
+                if self._piper_speaker is not None:
+                    command.append(str(self._piper_speaker))
+                return await self._run_tts(command, cleaned)
             except (VoiceUnavailable, VoiceInvalidOutput, VoiceTimeout) as exc:
                 if not espeak:
                     raise

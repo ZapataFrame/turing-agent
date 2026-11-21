@@ -35,12 +35,12 @@ La ingesta y actualización del índice se ejecutan separadamente de la conversa
 
 | Área | Elección o candidato | Estado |
 | --- | --- | --- |
-| Avatar | LivLiv Player 0.5.1 | Personajes locales, encuadre e importación de archivos LivLiv |
+| Avatar | LivLiv Player 0.5.1 | Galería local de ocho personajes, encuadre e importación de archivos LivLiv |
 | LLM | Ollama y Phi-4-mini Q4_K_M | Configuración inicial medida en CPU |
 | Interfaz | HTML/CSS y módulos JavaScript nativos | Implementado en la rama local |
 | Backend | CPython 3.14.9 + aiohttp | Implementado en la rama local |
 | STT | whisper.cpp con servidor en loopback | Adaptador probado, evaluación en hardware objetivo pendiente |
-| TTS | Piper con Daniela (español argentino) y respaldo eSpeak NG | Síntesis local comprobada en Linux |
+| TTS | Cuatro voces Piper seleccionables, con muestras y respaldo eSpeak NG | Síntesis local comprobada en Linux |
 | Recuperación | BM25 local | Prototipo con índice reproducible |
 | Evaluación | Artefactos, casos locales y revisión humana | Pruebas técnicas implementadas, aceptación pendiente |
 
@@ -78,6 +78,7 @@ Los archivos generados se guardarán por defecto en `runtime/`, ignorado por Git
 
 ## Documentación
 
+- [Sistema visual UPV](DESIGN.md)
 - [Reglas para agentes](AGENTS.md)
 - [Plan y criterios de aceptación](ROADMAP.md)
 - [Cómo contribuir](CONTRIBUTING.md)

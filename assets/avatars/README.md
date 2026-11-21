@@ -16,3 +16,5 @@ El catálogo local de demostración ofrece también los siguientes paquetes de L
 | Tsubaki | [f05.livliv](https://github.com/livliv-dev/player/releases/download/v0.5.1/f05.livliv) | `86c5526132423ac3415ab81d992092e3c33c3b4cbb4f55a542e9860a1a02ea4c` |
 
 El selector de encuadre permite pasar del retrato al primer plano con el mismo rig. Los paquetes propios se pueden probar en el navegador durante una sesión o configurar como personaje instalado. El formato y la estructura del rig están descritos en [LivLiv Format 0.5.1](https://github.com/livliv-dev/player/blob/v0.5.1/FORMAT.md).
+
+La preparación de la galería añade además Aoi (`char06`), Yui (`d01`), Leo (`d02`), Neve (`f06`) y Elio (`k02`). Los paquetes y sus miniaturas se usan localmente con la misma atribución. [Publicación oficial 0.5.1](https://github.com/livliv-dev/player/releases/tag/v0.5.1) · [Preparación con SHA-256](../../scripts/prepare_presentation.py)

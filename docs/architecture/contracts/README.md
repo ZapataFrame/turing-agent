@@ -73,7 +73,7 @@ El backend escucha en `127.0.0.1`. La interfaz usa el mismo origen.
 
 | Método y ruta | Entrada y salida |
 | --- | --- |
-| GET `/api/health` | Identificador de kiosco y disponibilidad de modelo, evidencia, voz, avatar y ubicación general. |
+| GET `/api/health` | Identificador de kiosco, disponibilidad de servicios, catálogo de voces y galería de personajes con miniaturas. |
 | POST `/api/sessions` | `session-create` → `session` (201). |
 | POST `/api/query` | `query` → `response` o `error`. La respuesta incluye la expiración en `X-Kiosk-Expires-At`. |
 | POST `/api/session-command` | `session-command` → `session`. |
@@ -81,8 +81,9 @@ El backend escucha en `127.0.0.1`. La interfaz usa el mismo origen.
 | POST `/api/reset` | Recuperación explícita de la interfaz tras perder la sesión. Exige origen local exacto y devuelve 204. |
 | GET `/api/campus` | Dirección general y enlace externo del SIC si existe la versión aprobada que respalda el destino. |
 | POST `/api/voice/transcribe` | WAV PCM mono. Correlación en cabeceras X-Schema-Version, X-Kiosk-Id, X-Session-Id, X-Request-Id y X-Generation-Epoch. Devuelve correlación y texto editable. |
-| POST `/api/voice/speak` | Correlación de `query`, sin `text`. Devuelve WAV de la última respuesta validada y el presupuesto restante en `X-Kiosk-Speech-Remaining-Ms`. |
-| POST `/api/voice/intro` | Misma correlación de voz. Sintetiza la presentación fija del perfil y devuelve WAV con el presupuesto de reproducción. |
+| POST `/api/voice/speak` | Correlación de `query` y `voice_id` opcional del catálogo, sin `text`. Devuelve WAV de la última respuesta validada y el presupuesto restante en `X-Kiosk-Speech-Remaining-Ms`. |
+| POST `/api/voice/intro` | Misma correlación de voz. Sintetiza la presentación fija del perfil con la voz seleccionada y devuelve WAV con el presupuesto de reproducción. |
+| POST `/api/voice/sample` | Sintetiza la misma frase con la voz indicada en `voice_id`. Usa la correlación y cancelación de reproducción. |
 | POST `/api/voice/finish` | Misma correlación de voz. Libera la reproducción activa y devuelve 204. |
 
 Transcripción y síntesis son operaciones efímeras separadas. Cada una exige sesión y generación vigentes. La síntesis reserva la solicitud hasta el acuse del navegador o el vencimiento de su plazo. Las rutas del visitante no administran el corpus, motores o modelos.

@@ -96,3 +96,10 @@ Con el código fuente extraído se configuró un build CMake de tipo Release y s
 Se incorporó Piper 1.8.0 en un entorno independiente como sintetizador local principal configurable. El modelo Daniela es una voz de español argentino. En Linux se sintetizó la misma frase de bienvenida con ambos motores. Piper tardó 1.619 s y produjo 4.946 s de WAV mono a 22.05 kHz. eSpeak NG tardó 0.011 s y produjo 6.769 s. Fue una ejecución por motor con arranque del subproceso incluido. La preferencia de voz, el rendimiento sostenido y Windows siguen por medir con usuarios.
 
 Piper publica el motor bajo GPL-3.0-or-later. La ficha de Daniela identifica el conjunto OpenSLR 61 bajo CC BY-SA 4.0 y la base Lessac. Se conserva la referencia al entrenamiento de larcanio y se mantiene el peso fuera de Git. SHA-256 del ONNX `7ceb1fc0dab349418c5b54a639ae9ee595212d7c9ea422220d8419163d5cc985`. SHA-256 de su configuración `aedbf69647e1d754c62ecf8e0366ca5f16af3e768e3c6b5329af6eb6bde3852b`. [Ficha del modelo en la revisión fijada](https://huggingface.co/rhasspy/piper-voices/blob/e9c8a39444359388adaa94255becb37a5a2b8e51/es/es_AR/daniela/high/MODEL_CARD) · [Piper 1.8.0](https://pypi.org/project/piper-tts/1.8.0/).
+
+## Catálogo de voces
+
+La galería de voz usa Daniela como opción inicial, Claude en español de México y los dos hablantes de Sharvard en español de España. Cada voz sintetiza la misma frase de muestra por el backend local. La opción seleccionada se aplica a la lectura de respuestas durante la sesión. Los modelos se descargan de la misma revisión del repositorio de voces y la preparación comprueba los hashes de ONNX y JSON. [Script de preparación](../../scripts/prepare_presentation.py)
+
+- La ficha de Claude indica un conjunto Apache 2.0. [Modelo y procedencia](https://huggingface.co/rhasspy/piper-voices/blob/e9c8a39444359388adaa94255becb37a5a2b8e51/es/es_MX/claude/high/MODEL_CARD)
+- La ficha de Sharvard identifica un conjunto CC BY 3.0 y los hablantes 0 (masculino) y 1 (femenino). [Modelo y procedencia](https://huggingface.co/rhasspy/piper-voices/blob/e9c8a39444359388adaa94255becb37a5a2b8e51/es/es_ES/sharvard/medium/MODEL_CARD)

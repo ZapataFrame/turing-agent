@@ -34,3 +34,7 @@ Se abrió la demostración por loopback y se comprobó el aviso de revisión pen
 ## Voz neuronal y personalización
 
 La demostración de 8766 produjo respuestas con Piper y la voz Daniela. En el navegador se comprobó una respuesta real sobre Eclass, la reproducción automática, el cambio a Tsubaki, el primer plano, el control de volumen y el restablecimiento al terminar. La suite de navegador también cargó un paquete local válido y conservó el personaje al rechazar uno corrupto. Piper sintetizó un WAV en un espacio de red Linux aislado. Pasaron 51 pruebas unitarias, 13 de integración y las comprobaciones de artefactos. [Ensayo de voz](../../docs/research/m6-voice.md#voz-neuronal-daniela)
+
+## Galería y voces seleccionables
+
+Se verificaron ocho miniaturas y cuatro columnas en Chromium a 1440 px y 390 px, sin desbordamiento horizontal. Los cuatro perfiles Piper devolvieron WAV válidos y distintos al pedir la misma muestra desde la interfaz. Una consulta sobre Eclass remitió a su fuente y se leyó con el perfil Claude elegido. Terminar sesión restauró Sena y Daniela. Se comprobó también la importación, la cancelación de las muestras y el fallo recuperable de un archivo inválido. Los tokens de color y la composición están en el [sistema visual UPV](../../DESIGN.md).

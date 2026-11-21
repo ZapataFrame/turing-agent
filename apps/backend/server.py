@@ -8,6 +8,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
+from zipfile import BadZipFile, ZipFile
 
 import aiohttp
 from aiohttp import web
@@ -24,7 +25,8 @@ from .voice import Voice, VoiceInvalidInput, VoiceInvalidOutput, VoiceTimeout, V
 LOG = logging.getLogger(__name__)
 UI = ROOT / "apps/kiosk"
 ASSETS = {"/": "index.html", "/kiosk.css": "kiosk.css", "/kiosk.js": "kiosk.js",
-          "/capture.js": "capture.js", "/avatar.js": "avatar.js"}
+          "/capture.js": "capture.js", "/avatar.js": "avatar.js",
+          "/manrope-latin.woff2": ROOT / "assets/fonts/manrope-latin.woff2"}
 PLAYER = ROOT / "assets/avatars/node_modules/@livliv-dev/player/dist"
 CAMPUS_ID = "upv-campus-victoria"
 CAMPUS_SOURCE = "sic-upv-location-contact"
@@ -33,7 +35,7 @@ CAMPUS_ADDRESS = ("Av. Nuevas Tecnologías 5902, Parque Científico y Tecnológi
 CAMPUS_MAP = "https://www.google.com/maps?q=23.730110943350000,-99.076192974848000"
 POLICY = (
     "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
-    "img-src 'self' blob:; media-src 'self' blob:; frame-src 'self'; "
+    "font-src 'self'; img-src 'self' blob:; media-src 'self' blob:; frame-src 'self'; "
     "base-uri 'none'; form-action 'self'; frame-ancestors 'self'"
 )
 
@@ -53,6 +55,8 @@ class Config:
     tts_voice: str = "es-419"
     piper_python: str | None = None
     piper_model: str | None = None
+    voice_name: str = "Voz principal"
+    voice_choices: dict | None = None
     avatar_file: str | None = None
     avatar_name: str = "Personaje principal"
     avatar_choices: dict | None = None
@@ -72,6 +76,20 @@ class Config:
                 if not isinstance(item, dict) or item.keys() != {"name", "file", "attribution"}:
                     raise ValueError("Each avatar choice needs name, file and attribution")
                 self.validate_avatar(item["name"], item["file"], item["attribution"])
+        if not isinstance(self.voice_name, str) or not self.voice_name.strip():
+            raise ValueError("voice_name must be a display name")
+        if self.voice_choices is not None:
+            if not isinstance(self.voice_choices, dict) or len(self.voice_choices) > 8:
+                raise ValueError("voice_choices must be a catalog of at most eight entries")
+            if self.voice_choices and not (self.piper_python and self.piper_model):
+                raise ValueError("voice_choices requires a primary Piper voice")
+            for key, item in self.voice_choices.items():
+                if not isinstance(key, str) or key == "default" or not re.fullmatch(r"[a-z0-9-]{1,32}", key):
+                    raise ValueError("Invalid voice choice ID")
+                if not isinstance(item, dict) or not {"name", "model"} <= item.keys() <= {"name", "model", "speaker"}:
+                    raise ValueError("Each voice choice needs a name and model")
+                if not isinstance(item["name"], str) or not item["name"].strip():
+                    raise ValueError("Each voice choice needs a display name")
         ranges = {
             "listen_port": (1, 65535), "idle_timeout_seconds": (15, 3600),
             "request_timeout_seconds": (15, 180), "top_k": (1, 8),
@@ -115,6 +133,20 @@ async def protect(request, handler):
     return response
 
 
+def avatar_thumbnail(path):
+    try:
+        with ZipFile(path) as archive:
+            entry = archive.getinfo("avatar.webp")
+            if entry.file_size > 128 * 1024:
+                return None
+            content = archive.read(entry)
+            if content[:4] == b"RIFF" and content[8:12] == b"WEBP":
+                return content
+    except (OSError, KeyError, BadZipFile, RuntimeError, NotImplementedError):
+        pass
+    return None
+
+
 def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voice=None, preview_corpus=False):
     schemas = load_validators(sorted(CONTRACTS.glob("*.schema.json")))
     sessions = Sessions(config.kiosk_id, config.idle_timeout_seconds, config.request_timeout_seconds)
@@ -127,11 +159,14 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
                               "attribution": config.avatar_attribution}
     avatars.update(config.avatar_choices or {})
     avatar_files = {key: Path(item["file"]).resolve() for key, item in avatars.items()}
+    thumbnails = {key: content for key, path in avatar_files.items() if (content := avatar_thumbnail(path))}
+    voice_choices = {}
 
     def available_avatars():
         if not (PLAYER / "index.js").is_file():
             return []
-        return [{"id": key, "name": item["name"], "attribution": item["attribution"]}
+        return [{"id": key, "name": item["name"], "attribution": item["attribution"],
+                 "thumbnail": f"/avatar-thumbnail/{key}.webp" if key in thumbnails else None}
                 for key, item in avatars.items() if avatar_files[key].is_file()]
 
     invalid = ("invalid_request", "La solicitud no tiene el formato esperado.", 400)
@@ -145,7 +180,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
             raise KioskError("invalid_request", "El kiosco no coincide con la instalación.", 400)
         return value
 
-    async def payload(request, schema, *, media=False):
+    async def payload(request, schema, *, media=False, select_voice=False):
         if request.content_type != "application/json":
             raise KioskError(*invalid)
         try:
@@ -158,11 +193,17 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
                                parse_constant=reject_constant)
         except (web.HTTPRequestEntityTooLarge, ValueError) as exc:
             raise KioskError(*invalid) from exc
+        voice_id = "default"
         if media:
             if not isinstance(value, dict) or "text" in value:
                 raise KioskError(*invalid)
+            if select_voice:
+                voice_id = value.pop("voice_id", voice_id)
+                if not isinstance(voice_id, str) or (voice_id != "default" and voice_id not in voice_choices):
+                    raise KioskError("invalid_request", "Esa voz no está disponible.", 400)
             value["text"] = "voz"
-        return validated(value, schema)
+        value = validated(value, schema)
+        return (value, voice_id) if select_voice else value
 
     async def resources(_app):
         nonlocal index, model, conversation, voice, campus
@@ -179,6 +220,12 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
                                    tts_voice=config.tts_voice, piper_python=config.piper_python,
                                    piper_model=config.piper_model, max_wav_bytes=1024 * 1024,
                                    max_wav_duration_seconds=30)
+            if config.voice_choices:
+                for key, item in config.voice_choices.items():
+                    engine = Voice(piper_python=config.piper_python, piper_model=item["model"],
+                                   piper_speaker=item.get("speaker"))
+                    if engine.tts_available:
+                        voice_choices[key] = (item["name"], engine)
             if index is not None:
                 conversation = Conversation(index, model, config.top_k)
                 for fragment, document in index.fragments.items():
@@ -203,12 +250,16 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         except TimeoutError:
             voice_status = voice.available | {"stt": False}
         catalog = available_avatars()
+        default_engine = getattr(voice, "tts_engine", None)
+        default_label = "eSpeak NG · respaldo" if default_engine == "espeak" and config.piper_model else config.voice_name
+        voices = [{"id": "default", "name": default_label}] if voice_status["tts"] else []
+        voices.extend({"id": key, "name": name} for key, (name, _) in voice_choices.items())
         return web.json_response({
             "kiosk_id": config.kiosk_id, "ollama_ready": ready, "evidence_ready": index is not None,
             "voice_ready": voice_status["stt"] or voice_status["tts"],
             "preview_corpus": preview_corpus,
             "stt_ready": voice_status["stt"], "tts_ready": voice_status["tts"],
-            "tts_engine": getattr(voice, "tts_engine", None),
+            "tts_engine": default_engine, "voices": voices,
             "avatar_ready": bool(catalog), "campus_ready": campus is not None,
             "avatar_attribution": catalog[0]["attribution"] if catalog else None, "avatars": catalog,
         })
@@ -233,6 +284,12 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         if path is None or not path.is_file() or not (PLAYER / "index.js").is_file():
             raise web.HTTPNotFound()
         return web.FileResponse(path, headers={"Content-Type": "application/octet-stream"})
+
+    async def thumbnail(request):
+        content = thumbnails.get(request.match_info["avatar_id"])
+        if content is None:
+            raise web.HTTPNotFound()
+        return web.Response(body=content, content_type="image/webp")
 
     async def create(request):
         await payload(request, "session-create")
@@ -327,11 +384,13 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         return web.json_response(value | {"text": transcript[:2000]}, headers=expiry_headers(value))
 
     async def speech_response(request, announcement=None):
-        value = await payload(request, "query", media=True)
+        value, voice_id = await payload(request, "query", media=True, select_voice=True)
+        engine = voice if voice_id == "default" else voice_choices[voice_id][1]
+
         async def synthesize(text):
             if preview_corpus and announcement is None:
                 text = "Modo de demostración. " + text
-            return await with_voice_errors(voice.synthesize, text)
+            return await with_voice_errors(engine.synthesize, text)
 
         job = sessions.start_media(value, synthesize, speech=True, announcement=announcement)
         audio = await wait_for_job(job)
@@ -354,6 +413,10 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
                     "Las respuestas sobre la universidad se habilitarán cuando se aprueben las fuentes.")
         return await speech_response(request, announcement=text)
 
+    async def sample(request):
+        text = "Hola. Soy la voz del kiosco de la Universidad Politécnica de Victoria. ¿En qué te puedo orientar?"
+        return await speech_response(request, announcement=text)
+
     async def activity(request):
         value = await payload(request, "session-activity")
         session = sessions.require(value)
@@ -371,11 +434,12 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         web.get("/api/health", health), web.get("/api/campus", campus_info),
         web.get("/avatar-player/{module:.*}", player), web.get("/avatar-model.livliv", avatar),
         web.get("/avatar-model/{avatar_id}.livliv", avatar),
+        web.get("/avatar-thumbnail/{avatar_id}.webp", thumbnail),
         web.post("/api/sessions", create), web.post("/api/query", query),
         web.post("/api/session-command", command), web.post("/api/session-activity", activity),
         web.post("/api/reset", reset),
         web.post("/api/voice/transcribe", transcribe), web.post("/api/voice/speak", speak),
-        web.post("/api/voice/intro", introduce),
+        web.post("/api/voice/intro", introduce), web.post("/api/voice/sample", sample),
         web.post("/api/voice/finish", finish_speech),
     ])
     return app

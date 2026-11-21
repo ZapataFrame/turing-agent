@@ -55,9 +55,19 @@ curl -fL "$voice_url/es_AR-daniela-high.onnx.json" -o runtime/voices/es_AR-danie
 
 Configura `piper_python` con `tools/neural-voice/.venv/bin/python` en Linux o `tools/neural-voice/.venv/Scripts/python.exe` en Windows y `piper_model` con `runtime/voices/es_AR-daniela-high.onnx`. El arranque y la síntesis usan los archivos locales. Consulta hashes, atribuciones y resultados en el [ensayo de voz](../research/m6-voice.md#voz-neuronal-daniela).
 
-### Personalización
+### Galería y selector de voz
 
-En **Personalizar personaje y voz** se puede cambiar el volumen de reproducción, escoger el encuadre y cargar un archivo `.livliv` de hasta 25 MB. El navegador mantiene el archivo importado durante la sesión y vuelve al personaje inicial al terminarla. Para cambiar el personaje instalado, configura `avatar_file`, `avatar_name` y `avatar_attribution`. Para ofrecer alternativas, agrega entradas a `avatar_choices` con un ID en minúsculas y los campos `name`, `file` y `attribution`. Consulta los [paquetes y atribuciones](../../assets/avatars/README.md).
+Desde la raíz y con la configuración local ya creada en `runtime/kiosk-preview.json`:
+
+```bash
+uv sync --project tools/neural-voice --locked
+npm ci --prefix assets/avatars --omit=optional --ignore-scripts --no-audit --no-fund
+uv run --locked --offline python scripts/prepare_presentation.py --config runtime/kiosk-preview.json
+```
+
+La preparación obtiene los ocho paquetes LivLiv 0.5.1 y tres modelos Piper de una revisión fija. Verifica SHA-256 antes de actualizar la configuración y reutiliza los archivos locales con hash correcto. Reiniciar el proceso para cargar la galería. El backend sirve las miniaturas extraídas de cada paquete. Las fuentes y condiciones se mantienen en [atribuciones de LivLiv](../../assets/avatars/README.md) y en el [ensayo de voces](../research/m6-voice.md#catálogo-de-voces).
+
+En **Elige un personaje** se cambia de avatar desde la cuadrícula. **Probar voz** reproduce la misma frase con la opción elegida, que también se aplica a las respuestas. En **Más ajustes** quedan el volumen, el encuadre y la importación de archivos `.livliv` de hasta 25 MB. El navegador descarta el archivo importado y restablece personaje y voz al terminar la sesión. Para ofrecer alternativas manuales, usa `avatar_choices` con los campos `name`, `file` y `attribution`. Usa `voice_choices` con `name`, `model` y `speaker` opcional para un modelo con varios hablantes.
 
 La ubicación que ofrece la interfaz corresponde a la dirección general publicada por el SIC. La ubicación exacta del kiosco requiere constatación en sitio. Abrir un mapa externo requiere acción del visitante y conexión.
 

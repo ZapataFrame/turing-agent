@@ -42,22 +42,29 @@ try {
   }
 
   if (info.avatars.some(({ id }) => id === "sora")) {
-    await page.getByText("Personalizar personaje y voz").click();
-    const select = page.getByLabel("Personaje", { exact: true });
-    await select.selectOption("sora");
+    const gallery = page.getByRole("group", { name: "Elige un personaje" });
+    await gallery.getByRole("button", { name: "Sora", exact: true }).click();
     await page.getByText("Sora · LivLiv").waitFor();
+    assert.equal(await gallery.getByRole("button", { name: "Sora" }).getAttribute("aria-pressed"), "true");
+    await page.getByText("Más ajustes").click();
     await page.getByLabel("Encuadre").selectOption("face");
     const file = page.getByLabel("Cargar un personaje LivLiv");
     await file.setInputFiles("runtime/avatars/k01.livliv");
-    await page.waitForFunction(() => document.querySelector("#avatar-select").value === "imported");
+    await page.getByText("Personaje importado durante esta sesión.").waitFor();
     await file.setInputFiles({ name: "invalid.livliv", mimeType: "application/octet-stream", buffer: Buffer.from("invalid") });
     await page.getByText("No se pudo cargar ese personaje.").waitFor();
-    assert.equal(await select.inputValue(), "imported");
+    assert.equal(await gallery.locator('[aria-pressed="true"]').count(), 0);
     await page.getByRole("button", { name: "Terminar sesión" }).click();
     await page.getByText("Personaje: LivLiv (livliv.ai)").waitFor();
-    assert.equal(await select.inputValue(), "default");
+    assert.equal(await gallery.getByRole("button", { name: "Sena", exact: true }).getAttribute("aria-pressed"), "true");
     assert.equal(await page.getByLabel("Encuadre").inputValue(), "portrait");
   }
+
+  await page.getByRole("button", { name: "Probar voz", exact: true }).click();
+  await page.getByRole("button", { name: "Detener muestra", exact: true }).waitFor();
+  await page.getByText("Reproduciendo respuesta…").waitFor();
+  await page.getByRole("button", { name: "Detener muestra", exact: true }).click();
+  await page.getByText("Operación detenida.").waitFor();
 
   const question = page.getByRole("textbox", { name: "Tu pregunta" });
   await question.focus();
