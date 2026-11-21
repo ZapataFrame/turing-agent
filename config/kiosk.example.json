@@ -11,5 +11,9 @@
   "tts_command": null,
   "tts_voice": "es-419",
   "avatar_file": null,
-  "avatar_attribution": "Personaje: LivLiv (livliv.ai)"
+  "avatar_attribution": "Personaje: LivLiv (livliv.ai)",
+  "piper_python": null,
+  "piper_model": null,
+  "avatar_name": "Personaje principal",
+  "avatar_choices": {}
 }

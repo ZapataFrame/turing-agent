@@ -30,3 +30,7 @@ La comprobación técnica deja abiertos fidelidad y cobertura semántica, revisi
 ## Prueba del perfil de demostración
 
 Se abrió la demostración por loopback y se comprobó el aviso de revisión pendiente. En Chromium, una consulta sobre la finalidad de Eclass obtuvo una respuesta respaldada por la portada de Eclass. Se reprodujo el WAV de eSpeak NG de forma automática, con LivLiv cargado, y se detuvo el audio desde el control del kiosco. Se transcribió una muestra técnica con Whisper y se comprobó que el texto quedara editable. Pasaron 50 pruebas unitarias, 13 de integración y las pruebas del navegador. El servicio estándar conserva la exigencia de revisión humana.
+
+## Voz neuronal y personalización
+
+La demostración de 8766 produjo respuestas con Piper y la voz Daniela. En el navegador se comprobó una respuesta real sobre Eclass, la reproducción automática, el cambio a Tsubaki, el primer plano, el control de volumen y el restablecimiento al terminar. La suite de navegador también cargó un paquete local válido y conservó el personaje al rechazar uno corrupto. Piper sintetizó un WAV en un espacio de red Linux aislado. Pasaron 51 pruebas unitarias, 13 de integración y las comprobaciones de artefactos. [Ensayo de voz](../../docs/research/m6-voice.md#voz-neuronal-daniela)

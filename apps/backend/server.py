@@ -51,17 +51,27 @@ class Config:
     stt_url: str | None = None
     tts_command: str | None = None
     tts_voice: str = "es-419"
+    piper_python: str | None = None
+    piper_model: str | None = None
     avatar_file: str | None = None
+    avatar_name: str = "Personaje principal"
+    avatar_choices: dict | None = None
     avatar_attribution: str = "Personaje: LivLiv (livliv.ai)"
 
     def __post_init__(self):
         if not isinstance(self.kiosk_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", self.kiosk_id):
             raise ValueError("Invalid kiosk_id")
         if self.avatar_file is not None:
-            if not isinstance(self.avatar_file, str) or Path(self.avatar_file).suffix != ".livliv":
-                raise ValueError("avatar_file must name a local .livliv package")
-            if not isinstance(self.avatar_attribution, str) or not self.avatar_attribution.strip():
-                raise ValueError("A configured avatar needs attribution")
+            self.validate_avatar(self.avatar_name, self.avatar_file, self.avatar_attribution)
+        if self.avatar_choices is not None:
+            if not isinstance(self.avatar_choices, dict) or len(self.avatar_choices) > 12:
+                raise ValueError("avatar_choices must be a catalog of at most 12 packages")
+            for key, item in self.avatar_choices.items():
+                if not isinstance(key, str) or key in {"default", "imported"} or not re.fullmatch(r"[a-z0-9-]{1,32}", key):
+                    raise ValueError("Invalid avatar choice ID")
+                if not isinstance(item, dict) or item.keys() != {"name", "file", "attribution"}:
+                    raise ValueError("Each avatar choice needs name, file and attribution")
+                self.validate_avatar(item["name"], item["file"], item["attribution"])
         ranges = {
             "listen_port": (1, 65535), "idle_timeout_seconds": (15, 3600),
             "request_timeout_seconds": (15, 180), "top_k": (1, 8),
@@ -70,6 +80,13 @@ class Config:
             value = getattr(self, key)
             if type(value) is not int or not limits[0] <= value <= limits[1]:
                 raise ValueError(f"Invalid {key}; use an integer in {limits}")
+
+    @staticmethod
+    def validate_avatar(name, file, attribution):
+        if not isinstance(file, str) or Path(file).suffix.lower() != ".livliv":
+            raise ValueError("Each avatar needs a local .livliv package")
+        if not all(isinstance(value, str) and 0 < len(value.strip()) <= 200 for value in (name, attribution)):
+            raise ValueError("Each avatar needs a display name and attribution")
 
 
 @web.middleware
@@ -104,10 +121,18 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
     app = web.Application(middlewares=[protect], client_max_size=1024 * 1024)
     conversation = None
     campus = None
-    avatar_path = Path(config.avatar_file).resolve() if config.avatar_file else None
+    avatars = {}
+    if config.avatar_file:
+        avatars["default"] = {"name": config.avatar_name, "file": config.avatar_file,
+                              "attribution": config.avatar_attribution}
+    avatars.update(config.avatar_choices or {})
+    avatar_files = {key: Path(item["file"]).resolve() for key, item in avatars.items()}
 
-    def avatar_ready():
-        return bool(avatar_path and avatar_path.is_file() and (PLAYER / "index.js").is_file())
+    def available_avatars():
+        if not (PLAYER / "index.js").is_file():
+            return []
+        return [{"id": key, "name": item["name"], "attribution": item["attribution"]}
+                for key, item in avatars.items() if avatar_files[key].is_file()]
 
     invalid = ("invalid_request", "La solicitud no tiene el formato esperado.", 400)
 
@@ -151,7 +176,8 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
             model = model or Ollama(client, config.ollama_url, config.ollama_model,
                                     config.request_timeout_seconds, config.ollama_digest)
             voice = voice or Voice(client, stt_url=config.stt_url, tts_command=config.tts_command,
-                                   tts_voice=config.tts_voice, max_wav_bytes=1024 * 1024,
+                                   tts_voice=config.tts_voice, piper_python=config.piper_python,
+                                   piper_model=config.piper_model, max_wav_bytes=1024 * 1024,
                                    max_wav_duration_seconds=30)
             if index is not None:
                 conversation = Conversation(index, model, config.top_k)
@@ -176,13 +202,15 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
                 voice_status = await voice.health()
         except TimeoutError:
             voice_status = voice.available | {"stt": False}
+        catalog = available_avatars()
         return web.json_response({
             "kiosk_id": config.kiosk_id, "ollama_ready": ready, "evidence_ready": index is not None,
             "voice_ready": voice_status["stt"] or voice_status["tts"],
             "preview_corpus": preview_corpus,
             "stt_ready": voice_status["stt"], "tts_ready": voice_status["tts"],
-            "avatar_ready": avatar_ready(), "campus_ready": campus is not None,
-            "avatar_attribution": config.avatar_attribution if avatar_ready() else None,
+            "tts_engine": getattr(voice, "tts_engine", None),
+            "avatar_ready": bool(catalog), "campus_ready": campus is not None,
+            "avatar_attribution": catalog[0]["attribution"] if catalog else None, "avatars": catalog,
         })
 
     async def static(request):
@@ -195,14 +223,16 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
 
     async def player(request):
         module = request.match_info["module"]
-        if not avatar_ready() or not re.fullmatch(r"index\.js|chunks/[A-Za-z0-9_-]+\.js", module):
+        if not available_avatars() or not re.fullmatch(r"index\.js|chunks/[A-Za-z0-9_-]+\.js", module):
             raise web.HTTPNotFound()
         return web.FileResponse(PLAYER / module)
 
-    async def avatar(_request):
-        if not avatar_ready():
+    async def avatar(request):
+        key = request.match_info.get("avatar_id", "default")
+        path = avatar_files.get(key)
+        if path is None or not path.is_file() or not (PLAYER / "index.js").is_file():
             raise web.HTTPNotFound()
-        return web.FileResponse(avatar_path, headers={"Content-Type": "application/octet-stream"})
+        return web.FileResponse(path, headers={"Content-Type": "application/octet-stream"})
 
     async def create(request):
         await payload(request, "session-create")
@@ -340,6 +370,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
     app.add_routes([
         web.get("/api/health", health), web.get("/api/campus", campus_info),
         web.get("/avatar-player/{module:.*}", player), web.get("/avatar-model.livliv", avatar),
+        web.get("/avatar-model/{avatar_id}.livliv", avatar),
         web.post("/api/sessions", create), web.post("/api/query", query),
         web.post("/api/session-command", command), web.post("/api/session-activity", activity),
         web.post("/api/reset", reset),

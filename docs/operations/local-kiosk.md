@@ -36,9 +36,28 @@ El perfil valida los documentos, el catálogo y las decisiones registradas. Prep
 
 ## Voz y avatar opcionales
 
-- Voz de salida: instala eSpeak NG 1.52.0 y establece `"tts_command": "espeak-ng"` (o su ruta de instalación) y `"tts_voice": "es-419"`.
+- Voz de salida: prepara Piper y Daniela con los comandos de abajo. Para el respaldo, instala eSpeak NG 1.52.0 y establece `"tts_command": "espeak-ng"` (o su ruta de instalación) y `"tts_voice": "es-419"`.
 - Micrófono: prepara [whisper.cpp v1.9.5](https://github.com/ggml-org/whisper.cpp/releases/tag/v1.9.5) y su modelo multilingüe fuera de Git. Inicia `whisper-server --host 127.0.0.1 --port 8080 --threads 4 --language es --no-timestamps --model RUTA_MODELO` y establece `"stt_url": "http://127.0.0.1:8080"`. El servidor recibe WAV PCM en memoria sin la opción `--convert`. Consulta el [ensayo de voz](../research/m6-voice.md) para los artefactos probados. Permite micrófono para el origen local del kiosco. Pulsa Hablar y luego Terminar grabación. Revisa la transcripción antes de consultar.
 - Avatar: instala el reproductor con `npm ci --prefix assets/avatars --omit=optional --ignore-scripts --no-audit --no-fund` durante preparación. Obtén [Sena v0.5.1](https://github.com/livliv-dev/player/releases/download/v0.5.1/k01.livliv), comprueba el SHA-256 de [atribuciones](../../assets/avatars/README.md), deja el paquete en `runtime/avatars/k01.livliv` y establece `"avatar_file": "runtime/avatars/k01.livliv"`. Reinicia. Al fallar WebGL o el recurso, la interfaz conserva texto y voz disponibles.
+
+### Piper y Daniela
+
+Preparación con conexión desde la raíz. El motor y sus dependencias se fijan en un lockfile separado.
+
+```bash
+uv sync --project tools/neural-voice --locked
+mkdir -p runtime/voices
+voice_revision=e9c8a39444359388adaa94255becb37a5a2b8e51
+voice_url="https://huggingface.co/rhasspy/piper-voices/resolve/$voice_revision/es/es_AR/daniela/high"
+curl -fL "$voice_url/es_AR-daniela-high.onnx" -o runtime/voices/es_AR-daniela-high.onnx
+curl -fL "$voice_url/es_AR-daniela-high.onnx.json" -o runtime/voices/es_AR-daniela-high.onnx.json
+```
+
+Configura `piper_python` con `tools/neural-voice/.venv/bin/python` en Linux o `tools/neural-voice/.venv/Scripts/python.exe` en Windows y `piper_model` con `runtime/voices/es_AR-daniela-high.onnx`. El arranque y la síntesis usan los archivos locales. Consulta hashes, atribuciones y resultados en el [ensayo de voz](../research/m6-voice.md#voz-neuronal-daniela).
+
+### Personalización
+
+En **Personalizar personaje y voz** se puede cambiar el volumen de reproducción, escoger el encuadre y cargar un archivo `.livliv` de hasta 25 MB. El navegador mantiene el archivo importado durante la sesión y vuelve al personaje inicial al terminarla. Para cambiar el personaje instalado, configura `avatar_file`, `avatar_name` y `avatar_attribution`. Para ofrecer alternativas, agrega entradas a `avatar_choices` con un ID en minúsculas y los campos `name`, `file` y `attribution`. Consulta los [paquetes y atribuciones](../../assets/avatars/README.md).
 
 La ubicación que ofrece la interfaz corresponde a la dirección general publicada por el SIC. La ubicación exacta del kiosco requiere constatación en sitio. Abrir un mapa externo requiere acción del visitante y conexión.
 

@@ -24,6 +24,7 @@
         <button type="button" data-question="¿Qué carreras aparecen en la oferta educativa de la UPV?">Carreras</button>
         <button type="button" data-question="¿Dónde se publica el proceso de admisión?">Admisión</button>
         <button type="button" data-question="¿Para qué sirve Eclass?">Eclass</button>
+        <button type="button" data-question="¿Qué se puede consultar en la página pública de SIISU?">SIISU</button>
         <button id="campus" type="button">Ubicación general</button>
       </div>
       <section id="answer" aria-label="Respuesta" hidden>
@@ -58,6 +59,28 @@
         <p id="credit"></p>
       </div>
       <button type="button" id="introduce" hidden>Escuchar presentación</button>
+      <details id="presentation-settings" class="presentation-settings" hidden>
+        <summary>Personalizar personaje y voz</summary>
+        <div class="settings-fields">
+          <div id="avatar-settings" class="settings-fields" hidden>
+            <label for="avatar-select">Personaje</label>
+            <select id="avatar-select"></select>
+            <label for="avatar-frame">Encuadre</label>
+            <select id="avatar-frame">
+              <option value="portrait">Retrato</option>
+              <option value="face">Primer plano</option>
+            </select>
+            <label for="avatar-file">Cargar un personaje LivLiv</label>
+            <input type="file" id="avatar-file" accept=".livliv">
+            <p id="avatar-feedback" role="status"></p>
+          </div>
+          <div id="audio-settings" class="settings-fields" hidden>
+            <label for="voice-volume">Volumen de la voz</label>
+            <input id="voice-volume" type="range" min="0" max="100" value="90">
+            <p id="voice-engine"></p>
+          </div>
+        </div>
+      </details>
       <p class="privacy">Usa el kiosco sin ingresar contraseñas ni datos personales. Al terminar la sesión se borra la pantalla.</p>
     </aside>
   </main>

@@ -88,3 +88,11 @@ textarea::placeholder { color: var(--muted); }
 #introduce { margin-top: .8rem; }
 
 .preview-notice { color: var(--muted); font-size: .95rem; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: .5rem; }
+
+.presentation-settings { margin-top: .8rem; border-block: 1px solid var(--line); }
+.presentation-settings summary { min-height: 3rem; padding-block: .8rem; cursor: pointer; font-weight: 650; }
+.settings-fields { display: grid; gap: .5rem; min-width: 0; }
+.presentation-settings > .settings-fields { gap: .85rem; padding-block: .25rem 1rem; }
+.settings-fields p { margin: 0; color: var(--muted); }
+.settings-fields select { color: var(--ink); background: var(--paper); font: inherit; border: 1px solid var(--line); border-radius: .5rem; padding: .55rem; }
+.settings-fields input { font: inherit; accent-color: var(--green); min-width: 0; max-width: 100%; }

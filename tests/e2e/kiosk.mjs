@@ -41,6 +41,24 @@ try {
     await page.getByText("Personaje: LivLiv (livliv.ai)").waitFor();
   }
 
+  if (info.avatars.some(({ id }) => id === "sora")) {
+    await page.getByText("Personalizar personaje y voz").click();
+    const select = page.getByLabel("Personaje", { exact: true });
+    await select.selectOption("sora");
+    await page.getByText("Sora · LivLiv").waitFor();
+    await page.getByLabel("Encuadre").selectOption("face");
+    const file = page.getByLabel("Cargar un personaje LivLiv");
+    await file.setInputFiles("runtime/avatars/k01.livliv");
+    await page.waitForFunction(() => document.querySelector("#avatar-select").value === "imported");
+    await file.setInputFiles({ name: "invalid.livliv", mimeType: "application/octet-stream", buffer: Buffer.from("invalid") });
+    await page.getByText("No se pudo cargar ese personaje.").waitFor();
+    assert.equal(await select.inputValue(), "imported");
+    await page.getByRole("button", { name: "Terminar sesión" }).click();
+    await page.getByText("Personaje: LivLiv (livliv.ai)").waitFor();
+    assert.equal(await select.inputValue(), "default");
+    assert.equal(await page.getByLabel("Encuadre").inputValue(), "portrait");
+  }
+
   const question = page.getByRole("textbox", { name: "Tu pregunta" });
   await question.focus();
   assert.equal(await question.evaluate((el) => el.matches(":focus-visible")), true);

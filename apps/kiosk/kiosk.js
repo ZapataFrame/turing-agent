@@ -5,7 +5,9 @@ const ui = Object.fromEntries(
   ["session-tools", "new", "end", "campus", "answer", "answer-heading", "answer-text",
    "answer-actions", "citations", "query-form", "question", "send", "microphone",
    "stop", "status", "retry", "reset", "idle", "extend", "avatar", "credit",
-   "voice-setting", "auto-speech", "introduce", "preview-notice"]
+   "voice-setting", "auto-speech", "introduce", "preview-notice", "presentation-settings",
+   "avatar-settings", "avatar-select", "avatar-frame", "avatar-file", "avatar-feedback",
+   "audio-settings", "voice-volume", "voice-engine"]
     .map((id) => [id, byId(id)])
 );
 const avatar = new Avatar(ui.avatar, ui.credit);
@@ -14,7 +16,8 @@ const headings = {
   answered: "Respuesta", no_evidence: "Información insuficiente",
   needs_clarification: "Hace falta un detalle", conflict: "Fuentes por contrastar"
 };
-let audioContext, audioWorklet, noticeTimer, expiryTimer, avatarRequested = false;
+let audioContext, audioWorklet, noticeTimer, expiryTimer;
+let activeAvatar, avatarChange = 0;
 
 function status(text) {
   ui.status.textContent = text;
@@ -49,9 +52,23 @@ function controls() {
   ui["voice-setting"].hidden = !state.health?.tts_ready;
   ui.introduce.hidden = !state.health?.tts_ready;
   ui.introduce.disabled = locked;
+  ui["presentation-settings"].hidden = !state.health?.avatar_ready && !state.health?.tts_ready;
+  ui["avatar-settings"].hidden = !state.health?.avatar_ready;
+  ui["audio-settings"].hidden = !state.health?.tts_ready;
+  ui["avatar-select"].disabled = ui["avatar-file"].disabled = locked;
 }
 
-function resetView() {
+function resetView({ restoreAvatar = true } = {}) {
+  ui["auto-speech"].checked = true;
+  ui["voice-volume"].value = "90";
+  ui["avatar-frame"].value = "portrait";
+  avatar.frame(false);
+  ui["avatar-feedback"].textContent = "";
+  ui["avatar-file"].value = "";
+  const primary = state.health?.avatars?.[0];
+  if (restoreAvatar && primary && (activeAvatar !== primary.id || avatar.pending)) {
+    void showAvatar(primary.id);
+  }
   state.last = null;
   ui.answer.hidden = true;
   ui["answer-text"].textContent = "";
@@ -89,10 +106,12 @@ async function health({ retryAvatar = false } = {}) {
   try {
     state.health = await (await api("/api/health")).json();
     ui["preview-notice"].hidden = !state.health.preview_corpus;
-    if (state.health.avatar_ready && (!avatarRequested || retryAvatar)) {
-      avatarRequested = true;
-      void avatar.load(state.health.avatar_attribution);
-    }
+    const avatars = state.health.avatars || [];
+    ui["avatar-select"].replaceChildren(...avatars.map(({ name, id }) => new Option(name, id)));
+    ui["avatar-select"].value = activeAvatar ?? "";
+    ui["voice-engine"].textContent = state.health.tts_engine === "piper"
+      ? "Voz neuronal local (Piper)" : state.health.tts_engine === "espeak" ? "Voz local (eSpeak NG)" : "";
+    if (avatars.length && (!avatar.player?.model || retryAvatar)) void showAvatar(avatars[0].id);
     if (!state.session && !state.work) {
       status(!state.health.evidence_ready ? "La información del kiosco está pendiente de revisión o de carga."
         : !state.health.ollama_ready ? "El modelo local no está disponible." : "");
@@ -104,6 +123,24 @@ async function health({ retryAvatar = false } = {}) {
     status("El servicio local no está disponible. Reintenta la conexión.");
   }
   controls();
+}
+
+async function showAvatar(id, file = null) {
+  const choice = state.health?.avatars?.find((item) => item.id === id);
+  if (!file && !choice) return;
+  const change = ++avatarChange;
+  const source = file ?? (id === "default" ? "/avatar-model.livliv" : "/avatar-model/" + id + ".livliv");
+  const model = await avatar.load(source, choice?.attribution);
+  if (change !== avatarChange) return;
+  if (model) {
+    activeAvatar = file ? "imported" : id;
+    if (file && !ui["avatar-select"].querySelector('[value="imported"]')) {
+      ui["avatar-select"].add(new Option("Personaje importado", "imported"));
+    }
+  }
+  if (activeAvatar !== "imported") ui["avatar-select"].querySelector('[value="imported"]')?.remove();
+  ui["avatar-select"].value = activeAvatar ?? "";
+  ui["avatar-feedback"].textContent = model ? "" : "No se pudo cargar ese personaje.";
 }
 
 async function ensureSession() {
@@ -338,7 +375,10 @@ async function speak({ intro = false, preparedAudio = null, after = "" } = {}) {
     const analyser = context.createAnalyser();
     analyser.fftSize = 256;
     source.buffer = buffer;
-    source.connect(analyser).connect(context.destination);
+    const gain = context.createGain();
+    work.gain = gain;
+    gain.gain.value = Number(ui["voice-volume"].value) / 100;
+    source.connect(analyser).connect(gain).connect(context.destination);
     const wave = new Float32Array(analyser.fftSize);
     let frame;
     avatar.state("speaking");
@@ -354,6 +394,7 @@ async function speak({ intro = false, preparedAudio = null, after = "" } = {}) {
         cancelAnimationFrame(frame);
         source.disconnect();
         analyser.disconnect();
+        gain.disconnect();
         try { source.stop(); } catch { /* Already stopped. */ }
         resolve();
       };
@@ -513,6 +554,27 @@ ui.introduce.addEventListener("click", () => speak({ intro: true,
 }));
 ui.campus.addEventListener("click", () => showCampus(ui.campus));
 ui.retry.addEventListener("click", () => health({ retryAvatar: true }));
+ui["avatar-select"].addEventListener("change", async (event) => {
+  const id = event.currentTarget.value;
+  if (id === "imported" || !(await ensureSession())) return;
+  void showAvatar(id);
+});
+ui["avatar-file"].addEventListener("change", async (event) => {
+  const input = event.currentTarget;
+  const file = input.files[0];
+  input.value = "";
+  if (!file) return;
+  if (!file.name.toLowerCase().endsWith(".livliv") || !file.size || file.size > 25 * 1024 * 1024) {
+    ui["avatar-feedback"].textContent = "Selecciona un archivo .livliv de hasta 25 MB.";
+    return;
+  }
+  if (await ensureSession()) void showAvatar(null, file);
+});
+ui["avatar-frame"].addEventListener("change", (event) => avatar.frame(event.currentTarget.value === "face"));
+ui["voice-volume"].addEventListener("input", (event) => {
+  const gain = state.work?.gain;
+  if (gain) gain.gain.setTargetAtTime(Number(event.currentTarget.value) / 100, audioContext.currentTime, .02);
+});
 ui.extend.addEventListener("click", async () => {
   if (!state.session) return;
   const id = state.session.session_id;
@@ -547,7 +609,9 @@ for (const button of document.querySelectorAll("[data-question]")) {
 }
 window.addEventListener("pagehide", () => {
   cancelLocal();
-  resetView();
+  resetView({ restoreAvatar: false });
+  avatarChange += 1;
+  avatar.dispose();
   state.session = null;
   setExpiry(null);
 });

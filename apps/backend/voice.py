@@ -9,8 +9,10 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass
 import json
+import logging
 import math
 import os
+from pathlib import Path
 import re
 import shutil
 import struct
@@ -19,6 +21,9 @@ from typing import Any
 import aiohttp
 
 from .local_http import loopback_origin
+
+LOG = logging.getLogger(__name__)
+PIPER_WORKER = Path(__file__).with_name("piper_worker.py").resolve()
 
 ALLOWED_SAMPLE_RATES = (8_000, 48_000)
 ALLOWED_CHANNELS = frozenset({1, 2})
@@ -322,7 +327,7 @@ async def _kill_and_wait(proc: asyncio.subprocess.Process) -> None:
 
 
 class Voice:
-    """Opt-in local STT (whisper.cpp loopback HTTP) and TTS (eSpeak NG subprocess) adapter.
+    """Opt-in local STT (whisper.cpp loopback HTTP) and TTS (Piper or eSpeak NG subprocess) adapter.
 
     Both capabilities are disabled by default until explicitly configured.
     """
@@ -335,6 +340,8 @@ class Voice:
         stt_language: str = "es",
         tts_command: str | None = None,
         tts_voice: str = "es-419",
+        piper_python: str | None = None,
+        piper_model: str | None = None,
         timeout: float = 15.0,
         max_wav_bytes: int = MAX_WAV_BYTES,
         max_wav_duration_seconds: float = MAX_WAV_DURATION_SECONDS,
@@ -356,6 +363,13 @@ class Voice:
         validated_tts_command = (
             _validate_tts_command(tts_command) if tts_command is not None else None
         )
+
+        if (piper_python is None) != (piper_model is None):
+            raise ValueError("piper_python and piper_model must be configured together")
+        self._piper_python = _validate_tts_command(piper_python) if piper_python is not None else None
+        self._piper_model = Path(_validate_tts_command(piper_model)).resolve() if piper_model is not None else None
+        if self._piper_model and self._piper_model.suffix.lower() != ".onnx":
+            raise ValueError("piper_model must point to a local .onnx file")
 
         self._client = client
         self._stt_url = validated_stt_url
@@ -408,9 +422,23 @@ class Voice:
     def stt_available(self) -> bool:
         return self._stt_url is not None and self._client is not None
 
+    def _piper_executable(self):
+        model = self._piper_model
+        if model and model.is_file() and model.with_suffix(".onnx.json").is_file():
+            return _resolve_executable(self._piper_python)
+        return None
+
+    @property
+    def tts_engine(self) -> str | None:
+        if self._piper_executable():
+            return "piper"
+        if self._tts_command and _resolve_executable(self._tts_command):
+            return "espeak"
+        return None
+
     @property
     def tts_available(self) -> bool:
-        return self._tts_command is not None and _resolve_executable(self._tts_command) is not None
+        return self.tts_engine is not None
 
     @property
     def available(self) -> dict[str, bool]:
@@ -504,19 +532,23 @@ class Voice:
         if len(cleaned) > self._max_text_chars:
             raise VoiceInvalidInput("TTS input text exceeds maximum allowed length")
 
-        if self._tts_command is None:
-            raise VoiceUnavailable("Local TTS is not configured")
-        executable = _resolve_executable(self._tts_command)
-        if executable is None:
-            raise VoiceUnavailable("Local TTS executable is not available")
+        piper = self._piper_executable()
+        espeak = _resolve_executable(self._tts_command) if self._tts_command else None
+        if piper:
+            try:
+                return await self._run_tts([piper, str(PIPER_WORKER), str(self._piper_model)], cleaned)
+            except (VoiceUnavailable, VoiceInvalidOutput, VoiceTimeout) as exc:
+                if not espeak:
+                    raise
+                LOG.warning("Piper synthesis failed (%s); using eSpeak NG", type(exc).__name__)
+        if espeak:
+            return await self._run_tts([espeak, "-v", self._tts_voice, "--stdin", "--stdout"], cleaned)
+        raise VoiceUnavailable("Local TTS executable or model is not available")
 
+    async def _run_tts(self, argv: list[str], cleaned: str) -> bytes:
         try:
             proc = await asyncio.create_subprocess_exec(
-                executable,
-                "-v",
-                self._tts_voice,
-                "--stdin",
-                "--stdout",
+                *argv,
                 stdin=asyncio.subprocess.PIPE,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,

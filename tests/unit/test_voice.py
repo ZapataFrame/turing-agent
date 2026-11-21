@@ -13,6 +13,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest.mock import AsyncMock, patch
 import wave
 from typing import Any
 
@@ -81,6 +82,28 @@ def _write_temp_script(directory: str, name: str, body: str) -> str:
 
 
 class VoiceValidationTests(unittest.IsolatedAsyncioTestCase):
+    async def test_piper_precedes_espeak_and_falls_back_on_engine_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            model = Path(directory) / "voice.onnx"
+            model.touch()
+            model.with_suffix(".onnx.json").touch()
+            voice = Voice(piper_python=sys.executable, piper_model=str(model), tts_command=sys.executable)
+            self.assertEqual(voice.tts_engine, "piper")
+            wav = _make_pcm_wav()
+            run = AsyncMock(side_effect=[VoiceUnavailable("offline"), wav])
+            with patch.object(voice, "_run_tts", run):
+                self.assertEqual(await voice.synthesize("Hola"), wav)
+            piper, fallback = [call.args for call in run.await_args_list]
+            self.assertEqual(piper[0][-1], str(model))
+            self.assertNotIn("Hola", piper[0])
+            self.assertEqual(fallback[0][1:], ["-v", "es-419", "--stdin", "--stdout"])
+            with patch.object(voice, "_run_tts", AsyncMock(side_effect=asyncio.CancelledError)) as cancelled:
+                with self.assertRaises(asyncio.CancelledError):
+                    await voice.synthesize("Hola")
+                cancelled.assert_awaited_once()
+            model.unlink()
+            self.assertEqual(voice.tts_engine, "espeak")
+
     async def test_opt_in_default_is_disabled(self) -> None:
         voice = Voice()
         self.assertEqual(voice.available, {"stt": False, "tts": False})

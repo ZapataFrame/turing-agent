@@ -35,12 +35,12 @@ La ingesta y actualización del índice se ejecutan separadamente de la conversa
 
 | Área | Elección o candidato | Estado |
 | --- | --- | --- |
-| Avatar | LivLiv Player 0.5.1 con Sena temporal | Carga verificada en Chromium de desarrollo |
+| Avatar | LivLiv Player 0.5.1 | Personajes locales, encuadre e importación de archivos LivLiv |
 | LLM | Ollama y Phi-4-mini Q4_K_M | Configuración inicial medida en CPU |
 | Interfaz | HTML/CSS y módulos JavaScript nativos | Implementado en la rama local |
 | Backend | CPython 3.14.9 + aiohttp | Implementado en la rama local |
 | STT | whisper.cpp con servidor en loopback | Adaptador probado, evaluación en hardware objetivo pendiente |
-| TTS | eSpeak NG en español (opcional) | Adaptador probado, inteligibilidad en sitio pendiente |
+| TTS | Piper con Daniela (español argentino) y respaldo eSpeak NG | Síntesis local comprobada en Linux |
 | Recuperación | BM25 local | Prototipo con índice reproducible |
 | Evaluación | Artefactos, casos locales y revisión humana | Pruebas técnicas implementadas, aceptación pendiente |
 

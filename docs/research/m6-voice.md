@@ -90,3 +90,9 @@ Artefactos:
 - [GGML base y small-q5_1](https://huggingface.co/ggerganov/whisper.cpp/tree/main), derivados de [Whisper MIT](https://github.com/openai/whisper). SHA-256 de base: `60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe`. SHA-256 de small-q5_1: `ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb`.
 
 Con el código fuente extraído se configuró un build CMake de tipo Release y se compiló el objetivo `whisper-server`. La [guía de operación](../operations/local-kiosk.md) especifica su comando. Para reproducir la medición, iniciar cada modelo por separado y ejecutar `uv run --locked --offline python -m evaluation.run_voice_cases --stt-url http://127.0.0.1:8080` con eSpeak NG y FFmpeg instalados.
+
+## Voz neuronal Daniela
+
+Se incorporó Piper 1.8.0 en un entorno independiente como sintetizador local principal configurable. El modelo Daniela es una voz de español argentino. En Linux se sintetizó la misma frase de bienvenida con ambos motores. Piper tardó 1.619 s y produjo 4.946 s de WAV mono a 22.05 kHz. eSpeak NG tardó 0.011 s y produjo 6.769 s. Fue una ejecución por motor con arranque del subproceso incluido. La preferencia de voz, el rendimiento sostenido y Windows siguen por medir con usuarios.
+
+Piper publica el motor bajo GPL-3.0-or-later. La ficha de Daniela identifica el conjunto OpenSLR 61 bajo CC BY-SA 4.0 y la base Lessac. Se conserva la referencia al entrenamiento de larcanio y se mantiene el peso fuera de Git. SHA-256 del ONNX `7ceb1fc0dab349418c5b54a639ae9ee595212d7c9ea422220d8419163d5cc985`. SHA-256 de su configuración `aedbf69647e1d754c62ecf8e0366ca5f16af3e768e3c6b5329af6eb6bde3852b`. [Ficha del modelo en la revisión fijada](https://huggingface.co/rhasspy/piper-voices/blob/e9c8a39444359388adaa94255becb37a5a2b8e51/es/es_AR/daniela/high/MODEL_CARD) · [Piper 1.8.0](https://pypi.org/project/piper-tts/1.8.0/).
