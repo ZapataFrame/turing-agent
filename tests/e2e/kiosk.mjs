@@ -41,10 +41,25 @@ try {
     await page.getByText("Personaje: LivLiv (livliv.ai)").waitFor();
   }
 
+  const settings = page.locator("#presentation-settings");
+  const customize = settings.locator("summary").first();
+  const mainStatus = page.locator("#query-form").getByRole("status");
+  const sampleStatus = page.locator("#sample-status");
+  const introStatus = page.locator("#intro-status");
+  await customize.waitFor();
+  await page.locator("#active-voice").getByText(info.voices[0].name, { exact: true }).waitFor();
+  assert.equal(await settings.evaluate((el) => el.open), false);
+  await customize.focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Probar voz", exact: true }).waitFor();
   if (info.avatars.some(({ id }) => id === "sora")) {
     const gallery = page.getByRole("group", { name: "Elige un personaje" });
     await gallery.getByRole("button", { name: "Sora", exact: true }).click();
     await page.getByText("Sora · LivLiv").waitFor();
+    assert.equal(await gallery.getByRole("button", { name: "Sora" }).getAttribute("aria-pressed"), "true");
+    const freshQuery = page.waitForResponse((response) => response.url().endsWith("/api/session-command"));
+    await page.getByRole("button", { name: "Nueva consulta" }).click();
+    assert.equal((await freshQuery).ok(), true);
     assert.equal(await gallery.getByRole("button", { name: "Sora" }).getAttribute("aria-pressed"), "true");
     await page.getByText("Más ajustes").click();
     await page.getByLabel("Encuadre").selectOption("face");
@@ -56,15 +71,20 @@ try {
     assert.equal(await gallery.locator('[aria-pressed="true"]').count(), 0);
     await page.getByRole("button", { name: "Terminar sesión" }).click();
     await page.getByText("Personaje: LivLiv (livliv.ai)").waitFor();
+    assert.equal(await settings.evaluate((el) => el.open), false);
+    await customize.click();
     assert.equal(await gallery.getByRole("button", { name: "Sena", exact: true }).getAttribute("aria-pressed"), "true");
+    await page.getByText("Más ajustes").click();
     assert.equal(await page.getByLabel("Encuadre").inputValue(), "portrait");
   }
 
   await page.getByRole("button", { name: "Probar voz", exact: true }).click();
   await page.getByRole("button", { name: "Detener muestra", exact: true }).waitFor();
-  await page.getByText("Reproduciendo respuesta…").waitFor();
+  await sampleStatus.getByText("Reproduciendo muestra…").waitFor();
   await page.getByRole("button", { name: "Detener muestra", exact: true }).click();
-  await page.getByText("Operación detenida.").waitFor();
+  await sampleStatus.getByText("Operación detenida.").waitFor();
+  assert.equal(await page.getByRole("button", { name: "Probar voz" }).evaluate((el) => el === document.activeElement), true);
+  await customize.click();
 
   const question = page.getByRole("textbox", { name: "Tu pregunta" });
   await question.focus();
@@ -72,25 +92,29 @@ try {
   await question.fill("¿Qué contiene el catálogo?");
   await page.getByRole("button", { name: "Consultar", exact: true }).click();
   await page.getByText(/contiene una ficha de prueba/).waitFor();
-  assert.equal(await page.getByRole("link", { name: "Catálogo técnico" }).getAttribute("href"), "https://example.invalid/fixture");
+  const sources = page.getByRole("region", { name: "Fuentes consultadas" });
+  assert.equal(await sources.getByRole("link", { name: "Catálogo técnico" }).getAttribute("href"), "https://example.invalid/fixture");
+  await sources.getByText("Fixture de navegador · Vigencia sin confirmar").waitFor();
   await mkdir("runtime/browser", { recursive: true });
   await page.screenshot({ path: "runtime/browser/desktop.png" });
 
-  await page.getByText("Reproduciendo respuesta…").waitFor();
+  await mainStatus.getByText("Leyendo respuesta…").waitFor();
+  assert.equal(await page.getByRole("button", { name: "Escuchar respuesta" }).isDisabled(), true);
   await page.getByRole("button", { name: "Detener", exact: true }).click();
-  await page.getByText("Operación detenida.").waitFor();
+  await mainStatus.getByText("Operación detenida.").waitFor();
   await page.getByText(/contiene una ficha de prueba/).waitFor();
 
   await page.getByRole("button", { name: "Escuchar presentación" }).click();
-  await page.getByText("Reproduciendo respuesta…").waitFor();
-  await page.getByRole("button", { name: "Detener", exact: true }).click();
-  await page.getByText("Operación detenida.").waitFor();
+  await introStatus.getByText("Reproduciendo presentación…").waitFor();
+  await page.getByRole("button", { name: "Detener presentación" }).click();
+  await introStatus.getByText("Operación detenida.").waitFor();
 
   await page.getByRole("button", { name: "Hablar", exact: true }).click();
-  await page.getByText(/Escuchando/).waitFor();
+  await mainStatus.getByText(/Escuchando/).waitFor();
   await page.waitForTimeout(realSpeech ? 3800 : 600);
   await page.getByRole("button", { name: "Terminar grabación" }).click();
-  await page.getByText("Revisa la transcripción antes de consultar.").waitFor();
+  await mainStatus.getByText("Revisa la transcripción antes de consultar.").waitFor();
+  assert.equal(await question.evaluate((el) => el === document.activeElement && !el.readOnly), true);
   if (realSpeech) {
     assert.match(await question.inputValue(), /cat[aá]logo/i);
   } else {
@@ -104,11 +128,27 @@ try {
   await question.waitFor();
   assert.equal(await question.inputValue(), "");
   assert.equal(await page.getByText(/contiene una ficha de prueba/).isVisible(), false);
+  await page.getByLabel("Leer respuestas en voz alta").uncheck();
+  await question.fill("¿Cuál es mi matrícula?");
+  await page.getByRole("button", { name: "Consultar", exact: true }).click();
+  await page.getByRole("heading", { name: "Información insuficiente" }).waitFor();
+  assert.equal(await sources.isVisible(), false);
+
+  await customize.click();
+  await page.getByRole("button", { name: "Probar voz", exact: true }).click();
+  await sampleStatus.getByText("Reproduciendo muestra…").waitFor();
+  await page.getByRole("button", { name: "Detener muestra", exact: true }).click();
+  await sampleStatus.getByText("Operación detenida.").waitFor();
+  await page.getByRole("button", { name: "Escuchar respuesta", exact: true }).click();
+  await mainStatus.getByText("Leyendo respuesta…").waitFor();
 
   await page.getByRole("button", { name: "Terminar sesión" }).click();
   await page.getByRole("button", { name: "Terminar sesión" }).waitFor({ state: "hidden" });
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  const consult = await page.getByRole("button", { name: "Consultar", exact: true }).boundingBox();
+  const topics = await page.getByRole("heading", { name: "Consultas rápidas" }).boundingBox();
+  assert.ok(consult.y + consult.height < topics.y && consult.y + consult.height < 844);
   await page.screenshot({ path: "runtime/browser/mobile.png" });
   if (info.avatar_ready && !realSpeech) {
     await page.route("**/avatar-model.livliv", (route) => route.abort());

@@ -4,6 +4,8 @@
 
 Construir un prototipo de kiosco conversacional por voz sobre la UPV. LivLiv Player representa al personaje; Ollama sirve el LLM local. La rama local del prototipo incorpora un runtime, herramientas de corpus y pruebas. Consultar el estado actualizado en el roadmap y el informe de validación. Leer [README.md](README.md), [ROADMAP.md](ROADMAP.md), [CONTRIBUTING.md](CONTRIBUTING.md) y la [decisión vigente sobre fuentes públicas](docs/decisions/0003-public-knowledge-corpus.md) antes de implementar.
 
+La [guía para retomar el kiosco](docs/operations/development-handoff.md) resume los archivos clave, las pruebas y los pendientes.
+
 ## Reglas del conocimiento
 
 - Desde el 2026-11-18, el conocimiento real del corpus debe basarse en información pública verificable. La decisión 0003 sustituye la autorización anterior de inventarlo. La decisión 0004, aclarada el 2026-11-20, permite estimaciones basadas en antecedentes públicos: deben identificarse como no confirmadas y conservar método y referencias, sin presentarse como fechas oficiales. Los rangos concretos requieren elaboración y revisión; no se optó por fechas ficticias de demostración.

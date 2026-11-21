@@ -16,6 +16,6 @@ La interfaz conserva los patrones de tarjetas, radios suaves, navegación discre
 
 - Paneles de 16 px de radio, controles de 12 px y sugerencias con forma de píldora. Los botones principales usan morado y contrastan con el resto de las acciones.
 - La galería conserva cuatro columnas y dos filas para los ocho personajes. Cada tarjeta tiene una miniatura propia, nombre y estado seleccionado con borde y lavanda. Los botones se recorren por teclado.
-- La columna de consulta contiene sugerencias, escritura, micrófono, respuesta, fuentes y controles temporales. La columna del asistente conserva el personaje activo, la galería y una muestra reproducible con la voz seleccionada.
-- En pantallas estrechas los paneles se apilan. El volumen, encuadre e importación están bajo **Más ajustes**. Texto, resultados y controles se adaptan sin desplazamiento horizontal.
+- El formulario precede a las consultas rápidas. Los estados de grabación, transcripción y lectura se anuncian junto al formulario. La respuesta separa texto, acciones y **Fuentes consultadas** con su vigencia.
+- El panel del asistente muestra el personaje y la voz activos. **Personalizar asistente** abre la galería y la muestra de voz. **Más ajustes** contiene volumen, encuadre e importación. En pantallas estrechas los paneles se apilan sin desplazamiento horizontal.
 - La tipografía Manrope variable se sirve desde el backend junto con su licencia OFL. Los títulos usan una escala corta y el texto de interfaz mantiene tamaños superiores en controles de interacción. [Paquete Manrope de Fontsource 5.2.8](https://www.npmjs.com/package/@fontsource-variable/manrope/v/5.2.8)

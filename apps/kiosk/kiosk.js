@@ -3,11 +3,12 @@ import { Avatar } from "/avatar.js";
 const byId = (id) => document.getElementById(id);
 const ui = Object.fromEntries(
   ["session-tools", "new", "end", "campus", "answer", "answer-heading", "answer-text",
-   "answer-actions", "citations", "query-form", "question", "send", "microphone",
+   "answer-actions", "sources", "citations", "query-form", "question", "send", "microphone",
    "stop", "status", "retry", "reset", "idle", "extend", "avatar", "credit",
    "voice-setting", "auto-speech", "introduce", "preview-notice", "presentation-settings",
    "avatar-settings", "avatar-grid", "avatar-extra", "avatar-frame", "avatar-file", "avatar-feedback",
-   "audio-settings", "audio-extra", "voice-volume", "voice-select", "voice-sample"]
+   "audio-settings", "audio-extra", "voice-volume", "voice-select", "voice-sample",
+   "active-voice", "active-voice-name", "extra-settings", "intro-status", "sample-status"]
     .map((id) => [id, byId(id)])
 );
 const avatar = new Avatar(ui.avatar, ui.credit);
@@ -16,12 +17,24 @@ const headings = {
   answered: "Respuesta", no_evidence: "Información insuficiente",
   needs_clarification: "Hace falta un detalle", conflict: "Fuentes por contrastar"
 };
+const sourceValidity = {
+  current: "Vigente", historical: "Fuente histórica",
+  unknown: "Vigencia sin confirmar", unconfirmed: "Estimación no confirmada"
+};
 let audioContext, audioWorklet, noticeTimer, expiryTimer;
 let activeAvatar, avatarChange = 0;
 
-function status(text, tone = "info") {
-  ui.status.dataset.tone = tone;
-  ui.status.textContent = text;
+function status(text, tone = "info", feedback = ui.status) {
+  feedback.dataset.tone = tone;
+  feedback.textContent = text;
+}
+
+function playbackFeedback(kind) {
+  return ui[`${kind}-status`] ?? ui.status;
+}
+
+function updateVoiceSummary() {
+  ui["active-voice-name"].textContent = ui["voice-select"].selectedOptions[0]?.text ?? "";
 }
 
 async function api(path, { json, signal, body, headers, post = false } = {}) {
@@ -51,37 +64,59 @@ function controls() {
   ui.microphone.setAttribute("aria-pressed", String(Boolean(recording)));
   ui.stop.hidden = !active;
   const hasVoices = Boolean(state.health?.voices?.length);
+  const introducing = state.work?.kind === "intro";
   ui["voice-setting"].hidden = !hasVoices;
   ui.introduce.hidden = !hasVoices;
-  ui.introduce.disabled = locked;
+  ui.introduce.disabled = locked && !introducing;
+  ui.introduce.textContent = introducing ? "Detener presentación" : "Escuchar presentación";
+  ui["active-voice"].hidden = !hasVoices;
   ui["presentation-settings"].hidden = !state.health?.avatar_ready && !hasVoices;
   ui["avatar-settings"].hidden = ui["avatar-extra"].hidden = !state.health?.avatar_ready;
   ui["audio-settings"].hidden = ui["audio-extra"].hidden = !hasVoices;
+  ui["voice-select"].disabled = locked;
   ui["avatar-file"].disabled = locked;
   for (const card of ui["avatar-grid"].querySelectorAll("button")) card.disabled = locked;
   const sampling = state.work?.kind === "sample";
   ui["voice-sample"].disabled = locked && !sampling;
   ui["voice-sample"].textContent = sampling ? "Detener muestra" : "Probar voz";
+  const replay = ui["answer-actions"].querySelector("[data-speak]");
+  if (replay) replay.disabled = locked;
+}
+
+function clearAnswer() {
+  ui.answer.hidden = true;
+  ui.sources.hidden = true;
+  ui["answer-text"].textContent = "";
+  ui.citations.replaceChildren();
+  ui["answer-actions"].replaceChildren();
+}
+
+function clearQuery() {
+  state.last = null;
+  clearAnswer();
+  ui.question.value = "";
+  status("", "info", ui["intro-status"]);
+  status("", "info", ui["sample-status"]);
 }
 
 function resetView({ restoreAvatar = true } = {}) {
+  clearQuery();
   ui["auto-speech"].checked = true;
   ui["voice-volume"].value = "90";
   ui["voice-select"].selectedIndex = 0;
+  updateVoiceSummary();
   ui["avatar-frame"].value = "portrait";
+  ui["extra-settings"].open = ui["presentation-settings"].open = false;
   avatar.frame(false);
   ui["avatar-feedback"].textContent = "";
   ui["avatar-file"].value = "";
   const primary = state.health?.avatars?.[0];
-  if (restoreAvatar && primary && (activeAvatar !== primary.id || avatar.pending)) {
-    void showAvatar(primary.id);
+  if (restoreAvatar && (activeAvatar !== primary?.id || avatar.pending)) {
+    avatar.dispose();
+    activeAvatar = undefined;
+    updateAvatarSelection();
+    if (primary) void showAvatar(primary.id);
   }
-  state.last = null;
-  ui.answer.hidden = true;
-  ui["answer-text"].textContent = "";
-  ui.citations.replaceChildren();
-  ui["answer-actions"].replaceChildren();
-  ui.question.value = "";
 }
 
 function setExpiry(value) {
@@ -120,6 +155,7 @@ async function health({ retryAvatar = false } = {}) {
     ui["voice-select"].replaceChildren(...voices.map(({ name, id }) => new Option(name, id)));
     ui["voice-select"].value = voices.some(({ id }) => id === selectedVoice)
       ? selectedVoice : voices[0]?.id ?? "";
+    updateVoiceSummary();
     if (avatars.length && (!avatar.player?.model || retryAvatar)) void showAvatar(avatars[0].id);
     if (!state.session && !state.work) {
       status(!state.health.evidence_ready ? "La información del kiosco está pendiente de revisión o de carga."
@@ -143,6 +179,7 @@ function renderAvatarCatalog(choices) {
     const preview = document.createElement(thumbnail ? "img" : "span");
     if (thumbnail) {
       preview.src = thumbnail;
+      preview.loading = "lazy";
       preview.alt = "";
       preview.width = 128;
       preview.height = 96;
@@ -180,7 +217,7 @@ async function showAvatar(id, file = null) {
     : "No se pudo cargar ese personaje.";
 }
 
-async function ensureSession() {
+async function ensureSession(feedback = ui.status) {
   if (state.session) return true;
   if (state.changing) return false;
   state.changing = true;
@@ -195,7 +232,7 @@ async function ensureSession() {
     ui.reset.hidden = true;
     return true;
   } catch (error) {
-    status(error.message, "error");
+    status(error.message, "error", feedback);
     ui.reset.hidden = error.code !== "session_conflict";
     return false;
   } finally {
@@ -232,42 +269,50 @@ function cancelLocal() {
   return work;
 }
 
-async function command(name) {
+async function command(name, focus = ui.question) {
   if (state.changing) return;
   const work = cancelLocal();
   if (!state.session) return;
-  if (name === "stop_response" && !work?.sent) {
-    status("Operación detenida.");
-    ui.question.focus();
+  const stopping = name === "stop_response";
+  const feedback = stopping ? playbackFeedback(work?.kind) : ui.status;
+  if (stopping && !work?.sent) {
+    status("Operación detenida.", "info", feedback);
+    focus.focus();
     return;
   }
   const payload = { ...token(), command_id: crypto.randomUUID(), command: name };
-  if (name === "stop_response") payload.request_id = work.data.request_id;
+  if (stopping) payload.request_id = work.data.request_id;
   state.changing = true;
-  if (name !== "stop_response") resetView();
+  if (name === "new_query") clearQuery();
+  if (name === "end_session") resetView();
   controls();
   try {
     const result = await (await api("/api/session-command", { json: payload })).json();
     state.session = result.state === "ended" ? null : result;
-    if (state.last && name === "stop_response") {
-      // An interrupted reply cannot be played again.
-      state.last = null;
-      ui["answer-actions"].querySelector("[data-speak]")?.remove();
+    if (stopping && state.last) {
+      if (work.data.request_id === state.last.request_id) {
+        state.last = null;
+        ui["answer-actions"].querySelector("[data-speak]")?.remove();
+      } else {
+        state.last.generation_epoch = result.generation_epoch;
+      }
     }
     setExpiry(state.session?.expires_at);
-    status(name === "stop_response" ? "Operación detenida." : "");
+    status(stopping ? "Operación detenida." : "", "info", feedback);
   } catch (error) {
-    status(error.message, "error");
-    if (name !== "stop_response" || ["session_expired", "session_not_found", "stale_generation"].includes(error.code)) {
+    if (!stopping || ["session_expired", "session_not_found", "stale_generation"].includes(error.code)) {
       resetView();
       state.session = null;
       setExpiry(null);
       ui.reset.hidden = false;
+      status(error.message, "error");
+    } else {
+      status(error.message, "error", feedback);
     }
   } finally {
     state.changing = false;
     controls();
-    ui.question.focus();
+    focus.focus();
   }
 }
 
@@ -290,14 +335,16 @@ function render(heading, text, citations = []) {
   ui["answer-actions"].replaceChildren();
   ui.citations.replaceChildren();
   for (const source of citations) {
-    const label = source.validity === "historical" ? " · Fuente histórica"
-      : source.validity === "unknown" ? " · Vigencia sin confirmar" : "";
     const reference = link(source.title, source.source_url);
     if (!reference) continue;
     const item = document.createElement("li");
-    item.append(reference, label);
+    const metadata = document.createElement("span");
+    metadata.className = "source-meta";
+    metadata.textContent = [source.publisher, sourceValidity[source.validity]].filter(Boolean).join(" · ");
+    item.append(reference, metadata);
     ui.citations.append(item);
   }
+  ui.sources.hidden = !ui.citations.childElementCount;
   ui["answer-heading"].focus();
 }
 
@@ -331,10 +378,7 @@ async function ask(event) {
   if (!(await ensureSession())) return;
   let evidencePending = false;
   state.last = null;
-  ui.answer.hidden = true;
-  ui["answer-text"].textContent = "";
-  ui.citations.replaceChildren();
-  ui["answer-actions"].replaceChildren();
+  clearAnswer();
   const work = begin("query", { ...token(), request_id: crypto.randomUUID() });
   work.sent = true;
   status("Consultando fuentes públicas…");
@@ -390,12 +434,14 @@ async function sound() {
 async function speak({ intro = false, sample = false, preparedAudio = null, after = "" } = {}) {
   const announcement = intro || sample;
   if (state.work || state.changing || (!announcement && !state.last)) return;
+  const kind = sample ? "sample" : intro ? "intro" : "speech";
+  const feedback = playbackFeedback(kind);
   const audio = preparedAudio ?? sound().catch(() => null);
-  if (announcement && !(await ensureSession())) return;
+  if (announcement && !(await ensureSession(feedback))) return;
   const data = announcement ? { ...token(), request_id: crypto.randomUUID() } : state.last;
-  const work = begin(sample ? "sample" : "speech", data);
+  const work = begin(kind, data);
   const voiceId = ui["voice-select"].value || "default";
-  status("Preparando respuesta de voz…");
+  status("Preparando audio…", "info", feedback);
   let shouldAck = false;
   try {
     const context = await audio;
@@ -430,7 +476,8 @@ async function speak({ intro = false, sample = false, preparedAudio = null, afte
       avatar.level(Math.sqrt(wave.reduce((sum, item) => sum + item ** 2, 0) / wave.length) * 5);
       frame = requestAnimationFrame(measure);
     }
-    status("Reproduciendo respuesta…");
+    status(sample ? "Reproduciendo muestra…" : intro ? "Reproduciendo presentación…" : "Leyendo respuesta…",
+           "info", feedback);
     await new Promise((resolve) => {
       work.dispose = () => {
         cancelAnimationFrame(frame);
@@ -444,13 +491,15 @@ async function speak({ intro = false, sample = false, preparedAudio = null, afte
       source.start(0, 0, Math.min(remaining, buffer.duration));
       measure();
     });
-    if (holds(work)) status(remaining < buffer.duration ? "El audio alcanzó su límite de tiempo." : after);
+    if (holds(work)) status(remaining < buffer.duration ? "El audio alcanzó su límite de tiempo." : after,
+                            "info", feedback);
   } catch {
-    if (holds(work)) status("No se pudo reproducir el audio. La respuesta está disponible en texto.", "error");
+    if (holds(work)) status(announcement ? "No se pudo reproducir el audio. Intenta de nuevo."
+      : "No se pudo reproducir el audio. La respuesta está disponible en texto.", "error", feedback);
   } finally {
     if (holds(work) && shouldAck) {
       await api("/api/voice/finish", { json: work.data, signal: work.abort.signal })
-        .catch(() => { if (holds(work)) status("La voz estará disponible tras liberar la consulta."); });
+        .catch(() => { if (holds(work)) status("La voz estará disponible tras liberar la consulta.", "warning", feedback); });
     }
     if (state.work === work) cancelLocal();
   }
@@ -493,7 +542,7 @@ async function transcribe(work, chunks, length, rate) {
   if (!holds(work)) return;
   const energy = samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length;
   if (energy < 0.000001) {
-    status("No se detectó voz. Intenta de nuevo o escribe la consulta.");
+    status("No se detectó voz. Intenta de nuevo o escribe la consulta.", "warning");
     return;
   }
   work.sent = true;
@@ -571,13 +620,14 @@ async function microphone() {
         }
       };
       controls();
+      if (document.activeElement === document.body) ui.microphone.focus({ preventScroll: true });
     });
     work.dispose = null;
     if (holds(work) && length) await transcribe(work, chunks, length, context.sampleRate);
-    else if (holds(work)) status("No se capturó audio.");
+    else if (holds(work)) status("No se capturó audio. Intenta de nuevo o escribe la consulta.", "warning");
   } catch (error) {
     if (holds(work)) status(error.code ? error.message
-      : "No se pudo usar el micrófono. Puedes escribir la consulta.");
+      : "No se pudo usar el micrófono. Puedes escribir la consulta.", "error");
   } finally {
     stream?.getTracks().forEach((track) => track.stop());
     if (state.work === work) {
@@ -592,15 +642,19 @@ ui.stop.addEventListener("click", () => command("stop_response"));
 ui.new.addEventListener("click", () => command("new_query"));
 ui.end.addEventListener("click", () => command("end_session"));
 ui.microphone.addEventListener("click", microphone);
-ui.introduce.addEventListener("click", () => speak({ intro: true,
-  after: state.health?.evidence_ready ? "" : "Las respuestas sobre la UPV están pendientes de revisión."
-}));
+ui.introduce.addEventListener("click", () => {
+  if (state.work?.kind === "intro") void command("stop_response", ui.introduce);
+  else void speak({ intro: true,
+    after: state.health?.evidence_ready ? "" : "Las respuestas sobre la UPV están pendientes de revisión."
+  });
+});
 ui.campus.addEventListener("click", () => showCampus(ui.campus));
 ui.retry.addEventListener("click", () => health({ retryAvatar: true }));
 ui["voice-sample"].addEventListener("click", () => {
-  if (state.work?.kind === "sample") void command("stop_response");
+  if (state.work?.kind === "sample") void command("stop_response", ui["voice-sample"]);
   else void speak({ sample: true });
 });
+ui["voice-select"].addEventListener("change", updateVoiceSummary);
 ui["avatar-grid"].addEventListener("click", async (event) => {
   const card = event.target.closest("button[data-avatar-id]");
   if (!card || !(await ensureSession())) return;

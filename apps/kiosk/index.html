@@ -21,14 +21,6 @@
     <section class="conversation panel" aria-labelledby="title">
       <h1 id="title">¿En qué te puedo orientar?</h1>
       <p class="intro">Consulta información pública sobre carreras, admisión, contactos y plataformas de la UPV.</p>
-      <p id="preview-notice" class="notice notice-info" hidden>Demostración local con fuentes públicas pendientes de revisión humana.</p>
-      <div class="suggestions" aria-label="Consultas sugeridas">
-        <button type="button" data-question="¿Qué carreras aparecen en la oferta educativa de la UPV?">Carreras</button>
-        <button type="button" data-question="¿Dónde se publica el proceso de admisión?">Admisión</button>
-        <button type="button" data-question="¿Para qué sirve Eclass?">Eclass</button>
-        <button type="button" data-question="¿Qué se puede consultar en la página pública de SIISU?">SIISU</button>
-        <button id="campus" type="button">Ubicación general</button>
-      </div>
       <form id="query-form" autocomplete="off">
         <label for="question">Tu pregunta</label>
         <div class="composer">
@@ -39,9 +31,9 @@
             <button type="submit" class="primary" id="send">Consultar</button>
           </div>
         </div>
+        <p id="status" class="notice feedback" role="status"></p>
         <label id="voice-setting" class="checkbox-label" hidden><input id="auto-speech" type="checkbox" checked> Leer respuestas en voz alta</label>
       </form>
-      <p id="status" class="notice" role="status" aria-live="polite"></p>
       <div id="recovery" class="controls">
         <button type="button" id="retry" hidden>Reintentar conexión</button>
         <button type="button" id="reset" hidden>Reiniciar kiosco</button>
@@ -50,11 +42,25 @@
         <p>Tu sesión está por terminar por inactividad.</p>
         <button type="button" id="extend">Continuar sesión</button>
       </aside>
-      <section id="answer" class="answer" aria-label="Respuesta" hidden>
+      <p id="preview-notice" class="notice notice-info" hidden>Demostración local con fuentes públicas pendientes de revisión humana.</p>
+      <section id="answer" class="answer" aria-labelledby="answer-heading" hidden>
         <h2 id="answer-heading" tabindex="-1"></h2>
         <p id="answer-text" class="response"></p>
         <nav id="answer-actions" class="controls" aria-label="Acciones de la respuesta"></nav>
-        <ul id="citations" aria-label="Fuentes públicas"></ul>
+        <section id="sources" class="sources" aria-labelledby="sources-heading" hidden>
+          <h3 id="sources-heading">Fuentes consultadas</h3>
+          <ul id="citations"></ul>
+        </section>
+      </section>
+      <section class="suggested-topics" aria-labelledby="suggestions-heading">
+        <h2 id="suggestions-heading">Consultas rápidas</h2>
+        <div class="suggestions">
+          <button type="button" data-question="¿Qué carreras aparecen en la oferta educativa de la UPV?">Carreras</button>
+          <button type="button" data-question="¿Dónde se publica el proceso de admisión?">Admisión</button>
+          <button type="button" data-question="¿Para qué sirve Eclass?">Eclass</button>
+          <button type="button" data-question="¿Qué se puede consultar en la página pública de SIISU?">SIISU</button>
+          <button id="campus" type="button">Ubicación general</button>
+        </div>
       </section>
       <p class="privacy">Evita compartir contraseñas o datos personales. Al terminar la sesión se borra la pantalla.</p>
     </section>
@@ -64,11 +70,14 @@
         <h2 id="presentation-title">Asistente virtual</h2>
         <button type="button" id="introduce" hidden>Escuchar presentación</button>
       </div>
+      <p id="intro-status" class="notice feedback" role="status"></p>
       <div id="avatar" class="avatar" hidden>
         <canvas id="character" aria-label="Personaje del kiosco"></canvas>
         <p id="credit"></p>
       </div>
-      <div id="presentation-settings" class="presentation-settings" hidden>
+      <p id="active-voice" class="active-voice" hidden>Voz <strong id="active-voice-name"></strong></p>
+      <details id="presentation-settings" class="presentation-settings" hidden>
+        <summary>Personalizar asistente</summary>
         <section id="avatar-settings" class="settings-section" aria-labelledby="avatar-title" hidden>
           <h3 id="avatar-title">Elige un personaje</h3>
           <div id="avatar-grid" class="avatar-grid" role="group" aria-labelledby="avatar-title"></div>
@@ -80,8 +89,9 @@
             <select id="voice-select"></select>
             <button type="button" id="voice-sample">Probar voz</button>
           </div>
+          <p id="sample-status" class="notice feedback" role="status"></p>
         </section>
-        <details class="extra-settings">
+        <details id="extra-settings" class="extra-settings">
           <summary>Más ajustes</summary>
           <div class="settings-fields">
             <div id="avatar-extra" class="settings-fields" hidden>
@@ -99,7 +109,7 @@
             </div>
           </div>
         </details>
-      </div>
+      </details>
     </aside>
   </main>
 </body>
