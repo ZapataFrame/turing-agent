@@ -8,7 +8,8 @@ const ui = Object.fromEntries(
    "voice-setting", "auto-speech", "introduce", "preview-notice", "presentation-settings",
    "avatar-settings", "avatar-grid", "avatar-extra", "avatar-frame", "avatar-file", "avatar-feedback",
    "audio-settings", "audio-extra", "voice-volume", "voice-select", "voice-sample",
-   "active-voice", "active-voice-name", "extra-settings", "intro-status", "sample-status", "assistant-jump"]
+   "active-voice", "active-voice-name", "extra-settings", "intro-status", "sample-status", "assistant-jump",
+   "assistant-phase"]
     .map((id) => [id, byId(id)])
 );
 const avatar = new Avatar(ui.avatar, ui.credit);
@@ -21,12 +22,32 @@ const sourceValidity = {
   current: "Vigente", historical: "Fuente histórica",
   unknown: "Vigencia sin confirmar", unconfirmed: "Estimación no confirmada"
 };
+const assistantPhases = {
+  ready: "En espera", connecting: "Abriendo micrófono", listening: "Escuchando",
+  transcribing: "Transcribiendo", processing: "Consultando", preparing: "Preparando voz", speaking: "Hablando"
+};
+const stoppedMessages = {
+  query: "Consulta detenida.", capture: "Captura de voz detenida.", speech: "Lectura detenida.",
+  intro: "Presentación detenida.", sample: "Muestra detenida."
+};
+const feedbackTimers = new Map();
 let audioContext, audioWorklet, noticeTimer, expiryTimer;
 let activeAvatar, avatarChange = 0;
 
-function status(text, tone = "info", feedback = ui.status) {
+function status(text, tone = "info", feedback = ui.status, duration = 0) {
+  clearTimeout(feedbackTimers.get(feedback));
+  feedbackTimers.delete(feedback);
   feedback.dataset.tone = tone;
   feedback.textContent = text;
+  if (duration) feedbackTimers.set(feedback, setTimeout(() => status("", "info", feedback), duration));
+}
+
+function assistantPhase(phase) {
+  const badge = ui["assistant-phase"];
+  if (badge.dataset.phase === phase) return;
+  badge.dataset.phase = phase;
+  badge.textContent = assistantPhases[phase];
+  avatar.state(phase);
 }
 
 function playbackFeedback(kind) {
@@ -96,6 +117,7 @@ function clearQuery() {
   state.last = null;
   clearAnswer();
   ui.question.value = "";
+  status("");
   status("", "info", ui["intro-status"]);
   status("", "info", ui["sample-status"]);
 }
@@ -265,7 +287,7 @@ function cancelLocal() {
   state.work = null;
   work?.abort.abort();
   work?.dispose?.();
-  avatar.state("ready");
+  assistantPhase("ready");
   controls();
   return work;
 }
@@ -273,11 +295,11 @@ function cancelLocal() {
 async function command(name, focus = ui.question) {
   if (state.changing) return;
   const work = cancelLocal();
-  if (!state.session) return;
   const stopping = name === "stop_response";
+  if (!state.session || (stopping && !work)) return;
   const feedback = stopping ? playbackFeedback(work?.kind) : ui.status;
-  if (stopping && !work?.sent) {
-    status("Operación detenida.", "info", feedback);
+  if (stopping && !work.sent) {
+    status(stoppedMessages[work.kind], "neutral", feedback, 4000);
     focus.focus();
     return;
   }
@@ -299,7 +321,7 @@ async function command(name, focus = ui.question) {
       }
     }
     setExpiry(state.session?.expires_at);
-    status(stopping ? "Operación detenida." : "", "info", feedback);
+    if (stopping) status(stoppedMessages[work.kind], "neutral", feedback, 4000);
   } catch (error) {
     if (!stopping || ["session_expired", "session_not_found", "stale_generation"].includes(error.code)) {
       resetView();
@@ -383,7 +405,7 @@ async function ask(event) {
   const work = begin("query", { ...token(), request_id: crypto.randomUUID() });
   work.sent = true;
   status("Consultando fuentes públicas…");
-  avatar.state("processing");
+  assistantPhase("processing");
   try {
     const response = await api("/api/query", { json: { ...work.data, text }, signal: work.abort.signal });
     const result = await response.json();
@@ -443,6 +465,7 @@ async function speak({ intro = false, sample = false, preparedAudio = null, afte
   const work = begin(kind, data);
   const voiceId = ui["voice-select"].value || "default";
   status("Preparando audio…", "info", feedback);
+  assistantPhase("preparing");
   let shouldAck = false;
   try {
     const context = await audio;
@@ -470,7 +493,7 @@ async function speak({ intro = false, sample = false, preparedAudio = null, afte
     source.connect(analyser).connect(gain).connect(context.destination);
     const wave = new Float32Array(analyser.fftSize);
     let frame;
-    avatar.state("speaking");
+    assistantPhase("speaking");
     function measure() {
       if (!holds(work)) return;
       analyser.getFloatTimeDomainData(wave);
@@ -492,8 +515,10 @@ async function speak({ intro = false, sample = false, preparedAudio = null, afte
       source.start(0, 0, Math.min(remaining, buffer.duration));
       measure();
     });
-    if (holds(work)) status(remaining < buffer.duration ? "El audio alcanzó su límite de tiempo." : after,
-                            "info", feedback);
+    if (holds(work)) {
+      assistantPhase("ready");
+      status(remaining < buffer.duration ? "El audio alcanzó su límite de tiempo." : after, "info", feedback);
+    }
   } catch {
     if (holds(work)) status(announcement ? "No se pudo reproducir el audio. Intenta de nuevo."
       : "No se pudo reproducir el audio. La respuesta está disponible en texto.", "error", feedback);
@@ -547,7 +572,6 @@ async function transcribe(work, chunks, length, rate) {
     return;
   }
   work.sent = true;
-  status("Transcribiendo audio…");
   const headers = {
     "Content-Type": "audio/wav", "X-Schema-Version": work.data.schema_version,
     "X-Kiosk-Id": work.data.kiosk_id, "X-Session-Id": work.data.session_id,
@@ -572,6 +596,7 @@ async function microphone() {
   let stream;
   try {
     status("Abriendo micrófono…");
+    assistantPhase("connecting");
     const context = await sound();
     const activity = await api("/api/session-activity", { json: token(), signal: work.abort.signal });
     if (!holds(work)) return;
@@ -590,7 +615,7 @@ async function microphone() {
     const processor = new AudioWorkletNode(context, "capture", { channelCount: 1 });
     input.connect(processor).connect(context.destination);
     status("Escuchando. Pulsa Terminar grabación cuando acabes.");
-    avatar.state("listening");
+    assistantPhase("listening");
     const chunks = [];
     let length = 0;
     await new Promise((resolve) => {
@@ -607,6 +632,8 @@ async function microphone() {
       const end = () => {
         work.capture = null;
         controls();
+        assistantPhase("transcribing");
+        status("Transcribiendo audio…");
         processor.port.postMessage("flush");
         flushTimer = setTimeout(finish, 500);
       };

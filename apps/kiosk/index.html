@@ -45,7 +45,9 @@
         <p>Tu sesión está por terminar por inactividad.</p>
         <button type="button" id="extend">Continuar sesión</button>
       </aside>
-      <p id="preview-notice" class="notice notice-info" hidden>Demostración local con fuentes públicas pendientes de revisión humana.</p>
+      <p id="preview-notice" class="preview-notice" hidden>
+        <strong>Demostración local</strong> <span>Fuentes públicas pendientes de revisión humana.</span>
+      </p>
       <section id="answer" class="answer" aria-labelledby="answer-heading" hidden>
         <h2 id="answer-heading" tabindex="-1"></h2>
         <p id="answer-text" class="response"></p>
@@ -76,7 +78,10 @@
       <p id="intro-status" class="notice feedback" role="status"></p>
       <div id="avatar" class="avatar" hidden>
         <canvas id="character" aria-label="Personaje del kiosco"></canvas>
-        <p id="credit"></p>
+        <div class="avatar-caption">
+          <p id="credit"></p>
+          <p id="assistant-phase" data-phase="ready" aria-hidden="true">En espera</p>
+        </div>
       </div>
       <p id="active-voice" class="active-voice" hidden>Voz <strong id="active-voice-name"></strong></p>
       <details id="presentation-settings" class="presentation-settings" hidden>

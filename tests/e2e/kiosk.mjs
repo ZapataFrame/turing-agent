@@ -49,6 +49,7 @@ try {
   const mainStatus = page.locator("#query-form").getByRole("status");
   const sampleStatus = page.locator("#sample-status");
   const introStatus = page.locator("#intro-status");
+  const phase = page.locator("#assistant-phase");
   await customize.waitFor();
   await page.locator("#active-voice").getByText(info.voices[0].name, { exact: true }).waitFor();
   assert.equal(await settings.evaluate((el) => el.open), false);
@@ -84,8 +85,10 @@ try {
   await page.getByRole("button", { name: "Probar voz", exact: true }).click();
   await page.getByRole("button", { name: "Detener muestra", exact: true }).waitFor();
   await sampleStatus.getByText("Reproduciendo muestra…").waitFor();
+  assert.equal(await phase.textContent(), "Hablando");
   await page.getByRole("button", { name: "Detener muestra", exact: true }).click();
-  await sampleStatus.getByText("Operación detenida.").waitFor();
+  await sampleStatus.getByText("Muestra detenida.").waitFor();
+  assert.equal(await phase.textContent(), "En espera");
   assert.equal(await page.getByRole("button", { name: "Probar voz" }).evaluate((el) => el === document.activeElement), true);
   await customize.click();
 
@@ -104,29 +107,40 @@ try {
   await mainStatus.getByText("Leyendo respuesta…").waitFor();
   assert.equal(await page.getByRole("button", { name: "Escuchar respuesta" }).isDisabled(), true);
   await page.getByRole("button", { name: "Detener", exact: true }).click();
-  await mainStatus.getByText("Operación detenida.").waitFor();
+  await mainStatus.getByText("Lectura detenida.").waitFor();
   await page.getByText(/contiene una ficha de prueba/).waitFor();
 
   await page.getByRole("button", { name: "Escuchar presentación" }).click();
   await introStatus.getByText("Reproduciendo presentación…").waitFor();
   await page.getByRole("button", { name: "Detener presentación" }).click();
-  await introStatus.getByText("Operación detenida.").waitFor();
+  const introStopped = introStatus.getByText("Presentación detenida.");
+  await introStopped.waitFor();
 
+  let phaseAtTranscription;
+  await page.route("**/api/voice/transcribe", async (route) => {
+    phaseAtTranscription = await phase.textContent();
+    await route.continue();
+  }, { times: 1 });
   await page.getByRole("button", { name: "Hablar", exact: true }).click();
   await mainStatus.getByText(/Escuchando/).waitFor();
+  assert.equal(await phase.textContent(), "Escuchando");
   await page.waitForTimeout(realSpeech ? 3800 : 600);
   await page.getByRole("button", { name: "Terminar grabación" }).click();
   await mainStatus.getByText("Revisa la transcripción antes de consultar.").waitFor();
+  assert.equal(phaseAtTranscription, "Transcribiendo");
   assert.equal(await question.evaluate((el) => el === document.activeElement && !el.readOnly), true);
   if (realSpeech) {
     assert.match(await question.inputValue(), /cat[aá]logo/i);
   } else {
     assert.equal(await question.inputValue(), "¿Qué contiene el catálogo?");
   }
+  await introStopped.waitFor({ state: "hidden", timeout: 6500 });
+  assert.equal(await mainStatus.textContent(), "Revisa la transcripción antes de consultar.");
 
   await question.fill("catálogo espera");
   await page.getByRole("button", { name: "Consultar", exact: true }).click();
   await page.getByText("Consultando fuentes públicas…").waitFor();
+  assert.equal(await phase.textContent(), "Consultando");
   await page.getByRole("button", { name: "Nueva consulta" }).click();
   await question.waitFor();
   assert.equal(await question.inputValue(), "");
@@ -141,12 +155,14 @@ try {
   await page.getByRole("button", { name: "Probar voz", exact: true }).click();
   await sampleStatus.getByText("Reproduciendo muestra…").waitFor();
   await page.getByRole("button", { name: "Detener muestra", exact: true }).click();
-  await sampleStatus.getByText("Operación detenida.").waitFor();
+  await sampleStatus.getByText("Muestra detenida.").waitFor();
   await page.getByRole("button", { name: "Escuchar respuesta", exact: true }).click();
   await mainStatus.getByText("Leyendo respuesta…").waitFor();
 
   await page.getByRole("button", { name: "Terminar sesión" }).click();
   await page.getByRole("button", { name: "Terminar sesión" }).waitFor({ state: "hidden" });
+  assert.equal(await phase.textContent(), "En espera");
+  assert.equal(await sampleStatus.textContent(), "");
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   const consult = await page.getByRole("button", { name: "Consultar", exact: true }).boundingBox();
