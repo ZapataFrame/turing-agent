@@ -32,7 +32,10 @@
           </div>
         </div>
         <p id="status" class="notice feedback" role="status"></p>
-        <label id="voice-setting" class="checkbox-label" hidden><input id="auto-speech" type="checkbox" checked> Leer respuestas en voz alta</label>
+        <div class="query-options">
+          <label id="voice-setting" class="checkbox-label" hidden><input id="auto-speech" type="checkbox" checked> Leer respuestas en voz alta</label>
+          <a id="assistant-jump" href="#presentation-title" hidden>Ver asistente</a>
+        </div>
       </form>
       <div id="recovery" class="controls">
         <button type="button" id="retry" hidden>Reintentar conexión</button>
@@ -67,7 +70,7 @@
 
     <aside class="presentation panel" aria-labelledby="presentation-title">
       <div class="panel-heading">
-        <h2 id="presentation-title">Asistente virtual</h2>
+        <h2 id="presentation-title" tabindex="-1">Asistente virtual</h2>
         <button type="button" id="introduce" hidden>Escuchar presentación</button>
       </div>
       <p id="intro-status" class="notice feedback" role="status"></p>

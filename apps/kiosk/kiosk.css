@@ -110,6 +110,8 @@ textarea {
 textarea::placeholder { color: var(--muted-on-surface); }
 textarea:focus-visible { outline-offset: -2px; }
 .composer-actions { margin-top: .4rem; justify-content: flex-end; }
+.query-options { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: .65rem; }
+#assistant-jump { display: none; min-height: var(--tap); align-items: center; font-size: .88rem; font-weight: 740; }
 .checkbox-label { display: flex; gap: .45rem; align-items: center; min-height: var(--tap); font-size: .88rem; }
 input[type="checkbox"] { width: 1.13rem; height: 1.13rem; margin: 0; accent-color: var(--primary); }
 .notice { padding: .65rem .8rem; border-radius: var(--control-radius); font-size: .88rem; }
@@ -132,9 +134,10 @@ input[type="checkbox"] { width: 1.13rem; height: 1.13rem; margin: 0; accent-colo
 .source-meta { display: block; color: var(--muted-on-surface); font-size: .8rem; overflow-wrap: anywhere; }
 
 .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: .65rem; margin-bottom: .8rem; }
+#presentation-title { scroll-margin-block-start: 1rem; }
 #introduce { white-space: nowrap; }
 .avatar { background: var(--soft-lavender); border-radius: .85rem; overflow: hidden; }
-.avatar canvas { display: block; width: 100%; height: 13.6rem; }
+.avatar canvas { display: block; width: 100%; height: clamp(18rem, 48svh, 28rem); }
 .avatar p { color: var(--secondary); padding: .35rem .7rem .55rem; font-size: .75rem; }
 .active-voice { margin-top: .75rem; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
 .active-voice strong { color: var(--secondary); margin-inline-start: .25rem; }
@@ -170,6 +173,8 @@ select {
 @media (max-width: 57rem) {
   .workspace { grid-template-columns: minmax(0, 1fr); max-width: 42rem; }
   .masthead-inner { max-width: 42rem; }
+  #assistant-jump { display: inline-flex; }
+  .avatar canvas { height: clamp(15rem, 41svh, 22rem); }
 }
 @media (max-width: 33rem) {
   .workspace, .masthead-inner { width: calc(100% - 1.5rem); }
@@ -179,7 +184,6 @@ select {
   .intro { margin-top: .5rem; }
   #query-form { margin-top: .85rem; }
   .panel-heading { flex-wrap: wrap; }
-  .avatar canvas { height: 11.5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }

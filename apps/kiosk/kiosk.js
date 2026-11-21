@@ -8,7 +8,7 @@ const ui = Object.fromEntries(
    "voice-setting", "auto-speech", "introduce", "preview-notice", "presentation-settings",
    "avatar-settings", "avatar-grid", "avatar-extra", "avatar-frame", "avatar-file", "avatar-feedback",
    "audio-settings", "audio-extra", "voice-volume", "voice-select", "voice-sample",
-   "active-voice", "active-voice-name", "extra-settings", "intro-status", "sample-status"]
+   "active-voice", "active-voice-name", "extra-settings", "intro-status", "sample-status", "assistant-jump"]
     .map((id) => [id, byId(id)])
 );
 const avatar = new Avatar(ui.avatar, ui.credit);
@@ -64,14 +64,15 @@ function controls() {
   ui.microphone.setAttribute("aria-pressed", String(Boolean(recording)));
   ui.stop.hidden = !active;
   const hasVoices = Boolean(state.health?.voices?.length);
+  const hasAvatars = Boolean(state.health?.avatar_ready);
   const introducing = state.work?.kind === "intro";
   ui["voice-setting"].hidden = !hasVoices;
   ui.introduce.hidden = !hasVoices;
   ui.introduce.disabled = locked && !introducing;
   ui.introduce.textContent = introducing ? "Detener presentación" : "Escuchar presentación";
   ui["active-voice"].hidden = !hasVoices;
-  ui["presentation-settings"].hidden = !state.health?.avatar_ready && !hasVoices;
-  ui["avatar-settings"].hidden = ui["avatar-extra"].hidden = !state.health?.avatar_ready;
+  ui["assistant-jump"].hidden = ui["presentation-settings"].hidden = !hasAvatars && !hasVoices;
+  ui["avatar-settings"].hidden = ui["avatar-extra"].hidden = !hasAvatars;
   ui["audio-settings"].hidden = ui["audio-extra"].hidden = !hasVoices;
   ui["voice-select"].disabled = locked;
   ui["avatar-file"].disabled = locked;

@@ -36,9 +36,12 @@ try {
   const info = await (await page.request.get(origin + "/api/health")).json();
   await page.getByRole("heading", { name: "¿En qué te puedo orientar?" }).waitFor();
   assert.match(await page.title(), /Universidad Politécnica de Victoria/);
+  const assistantJump = page.getByRole("link", { name: "Ver asistente" });
+  assert.equal(await assistantJump.isVisible(), false);
   if (process.env.KIOSK_EXPECT_AVATAR === "1") {
     assert.equal(info.avatar_ready, true);
     await page.getByText("Personaje: LivLiv (livliv.ai)").waitFor();
+    assert.ok((await page.locator("#character").boundingBox()).height >= 400);
   }
 
   const settings = page.locator("#presentation-settings");
@@ -150,6 +153,12 @@ try {
   const topics = await page.getByRole("heading", { name: "Consultas rápidas" }).boundingBox();
   assert.ok(consult.y + consult.height < topics.y && consult.y + consult.height < 844);
   await page.screenshot({ path: "runtime/browser/mobile.png" });
+  await assistantJump.click();
+  const assistantHeading = page.getByRole("heading", { name: "Asistente virtual" });
+  assert.equal(await assistantHeading.evaluate((el) => el === document.activeElement), true);
+  if (process.env.KIOSK_EXPECT_AVATAR === "1") {
+    assert.ok((await page.locator("#character").boundingBox()).height >= 300);
+  }
   if (info.avatar_ready && !realSpeech) {
     await page.route("**/avatar-model.livliv", (route) => route.abort());
     const failedAsset = page.waitForEvent("requestfailed", (request) => request.url().endsWith(".livliv"));
