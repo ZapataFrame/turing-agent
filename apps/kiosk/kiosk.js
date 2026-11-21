@@ -303,24 +303,28 @@ async function command(name, focus = ui.question) {
     focus.focus();
     return;
   }
-  const payload = { ...token(), command_id: crypto.randomUUID(), command: name };
-  if (stopping) payload.request_id = work.data.request_id;
   state.changing = true;
   if (name === "new_query") clearQuery();
   if (name === "end_session") resetView();
   controls();
   try {
-    const result = await (await api("/api/session-command", { json: payload })).json();
-    state.session = result.state === "ended" ? null : result;
-    if (stopping && state.last) {
-      if (work.data.request_id === state.last.request_id) {
-        state.last = null;
-        ui["answer-actions"].querySelector("[data-speak]")?.remove();
-      } else {
-        state.last.generation_epoch = result.generation_epoch;
+    if (stopping && work.audioReady) {
+      await api("/api/voice/finish", { json: work.data });
+    } else {
+      const payload = { ...token(), command_id: crypto.randomUUID(), command: name };
+      if (stopping) payload.request_id = work.data.request_id;
+      const result = await (await api("/api/session-command", { json: payload })).json();
+      state.session = result.state === "ended" ? null : result;
+      if (stopping && state.last) {
+        if (work.data.request_id === state.last.request_id) {
+          state.last = null;
+          ui["answer-actions"].querySelector("[data-speak]")?.remove();
+        } else {
+          state.last.generation_epoch = result.generation_epoch;
+        }
       }
+      setExpiry(state.session?.expires_at);
     }
-    setExpiry(state.session?.expires_at);
     if (stopping) status(stoppedMessages[work.kind], "neutral", feedback, 4000);
   } catch (error) {
     if (!stopping || ["session_expired", "session_not_found", "stale_generation"].includes(error.code)) {
@@ -466,7 +470,6 @@ async function speak({ intro = false, sample = false, preparedAudio = null, afte
   const voiceId = ui["voice-select"].value || "default";
   status("Preparando audio…", "info", feedback);
   assistantPhase("preparing");
-  let shouldAck = false;
   try {
     const context = await audio;
     if (!holds(work)) return;
@@ -476,7 +479,7 @@ async function speak({ intro = false, sample = false, preparedAudio = null, afte
     const response = await api("/api/voice/" + route, {
       json: { ...work.data, voice_id: voiceId }, signal: work.abort.signal
     });
-    shouldAck = true;
+    work.audioReady = true;
     const endAt = performance.now() + Number(response.headers.get("X-Kiosk-Speech-Remaining-Ms")) - 200;
     const buffer = await context.decodeAudioData(await response.arrayBuffer());
     if (!holds(work)) return;
@@ -523,7 +526,7 @@ async function speak({ intro = false, sample = false, preparedAudio = null, afte
     if (holds(work)) status(announcement ? "No se pudo reproducir el audio. Intenta de nuevo."
       : "No se pudo reproducir el audio. La respuesta está disponible en texto.", "error", feedback);
   } finally {
-    if (holds(work) && shouldAck) {
+    if (holds(work) && work.audioReady) {
       await api("/api/voice/finish", { json: work.data, signal: work.abort.signal })
         .catch(() => { if (holds(work)) status("La voz estará disponible tras liberar la consulta.", "warning", feedback); });
     }

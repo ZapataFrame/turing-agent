@@ -69,6 +69,8 @@ La preparación obtiene los ocho paquetes LivLiv 0.5.1 y tres modelos Piper de u
 
 Abre **Personalizar asistente** para cambiar de avatar desde la cuadrícula y seleccionar una voz. **Probar voz** reproduce la misma frase con la opción elegida, que también se aplica a las respuestas. En **Más ajustes** quedan el volumen, el encuadre y la importación de archivos `.livliv` de hasta 25 MB. **Nueva consulta** conserva los ajustes. Al terminar la sesión o expirar por inactividad, el navegador vuelve al personaje y la voz iniciales y descarta el personaje importado. Para ofrecer alternativas manuales, usa `avatar_choices` con los campos `name`, `file` y `attribution`. Usa `voice_choices` con `name`, `model` y `speaker` opcional para un modelo con varios hablantes.
 
+Durante la reproducción, **Detener** corta el audio y **Escuchar respuesta** permite volver a leer la misma respuesta con la voz elegida.
+
 La ubicación que ofrece la interfaz corresponde a la dirección general publicada por el SIC. La ubicación exacta del kiosco requiere constatación en sitio. Abrir un mapa externo requiere acción del visitante y conexión.
 
 ## Datos, diagnóstico y reversión

@@ -109,6 +109,10 @@ try {
   await page.getByRole("button", { name: "Detener", exact: true }).click();
   await mainStatus.getByText("Lectura detenida.").waitFor();
   await page.getByText(/contiene una ficha de prueba/).waitFor();
+  await page.getByRole("button", { name: "Escuchar respuesta", exact: true }).click();
+  await mainStatus.getByText("Leyendo respuesta…").waitFor();
+  await page.getByRole("button", { name: "Detener", exact: true }).click();
+  await mainStatus.getByText("Lectura detenida.").waitFor();
 
   await page.getByRole("button", { name: "Escuchar presentación" }).click();
   await introStatus.getByText("Reproduciendo presentación…").waitFor();
