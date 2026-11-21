@@ -51,11 +51,15 @@ try {
   await mkdir("runtime/browser", { recursive: true });
   await page.screenshot({ path: "runtime/browser/desktop.png" });
 
-  await page.getByRole("button", { name: "Escuchar respuesta" }).click();
   await page.getByText("Reproduciendo respuesta…").waitFor();
   await page.getByRole("button", { name: "Detener", exact: true }).click();
   await page.getByText("Operación detenida.").waitFor();
   await page.getByText(/contiene una ficha de prueba/).waitFor();
+
+  await page.getByRole("button", { name: "Escuchar presentación" }).click();
+  await page.getByText("Reproduciendo respuesta…").waitFor();
+  await page.getByRole("button", { name: "Detener", exact: true }).click();
+  await page.getByText("Operación detenida.").waitFor();
 
   await page.getByRole("button", { name: "Hablar", exact: true }).click();
   await page.getByText(/Escuchando/).waitFor();

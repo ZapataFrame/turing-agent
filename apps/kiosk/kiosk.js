@@ -4,7 +4,8 @@ const byId = (id) => document.getElementById(id);
 const ui = Object.fromEntries(
   ["session-tools", "new", "end", "campus", "answer", "answer-heading", "answer-text",
    "answer-actions", "citations", "query-form", "question", "send", "microphone",
-   "stop", "status", "retry", "reset", "idle", "extend", "avatar", "credit"]
+   "stop", "status", "retry", "reset", "idle", "extend", "avatar", "credit",
+   "voice-setting", "auto-speech", "introduce", "preview-notice"]
     .map((id) => [id, byId(id)])
 );
 const avatar = new Avatar(ui.avatar, ui.credit);
@@ -14,7 +15,6 @@ const headings = {
   needs_clarification: "Hace falta un detalle", conflict: "Fuentes por contrastar"
 };
 let audioContext, audioWorklet, noticeTimer, expiryTimer, avatarRequested = false;
-let fromMicrophone = false;
 
 function status(text) {
   ui.status.textContent = text;
@@ -46,11 +46,13 @@ function controls() {
   ui.microphone.textContent = recording ? "Terminar grabación" : "Hablar";
   ui.microphone.setAttribute("aria-pressed", String(Boolean(recording)));
   ui.stop.hidden = !active;
+  ui["voice-setting"].hidden = !state.health?.tts_ready;
+  ui.introduce.hidden = !state.health?.tts_ready;
+  ui.introduce.disabled = locked;
 }
 
 function resetView() {
   state.last = null;
-  fromMicrophone = false;
   ui.answer.hidden = true;
   ui["answer-text"].textContent = "";
   ui.citations.replaceChildren();
@@ -86,6 +88,7 @@ function refreshExpiry(response) {
 async function health({ retryAvatar = false } = {}) {
   try {
     state.health = await (await api("/api/health")).json();
+    ui["preview-notice"].hidden = !state.health.preview_corpus;
     if (state.health.avatar_ready && (!avatarRequested || retryAvatar)) {
       avatarRequested = true;
       void avatar.load(state.health.avatar_attribution);
@@ -248,9 +251,11 @@ async function showCampus(button) {
 async function ask(event) {
   event.preventDefault();
   const text = ui.question.value.trim();
-  if (!text || state.work || !(await ensureSession())) return;
-  const autoSpeech = fromMicrophone && state.health?.tts_ready;
-  fromMicrophone = false;
+  if (!text || state.work || state.changing) return;
+  const autoSpeech = ui["auto-speech"].checked && state.health?.tts_ready;
+  const preparedAudio = autoSpeech ? sound().catch(() => null) : null;
+  if (!(await ensureSession())) return;
+  let evidencePending = false;
   state.last = null;
   ui.answer.hidden = true;
   ui["answer-text"].textContent = "";
@@ -273,7 +278,7 @@ async function ask(event) {
       button.type = "button";
       button.textContent = "Escuchar respuesta";
       button.dataset.speak = "";
-      button.addEventListener("click", speak);
+      button.addEventListener("click", () => speak());
       ui["answer-actions"].append(button);
     }
     if (result.actions.some((action) => action.type === "display_location" && action.target_id === "upv-campus-victoria")) {
@@ -286,6 +291,7 @@ async function ask(event) {
     status("");
   } catch (error) {
     if (holds(work)) {
+      evidencePending = error.code === "evidence_unavailable";
       status(error.message);
       if (["session_expired", "session_not_found", "stale_generation"].includes(error.code)) {
         state.session = null;
@@ -296,24 +302,31 @@ async function ask(event) {
   } finally {
     if (state.work === work) cancelLocal();
   }
-  if (autoSpeech && state.last === work.data) void speak();
+  if (autoSpeech && state.last === work.data) void speak({ preparedAudio });
+  if (autoSpeech && evidencePending) {
+    void speak({ intro: true, preparedAudio, after: "Las respuestas sobre la UPV están pendientes de revisión." });
+  }
 }
 
-function sound() {
+async function sound() {
   audioContext ??= new AudioContext();
   return audioContext.resume().then(() => audioContext);
 }
 
-async function speak() {
-  if (state.work || state.changing || !state.last) return;
-  const work = begin("speech", state.last);
+async function speak({ intro = false, preparedAudio = null, after = "" } = {}) {
+  if (state.work || state.changing || (!intro && !state.last)) return;
+  const audio = preparedAudio ?? sound().catch(() => null);
+  if (intro && !(await ensureSession())) return;
+  const data = intro ? { ...token(), request_id: crypto.randomUUID() } : state.last;
+  const work = begin("speech", data);
   status("Preparando respuesta de voz…");
   let shouldAck = false;
   try {
-    const context = await sound();
+    const context = await audio;
     if (!holds(work)) return;
+    if (!context) throw new Error("Audio no disponible.");
     work.sent = true;
-    const response = await api("/api/voice/speak", { json: work.data, signal: work.abort.signal });
+    const response = await api(intro ? "/api/voice/intro" : "/api/voice/speak", { json: work.data, signal: work.abort.signal });
     shouldAck = true;
     const endAt = performance.now() + Number(response.headers.get("X-Kiosk-Speech-Remaining-Ms")) - 200;
     const buffer = await context.decodeAudioData(await response.arrayBuffer());
@@ -348,7 +361,7 @@ async function speak() {
       source.start(0, 0, Math.min(remaining, buffer.duration));
       measure();
     });
-    if (holds(work)) status(remaining < buffer.duration ? "El audio alcanzó su límite de tiempo." : "");
+    if (holds(work)) status(remaining < buffer.duration ? "El audio alcanzó su límite de tiempo." : after);
   } catch {
     if (holds(work)) status("No se pudo reproducir el audio. La respuesta está disponible en texto.");
   } finally {
@@ -411,7 +424,6 @@ async function transcribe(work, chunks, length, rate) {
   const result = await response.json();
   if (!holds(work) || Object.keys(work.data).some((key) => result[key] !== work.data[key])) return;
   refreshExpiry(response);
-  fromMicrophone = Boolean(result.text);
   if (result.text) ui.question.value = result.text;
   status(result.text ? "Revisa la transcripción antes de consultar." : "No se reconocieron palabras.");
 }
@@ -496,6 +508,9 @@ ui.stop.addEventListener("click", () => command("stop_response"));
 ui.new.addEventListener("click", () => command("new_query"));
 ui.end.addEventListener("click", () => command("end_session"));
 ui.microphone.addEventListener("click", microphone);
+ui.introduce.addEventListener("click", () => speak({ intro: true,
+  after: state.health?.evidence_ready ? "" : "Las respuestas sobre la UPV están pendientes de revisión."
+}));
 ui.campus.addEventListener("click", () => showCampus(ui.campus));
 ui.retry.addEventListener("click", () => health({ retryAvatar: true }));
 ui.extend.addEventListener("click", async () => {
@@ -526,7 +541,6 @@ ui.reset.addEventListener("click", async () => {
 for (const button of document.querySelectorAll("[data-question]")) {
   button.addEventListener("click", () => {
     if (state.work || state.changing) return;
-    fromMicrophone = false;
     ui.question.value = button.dataset.question;
     ui["query-form"].requestSubmit();
   });

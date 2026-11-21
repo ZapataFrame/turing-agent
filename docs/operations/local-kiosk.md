@@ -24,6 +24,16 @@ Abre `http://127.0.0.1:8765` y comprueba la salud. El supervisor reinicia el bac
 
 En Windows, crea `runtime/kiosk.json` con `Copy-Item config/kiosk.example.json runtime/kiosk.json` y usa el mismo comando de uv. Valida primero el flujo manual en el equipo objetivo. La adopción del acceso asignado de Windows 11 Pro con Edge y el arranque tras reinicio requieren una prueba en sitio. [Guía oficial de acceso asignado](https://learn.microsoft.com/windows/configuration/assigned-access/).
 
+## Demostración local del corpus
+
+Para probar la conversación con las fuentes públicas preparadas mientras se realiza la revisión humana, copia la configuración con voz y avatar habilitados a `runtime/kiosk-preview.json` y elige un puerto distinto de 8765, por ejemplo 8766. Arranca el proceso únicamente en el perfil de demostración:
+
+```bash
+uv run --locked --offline python -m apps.backend.server --config runtime/kiosk-preview.json --preview-corpus
+```
+
+El perfil valida los documentos, el catálogo y las decisiones registradas. Prepara un índice temporal en memoria con los documentos públicos que no tengan un rechazo registrado. Muestra un aviso visible y anuncia por voz que se trata de una demostración. La configuración normal sigue usando el índice aprobado y su registro de revisión. La presentación permite probar audio y movimiento del avatar en ambos perfiles. El visitante puede desactivar la lectura automática de respuestas.
+
 ## Voz y avatar opcionales
 
 - Voz de salida: instala eSpeak NG 1.52.0 y establece `"tts_command": "espeak-ng"` (o su ruta de instalación) y `"tts_voice": "es-419"`.

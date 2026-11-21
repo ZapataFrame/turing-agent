@@ -82,6 +82,7 @@ El backend escucha en `127.0.0.1`. La interfaz usa el mismo origen.
 | GET `/api/campus` | Dirección general y enlace externo del SIC si existe la versión aprobada que respalda el destino. |
 | POST `/api/voice/transcribe` | WAV PCM mono. Correlación en cabeceras X-Schema-Version, X-Kiosk-Id, X-Session-Id, X-Request-Id y X-Generation-Epoch. Devuelve correlación y texto editable. |
 | POST `/api/voice/speak` | Correlación de `query`, sin `text`. Devuelve WAV de la última respuesta validada y el presupuesto restante en `X-Kiosk-Speech-Remaining-Ms`. |
+| POST `/api/voice/intro` | Misma correlación de voz. Sintetiza la presentación fija del perfil y devuelve WAV con el presupuesto de reproducción. |
 | POST `/api/voice/finish` | Misma correlación de voz. Libera la reproducción activa y devuelve 204. |
 
 Transcripción y síntesis son operaciones efímeras separadas. Cada una exige sesión y generación vigentes. La síntesis reserva la solicitud hasta el acuse del navegador o el vencimiento de su plazo. Las rutas del visitante no administran el corpus, motores o modelos.

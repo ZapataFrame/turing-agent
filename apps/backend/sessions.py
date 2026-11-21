@@ -196,13 +196,13 @@ class Sessions:
             if session.active is work:
                 session.active = None
 
-    def start_media(self, value, operation, *, speech=False):
+    def start_media(self, value, operation, *, speech=False, announcement=None):
         session = self.require(value)
         if session.active:
             raise KioskError(*BUSY)
         request_id = value["request_id"]
-        spoken_text = None
-        if speech:
+        spoken_text = announcement
+        if speech and announcement is None:
             previous = session.results.get(request_id)
             if request_id != session.latest_completed or previous is None or previous.response is None:
                 raise KioskError("request_conflict", "La respuesta ya no está disponible.", 409)

@@ -56,9 +56,11 @@ def load_documents(public=PUBLIC, *, require_reviewed=True):
         except (OSError, ValueError) as exc:
             raise ValueError(f"{path.name}: {exc}") from exc
     check_source_catalog(documents, root=public.parents[2])
-    audit_reviews(read_json(public / "reviews.json"), documents.values(),
-                  require_reviewed=require_reviewed,
-                  schema_path=public.parents[2] / "config/corpus-review.schema.json")
+    review = audit_reviews(read_json(public / "reviews.json"), documents.values(),
+                           require_reviewed=require_reviewed,
+                           schema_path=public.parents[2] / "config/corpus-review.schema.json")
+    for key in review["rejected"]:
+        del documents[key]
     return documents
 
 

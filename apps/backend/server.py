@@ -12,7 +12,7 @@ from uuid import uuid4
 import aiohttp
 from aiohttp import web
 
-from ingestion.index import DEFAULT_INDEX, Index, tokens
+from ingestion.index import DEFAULT_INDEX, Index, load_documents, tokens
 from scripts.check_m1_artifacts import CONTRACTS, ROOT, errors_for, read_json, reject_constant, unique_object
 from scripts.check_m1_artifacts import validators as load_validators
 
@@ -98,7 +98,7 @@ async def protect(request, handler):
     return response
 
 
-def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voice=None):
+def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voice=None, preview_corpus=False):
     schemas = load_validators(sorted(CONTRACTS.glob("*.schema.json")))
     sessions = Sessions(config.kiosk_id, config.idle_timeout_seconds, config.request_timeout_seconds)
     app = web.Application(middlewares=[protect], client_max_size=1024 * 1024)
@@ -143,7 +143,8 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         nonlocal index, model, conversation, voice, campus
         if index is None:
             try:
-                index = Index.open(index_path)
+                index = (Index(load_documents(require_reviewed=False))
+                         if preview_corpus else Index.open(index_path))
             except (ValueError, OSError) as exc:
                 LOG.warning("Evidence unavailable: %s", exc)
         async with aiohttp.ClientSession(trust_env=False, cookie_jar=aiohttp.DummyCookieJar()) as client:
@@ -178,6 +179,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         return web.json_response({
             "kiosk_id": config.kiosk_id, "ollama_ready": ready, "evidence_ready": index is not None,
             "voice_ready": voice_status["stt"] or voice_status["tts"],
+            "preview_corpus": preview_corpus,
             "stt_ready": voice_status["stt"], "tts_ready": voice_status["tts"],
             "avatar_ready": avatar_ready(), "campus_ready": campus is not None,
             "avatar_attribution": config.avatar_attribution if avatar_ready() else None,
@@ -294,15 +296,33 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         transcript = await wait_for_job(job)
         return web.json_response(value | {"text": transcript[:2000]}, headers=expiry_headers(value))
 
-    async def speak(request):
+    async def speech_response(request, announcement=None):
         value = await payload(request, "query", media=True)
-        job = sessions.start_media(value, lambda text: with_voice_errors(voice.synthesize, text), speech=True)
+        async def synthesize(text):
+            if preview_corpus and announcement is None:
+                text = "Modo de demostración. " + text
+            return await with_voice_errors(voice.synthesize, text)
+
+        job = sessions.start_media(value, synthesize, speech=True, announcement=announcement)
         audio = await wait_for_job(job)
         session = sessions.require(value)
         lease = session.active.media_timer if session.active else None
         remaining = (lease.when() - asyncio.get_running_loop().time()) if lease else 0
         headers = expiry_headers(value) | {"X-Kiosk-Speech-Remaining-Ms": str(max(0, int(1000 * remaining)))}
         return web.Response(body=audio, content_type="audio/wav", headers=headers)
+
+    async def speak(request):
+        return await speech_response(request)
+
+    async def introduce(request):
+        text = "Hola. Soy el asistente del kiosco. Puedes escribir una pregunta o usar el botón Hablar."
+        if preview_corpus and conversation is not None:
+            text = ("Hola. Soy el asistente del kiosco. Esta demostración usa fuentes públicas "
+                    "pendientes de revisión humana. Puedes escribir una pregunta o usar el botón Hablar.")
+        elif conversation is None:
+            text = ("Hola. Soy el asistente del kiosco. Puedes probar la voz del kiosco. "
+                    "Las respuestas sobre la universidad se habilitarán cuando se aprueben las fuentes.")
+        return await speech_response(request, announcement=text)
 
     async def activity(request):
         value = await payload(request, "session-activity")
@@ -324,6 +344,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         web.post("/api/session-command", command), web.post("/api/session-activity", activity),
         web.post("/api/reset", reset),
         web.post("/api/voice/transcribe", transcribe), web.post("/api/voice/speak", speak),
+        web.post("/api/voice/intro", introduce),
         web.post("/api/voice/finish", finish_speech),
     ])
     return app
@@ -332,11 +353,15 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path)
+    parser.add_argument("--preview-corpus", action="store_true",
+                        help="Local demonstration with public sources awaiting human review")
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING)
     try:
         config = Config(**read_json(args.config)) if args.config else Config()
-        web.run_app(create_app(config), host="127.0.0.1", port=config.listen_port,
+        if args.preview_corpus and config.listen_port == Config().listen_port:
+            raise ValueError("La demostración requiere un puerto distinto del kiosco estándar (8765).")
+        web.run_app(create_app(config, preview_corpus=args.preview_corpus), host="127.0.0.1", port=config.listen_port,
                     access_log=None, handler_cancellation=True)
     except (OSError, ValueError, TypeError) as exc:
         parser.exit(1, f"No se pudo iniciar el kiosco: {exc}\n")

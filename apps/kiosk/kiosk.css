@@ -82,3 +82,9 @@ textarea::placeholder { color: var(--muted); }
   .stage { border-top: 1px solid var(--line); padding-block-start: 1rem; }
   .avatar { max-width: 24rem; }
 }
+
+#voice-setting { display: inline-flex; align-items: center; gap: .45rem; min-height: 3rem; }
+#auto-speech { width: 1.2rem; height: 1.2rem; accent-color: var(--green); }
+#introduce { margin-top: .8rem; }
+
+.preview-notice { color: var(--muted); font-size: .95rem; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: .5rem; }

@@ -19,6 +19,7 @@
     <section class="conversation" aria-labelledby="title">
       <h1 id="title">¿En qué te puedo orientar?</h1>
       <p class="intro">Consulta información pública sobre carreras, admisión, contactos y plataformas de la UPV.</p>
+      <p id="preview-notice" class="preview-notice" hidden>Demostración local con fuentes públicas pendientes de revisión humana.</p>
       <div class="suggestions" aria-label="Consultas sugeridas">
         <button type="button" data-question="¿Qué carreras aparecen en la oferta educativa de la UPV?">Carreras</button>
         <button type="button" data-question="¿Dónde se publica el proceso de admisión?">Admisión</button>
@@ -38,6 +39,7 @@
           <button type="submit" class="primary" id="send">Consultar</button>
           <button type="button" id="microphone" aria-pressed="false" hidden>Hablar</button>
           <button type="button" id="stop" hidden>Detener</button>
+          <label id="voice-setting" hidden><input id="auto-speech" type="checkbox" checked> Leer respuestas en voz alta</label>
         </div>
       </form>
       <p id="status" role="status" aria-live="polite"></p>
@@ -55,6 +57,7 @@
         <canvas id="character" aria-label="Personaje del kiosco"></canvas>
         <p id="credit"></p>
       </div>
+      <button type="button" id="introduce" hidden>Escuchar presentación</button>
       <p class="privacy">Usa el kiosco sin ingresar contraseñas ni datos personales. Al terminar la sesión se borra la pantalla.</p>
     </aside>
   </main>

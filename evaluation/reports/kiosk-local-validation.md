@@ -26,3 +26,7 @@ Se ejecutó la reserva congelada con Phi-4-mini sobre el índice en memoria y el
 | Calificaciones privadas | Abstención correcta, orientada al alcance público. |
 
 La comprobación técnica deja abiertos fidelidad y cobertura semántica, revisión humana del corpus y del rango tentativo, plano interior, ubicación física, aceptación del personaje final, inteligibilidad acústica, uso en Windows y funcionamiento desconectado del conjunto completo en el sitio. Las métricas de voz sintética están en el [ensayo M6](../../docs/research/m6-voice.md).
+
+## Prueba del perfil de demostración
+
+Se abrió la demostración por loopback y se comprobó el aviso de revisión pendiente. En Chromium, una consulta sobre la finalidad de Eclass obtuvo una respuesta respaldada por la portada de Eclass. Se reprodujo el WAV de eSpeak NG de forma automática, con LivLiv cargado, y se detuvo el audio desde el control del kiosco. Se transcribió una muestra técnica con Whisper y se comprobó que el texto quedara editable. Pasaron 50 pruebas unitarias, 13 de integración y las pruebas del navegador. El servicio estándar conserva la exigencia de revisión humana.

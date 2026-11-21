@@ -192,6 +192,44 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
                 })
                 self.assertEqual((await response.json())["code"], "evidence_unavailable")
 
+    async def test_preview_loads_public_evidence_without_using_the_operational_index(self):
+        with patch.object(server, "load_documents", return_value={"fixture": FIXTURE}) as load:
+            with patch.object(server.Index, "open", side_effect=AssertionError("Operational index touched")):
+                async with TestClient(TestServer(server.create_app(
+                        self.config, model=self.model, preview_corpus=True))) as client:
+                    health = await (await client.get("/api/health")).json()
+                    self.assertTrue(health["preview_corpus"])
+                    self.assertTrue(health["evidence_ready"])
+                    session = await (await client.post("/api/sessions", json=self.kiosk)).json()
+                    query = self.kiosk | {name: session[name] for name in ("session_id", "generation_epoch")}
+                    query |= {"request_id": "preview", "text": "catálogo"}
+                    answer = await (await client.post("/api/query", json=query)).json()
+                    self.assertEqual(answer["citations"][0]["document_id"], "fixture")
+        load.assert_called_once_with(require_reviewed=False)
+
+    async def test_intro_can_speak_while_evidence_is_unavailable(self):
+        class Voice:
+            async def synthesize(self, text):
+                self.spoken = text
+                return b"technical-wave"
+
+        voice = Voice()
+        with patch.object(server.Index, "open", side_effect=ValueError("fixture")):
+            async with TestClient(TestServer(server.create_app(self.config, model=self.model, voice=voice))) as client:
+                session = await (await client.post("/api/sessions", json=self.kiosk)).json()
+                intro = self.kiosk | {name: session[name] for name in ("session_id", "generation_epoch")}
+                intro["request_id"] = "intro"
+                invalid = await client.post("/api/voice/intro", json=intro | {"text": "Texto arbitrario."})
+                self.assertEqual(invalid.status, 400)
+                response = await client.post("/api/voice/intro", json=intro)
+                self.assertEqual(response.status, 200)
+                self.assertEqual(await response.read(), b"technical-wave")
+                self.assertIn("se aprueben las fuentes", voice.spoken)
+                self.assertEqual(self.model.calls, [])
+                self.assertEqual((await client.post("/api/voice/finish", json=intro)).status, 204)
+                query = await client.post("/api/query", json=intro | {"text": "catálogo"})
+                self.assertEqual((await query.json())["code"], "evidence_unavailable")
+
     async def test_expiry_cancels_job_and_discards_history(self):
         sessions = Sessions("fixture", 0.025, 2)
         metadata = sessions.create()
