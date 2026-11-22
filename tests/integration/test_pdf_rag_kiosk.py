@@ -100,3 +100,67 @@ class PdfRagKioskTests(unittest.IsolatedAsyncioTestCase):
             status, result = await self.ask(await self.payload(question))
             self.assertEqual((status, result["status"]), (200, "no_evidence"))
         self.assertEqual(self.model.calls, [])
+
+    async def test_public_questions_use_cited_web_evidence_without_model(self):
+        for question, excerpt, source in (
+            ("Informacion de las carreras de la UPV", "Ingeniería", "/oferta-educativa/"),
+            ("¿Qué carreras aparecen en la oferta educativa de la UPV?", "Manufactura Avanzada", "/oferta-educativa/"),
+            ("¿Dónde se publica el proceso de admisión?", "Aspirantes", "/aspirantes/"),
+            ("¿Para qué sirve Eclass?", "buscar cursos", "eclass.upvictoria.edu.mx/"),
+            ("¿Qué se puede consultar en la página pública de SIISU?", "enlace de ayuda", "siisu.upvictoria.edu.mx/"),
+        ):
+            with self.subTest(question=question):
+                status, result = await self.ask(await self.payload(question))
+                self.assertEqual((status, result["status"]), (200, "answered"))
+                self.assertIn(excerpt, result["text"])
+                self.assertIn(source, result["citations"][0]["source_url"])
+        status, faculty = await self.ask(await self.payload("Menciona 3 profesores de la UPV"))
+        self.assertEqual((status, faculty["status"]), (200, "answered"))
+        for name in ("Jesús García Amado", "Arturo Enrique Perales Meléndez y Riestra",
+                     "Federico Gabriel García Franco"):
+            self.assertIn(name, faculty["text"])
+        self.assertEqual(len(faculty["citations"]), 2)
+        self.assertEqual(faculty["citations"][1]["validity"], "historical")
+        response = await self.client.get("/api/campus")
+        self.assertEqual(response.status, 200)
+        self.assertIn("Nuevas Tecnologías", (await response.json())["address"])
+        self.assertEqual(self.model.calls, [])
+
+    async def test_public_references_do_not_answer_qualified_or_future_queries(self):
+        for question in ("¿Qué carreras están abiertas hoy?", "¿Dónde se publica la convocatoria de 2099?",
+                         "¿Qué profesores están actualmente en la UPV?", "¿Qué carreras ofrecen becas?"):
+            with self.subTest(question=question):
+                status, result = await self.ask(await self.payload(question))
+                self.assertEqual((status, result["status"]), (200, "no_evidence"))
+
+    async def test_explicit_pdf_facts_are_extracted_with_page_citations(self):
+        pdf = self.store.root / "programs.pdf"
+        pdf.write_bytes(b"%PDF-1.7\nSynthetic offer fixture")
+        self.store.add_pdf(self.store.create_batch(), pdf, {
+            "title": "Convocatoria nuevo ingreso 2026", "publisher": "Fixture aislada",
+            "source_type": "official_public", "source_url": "https://example.invalid/programs.pdf",
+            "period": "2026", "validity": "historical", "retrieved_at": "2026-11-21T12:00:00Z",
+        })
+        job = self.store.claim()
+        chunks = [
+            "Programas educativos\nIngeniería Ejemplo Azul\nLicenciatura Ejemplo Verde",
+            "Taller de referencia Xelux.\nCurso con duración de 18 horas para el ciclo de ejemplo.",
+            "Calendario de admisión. Etapa: Publicación de Resultados | Fecha: 19 de junio de 2026.",
+        ]
+        published = self.store.finish(job["id"], [
+            {"page_start": page, "page_end": page, "section": "", "text": passage,
+             "search_text": passage, "vector": [1, 0]}
+            for page, passage in enumerate(chunks, start=1)
+        ], EMBEDDING, page_count=3, extraction={"status": "success", "missing_pages": []}, auto_publish=True)
+        self.assertTrue(published)
+        for question, value, page in (
+            ("¿Qué carreras aparecen en la convocatoria de ingreso 2026?", "Licenciatura Ejemplo Verde", 1),
+            ("¿Cuánto dura el taller Xelux?", "18 horas", 2),
+            ("¿En qué fecha se publicaron los resultados de admisión de 2026?", "19 de junio de 2026", 3),
+        ):
+            with self.subTest(question=question):
+                status, result = await self.ask(await self.payload(question))
+                self.assertEqual((status, result["status"]), (200, "answered"))
+                self.assertIn(value, result["text"])
+                self.assertTrue(result["citations"][0]["source_url"].endswith(f"#page={page}"))
+        self.assertEqual(self.model.calls, [])

@@ -4,7 +4,7 @@
 
 Construir un prototipo de kiosco conversacional por voz sobre la UPV. LivLiv Player representa al personaje; Ollama sirve el LLM local. La rama local del prototipo incorpora un runtime, herramientas de corpus y pruebas. Consultar el estado actualizado en el roadmap y el informe de validación. Leer [README.md](README.md), [ROADMAP.md](ROADMAP.md), [CONTRIBUTING.md](CONTRIBUTING.md) y la [decisión vigente sobre fuentes públicas](docs/decisions/0003-public-knowledge-corpus.md) antes de implementar.
 
-La [guía para retomar el kiosco](docs/operations/development-handoff.md) resume los archivos clave, las pruebas y los pendientes.
+Para trabajar con el catálogo PDF, consultar la [arquitectura operativa](docs/architecture/unified-knowledge-workflow.md) y la [guía de ingesta y diagnóstico](docs/operations/local-pdf-rag.md).
 
 ## Reglas del conocimiento
 

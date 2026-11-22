@@ -1,11 +1,11 @@
 # Roadmap
 
-Plan de desarrollo del prototipo de kiosco UPV con LivLiv Player, Ollama y conocimiento público real. La fase 0 está completada; M1 está en curso con investigación inicial integrada mediante PR #12; La rama local contiene avances implementados de M2–M9 y M10 sigue como evolución condicional. La decisión 0003 del 2026-11-18 sustituye el corpus inventado y adelanta el trabajo con fuentes públicas a M1. El prototipo arranca localmente. La activación del corpus, la instalación objetivo y la aceptación del producto siguen pendientes.
+Plan de desarrollo del prototipo de kiosco UPV con LivLiv Player, Ollama y conocimiento público verificable. El kiosco local sirve atención y administración en una aplicación y recupera evidencia de su catálogo PDF. M1 mantiene su corpus JSON de demostración, con revisión pendiente. La instalación en el equipo objetivo y la aceptación del producto siguen pendientes.
 
 ## Estado de la rama local
 
 - M1: [corpus y contraste](evaluation/reports/m1-local-audit.md) con decisiones humanas pendientes y estimación de inscripción en borrador.
-- M2–M4: [runtime y operación](docs/operations/local-kiosk.md), [índice local](docs/research/m3-local-retrieval.md) y [conversación con sesiones](docs/research/m4-text-conversation.md) implementados. Quedan evaluaciones semánticas y de hardware.
+- M2–M4: [runtime local](docs/operations/local-kiosk.md), [catálogo PDF híbrido](docs/architecture/unified-knowledge-workflow.md) y [conversación con sesiones](docs/research/m4-text-conversation.md) implementados. El [ensayo de ingesta y recuperación](evaluation/reports/local-pdf-rag-execution.md) registra sus resultados y límites.
 - M5–M7: interfaz local, ubicación general con fuente, voz neuronal opcional, control de volumen y LivLiv 0.5.1 con selección e importación local de personajes. La ubicación interior y el jaguar quedan pendientes.
 - M8–M9: supervisor local y [validación técnica local](evaluation/reports/kiosk-local-validation.md). Instalación y evaluación humana en Windows objetivo pendientes.
 
@@ -287,4 +287,4 @@ Avance: [respuestas registradas y requisito offline acordado](docs/architecture/
 
 ## Próxima actividad
 
-Con las [respuestas registradas](docs/architecture/m1-scope-questionnaire.md), avanzar M1-03/M1-04 sobre el [alcance inicial y requisito offline acordados](docs/architecture/m1-scope-and-offline.md). Las aclaraciones de M1-01 están resueltas: matrículas fuera de alcance, correo institucional público y estimaciones históricas no confirmadas. Alcance y contratos ya están integrados por PR #13/#14. Continuar M1-05–M1-08 con las fuentes ampliadas, la cola de revisión y sus límites de vigencia; las pruebas de producto siguen después. Revisar la [inspección pública inicial](docs/research/m1-public-source-survey.md) y conservar hechos públicos conforme a la [decisión 0003](docs/decisions/0003-public-knowledge-corpus.md), con la excepción acotada y todavía no materializada de la [decisión 0004](docs/decisions/0004-m1-scope-and-tentative-dates.md). La investigación M1-R1/M1-R2 fue integrada en PR #12; sus ejemplos inventados se mantienen solo como antecedentes didácticos fuera del corpus activo. No descargar modelos ni instalar el stack como consecuencia de este cambio.
+Verificar cobertura, vigencia y citas con el catálogo PDF operativo, conforme a la [decisión 0012](docs/decisions/0012-local-pdf-rag.md). Continuar M1-05–M1-08 con los pendientes del [corpus de demostración](evaluation/reports/m1-local-audit.md). Validar el arranque, la consulta, la voz y el avatar en el equipo de instalación antes de cerrar M8–M9.

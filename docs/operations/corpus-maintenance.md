@@ -1,6 +1,6 @@
-# Mantenimiento manual del corpus y funcionamiento offline
+# Mantenimiento del corpus JSON de M1
 
-Fecha: 2026-11-20. Estado: procedimiento inicial propuesto en PR para implementar; no existe ingesta ni servicio operativo. Completa la especificación de preparación/atención/mantenimiento de M1-02, sin afirmar validación offline.
+Este procedimiento conserva la revisión manual del corpus de demostración. Para cargas, retiro y respaldo de los PDF, consulta la [operación del catálogo](local-pdf-rag.md).
 
 ## Responsabilidad y momento de revisión
 
@@ -15,9 +15,7 @@ El procedimiento inicial es manual, por versión. Revisar fuentes al preparar ca
 3. Preparar documento nuevo o nueva versión, con metadatos y cambios revisables. Mantener históricos como históricos y conservar `unknown` cuando no haya confirmación de vigencia.
 4. Validar estructura, IDs, referencias y hashes disponibles con las herramientas documentadas en CONTRIBUTING. La persona revisora compara además los hechos con fuentes; estas comprobaciones no bastan para aceptar fidelidad semántica.
 5. Mantener documentos `review_pending` fuera del conjunto activo. La activación requiere revisión registrada y versión del corpus. No cambiar ese estado automáticamente por pasar validadores.
-6. Al implementar ingesta en M3, reconstruir el índice para la versión nueva, ejecutar casos de referencia y sustituir el conjunto activo de manera controlada. Conservar versión anterior para reversión, sin mezclar dos corpus durante una solicitud.
-
-No existen todavía comandos de activación/reconstrucción: deben implementarse y comprobarse en M3/M8 antes de documentarlos como ejecutables.
+6. Tras completar las revisiones, preparar el índice JSON con `uv run --locked --offline python -m ingestion.index`, ejecutar los casos de referencia y conservar la versión anterior para reversión. [Decisión del índice JSON](../decisions/0008-local-lexical-index.md)
 
 ## Atención y fallos de actualización
 
@@ -31,4 +29,4 @@ Las estimaciones deben mantener etiqueta de no confirmación, antecedentes y mé
 
 Registrar versión, responsable de preparación/revisión, fuentes, cambios, comandos reales y resultados en un informe de evaluación. No registrar conversaciones o audio de visitantes para mantener el corpus.
 
-M1 especifica este procedimiento y sus límites. M3 implementa ingesta e índice; M8 instalación/actualización/reversión; M9 prueba arranque sin Internet, dependencias externas y recuperación. Las credenciales, proveedores cloud y envíos externos implícitos continúan excluidos.
+M9 conserva la prueba de arranque sin Internet, dependencias externas y recuperación en el equipo de instalación.

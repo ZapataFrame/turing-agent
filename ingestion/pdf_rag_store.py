@@ -258,7 +258,8 @@ class Store:
             finally:
                 temporary.close()
                 copy.unlink(missing_ok=True)
-        key = metadata.get("source_key") or url or digest
+        separate = metadata.pop("separate_source", False)
+        key = metadata.get("source_key") or (_sha(f"{url}\n{digest}".encode()) if separate else url or digest)
         if not isinstance(key, str) or not key.strip() or len(key) > 2048:
             raise ValueError("Identificador de fuente inválido")
         with self._connect("write") as db:
@@ -386,7 +387,7 @@ class Store:
             db.execute("UPDATE versions SET state='queued' WHERE id IN (SELECT version_id FROM jobs WHERE status='running')")
             return db.execute("UPDATE jobs SET status='queued',updated_at=? WHERE status='running'", (_now(),)).rowcount
 
-    def finish(self, job_id, chunks, model, *, page_count=None, extraction=None):
+    def finish(self, job_id, chunks, model, *, page_count=None, extraction=None, auto_publish=False):
         config = _model(model)
         if not chunks:
             raise ValueError("El PDF no contiene fragmentos consultables")
@@ -423,6 +424,20 @@ class Store:
                        (page_count or max(row[1] for row in prepared), _json(extraction), config, version_id))
             if self.profile == "experiment":
                 self._refresh(db)
+            elif auto_publish:
+                version = _row(db, "SELECT * FROM versions WHERE id=?", (version_id,))
+                extraction = extraction or {}
+                try:
+                    if extraction.get("status") != "success" or extraction.get("missing_pages"):
+                        raise ValueError("Extracción incompleta. Corrige el PDF o reintenta la ingesta.")
+                    self._publish(db, version, "Sistema de ingesta", "Publicación automática tras procesar el PDF.",
+                                  self._fingerprint(db, version))
+                except (OSError, ValueError) as error:
+                    db.execute("UPDATE jobs SET status='error',stage='ready',error=? WHERE id=?",
+                               (str(error)[:1000], job_id))
+                    db.execute("UPDATE versions SET state='error' WHERE id=?", (version_id,))
+                    return False
+                return True
 
     def embedding_cache(self, model, texts):
         config = _model(model)
@@ -505,8 +520,8 @@ class Store:
             raise ValueError("Los metadatos incluyen campos que no se pueden editar")
         with self._connect("write") as db:
             version = self._checked_version(db, version_id, fingerprint)
-            if version["state"] not in {"ready", "error", "queued"}:
-                raise ValueError("Solo se pueden editar metadatos de un borrador sin trabajo activo")
+            if version["state"] not in {"ready", "error", "queued", "active"}:
+                raise ValueError("Espera a que termine el trabajo de procesamiento para editar la fuente")
             previous = json.loads(version["metadata"])
             updated = previous | metadata
             url = updated.get("source_url")
@@ -518,11 +533,13 @@ class Store:
                 db.execute("INSERT OR IGNORE INTO aliases VALUES (?,?)", (version_id, url))
             if previous == updated:
                 return
+            if version["state"] == "active":
+                _validate_review_metadata(updated)
             db.execute("UPDATE versions SET metadata=?,state='queued',model=NULL WHERE id=?",
                        (_json(updated), version_id))
             db.execute("UPDATE jobs SET status='queued',stage='queued',checkpoint=NULL,error=NULL,"
                        " updated_at=? WHERE version_id=?", (_now(), version_id))
-            if self.profile == "experiment":
+            if self.profile == "experiment" or version["state"] == "active":
                 self._refresh(db)
 
     def _record_review(self, db, version_id, decision, reviewer, notes, fingerprint):
@@ -542,19 +559,23 @@ class Store:
             version = self._checked_version(db, version_id, fingerprint)
             if version["state"] != "ready" or not version["model"]:
                 raise ValueError("La versión todavía no está lista para revisión")
-            metadata = json.loads(version["metadata"])
-            _validate_review_metadata(metadata)
-            if _file_hash(self._original(version["sha256"])) != version["sha256"]:
-                raise ValueError("El original cambió después de la ingesta")
-            other_models = {row[0] for row in db.execute(
-                "SELECT model FROM versions WHERE state='active' AND source_id!=?", (version["source_id"],))}
-            if other_models - {version["model"]}:
-                raise ValueError("La configuración de embeddings difiere del índice activo")
-            self._record_review(db, version_id, "approved", reviewer, notes, fingerprint)
-            db.execute("UPDATE versions SET state='retired' WHERE source_id=? AND state='active'",
-                       (version["source_id"],))
-            db.execute("UPDATE versions SET state='active' WHERE id=?", (version_id,))
-            self._refresh(db)
+            self._publish(db, version, reviewer, notes, fingerprint)
+
+    def _publish(self, db, version, reviewer, notes, fingerprint):
+        version_id = version["id"]
+        metadata = json.loads(version["metadata"])
+        _validate_review_metadata(metadata)
+        if _file_hash(self._original(version["sha256"])) != version["sha256"]:
+            raise ValueError("El original cambió después de la ingesta")
+        other_models = {row[0] for row in db.execute(
+            "SELECT model FROM versions WHERE state='active' AND source_id!=?", (version["source_id"],))}
+        if other_models - {version["model"]}:
+            raise ValueError("La configuración de embeddings difiere del índice activo")
+        self._record_review(db, version_id, "approved", reviewer, notes, fingerprint)
+        db.execute("UPDATE versions SET state='retired' WHERE source_id=? AND state='active'",
+                   (version["source_id"],))
+        db.execute("UPDATE versions SET state='active' WHERE id=?", (version_id,))
+        self._refresh(db)
 
     def return_to_review(self, version_id, reviewer, notes, fingerprint):
         with self._connect("write") as db:
@@ -608,25 +629,33 @@ class Store:
             return ((generation is None or generation == snapshot["id"]) and
                     set(version_ids).issubset(json.loads(snapshot["version_ids"])))
 
-    def search(self, question, vector=None, model=None, limit=5, period=None, current=False, mode="hybrid"):
+    def search(self, question, vector=None, model=None, limit=5, period=None, current=False, mode="hybrid",
+               *, keywords=None, passage_priority=None):
+        """Fuse BM25 and cosine ranks, with optional passage eligibility and priority."""
         if mode not in ("hybrid", "lexical", "vector") or not 1 <= limit <= 20:
             raise ValueError("Configuración de búsqueda inválida")
         config = _model(model) if model is not None else None
         query_vector = _vector(vector, model["dimension"]) if vector is not None and model else None
-        query = " OR ".join(f'"{term}"' for term in sorted(set(tokens(question)))[:80])
+        terms = sorted(set(tokens(question) if keywords is None else keywords))[:80]
+        query = " OR ".join('"' + term.replace('"', '""') + '"' for term in terms)
         with self._connect("read") as db:
             generation = _row(db, "SELECT id,model FROM generations ORDER BY id DESC LIMIT 1")
-            versions = {version["id"]: dict(version) for version in self._versions(db)
-                        if _period_ok(json.loads(version["metadata"]), period, current)}
+            versions = {}
+            for version in self._versions(db):
+                metadata = json.loads(version["metadata"])
+                if _period_ok(metadata, period, current):
+                    versions[version["id"]] = dict(version) | {"metadata": metadata}
             # Temporary table avoids a per-statement limit for large catalogues.
             db.execute("CREATE TEMP TABLE eligible_versions(id INTEGER PRIMARY KEY)")
             db.executemany("INSERT INTO eligible_versions VALUES (?)", ((vid,) for vid in versions))
             lexical = []
             if query and mode != "vector":
+                candidate_limit = 120 if passage_priority is not None else 20
                 lexical = [row[0] for row in db.execute(
                     "SELECT c.id FROM searchable JOIN chunks c ON c.id=searchable.rowid"
                     " JOIN eligible_versions ev ON ev.id=c.version_id"
-                    " WHERE searchable MATCH ? ORDER BY bm25(searchable,2.0,1.5,1.0),c.id LIMIT 20", (query,))]
+                    " WHERE searchable MATCH ? ORDER BY bm25(searchable,2.0,1.5,1.0),c.id LIMIT ?",
+                    (query, candidate_limit))]
             semantic = []
             using_vectors = query_vector is not None and config == generation["model"] and mode != "lexical"
             if using_vectors:
@@ -641,11 +670,21 @@ class Store:
             for order in (lexical, semantic):
                 for rank, chunk_id in enumerate(order, 1):
                     ranked[chunk_id] = ranked.get(chunk_id, 0) + 1 / (60 + rank)
+            if not ranked:
+                return {"generation": generation["id"], "mode": method, "hits": []}
+            placeholder = ",".join("?" for _ in ranked)
+            candidates = []
+            for row in db.execute(f"SELECT * FROM chunks WHERE id IN ({placeholder})", tuple(ranked)):
+                chunk = dict(row)
+                metadata = versions[chunk["version_id"]]["metadata"]
+                priority = passage_priority(chunk, metadata) if passage_priority is not None else ()
+                if priority is not None:
+                    candidates.append((priority, ranked[chunk["id"]], -chunk["id"], chunk))
             hits, seen, remaining = [], set(), 9000
-            for chunk_id in sorted(ranked, key=lambda cid: (-ranked[cid], cid)):
-                chunk = _row(db, "SELECT * FROM chunks WHERE id=?", (chunk_id,))
+            for _, score, _, chunk in sorted(candidates, key=lambda candidate: candidate[:3], reverse=True):
+                chunk_id = chunk["id"]
                 version = versions[chunk["version_id"]]
-                md = json.loads(version["metadata"])
+                md = version["metadata"]
                 identity = (version["sha256"], chunk["page_start"], chunk["page_end"], chunk["text"])
                 if identity in seen or len(chunk["text"]) > remaining:
                     continue
@@ -655,7 +694,7 @@ class Store:
                     "chunk_id": chunk_id, "title": md.get("title", ""), "source_url": md.get("source_url"),
                     "metadata": md, "source_id": version["source_id"], "sha256": version["sha256"],
                     "model": json.loads(version["model"]),
-                    "rank": len(hits) + 1, "score": ranked[chunk_id],
+                    "rank": len(hits) + 1, "score": score,
                 })
                 if len(hits) >= limit:
                     break

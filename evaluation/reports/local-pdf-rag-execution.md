@@ -2,7 +2,7 @@
 
 **21 de noviembre de 2026 · Linux de desarrollo · Validación en curso.**
 
-Se implementaron la ingesta, el catálogo, el portal y la conexión al kiosco. Los 191 PDF y sus 217 registros de procedencia se verificaron contra el manifiesto y se registraron sin rechazos de importación. El trabajador procesa el lote experimental en segundo plano. La validación completa de la colección y la aceptación humana siguen pendientes. [Alcance y criterios](../../docs/architecture/local-pdf-rag-implementation-plan.md)
+Se implementaron la ingesta, el catálogo, el portal y la conexión al kiosco. Los 191 PDF y sus 217 registros de procedencia se verificaron contra el manifiesto y se registraron sin rechazos de importación. Este informe registra las mediciones iniciales y el cierre del lote experimental. La evaluación de contenido y la aceptación en el equipo objetivo siguen pendientes. [Decisión y criterios](../../docs/decisions/0012-local-pdf-rag.md)
 
 | Tarea | Resultado observado |
 |---|---|
@@ -42,3 +42,11 @@ En la prueba de conversación, los cinco controles devolvieron `no_evidence` y D
 - El banco experimental tiene 15 casos de desarrollo, 15 de reserva y cinco controles. El reporte de candidatos debe cotejarse con los originales para medir evidencia completa y decidir la adopción.
 
 Los resultados de esta ejecución están en `runtime/rag-experiment/`. `import-report.json` identifica cada archivo, `worker-resumed.log` muestra avance, `retrieval-smoke.json` contiene la medición inicial y `answer-smoke.json` contiene la prueba conversacional. `retrieval-priority.json` conserva el banco de 35 preguntas ejecutado con los PDF prioritarios. `retrieval-evaluation.json` se genera al terminar el lote y correr el banco completo. [Preparación y comandos](../../docs/operations/local-pdf-rag.md)
+
+## Cierre del lote experimental · 22 de noviembre de 2026
+
+El catálogo terminó con 188 PDF listos para revisión y tres errores, sin trabajos pendientes. Contiene 4 201 fragmentos y 4 201 embeddings. Una extracción quedó marcada como parcial y otras tres tienen páginas sin texto recuperado. SQLite devolvió `ok` en `PRAGMA quick_check`.
+
+Dos trabajos fallaron al comunicarse con Ollama, el Código de Conducta y una convocatoria AP 2025. El tercero, de becas de Suiza 2018–2019, requiere inspección del original porque el extractor no obtuvo texto.
+
+Se ejecutaron las 35 preguntas sobre la generación estable 189. Ambos métodos encontraron el PDF y la página esperados entre sus cinco resultados en 15/15 casos de desarrollo y 14/15 de reserva. En R05 el pasaje de horarios existe en las páginas 4 y 5 del PDF esperado, pero los primeros resultados híbridos priorizaron otra edición de la convocatoria. El p95 híbrido incluyó la llamada a Ollama y fue 2 051 ms en desarrollo y 504 ms en reserva. Tres de cinco controles recuperaron candidatos. Este ensayo mide recuperación y latencia, con fidelidad del pasaje y abstención del modelo pendientes de evaluación sobre este índice. Los resultados completos están en `runtime/rag-experiment/retrieval-evaluation.json`.

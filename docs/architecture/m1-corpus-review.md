@@ -1,6 +1,6 @@
 # M1 — Registro de revisión del corpus
 
-Fecha: 2026-11-20. Estado: comprobación local implementada para artefactos; revisión humana e integración pendientes. No implementa autenticación, ingesta ni activación del kiosco.
+Comprobación local implementada para los artefactos JSON de M1, con revisión humana pendiente. Para publicar los PDF cargados desde el portal se usa el [flujo operativo](unified-knowledge-workflow.md).
 
 ## Problema y funcionamiento
 
@@ -25,7 +25,7 @@ El registro expresa lo declarado por el flujo de mantenimiento: no autentica a l
 ## Procedimiento de revisión
 
 1. Comparar cada documento con su fuente/captura, verificando identidad institucional, fechas, alcance de la afirmación y datos personales pertinentes. Comprobar también entidades y resultados esperados de los casos.
-2. Usar la cola del informe de esta entrega para identificar documento/versión/digest; recalcular si cambió el contenido. La cola no contiene aprobaciones.
+2. Listar los pendientes y calcular el digest de la versión que se revisó con los comandos de abajo.
 3. Si la revisión efectivamente se realizó, registrar decisión, identidad del revisor, fecha real y notas. Actualizar el marcador de documento solo con esa decisión. No copiar identidades o fechas de los tests técnicos.
 4. Ejecutar la comprobación estructural y la exigencia de revisión. Si faltan decisiones, conservar pendientes explícitos. Resolver los comentarios en PR; merge y revisión del corpus son estados diferentes.
 
@@ -36,7 +36,13 @@ UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --
 UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --offline python scripts/check_m1_artifacts.py --require-reviewed
 ```
 
-El segundo comando debe fallar con el corpus actual pendiente: ese resultado esperado comprueba que no se afirma revisión inexistente. Los ejemplos de aprobación en los tests son fixtures técnicos, nunca decisiones de personas sobre información universitaria.
+El comando con `--require-reviewed` devuelve un error mientras queden pendientes. Los ejemplos de aprobación en los tests son datos técnicos aislados.
+
+Para imprimir el identificador, versión y digest de un documento pendiente, sustituye `DOCUMENT_ID` por el nombre del archivo sin `.json`:
+
+```bash
+UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --offline python -c 'import sys; from pathlib import Path; from scripts.corpus_review import _read_json, document_digest; document = _read_json(Path(sys.argv[1])); print(document["document_id"], document["version"], document_digest(document))' evaluation/datasets/public/documents/DOCUMENT_ID.json
+```
 
 ## Fundamentos y alternativas
 

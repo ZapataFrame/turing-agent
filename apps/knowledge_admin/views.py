@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 LABELS = {
     "queued": "En cola", "extracting": "Extrayendo", "extracted": "Extraído",
     "chunking": "Fragmentando", "chunked": "Fragmentado",
-    "vectorizing": "Vectorizando", "ready": "Listo para revisión",
+    "vectorizing": "Vectorizando", "ready": "Procesado sin publicar",
     "active": "Disponible en el kiosco", "retired": "Retirado",
     "failed": "Error", "error": "Error", "rejected": "Rechazado",
     "completed": "Completado", "running": "En proceso", "pending": "Pendiente",
@@ -48,45 +48,45 @@ def nav(value, current, href, label):
     return f'<a href="{href}"{marker}>{label}</a>'
 
 
-def layout(heading, body, *, section="", csrf="", experiment=False, message=""):
+def layout(heading, body, *, section="", csrf="", message=""):
     header = ""
     if csrf:
         header = f"""<header class="site-header"><div class="shell header-inner">
-        <a class="brand" href="/">UPV <span>Mantenimiento</span></a>
+        <a class="brand" href="/admin/">UPV <span>Mantenimiento</span></a>
         <nav aria-label="Mantenimiento">
-          {nav("sources", section, "/", "Fuentes")}
-          {nav("batches", section, "/batches", "Lotes")}
+          {nav("sources", section, "/admin/", "Fuentes")}
+          {nav("batches", section, "/admin/batches", "Lotes")}
+          <a href="/">Volver al kiosco</a>
         </nav>
-        <form method="post" action="/logout">{hidden('csrf', csrf)}
+        <form method="post" action="/admin/logout">{hidden('csrf', csrf)}
           <button class="quiet" type="submit">Cerrar sesión</button>
         </form>
         </div></header>"""
-    profile = '<p class="notice">Perfil experimental. El kiosco no consulta estas fuentes.</p>' if experiment else ''
     notice = f'<p class="notice" role="status">{esc(message)}</p>' if message else ''
     return f"""<!doctype html>
     <html lang="es"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{esc(heading)} · UPV</title>
-    <link rel="stylesheet" href="/static/portal.css">
-    <script defer src="/static/portal.js"></script>
+    <link rel="stylesheet" href="/admin/static/portal.css">
+    <script defer src="/admin/static/portal.js"></script>
     </head><body><a class="skip" href="#main">Saltar al contenido</a>
     {header}<main id="main" class="shell" tabindex="-1">
-    {profile}{notice}{body}</main></body></html>"""
+    {notice}{body}</main></body></html>"""
 
 
 def login(message=""):
     notice = f'<p class="notice error" role="alert">{esc(message)}</p>' if message else ''
     return """<div class="login">
     <p class="brand">UPV <span>Mantenimiento</span></p>
-    <h1>Acceso de mantenimiento</h1>
+    <h1>Administración del kiosco</h1>
     <p class="muted">Inicia sesión para administrar las fuentes del kiosco.</p>
     """ + notice + """
-    <form action="/login" method="post" class="stack">
-    <label>Contraseña de mantenimiento
+    <form action="/admin/login" method="post" class="stack">
+    <label>Contraseña de administrador
       <input type="password" name="password" required maxlength="1024" autocomplete="current-password">
     </label>
     <button class="primary">Iniciar sesión</button>
-    </form></div>"""
+    </form><p><a href="/">Volver al kiosco</a></p></div>"""
 
 
 def select(name, options, selected="", *, label=None):
@@ -119,14 +119,14 @@ def source_list(rows, query, state, topic, page, has_more):
     tools = f"""<div class="page-head">
       <div><h1>Fuentes de conocimiento</h1>
       <p class="muted">Consulta documentos, revisa su contenido y publica las versiones aprobadas.</p></div>
-      <a class="button primary" href="/upload">Agregar PDF</a>
+      <a class="button primary" href="/admin/upload">Agregar PDF</a>
     </div>
-    <form class="filter panel" action="/">
+    <form class="filter panel" action="/admin/">
       {field('q', query, label='Buscar fuentes', kind='search')}
       {field('topic', topic, label='Tema')}
       {select('state', {'': 'Todos los estados'} | LABELS, state, label='Estado')}
       <button type="submit">Filtrar</button>
-      <a href="/">Quitar filtros</a>
+      <a href="/admin/">Quitar filtros</a>
     </form>"""
     if not rows:
         filtered = query or state or topic
@@ -139,7 +139,7 @@ def source_list(rows, query, state, topic, page, has_more):
         metadata = row.get("metadata") or {}
         publisher = row.get("publisher") or metadata.get("publisher")
         revision = row.get("revision") or row.get("version") or f'#{version_id}'
-        items.append(f"""<tr><td><a class="record" href="/versions/{version_id}">{esc(title(row))}</a>
+        items.append(f"""<tr><td><a class="record" href="/admin/versions/{version_id}">{esc(title(row))}</a>
         <small>{esc(publisher or "Procedencia por revisar")}</small></td>
         <td>{esc(row.get('period') or 'Sin periodo')}</td>
         <td>{esc(revision)}<small>{esc(row.get('page_count') or '—')} pág.</small></td>
@@ -148,16 +148,16 @@ def source_list(rows, query, state, topic, page, has_more):
             '<thead><tr><th scope="col">Documento</th><th scope="col">Periodo</th>'
             '<th scope="col">Versión</th><th scope="col">Estado</th></tr></thead>'
             f'<tbody>{"".join(items)}</tbody></table></div>'
-            + paged("/", page, has_more, q=query, state=state, topic=topic))
+            + paged("/admin/", page, has_more, q=query, state=state, topic=topic))
 
 
 def upload(csrf, max_files, per_file_mib, max_request_mib, batch_id=None, source_key=""):
     selection = hidden("batch_id", batch_id or "") + hidden("source_key", source_key)
     hint = f"Hasta {max_files} archivos por envío, {per_file_mib} MiB por archivo y {max_request_mib} MiB en total."
-    return f"""<a class="back" href="/">Volver a fuentes</a>
+    return f"""<a class="back" href="/admin/">Volver a fuentes</a>
     <h1>Agregar documentos PDF</h1>
-    <p class="muted">Los documentos pasan a procesamiento y quedan disponibles para revisión antes de publicarse.</p>
-    <form class="panel stack narrow" action="/upload" method="post" enctype="multipart/form-data"
+    <p class="muted">Al terminar el procesamiento, los PDF válidos se publican automáticamente en el kiosco.</p>
+    <form class="panel stack narrow" action="/admin/upload" method="post" enctype="multipart/form-data"
           id="upload" data-max-files="{max_files}" data-max-file-mib="{per_file_mib}" data-max-request-mib="{max_request_mib}">
       {hidden('csrf', csrf)}{selection}
       <fieldset><legend>Procedencia común</legend>
@@ -168,7 +168,7 @@ def upload(csrf, max_files, per_file_mib, max_request_mib, batch_id=None, source
       {field('topic')}
       {select('validity', VALIDITIES, 'unknown')}
       </div>
-      <p class="muted help">Se aplicará a los archivos sin datos propios. Puedes completar los datos durante la revisión.</p>
+      <p class="muted help">Se aplicará a los archivos sin datos propios. Usa fuentes públicas oficiales y verifica su vigencia.</p>
       </fieldset>
       <label class="picker">Seleccionar archivos
         <input type="file" name="files" multiple accept=".pdf,application/pdf" aria-describedby="upload-limits" required>
@@ -184,21 +184,21 @@ def batch_list(batches, page, has_more):
     rows = []
     for batch in batches:
         batch_id = int(batch["id"])
-        rows.append(f"""<tr><td><a class="record" href="/batches/{batch_id}">Lote {batch_id}</a></td>
+        rows.append(f"""<tr><td><a class="record" href="/admin/batches/{batch_id}">Lote {batch_id}</a></td>
         <td>{esc(batch.get('created_at'))}</td>
         <td>{esc(batch.get('completed', 0))} de {esc(batch.get('total', 0))}
         <small>{esc(batch.get('errors', 0))} con error</small></td>
         <td>{state_badge(batch.get('state', ''))}</td></tr>""")
     head = """<div class="page-head"><div><h1>Lotes de documentos</h1>
       <p class="muted">Consulta el avance y vuelve a los archivos que requieren atención.</p></div>
-      <a class="button primary" href="/upload">Agregar PDF</a></div>"""
+      <a class="button primary" href="/admin/upload">Agregar PDF</a></div>"""
     if not rows:
         return head + '<div class="empty panel"><h2>Aún no hay lotes</h2><p>Los envíos aparecerán cuando agregues documentos.</p></div>'
     return (head + '<div class="table-wrap panel"><table><caption class="sr">Lotes de procesamiento</caption>'
             '<thead><tr><th scope="col">Lote</th><th scope="col">Creado</th>'
             '<th scope="col">Avance</th><th scope="col">Estado</th></tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table></div>'
-            + paged("/batches", page, has_more))
+            + paged("/admin/batches", page, has_more))
 
 
 def batch_detail(batch, csrf):
@@ -214,7 +214,7 @@ def batch_detail(batch, csrf):
         state = item.get("state", "")
         name = esc(item.get("name") or "Archivo")
         version_id, job_id = item.get("version_id"), item.get("job_id")
-        link = f'<a class="record" href="/versions/{int(version_id)}">{name}</a>' if version_id else name
+        link = f'<a class="record" href="/admin/versions/{int(version_id)}">{name}</a>' if version_id else name
         duplicate = '<small>Este archivo ya está registrado</small>' if item.get("duplicate") else ""
         error = esc(item.get("error"))
         select_retry = (f'<label class="retry-item"><input type="checkbox" name="jobs" value="{int(job_id)}" checked>'
@@ -223,16 +223,16 @@ def batch_detail(batch, csrf):
         rows.append(f'<tr><td>{link}{duplicate}</td><td>{state_badge(state)}</td>'
                     f'<td class="wrap">{error}{select_retry}</td></tr>')
     retry = '<button type="submit">Reintentar seleccionados</button>' if any('retry-item' in row for row in rows) else ""
-    return f"""<a class="back" href="/batches">Volver a lotes</a>
+    return f"""<a class="back" href="/admin/batches">Volver a lotes</a>
     <div class="page-head"><div><h1>Procesamiento de documentos</h1>
     <p class="muted">Lote {batch_id} · {len(items)} archivos</p></div>
-    <a class="button" href="/upload?batch={batch_id}">Agregar al lote</a></div>
+    <a class="button" href="/admin/upload?batch={batch_id}">Agregar al lote</a></div>
     <div class="batch-summary" data-batch="{batch_id}" data-csrf="{esc(csrf)}">
       <p id="batch-progress" role="status">{ready} preparados · {pending} en proceso · {errors} con error</p>
       <progress aria-label="Archivos con resultado" value="{ready + errors}" max="{max(len(items), 1)}"></progress>
-      <a href="/batches/{batch_id}">Actualizar estado</a>
+      <a href="/admin/batches/{batch_id}">Actualizar estado</a>
     </div>
-    <form method="post" action="/batches/{batch_id}/retry" class="stack">
+    <form method="post" action="/admin/batches/{batch_id}/retry" class="stack">
       {hidden('csrf', csrf)}
       <div class="table-wrap panel"><table><caption class="sr">Archivos del lote {batch_id}</caption>
       <thead><tr><th scope="col">Archivo</th><th scope="col">Estado</th>
@@ -261,11 +261,11 @@ def metadata_form(version, csrf):
     fields = "".join(field(name, values.get(name), kind="url" if name == "source_url" else "text", required=name == "title")
                      for name in FIELDS if name != "validity")
     return f"""<details><summary>Editar metadatos</summary>
-    <form class="stack" method="post" action="/versions/{version_id}/metadata">
+    <form class="stack" method="post" action="/admin/versions/{version_id}/metadata">
       {hidden('csrf', csrf)}{hidden('fingerprint', version.get('fingerprint'))}
       <div class="fields">{fields}
       {select('validity', VALIDITIES, values.get('validity', 'unknown'))}</div>
-      <p class="muted help">Los cambios vuelven a enviar la versión a procesamiento.</p>
+      <p class="muted help">Al guardar cambios, la fuente vuelve a procesarse y se oculta del kiosco hasta completar la publicación.</p>
       <div><button type="submit">Guardar metadatos</button></div>
     </form></details>"""
 
@@ -274,10 +274,10 @@ def page_nav(version_id, tab, current, last):
     prev = f'<a class="button" href="?tab={tab}&amp;page={current - 1}">Página anterior</a>' if current > 1 else ""
     following = f'<a class="button" href="?tab={tab}&amp;page={current + 1}">Página siguiente</a>' if current < last else ""
     return f"""<div class="pagination page-tools">{prev}
-    <form method="get" action="/versions/{version_id}">{hidden('tab', tab)}
+    <form method="get" action="/admin/versions/{version_id}">{hidden('tab', tab)}
     <label>Página <input name="page" type="number" min="1" max="{last}" value="{current}" required></label>
     <button>Ir</button></form>{following}
-    <a href="/versions/{version_id}/original">Descargar PDF original</a></div>"""
+    <a href="/admin/versions/{version_id}/original">Descargar PDF original</a></div>"""
 
 
 def passages(version, tab, page):
@@ -305,7 +305,7 @@ def passages(version, tab, page):
     <div class="review-grid">
       <figure class="pdf-preview">
         <figcaption>Página original {page}</figcaption>
-        <img src="/versions/{version_id}/pages/{page}" alt="Página {page} del documento original" data-preview>
+        <img src="/admin/versions/{version_id}/pages/{page}" alt="Página {page} del documento original" data-preview>
         <p hidden data-preview-error>La vista previa no está disponible. Puedes descargar el PDF original.</p>
       </figure>
       <section aria-label="{"Fragmentos" if tab == "fragments" else "Texto extraído"}" class="passages">{content}</section>
@@ -319,7 +319,7 @@ def versions_view(version, comparison=None):
         row_id = int(row["id"])
         compare = (f' · <a href="?tab=versions&amp;compare={row_id}">Comparar con esta versión</a>'
                    if row_id != version_id else " · Versión abierta")
-        out.append(f'<li><a href="/versions/{row_id}">{esc(title(row))} · #{row_id}</a> '
+        out.append(f'<li><a href="/admin/versions/{row_id}">{esc(title(row))} · #{row_id}</a> '
                    f'{state_badge(row.get("state", ""))}{compare}</li>')
     comparison_html = (f'<div class="review-grid"><section><h3>Versión #{version_id}</h3>{metadata_view(version)}</section>'
                        f'<section><h3>Versión #{int(comparison["id"])}</h3>{metadata_view(comparison)}</section></div>'
@@ -327,48 +327,39 @@ def versions_view(version, comparison=None):
     return f'<h2>Versiones de la fuente</h2><ul class="history">{"".join(out)}</ul>{comparison_html}'
 
 
-def review_controls(version, csrf, experiment):
-    version_id = int(version["id"])
-    state = version.get("state")
-    if experiment:
-        return '<p class="notice">Las versiones del ensayo se conservan para la evaluación.</p>'
-    metadata = version | (version.get("metadata") or {})
-    eligible = all(metadata.get(key) for key in ("title", "publisher", "source_url"))
-    actions = {
-        "publish": ("Aprobar y publicar", "Esta versión quedará disponible para las consultas del kiosco."),
-        "return": ("Devolver a revisión", "Registra el motivo para que el documento pueda volver a revisarse."),
-        "retire": ("Retirar del kiosco", "Esta versión dejará de estar disponible para nuevas consultas."),
-    }
-    allowed = []
-    if state == "ready":
-        allowed = ["publish", "return"] if eligible else ["return"]
-    elif state == "active":
-        allowed = ["retire"]
-    explanation = ('<p class="notice">Falta verificar la procedencia. Completa los metadatos para poder publicar.</p>'
-                   if state == "ready" and not eligible else "")
-    cards = []
-    for action in allowed:
-        label, description = actions[action]
-        confirmation = (
-            '<label class="confirm"><input type="checkbox" name="verified" value="1" required>'
-            '<span>Verifiqué el original, la procedencia pública y la vigencia de esta versión.</span></label>'
-            if action == "publish" else ""
-        )
-        cards.append(f"""<details><summary>{label}</summary>
-        <form method="post" action="/versions/{version_id}/{action}" class="stack narrow">
-          {hidden('csrf', csrf)}{hidden('fingerprint', version.get('fingerprint'))}
-          <p>{esc(description)}</p>
-          {field('reviewer', label='Nombre de quien revisa', required=True)}
-          <label>Nota de revisión<textarea name="notes" rows="3" required maxlength="2000"></textarea></label>
-          {confirmation}
-          <div><button class="{'primary' if action == 'publish' else ''}" type="submit">{label}</button></div>
-        </form></details>""")
-    if not explanation and not cards:
+def retire_control(version, csrf):
+    if version.get("state") != "active":
         return ""
-    return f'<section class="panel stack"><h2>Revisión</h2>{explanation}{"".join(cards)}</section>'
+    return f"""<section class="panel stack">
+      <details><summary>Retirar del kiosco</summary>
+        <p>Esta versión dejará de aparecer en las nuevas consultas.</p>
+        <form method="post" action="/admin/versions/{int(version['id'])}/retire" class="stack narrow">
+          {hidden('csrf', csrf)}{hidden('fingerprint', version.get('fingerprint'))}
+          <label>Motivo<textarea name="notes" rows="3" required maxlength="2000"></textarea></label>
+          <div><button type="submit">Confirmar retirada</button></div>
+        </form>
+      </details>
+    </section>"""
 
 
-def version_detail(version, csrf, tab, page, experiment, comparison=None):
+def extraction_notice(version):
+    extraction = version.get("extraction") or {}
+    missing = extraction.get("missing_pages") or []
+    warnings = list(dict.fromkeys(extraction.get("warnings") or []))
+    if not (extraction.get("status") == "partial_success" or missing or warnings):
+        return ""
+    detail = (f'<p>Páginas sin texto recuperado: {esc(", ".join(map(str, missing)))}.</p>'
+              if missing else "")
+    if warnings:
+        items = "".join(f"<li>{esc(warning)}</li>" for warning in warnings)
+        detail += f"<details><summary>Ver avisos de extracción</summary><ul>{items}</ul></details>"
+    heading = "Extracción parcial" if extraction.get("status") == "partial_success" or missing else "Avisos de extracción"
+    return (f'<section class="panel stack"><h2>{heading}</h2>'
+            '<p>Consulta las páginas y tablas del PDF original para resolver los avisos.</p>'
+            f'{detail}</section>')
+
+
+def version_detail(version, csrf, tab, page, comparison=None):
     version_id = int(version["id"])
     badge = state_badge(version.get("state", ""))
     tabs = {"metadata": "Metadatos", "content": "Contenido", "fragments": "Fragmentos", "versions": "Versiones"}
@@ -378,26 +369,27 @@ def version_detail(version, csrf, tab, page, experiment, comparison=None):
     elif tab == "versions":
         body = versions_view(version, comparison)
     else:
-        editing = (metadata_form(version, csrf) if version.get("state") not in {"active", "retired"} else "")
+        editing = (metadata_form(version, csrf) if version.get("state") in {"active", "ready", "queued", "error"} else "")
         body = metadata_view(version) + editing
     review_rows = []
     for review in version.get("reviews", []):
-        decisions = {"approve": "Aprobación", "approved": "Aprobación", "publish": "Publicación",
+        decisions = {"approve": "Aprobación", "approved": "Publicación", "publish": "Publicación",
                      "retire": "Retirada", "retired": "Retirada", "return": "Devuelto a revisión",
                      "returned": "Devuelto a revisión"}
         decision = decisions.get(review.get("decision"), review.get("decision"))
         review_rows.append(f'<li><strong>{esc(decision)}</strong> · {esc(review.get("reviewer"))}'
                            f' · {esc(review.get("created_at"))}<p>{esc(review.get("notes"))}</p></li>')
-    history = f'<section class="panel"><h2>Historial de revisión</h2><ul class="history">{"".join(review_rows)}</ul></section>' if review_rows else ""
+    history = f'<section class="panel"><h2>Historial de publicación</h2><ul class="history">{"".join(review_rows)}</ul></section>' if review_rows else ""
     source_key = version.get("source_key")
-    new = (f'<a class="button" href="/upload?{esc(urlencode({"source": source_key}))}">Agregar versión</a>'
+    new = (f'<a class="button" href="/admin/upload?{esc(urlencode({"source": source_key}))}">Agregar versión</a>'
            if source_key else "")
-    return f"""<a class="back" href="/">Volver a fuentes</a>
+    return f"""<a class="back" href="/admin/">Volver a fuentes</a>
     <div class="page-head"><div><h1>{esc(title(version))}</h1>
     <p class="version-heading">Versión #{version_id} {badge}</p></div>{new}</div>
     <div class="stack spaced">
+    {extraction_notice(version)}
     <section class="panel stack">
       <nav class="tabs" aria-label="Información de la versión">{navigation}</nav>{body}
     </section>
-    {review_controls(version, csrf, experiment)}{history}
+    {retire_control(version, csrf)}{history}
     </div>"""

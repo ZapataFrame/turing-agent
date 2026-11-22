@@ -11,10 +11,13 @@
   <header class="masthead">
     <div class="masthead-inner">
       <p class="brand"><strong class="brand-mark">UPV</strong> <span>Universidad Politécnica<br class="brand-break"> de Victoria</span></p>
-      <nav id="session-tools" class="controls" aria-label="Controles de sesión" hidden>
-        <button id="new" type="button">Nueva consulta</button>
-        <button id="end" type="button">Terminar sesión</button>
-      </nav>
+      <div class="masthead-actions">
+        <nav id="session-tools" class="controls" aria-label="Controles de sesión" hidden>
+          <button id="new" type="button">Nueva consulta</button>
+          <button id="end" type="button">Terminar sesión</button>
+        </nav>
+        <a class="admin-entry" href="/admin/">Administración</a>
+      </div>
     </div>
   </header>
   <main class="workspace">
@@ -53,7 +56,7 @@
         <p id="answer-text" class="response"></p>
         <nav id="answer-actions" class="controls" aria-label="Acciones de la respuesta"></nav>
         <section id="sources" class="sources" aria-labelledby="sources-heading" hidden>
-          <h3 id="sources-heading">Fuentes consultadas</h3>
+          <h3 id="sources-heading">Fuentes de la respuesta</h3>
           <ul id="citations"></ul>
         </section>
       </section>
@@ -62,6 +65,7 @@
         <div class="suggestions">
           <button type="button" data-question="¿Qué carreras aparecen en la oferta educativa de la UPV?">Carreras</button>
           <button type="button" data-question="¿Dónde se publica el proceso de admisión?">Admisión</button>
+          <button type="button" data-question="Menciona 3 profesores de la UPV">Docentes</button>
           <button type="button" data-question="¿Para qué sirve Eclass?">Eclass</button>
           <button type="button" data-question="¿Qué se puede consultar en la página pública de SIISU?">SIISU</button>
           <button id="campus" type="button">Ubicación general</button>

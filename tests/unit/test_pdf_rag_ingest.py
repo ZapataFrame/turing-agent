@@ -4,11 +4,20 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+from apps.knowledge_admin.views import extraction_notice
 from ingestion.pdf_rag_ingest import make_chunks, manifest_batch
 from ingestion.pdf_rag_store import Store
 
 
 class PdfIngestTests(unittest.TestCase):
+    def test_partial_extraction_is_visible_even_when_ocr_filled_missing_pages(self):
+        result = extraction_notice({"extraction": {
+            "status": "partial_success", "missing_pages": [],
+            "warnings": ["document timeout exceeded", "document timeout exceeded"],
+        }})
+        self.assertIn("Extracción parcial", result)
+        self.assertEqual(result.count("document timeout exceeded"), 1)
+
     def test_oversized_paragraph_splits_without_losing_words_or_location(self):
         body = " ".join(f"palabra{i:04d}" for i in range(1100))
         element = {"text": body, "kind": "paragraph", "locators": ["#/texts/0"],

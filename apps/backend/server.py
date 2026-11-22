@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import json
 import logging
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -113,6 +114,8 @@ async def protect(request, handler):
     # The service is configured for a single local origin and never binds publicly.
     if not re.fullmatch(r"(?:127\.0\.0\.1|localhost)(?::[0-9]{1,5})?", request.host):
         return web.Response(status=400)
+    if request.path.startswith("/admin/"):
+        return await handler(request)
     origin = request.headers.get("Origin")
     if origin and origin != f"http://{request.host}":
         return web.Response(status=403)
@@ -148,10 +151,27 @@ def avatar_thumbnail(path):
     return None
 
 
-def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voice=None, preview_corpus=False):
+def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voice=None,
+               preview_corpus=False, admin_password=None):
     schemas = load_validators(sorted(CONTRACTS.glob("*.schema.json")))
     sessions = Sessions(config.kiosk_id, config.idle_timeout_seconds, config.request_timeout_seconds)
     app = web.Application(middlewares=[protect], client_max_size=1024 * 1024)
+    if admin_password is not None:
+        if not config.pdf_rag_root or preview_corpus:
+            raise ValueError("La administración requiere el catálogo operativo PDF")
+        from apps.knowledge_admin.server import create_app as create_admin
+        from ingestion.pdf_rag_store import Store
+        app.add_subapp("/admin", create_admin(Store(Path(config.pdf_rag_root)), admin_password))
+    else:
+        async def admin_unavailable(_request):
+            return web.Response(text="Configura el catálogo PDF y UPV_RAG_ADMIN_PASSWORD para iniciar sesión.",
+                                status=503)
+        app.router.add_get("/admin/", admin_unavailable)
+
+    async def admin_redirect(_request):
+        raise web.HTTPSeeOther("/admin/")
+
+    app.router.add_get("/admin", admin_redirect)
     conversation = None
     pdf_knowledge = None
     campus = None
@@ -235,6 +255,9 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
                         voice_choices[key] = (item["name"], engine)
             if pdf_knowledge is not None:
                 conversation = Conversation(None, model, config.top_k, pdf_knowledge=pdf_knowledge)
+                fragment, document = conversation.references.fragments["campus"]
+                campus = {"target_id": CAMPUS_ID, "address": document["content"],
+                          "external_url": CAMPUS_MAP, "citation": citation(fragment, document)}
             elif index is not None:
                 conversation = Conversation(index, model, config.top_k)
                 for fragment, document in index.fragments.items():
@@ -321,10 +344,11 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         try:
             status, text, citations = await conversation.answer(value["text"], history)
         except OllamaUnavailable as exc:
-            raise KioskError("service_unavailable", "El modelo local no está disponible.", 503,
+            raise KioskError("service_unavailable", "Esta consulta requiere el modelo local. Prueba una consulta rápida.", 503,
                              retryable=True) from exc
         except OllamaTimeout as exc:
-            raise KioskError("request_timeout", "El modelo tardó demasiado.", 504, retryable=True) from exc
+            raise KioskError("request_timeout", "La consulta tardó demasiado. Intenta con una pregunta más específica.",
+                             504, retryable=True) from exc
         except InvalidReference as exc:
             raise KioskError("invalid_reference", "No pude validar las fuentes de la respuesta.", 502,
                              retryable=True) from exc
@@ -358,7 +382,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
     async def query(request):
         value = await payload(request, "query")
         result = await wait_for_job(sessions.submit(value, execute))
-        if pdf_knowledge is not None and not pdf_knowledge.eligible(result["citations"]):
+        if not conversation.eligible(result["citations"]):
             raise KioskError("evidence_unavailable", "Las fuentes de esta respuesta cambiaron. Inicia una consulta nueva.",
                              503, retryable=True)
         return web.json_response(result, headers=expiry_headers(value))
@@ -400,10 +424,10 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         engine = voice if voice_id == "default" else voice_choices[voice_id][1]
 
         def verify_sources():
-            if pdf_knowledge is None or announcement is not None:
+            if conversation is None or announcement is not None:
                 return
             previous = sessions.require(value).results.get(value["request_id"])
-            if previous and previous.response and not pdf_knowledge.eligible(previous.response["citations"]):
+            if previous and previous.response and not conversation.eligible(previous.response["citations"]):
                 raise KioskError("evidence_unavailable", "Las fuentes de esta respuesta cambiaron.",
                                  503, retryable=True)
 
@@ -476,10 +500,11 @@ def main():
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING)
     try:
-        config = Config(**read_json(args.config)) if args.config else Config()
+        config = Config(**read_json(args.config)) if args.config else Config(pdf_rag_root="runtime/rag-operational", top_k=5)
         if args.preview_corpus and config.listen_port == Config().listen_port:
             raise ValueError("La demostración requiere un puerto distinto del kiosco estándar (8765).")
-        web.run_app(create_app(config, preview_corpus=args.preview_corpus), host="127.0.0.1", port=config.listen_port,
+        password = os.environ.get("UPV_RAG_ADMIN_PASSWORD") if config.pdf_rag_root and not args.preview_corpus else None
+        web.run_app(create_app(config, preview_corpus=args.preview_corpus, admin_password=password), host="127.0.0.1", port=config.listen_port,
                     access_log=None, handler_cancellation=True)
     except (OSError, ValueError, TypeError) as exc:
         parser.exit(1, f"No se pudo iniciar el kiosco: {exc}\n")

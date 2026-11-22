@@ -25,7 +25,8 @@ class StoreTests(unittest.TestCase):
         self.directory = Path(self.temporary.name)
         self.store = Store(self.directory / "operational")
 
-    def load(self, serial, body, *, store=None, metadata=None, vector=(1, 0, 0), model=MODEL):
+    def load(self, serial, body, *, store=None, metadata=None, vector=(1, 0, 0), model=MODEL,
+             extraction=None, auto_publish=False):
         if store is None:
             store = self.store
         pdf = self.directory / f"source-{serial}.pdf"
@@ -36,7 +37,7 @@ class StoreTests(unittest.TestCase):
         store.finish(job["id"], [{
             "page_start": 1, "page_end": 2, "section": "Prueba", "text": body,
             "search_text": body, "vector": vector,
-        }], model, page_count=2)
+        }], model, page_count=2, extraction=extraction, auto_publish=auto_publish)
         return pdf, item
 
     def approve(self, item):
@@ -125,3 +126,15 @@ class StoreTests(unittest.TestCase):
             self.approve(draft)
         self.assertEqual(self.store.current_generation(), generation)
         self.assertEqual(self.store.detail(draft["version_id"])["reviews"], [])
+
+    def test_partial_replacement_preserves_automatically_published_source(self):
+        _, first = self.load(1, "Referencia de examen activa", auto_publish=True,
+                             extraction={"status": "success", "missing_pages": []})
+        generation = self.store.current_generation()
+        _, partial = self.load(2, "Referencia de examen incompleta", auto_publish=True,
+                               extraction={"status": "partial_success", "missing_pages": [2]})
+        detail = self.store.detail(partial["version_id"])
+        self.assertEqual(detail["state"], "error")
+        self.assertEqual(detail["extraction"]["missing_pages"], [2])
+        self.assertEqual(self.store.current_generation(), generation)
+        self.assertEqual(self.store.search("examen")["hits"][0]["version_id"], first["version_id"])

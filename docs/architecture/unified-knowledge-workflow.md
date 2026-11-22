@@ -1,0 +1,17 @@
+# Catálogo de conocimiento del kiosco
+
+El servidor de `apps/backend/` sirve la consulta en `/` y monta `apps/knowledge_admin/` en `/admin/`. El enlace **Administración** abre el formulario de acceso. Toda carga, edición o retirada requiere sesión de mantenimiento y validación de origen y CSRF.
+
+El portal registra los PDF y su procedencia en el catálogo SQLite. El trabajador de `ingestion/` guarda el original por su SHA-256, extrae los bloques por página, construye fragmentos y calcula los embeddings con Ollama. El portal muestra el progreso por archivo. El catálogo operativo publica la versión automáticamente en una transacción cuando la extracción está completa y los metadatos son válidos. Si falla una carga, el portal muestra el diagnóstico. Si falla una sustitución, la versión anterior sigue activa.
+
+El kiosco recupera fragmentos de versiones activas y conserva su página, procedencia y vigencia en las citas. La búsqueda híbrida evalúa si el texto del fragmento, además de sus metadatos, contiene el tema consultado. Ollama selecciona segmentos numerados dentro de un contexto acotado. La API comprueba las referencias antes de mostrar la respuesta o reproducirla por voz.
+
+Las consultas generales de oferta educativa, dónde consultar admisión, ejemplos de docentes, Eclass, SIISU y ubicación usan un conjunto acotado de [referencias públicas verificadas](../../config/kiosk-references.json). Incluyen fecha de consulta y huella de la captura. El kiosco usa esas referencias en local y las cita directamente. Una pregunta por un requisito, un ciclo concreto o una convocatoria abierta pasa a la búsqueda de documentos. Las referencias web se actualizan en el archivo versionado al verificar la publicación. El portal administra los PDF del catálogo SQLite.
+
+Los PDF del perfil experimental sirven para evaluación. La revisión manual por digest corresponde al corpus de demostración JSON de M1. [Operación](../operations/local-pdf-rag.md) · [Decisión técnica](../decisions/0012-local-pdf-rag.md) · [Corpus de demostración](m1-corpus-review.md)
+
+## Verificación
+
+La integración HTTP cubrió una carga con dos PDF distintos de una misma procedencia, un duplicado y un archivo inválido. Los dos archivos válidos se publicaron automáticamente y la consulta citó una página. Otro caso verificó que una sustitución parcial deje activa la versión anterior. En Brave se verificó el recorrido desde el kiosco hasta el acceso y la carga múltiple.
+
+En un catálogo temporal aislado se cargó la convocatoria pública de instructores SOLIDWORKS CSWA de mayo de 2026 desde `/admin/`. Docling y Qwen3 Embedding procesaron el PDF y la versión quedó activa. Phi-4 Mini respondió que el taller duraba 40 horas y citó la página 1. Ante una consulta por disponibilidad actual, el kiosco devolvió falta de evidencia vigente.

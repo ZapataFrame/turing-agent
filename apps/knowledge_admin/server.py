@@ -1,15 +1,14 @@
 """Serve the local PDF knowledge maintenance portal."""
 
-import argparse
 import asyncio
 import hmac
 import json
-import os
 from pathlib import Path
 import re
 import secrets
 from tempfile import TemporaryDirectory
 from time import monotonic
+from urllib.parse import unquote
 
 from aiohttp import web
 
@@ -50,20 +49,23 @@ def metadata(fields):
 def create_app(store, password):
     if not isinstance(password, str) or not 12 <= len(password) <= 1024:
         raise ValueError("Configura una contraseña de mantenimiento de al menos 12 caracteres")
-    experiment = store.profile == "experiment"
+    if store.profile != "operational":
+        raise ValueError("La administración requiere el catálogo operativo")
     sessions = {}
     login_after = 0.0
 
     def page(request, heading, body, section="", message="", status=200):
         return web.Response(text=views.layout(heading, body, section=section,
-                            csrf=request.get("csrf", ""), experiment=experiment, message=message),
+                            csrf=request.get("csrf", ""), message=message),
                             content_type="text/html", status=status)
 
     @web.middleware
     async def protect(request, handler):
         try:
-            if not re.fullmatch(r"127\.0\.0\.1(?::[0-9]{1,5})?", request.host):
+            if not re.fullmatch(r"(?:127\.0\.0\.1|localhost)(?::[0-9]{1,5})?", request.host):
                 raise web.HTTPBadRequest()
+            if request.headers.get("Sec-Fetch-Site") == "cross-site":
+                raise web.HTTPForbidden()
             if request.method == "POST" and request.headers.get("Origin") != f"http://{request.host}":
                 raise web.HTTPForbidden()
             now = monotonic()
@@ -72,11 +74,11 @@ def create_app(store, password):
             if entry and entry[1] > now:
                 request["csrf"] = entry[0]
                 sessions[key] = (entry[0], now + SESSION_SECONDS)
-            if ("csrf" not in request and request.path != "/login"
-                    and not request.path.startswith("/static/")):
+            if ("csrf" not in request and request.path != "/admin/login"
+                    and not request.path.startswith("/admin/static/")):
                 if request.headers.get("Accept") == "application/json":
                     raise web.HTTPUnauthorized()
-                raise web.HTTPSeeOther("/login")
+                raise web.HTTPSeeOther("/admin/login")
             response = await handler(request)
         except web.HTTPException as exc:
             response = exc
@@ -86,7 +88,7 @@ def create_app(store, password):
             if request.headers.get("Accept") == "application/json":
                 response = web.json_response({"error": str(exc)}, status=400)
             else:
-                response = page(request, "Operación pendiente", '<p><a href="/">Volver a fuentes</a></p>',
+                response = page(request, "Operación pendiente", '<p><a href="/admin/">Volver a fuentes</a></p>',
                                 message=str(exc), status=400)
         response.headers.update({
             "Content-Security-Policy": POLICY, "X-Content-Type-Options": "nosniff",
@@ -119,16 +121,16 @@ def create_app(store, password):
             del sessions[min(sessions, key=lambda key: sessions[key][1])]
         key = secrets.token_urlsafe(32)
         sessions[key] = (secrets.token_urlsafe(32), now + SESSION_SECONDS)
-        response = web.HTTPSeeOther("/")
-        response.set_cookie(COOKIE, key, httponly=True, samesite="Strict", max_age=SESSION_SECONDS)
+        response = web.HTTPSeeOther("/admin/")
+        response.set_cookie(COOKIE, key, httponly=True, samesite="Strict", max_age=SESSION_SECONDS, path="/admin/")
         return response
 
     async def logout(request):
         form = await request.post()
         csrf(request, form.get("csrf"))
         sessions.pop(request.cookies.get(COOKIE), None)
-        response = web.HTTPSeeOther("/login")
-        response.del_cookie(COOKIE)
+        response = web.HTTPSeeOther("/admin/login")
+        response.del_cookie(COOKIE, path="/admin/")
         return response
 
     async def static(request):
@@ -202,7 +204,7 @@ def create_app(store, password):
                             handle.write(data)
                     if total > REQUEST_MIB * MIB:
                         break
-                filename = (part.filename or "").replace("\\", "/").rsplit("/", 1)[-1]
+                filename = unquote(part.filename or "").replace("\\", "/").rsplit("/", 1)[-1]
                 try:
                     if not filename.lower().endswith(".pdf") or size > FILE_MIB * MIB:
                         raise ValueError("Se requiere un PDF de hasta 50 MiB")
@@ -211,16 +213,21 @@ def create_app(store, password):
                         values.update({k: v for k, v in metadata(individual[count - 1]).items() if v})
                     values["original_name"] = filename
                     if fields.get("source_key"):
+                        if count > 1:
+                            raise ValueError("Para sustituir una fuente, elige un solo PDF")
                         values["source_key"] = fields["source_key"]
-                    if values.get("source_url"):
-                        values["source_type"] = "official_public"
+                    else:
+                        values["separate_source"] = True
+                    if not values.get("source_url") or not values.get("publisher"):
+                        raise ValueError("Indica la URL pública y la entidad publicadora")
+                    values["source_type"] = "official_public"
                     await asyncio.to_thread(store.add_pdf, batch, path, values)
                 except (ValueError, OSError) as exc:
                     await asyncio.to_thread(store.reject_item, batch, filename, str(exc))
         if batch is None:
             csrf(request, fields.get("csrf"))
             raise ValueError("Selecciona al menos un PDF")
-        target = f"/batches/{batch}"
+        target = f"/admin/batches/{batch}"
         if request.headers.get("Accept") == "application/json":
             return web.json_response({"url": target}, status=202)
         return web.HTTPSeeOther(target)
@@ -252,7 +259,7 @@ def create_app(store, password):
                 item["state"] == "error" and str(item["job_id"]) in requested}
         for job in jobs:
             await asyncio.to_thread(store.retry, job)
-        return web.HTTPSeeOther(f"/batches/{batch_id}")
+        return web.HTTPSeeOther(f"/admin/batches/{batch_id}")
 
     async def version(request):
         vid = int(request.match_info["version"])
@@ -268,13 +275,10 @@ def create_app(store, password):
                     values["source_type"] = "official_public"
                 await asyncio.to_thread(store.update_metadata, vid, values, fingerprint)
             else:
-                operations = {"publish": store.approve, "return": store.return_to_review, "retire": store.retire}
-                if action not in operations:
+                if action != "retire":
                     raise web.HTTPNotFound()
-                if action == "publish" and (experiment or form.get("verified") != "1"):
-                    raise web.HTTPForbidden()
-                await asyncio.to_thread(operations[action], vid, form.get("reviewer"), form.get("notes"), fingerprint)
-            return web.HTTPSeeOther(f"/versions/{vid}")
+                await asyncio.to_thread(store.retire, vid, "Administrador", form.get("notes"), fingerprint)
+            return web.HTTPSeeOther(f"/admin/versions/{vid}")
         original = Path(data["path"])
         if action == "original":
             return web.FileResponse(original, headers={"Content-Type": "application/pdf",
@@ -311,7 +315,7 @@ def create_app(store, password):
             compare_id = number(request.query["compare"])
             if any(row["id"] == compare_id for row in data["versions"]):
                 comparison = await asyncio.to_thread(store.detail, compare_id)
-        content = views.version_detail(data, request["csrf"], tab, current, experiment, comparison)
+        content = views.version_detail(data, request["csrf"], tab, current, comparison=comparison)
         return page(request, views.title(data), content, "sources")
 
     app.add_routes([web.get("/", sources), web.get("/static/{name}", static),
@@ -324,23 +328,3 @@ def create_app(store, password):
                     web.get(r"/versions/{version:\d+}/{action:pages}/{page:\d+}", version),
                     web.post(r"/versions/{version:\d+}/{action}", version)])
     return app
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--profile", choices=["operational", "experiment"], default="operational")
-    parser.add_argument("--root", type=Path)
-    parser.add_argument("--port", type=int, default=8767)
-    args = parser.parse_args()
-    if not 1 <= args.port <= 65535:
-        parser.error("Puerto inválido")
-    root = args.root or Path("runtime") / f"rag-{args.profile}"
-    try:
-        app = create_app(Store(root, profile=args.profile), os.environ.get("UPV_RAG_ADMIN_PASSWORD"))
-    except ValueError as exc:
-        parser.error(str(exc))
-    web.run_app(app, host="127.0.0.1", port=args.port, access_log=None, handler_cancellation=True)
-
-
-if __name__ == "__main__":
-    main()

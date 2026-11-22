@@ -33,6 +33,7 @@ BATCH_SIZE = 16
 TARGET_TOKENS = 350
 MAX_TOKENS = 500
 MAX_PAGES = 300
+DEFAULT_DOCUMENT_TIMEOUT = 180
 MAX_PDF_BYTES = 50 * 1024 * 1024
 CHECKPOINT_VERSION = 1
 
@@ -222,7 +223,7 @@ def docling_table(item, doc):
 
 
 class DoclingExtractor:
-    def __init__(self, assets):
+    def __init__(self, assets, document_timeout=DEFAULT_DOCUMENT_TIMEOUT):
         models = assets / "docling-models"
         tessdata = assets / "tessdata"
         if not models.is_dir() or not all((tessdata / name).is_file() for name in ("spa.traineddata", "osd.traineddata")):
@@ -238,7 +239,7 @@ class DoclingExtractor:
 
         options = PdfPipelineOptions(
             artifacts_path=models.resolve(), do_ocr=False, do_table_structure=True,
-            enable_remote_services=False, document_timeout=180,
+            enable_remote_services=False, document_timeout=document_timeout,
             accelerator_options=AcceleratorOptions(num_threads=3, device=AcceleratorDevice.CPU),
         )
         def converter(pipeline):
@@ -356,10 +357,12 @@ def process(store, job, extractor, embedder, count_tokens):
             previous.update(zip(to_embed, embedder.encode(to_embed), strict=True))
         vectors.extend(previous[text] for text in texts)
         store.set_stage(identifier, "vectorizing", checkpoint)
-    store.finish(
+    extraction = parsed["extraction"]
+    published = store.finish(
         identifier, [chunk | {"vector": vector} for chunk, vector in zip(chunks, vectors, strict=True)],
-        embedder.model, page_count=parsed["page_count"], extraction=parsed["extraction"] | {"elements": parsed["elements"]},
+        embedder.model, page_count=parsed["page_count"], extraction=extraction | {"elements": parsed["elements"]}, auto_publish=True,
     )
+    return extraction, published
 
 
 def manifest_batch(store, manifest):
@@ -425,7 +428,7 @@ def work(store, args):
     tokenizer = Tokenizer.from_file(str(tokenizer_path))
     with worker_lock(store.root):
         store.recover()
-        extractor = DoclingExtractor(args.assets)
+        extractor = DoclingExtractor(args.assets, args.document_timeout)
         embedder = None
         while True:
             if embedder is None:
@@ -446,12 +449,17 @@ def work(store, args):
             start = time.monotonic()
             print(f"Trabajo {job['id']}: procesando", flush=True)
             try:
-                process(store, job, extractor, embedder, lambda text: len(tokenizer.encode(text).ids))
+                extraction, published = process(store, job, extractor, embedder, lambda text: len(tokenizer.encode(text).ids))
             except (OSError, RuntimeError, ValueError) as exc:
                 store.fail(job["id"], clean(str(exc))[:1500] or type(exc).__name__)
                 print(f"Trabajo {job['id']}: {type(exc).__name__}: {clean(str(exc))[:300]}", file=sys.stderr, flush=True)
             else:
-                print(f"Trabajo {job['id']}: listo para revisión ({time.monotonic() - start:.1f} s)", flush=True)
+                outcome = ("extracción parcial, requiere cotejo"
+                           if extraction["status"] == "partial_success" or extraction["missing_pages"]
+                           else "listo para revisión")
+                if published is not None:
+                    outcome = "publicado" if published else "error de publicación, consulta el lote"
+                print(f"Trabajo {job['id']}: {outcome} ({time.monotonic() - start:.1f} s)", flush=True)
 
 
 def main(argv=None):
@@ -466,10 +474,14 @@ def main(argv=None):
     worker.add_argument("--assets", type=Path, default=ASSETS)
     worker.add_argument("--ollama", default=OLLAMA_URL)
     worker.add_argument("--watch", action="store_true")
+    worker.add_argument("--document-timeout", type=int, default=DEFAULT_DOCUMENT_TIMEOUT,
+                        metavar="SECONDS", help="Presupuesto de Docling por PDF (predeterminado: 180 segundos)")
     worker.add_argument("--first", action="append", default=[], metavar="SHA256_PREFIX")
     args = parser.parse_args(argv)
     if getattr(args, "first", None) and any(not re.fullmatch(r"[0-9a-f]{4,64}", prefix) for prefix in args.first):
         parser.error("--first requiere prefijos SHA-256 hexadecimales")
+    if args.command == "worker" and args.document_timeout < 1:
+        parser.error("--document-timeout debe ser mayor que cero")
     root = args.root or REPO / "runtime" / f"rag-{args.profile}"
     try:
         store = Store(root, profile=args.profile)

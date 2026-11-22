@@ -4,35 +4,19 @@ Instala CPython 3.14.9 y uv 0.13.6. El lockfile fija las dependencias del backen
 
 ## Instalación y arranque
 
-Linux, desde la raíz:
+El [README](../../README.md#arranque-diario) contiene el comando diario. El supervisor inicia o reutiliza Ollama, precarga el modelo de respuesta y arranca el trabajador cuando hay un catálogo PDF configurado. Usa primero `--config RUTA`, después `runtime/kiosk.json` si existe. En ausencia de ambos, toma solo voz y avatar de `runtime/kiosk-preview.json` y conserva el puerto operativo 8765. Detén los procesos que inició el supervisor con **Ctrl+C**.
 
-```bash
-uv sync --locked
-cp config/kiosk.example.json runtime/kiosk.json
-uv run --locked --offline python -m deploy.run_kiosk --config runtime/kiosk.json
-curl -fsS http://127.0.0.1:8765/api/health
-```
+En Windows, valida primero el flujo manual en el equipo objetivo. La adopción de acceso asignado con Edge y el arranque tras reinicio requieren una prueba en sitio. [Guía oficial](https://learn.microsoft.com/windows/configuration/assigned-access/).
 
-La configuración de ejemplo permite iniciar la interfaz y comprobar el estado. Si aún falta evidencia revisada, el backend no entrega respuestas institucionales. Para operar con evidencia, aplica el [procedimiento humano](../architecture/m1-corpus-review.md), conserva la revisión con el corpus y reconstruye antes de iniciar el backend:
+## Demostración del corpus JSON de M1
 
-```bash
-uv run --locked --offline python scripts/check_m1_artifacts.py --require-reviewed
-uv run --locked --offline python -m ingestion.index
-```
-
-Abre `http://127.0.0.1:8765` y comprueba la salud. El supervisor reinicia el backend hasta tres veces ante salidas consecutivas. Si ejecutas Ollama con el supervisor, agrega `--start-ollama` con el puerto 11434 libre y el modelo ya instalado. El supervisor fija `OLLAMA_HOST=127.0.0.1:11434` y `OLLAMA_NO_CLOUD=1`. Si Ollama se administra por separado, configura esos valores en su propio servicio y comprueba su log de inicio. Los comandos de atención no descargan recursos. Detén el supervisor con Ctrl+C.
-
-En Windows, crea `runtime/kiosk.json` con `Copy-Item config/kiosk.example.json runtime/kiosk.json` y usa el mismo comando de uv. Valida primero el flujo manual en el equipo objetivo. La adopción del acceso asignado de Windows 11 Pro con Edge y el arranque tras reinicio requieren una prueba en sitio. [Guía oficial de acceso asignado](https://learn.microsoft.com/windows/configuration/assigned-access/).
-
-## Demostración local del corpus
-
-Para probar la conversación con las fuentes públicas preparadas mientras se realiza la revisión humana, copia la configuración con voz y avatar habilitados a `runtime/kiosk-preview.json` y elige un puerto distinto de 8765, por ejemplo 8766. Arranca el proceso únicamente en el perfil de demostración:
+Para probar la conversación con las fuentes JSON de M1 mientras se realiza su revisión humana, usa una configuración de presentación en `runtime/kiosk-preview.json`. Quita la propiedad `pdf_rag_root` o establece su valor en `null` y elige un puerto distinto de 8765, por ejemplo 8766. Arranca ese perfil con:
 
 ```bash
 uv run --locked --offline python -m apps.backend.server --config runtime/kiosk-preview.json --preview-corpus
 ```
 
-El perfil valida los documentos, el catálogo y las decisiones registradas. Prepara un índice temporal en memoria con los documentos públicos que no tengan un rechazo registrado. Muestra un aviso visible y anuncia por voz que se trata de una demostración. La configuración normal sigue usando el índice aprobado y su registro de revisión. La presentación permite probar audio y movimiento del avatar en ambos perfiles. El visitante puede desactivar la lectura automática de respuestas.
+El perfil valida los documentos, el catálogo y las decisiones registradas. Prepara un índice temporal en memoria con los documentos públicos que no tengan un rechazo registrado. Muestra un aviso visible y anuncia por voz que se trata de una demostración. El [arranque diario](../../README.md#arranque-diario) usa el catálogo PDF operativo con su propio flujo de publicación. La presentación permite probar audio y movimiento del avatar en ambos perfiles. El visitante puede desactivar la lectura automática de respuestas.
 
 ## Voz y avatar opcionales
 
@@ -57,12 +41,12 @@ Configura `piper_python` con `tools/neural-voice/.venv/bin/python` en Linux o `t
 
 ### Galería y selector de voz
 
-Desde la raíz y con la configuración local ya creada en `runtime/kiosk-preview.json`:
+Para preparar por primera vez la presentación operativa, copia `config/kiosk.example.json` a `runtime/kiosk.json` si todavía no tienes un archivo de configuración propio. Desde la raíz:
 
 ```bash
 uv sync --project tools/neural-voice --locked
 npm ci --prefix assets/avatars --omit=optional --ignore-scripts --no-audit --no-fund
-uv run --locked --offline python scripts/prepare_presentation.py --config runtime/kiosk-preview.json
+uv run --locked --offline python scripts/prepare_presentation.py --config runtime/kiosk.json
 ```
 
 La preparación obtiene los ocho paquetes LivLiv 0.5.1 y tres modelos Piper de una revisión fija. Verifica SHA-256 antes de actualizar la configuración y reutiliza los archivos locales con hash correcto. Reiniciar el proceso para cargar la galería. El backend sirve las miniaturas extraídas de cada paquete. Las fuentes y condiciones se mantienen en [atribuciones de LivLiv](../../assets/avatars/README.md) y en el [ensayo de voces](../research/m6-voice.md#catálogo-de-voces).
@@ -77,6 +61,6 @@ La ubicación que ofrece la interfaz corresponde a la dirección general publica
 
 Consultas, respuestas, transcripciones, WAV y referencias temporales viven en memoria de la sesión. Cerrar, reemplazar o expirar una sesión descarta su historial y bloquea el trabajo previo. El backend no escribe conversaciones ni audio, y el acceso HTTP se ejecuta sin access log. Inicia los motores en modo local, sin registros detallados de contenido, conversión a archivos ni opciones de depuración de audio.
 
-Si falta evidencia, comprueba el corpus, digest y archivo de índice. Si falla Ollama, comprueba el proceso, nombre del modelo y digest. La salud de voz y avatar señala disponibilidad para ensayos y la interfaz sigue operando por texto ante fallos. Los recursos y las fuentes se actualizan en mantenimiento, fuera de la atención.
+Si falta evidencia, consulta el [diagnóstico del catálogo PDF](local-pdf-rag.md#3-verificar-el-catálogo-operativo). Si falla Ollama, comprueba proceso, nombre del modelo y digest. `/api/health` informa la disponibilidad de voz, micrófono y avatar. La interfaz conserva la consulta por texto ante fallos de presentación.
 
-Para revertir, detén los procesos, recupera un checkout y configuración de la versión aprobada anterior sin editar la versión activa y reconstruye su índice local. Ejecuta comprobaciones de artefactos, arranque y una consulta de prueba antes del uso público. Los cambios en el índice requieren reiniciar el backend. Los pesos y paquetes se conservan por versión fuera de Git.
+Para revertir la aplicación, detén los procesos y arranca con el checkout, configuración y copia de catálogo de la versión anterior. Verifica el arranque, los recursos y una consulta con cita. Conserva versiones de los pesos y paquetes fuera de Git.

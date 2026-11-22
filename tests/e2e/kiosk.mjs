@@ -98,7 +98,7 @@ try {
   await question.fill("¿Qué contiene el catálogo?");
   await page.getByRole("button", { name: "Consultar", exact: true }).click();
   await page.getByText(/contiene una ficha de prueba/).waitFor();
-  const sources = page.getByRole("region", { name: "Fuentes consultadas" });
+  const sources = page.getByRole("region", { name: "Fuentes de la respuesta" });
   assert.equal(await sources.getByRole("link", { name: "Catálogo técnico" }).getAttribute("href"), "https://example.invalid/fixture");
   await sources.getByText("Fixture de navegador · Vigencia sin confirmar").waitFor();
 

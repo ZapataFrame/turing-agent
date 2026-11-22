@@ -6,11 +6,85 @@ import re
 from datetime import datetime
 from urllib.parse import urlsplit
 
+from ingestion.index import tokens
 from ingestion.pdf_rag_ingest import OllamaEmbedder
 from ingestion.pdf_rag_store import Store
 
 LOG = logging.getLogger(__name__)
-PASSAGE_BUDGET = 6500
+PASSAGE_BUDGET = 3200
+DATED_PASSAGE_BUDGET = 6500
+QUERY_FILLER = frozenset(
+    "actual actuales actualmente ahora aparece aparecen ayuda busca buscar cuales cuantas cuanto cuantos dame "
+    "datos dime encuentra exacta exacto explica hoy incluye incluyen indica indican informacion lista "
+    "menciona mencionan mencioname muestra muestrame nombres ofrece ofrecen presenta presentan saber "
+    "tiene tienen upv upvictoria "
+    "universidad politecnica victoria quisiera quiero hay puedo vigente vigentes".split()
+)
+QUERY_QUALIFIERS = frozenset(
+    "consulta convocatoria costo costos cuesta cuestan cuota fecha fechas pasos precio precios "
+    "proceso procesos publica publicacion requisitos tramite tramites".split()
+)
+OFFER_PHRASES = ("oferta educativa", "oferta académica", "programas educativos", "programas académicos",
+                 "programa educativo", "programa académico")
+OFFER_TERMS = frozenset({"carrera", "carreras", "estudiar", "oferta"})
+OFFER_KEYWORDS = OFFER_TERMS | frozenset(tokens(" ".join(OFFER_PHRASES)) + [
+    "admision", "ciclo", "convocatoria", "estudio", "estudios", "ingreso", "nuevo", "opciones", "periodo",
+])
+FACULTY_KEYWORDS = frozenset({"docente", "docentes", "profesor", "profesora", "profesores", "profesoras"})
+FACULTY_PHRASES = ("directorio", "plantilla docente", "personal docente", "personal académico")
+
+
+def _question_keywords(question):
+    return {word for word in tokens(question) if word not in QUERY_FILLER and not word.isdecimal()}
+
+
+def asks_for_offer(question):
+    keywords = _question_keywords(question)
+    if not keywords <= OFFER_KEYWORDS:
+        return False
+    academic_programs = (keywords & {"programa", "programas"} and
+                         keywords & {"academico", "academicos", "educativo", "educativos", "estudio", "estudios"})
+    return bool(keywords & OFFER_TERMS or academic_programs)
+
+
+def offer_programs(text):
+    programs = {}
+    for line in text.splitlines():
+        name = line.lstrip(" •●▪*–-\t").strip()
+        words = tokens(name)
+        if 2 <= len(words) <= 14 and words[0] in {"ingenieria", "licenciatura"}:
+            programs.setdefault(tuple(words), name)
+    return list(programs.values())
+
+
+def _offer_priority(passage, metadata):
+    title_words = tokens(metadata.get("title", ""))
+    title = " ".join(title_words)
+    section = " ".join(tokens(passage["section"]))
+    body = " ".join(tokens(passage["text"]))
+    catalog = any(label in f"{title} {section}" for label in ("oferta educativa", "oferta academica"))
+    intake_title = "nuevo ingreso" in title or (
+        "convocatoria" in title_words and bool({"ingreso", "admision"}.intersection(title_words))
+    )
+    intake = (intake_title and
+              any(label in body for label in ("programas educativos", "programas academicos")))
+    if not (catalog or intake):
+        return None
+
+    program_count = len(offer_programs(passage["text"]))
+    if program_count < 2:
+        return None
+    years = re.findall(r"\b(?:19|20)\d{2}\b", metadata.get("period") or "")
+    return catalog, max(years, default=""), program_count
+
+
+def _faculty_priority(passage, metadata):
+    heading = " ".join(tokens(f"{metadata.get('title', '')} {passage['section']}"))
+    if any(" ".join(tokens(phrase)) in heading for phrase in FACULTY_PHRASES):
+        overlap = FACULTY_KEYWORDS.intersection(tokens(passage["text"]))
+        if overlap:
+            return (len(overlap),)
+    return None
 
 
 class PdfKnowledge:
@@ -25,6 +99,37 @@ class PdfKnowledge:
         return await asyncio.to_thread(self._retrieve, question, limit, years, needs_current)
 
     def _retrieve(self, question, limit, years, needs_current):
+        keywords = _question_keywords(question)
+        filters = {"limit": min(limit, 5), "period": tuple(sorted(years)) or None, "current": needs_current}
+        if not keywords:
+            return [], self.store.current_generation()
+        if asks_for_offer(question):
+            filters["limit"] = 1
+            result = self.store.search(question, mode="lexical", keywords=OFFER_PHRASES,
+                                       passage_priority=_offer_priority, **filters)
+        elif keywords <= FACULTY_KEYWORDS:
+            result = self.store.search(question, mode="lexical", keywords=FACULTY_PHRASES,
+                                       passage_priority=_faculty_priority, **filters)
+        else:
+            result = self._search_hybrid(question, keywords, filters)
+        matches = []
+        remaining = DATED_PASSAGE_BUDGET if years else PASSAGE_BUDGET
+        for hit in result["hits"]:
+            if len(hit["text"]) > remaining:
+                continue
+            fragment, document = as_evidence(hit)
+            matches.append((fragment, document))
+            remaining -= len(hit["text"])
+        return matches, result["generation"]
+
+    def _search_hybrid(self, question, keywords, filters):
+        topics = keywords - QUERY_QUALIFIERS or keywords
+
+        def priority(passage, _):
+            # search_text also contains injected title and period, so only count the actual passage.
+            words = set(tokens(passage["text"]))
+            return () if topics & words else None
+
         model = self.store.active_model()
         vector = None
         if model:
@@ -37,19 +142,10 @@ class PdfKnowledge:
                     LOG.warning("PDF embeddings local model differs from active index; using lexical retrieval")
             except (OSError, ValueError, RuntimeError):
                 LOG.warning("PDF embeddings unavailable; using lexical retrieval")
-        result = self.store.search(
-            question, vector=vector, model=model, limit=min(limit, 5),
-            period=tuple(sorted(years)) or None, current=needs_current,
+        return self.store.search(
+            question, vector=vector, model=model, keywords=None if filters["period"] else keywords,
+            passage_priority=priority, **filters,
         )
-        matches = []
-        remaining = PASSAGE_BUDGET
-        for hit in result["hits"]:
-            if len(hit["text"]) > remaining:
-                continue
-            fragment, document = as_evidence(hit)
-            matches.append((fragment, document))
-            remaining -= len(hit["text"])
-        return matches, result["generation"]
 
     def eligible(self, citations, generation=None):
         if not citations:

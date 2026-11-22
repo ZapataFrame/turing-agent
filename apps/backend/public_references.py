@@ -1,0 +1,46 @@
+"""Resolve narrowly scoped questions against verified public webpages."""
+
+from ingestion.index import tokens
+from scripts.check_m1_artifacts import ROOT, read_json
+from scripts.corpus_review import document_digest
+
+UPV = set("upv universidad politecnica victoria".split())
+QUESTION_WORDS = set("informacion info dime menciona enumera lista saber quiero cuales cuantos".split())
+PROGRAM_WORDS = {"carrera", "carreras", "oferta", "educativa", "programa", "programas", "academicos"}
+FACULTY_WORDS = {"profesores", "docentes", "maestros"}
+ADMISSION_WORDS = {"admision", "ingreso", "aspirantes", "convocatoria", "proceso"}
+NAVIGATION_WORDS = {"publica", "publican", "pagina", "sitio", "enlace", "veo", "ver", "encuentro", "consulto"}
+
+
+def reference_keys(terms):
+    """Match whole intents, leaving qualified questions to document search."""
+    topic = terms - UPV - QUESTION_WORDS
+    if (topic & {"carrera", "carreras", "oferta", "programas"}
+            and topic <= PROGRAM_WORDS | {"aparecen", "ofrece", "ofertan", "tiene", "imparte"}):
+        return ("programs",)
+    if topic & ADMISSION_WORDS and topic & NAVIGATION_WORDS and topic <= ADMISSION_WORDS | NAVIGATION_WORDS:
+        return ("admissions",)
+    if (topic & FACULTY_WORDS and topic <= FACULTY_WORDS | {"nombres", "3", "tres"}
+            and "cuantos" not in terms):
+        return ("faculty", "faculty-news")
+    if "eclass" in topic and topic <= {"eclass", "sirve", "funciona", "portal", "pagina", "publica"}:
+        return ("eclass",)
+    if "siisu" in topic and topic <= {"siisu", "puede", "consultar", "pagina", "publica", "portada", "sirve"}:
+        return ("siisu",)
+    if topic & {"ubicacion", "direccion", "mapa", "queda", "ubica"} and topic <= {
+        "ubicacion", "direccion", "mapa", "queda", "ubica", "campus", "general",
+    }:
+        return ("campus",)
+    return ()
+
+
+class PublicReferences:
+    def __init__(self):
+        self.documents = read_json(ROOT / "config/kiosk-references.json")
+        self.fragments = {
+            key: ("fragment-web-" + document_digest(document)[:32], document)
+            for key, document in self.documents.items()
+        }
+
+    def match(self, question):
+        return [self.fragments[key] for key in reference_keys(set(tokens(question)))]

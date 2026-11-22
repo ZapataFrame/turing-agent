@@ -181,8 +181,8 @@ async function health({ retryAvatar = false } = {}) {
     updateVoiceSummary();
     if (avatars.length && (!avatar.player?.model || retryAvatar)) void showAvatar(avatars[0].id);
     if (!state.session && !state.work) {
-      status(!state.health.evidence_ready ? "La información del kiosco está pendiente de revisión o de carga."
-        : !state.health.ollama_ready ? "El modelo local no está disponible." : "", "warning");
+      status(!state.health.evidence_ready ? "El catálogo de documentos aún no está listo."
+        : !state.health.ollama_ready ? "El modelo local no está disponible. Prueba las consultas rápidas." : "", "warning");
     }
     ui.retry.hidden = state.health.evidence_ready && state.health.ollama_ready;
   } catch {
@@ -410,6 +410,9 @@ async function ask(event) {
   work.sent = true;
   status("Consultando fuentes públicas…");
   assistantPhase("processing");
+  const slow = setTimeout(() => {
+    if (holds(work)) status("La consulta sigue en curso. Puedes detenerla e intentar una más específica.");
+  }, 8000);
   try {
     const response = await api("/api/query", { json: { ...work.data, text }, signal: work.abort.signal });
     const result = await response.json();
@@ -445,11 +448,12 @@ async function ask(event) {
       }
     }
   } finally {
+    clearTimeout(slow);
     if (state.work === work) cancelLocal();
   }
   if (autoSpeech && state.last === work.data) void speak({ preparedAudio });
   if (autoSpeech && evidencePending) {
-    void speak({ intro: true, preparedAudio, after: "Las respuestas sobre la UPV están pendientes de revisión." });
+    void speak({ intro: true, preparedAudio, after: "Las fuentes de esta consulta aún no están disponibles." });
   }
 }
 
@@ -676,7 +680,7 @@ ui.microphone.addEventListener("click", microphone);
 ui.introduce.addEventListener("click", () => {
   if (state.work?.kind === "intro") void command("stop_response", ui.introduce);
   else void speak({ intro: true,
-    after: state.health?.evidence_ready ? "" : "Las respuestas sobre la UPV están pendientes de revisión."
+    after: state.health?.evidence_ready ? "" : "El catálogo de documentos aún no está listo."
   });
 });
 ui.campus.addEventListener("click", () => showCampus(ui.campus));

@@ -1,0 +1,164 @@
+{
+  "programs": {
+    "document_id": "upv-public-programs",
+    "title": "Oferta educativa publicada en el sitio de la UPV",
+    "version": "1.0.0",
+    "source_type": "official_public",
+    "source_url": "https://www.upvictoria.edu.mx/oferta-educativa/",
+    "publisher": "Universidad Politécnica de Victoria",
+    "retrieved_at": "2026-11-20T19:09:45.142894+00:00",
+    "published_at": null,
+    "content": "La página de Oferta Educativa de la UPV publica cuatro ingenierías: Mecatrónica, Tecnologías de la Información e Innovación Digital, Manufactura Avanzada y Sistemas Automotrices. También publica las licenciaturas en Comercio Internacional y Aduanas y en Administración, además de la Maestría en Ingeniería. Consulta la convocatoria del ciclo que te interesa para saber qué programas reciben solicitudes.",
+    "validity": {
+      "status": "unknown",
+      "applicable_period": null,
+      "note": "Página de oferta sin fecha de actualización declarada; distinguir listado publicado de convocatoria de admisión vigente."
+    },
+    "provenance": {
+      "capture_kind": "http_html",
+      "capture_path": "runtime/sources/2026-11-20/refresh/upv-offer.html",
+      "sha256": "33c7d427e1b91772b23d568d27e2b0494062748aec7f298a6d7085c00aea6807",
+      "source_location": "Contenido principal de Oferta Educativa, fichas de los programas; excluir menús y noticias laterales.",
+      "method": "Resumen propio tras lectura de HTML público con cadena completa hasta raíz confiable, hostname verificado y sin autenticación."
+    }
+  },
+  "admissions": {
+    "document_id": "upv-admissions-public-page",
+    "title": "Portal Aspirantes de la UPV",
+    "version": "1.0.0",
+    "source_type": "official_public",
+    "source_url": "https://www.upvictoria.edu.mx/aspirantes/",
+    "publisher": "Universidad Politécnica de Victoria",
+    "retrieved_at": "2026-11-20T19:09:46.520143+00:00",
+    "published_at": null,
+    "content": "La UPV publica el proceso de admisión en la sección Aspirantes de su sitio oficial. Ahí puedes consultar las etapas y el enlace al registro en SIISU. Verifica que el ciclo indicado corresponda al ingreso que buscas.",
+    "validity": {
+      "status": "unknown",
+      "applicable_period": null,
+      "note": "Referencia de navegación. La captura contiene el ciclo 2026 y no acredita una convocatoria abierta."
+    },
+    "provenance": {
+      "capture_kind": "http_html",
+      "capture_path": "runtime/sources/2026-11-20/refresh/upv-aspirants.html",
+      "sha256": "fd3370c01b7684628f19616be37cf057ff8a0c61abc1c29f4e18c60dcf8d5b68",
+      "source_location": "Contenido principal: Registro en Línea, Pago de Admisión, Aplicación de Exámenes, Resultados y Preinscripción.",
+      "method": "Resumen propio tras lectura de HTML público con cadena completa hasta raíz confiable, hostname verificado y sin autenticación."
+    }
+  },
+  "faculty": {
+    "document_id": "upv-lcia-public-staff",
+    "title": "Contactos docentes publicados para Comercio Internacional y Aduanas",
+    "version": "1.0.0",
+    "source_type": "official_public",
+    "source_url": "https://www.upvictoria.edu.mx/lcia/",
+    "publisher": "Universidad Politécnica de Victoria",
+    "retrieved_at": "2026-11-20T19:09:48.042691+00:00",
+    "published_at": null,
+    "content": "La página de Comercio Internacional y Aduanas identifica a Jesús García Amado y a Arturo Enrique Perales Meléndez y Riestra como profesores de tiempo completo.",
+    "validity": {
+      "status": "unknown",
+      "applicable_period": null,
+      "note": "Directorio publicado sin fecha de actualización declarada; no inventar horarios, cubículos o funciones adicionales."
+    },
+    "provenance": {
+      "capture_kind": "http_html",
+      "capture_path": "runtime/sources/2026-11-20/refresh/upv-lcia.html",
+      "sha256": "4f08d5aae6c7295e5e7a4914720fd2829e40f2f0c30b4e87f1bc19d43bd4ddb6",
+      "source_location": "Sección Planta Académica y dos fichas de Profesores de tiempo completo adscritos a LCIA.",
+      "method": "Resumen propio tras lectura de HTML público con cadena completa hasta raíz confiable, hostname verificado y sin autenticación."
+    }
+  },
+  "eclass": {
+    "document_id": "upv-eclass-public-home",
+    "title": "Eclass: propósito, navegación pública y contacto",
+    "version": "1.0.0",
+    "source_type": "official_public",
+    "source_url": "https://eclass.upvictoria.edu.mx/",
+    "publisher": "Universidad Politécnica de Victoria",
+    "retrieved_at": "2026-11-20T14:20:43.330292+00:00",
+    "published_at": null,
+    "content": "Eclass es el portal académico de apoyo al aprendizaje en línea de la UPV. En la portada pública puedes buscar cursos, explorar las categorías y acceder a la opción de inicio de sesión.",
+    "validity": {
+      "status": "unknown",
+      "applicable_period": null,
+      "note": "La portada no declara fecha de actualización; el copyright no acredita vigencia de programas o contactos."
+    },
+    "provenance": {
+      "capture_kind": "http_html",
+      "capture_path": "runtime/sources/2026-11-20/upv-eclass-home.html",
+      "sha256": "9df910e1bbea622b7e7de060b29c1deb43b92573ee026ff80a95faa8de2462f8",
+      "source_location": "Portada: bienvenida, Buscar cursos, navegación, categorías y pie Contacto.",
+      "method": "Resumen propio y selección manual de hechos públicos; sin contenido autenticado."
+    }
+  },
+  "siisu": {
+    "document_id": "upv-siisu-public-access",
+    "title": "Acceso público y límites de la portada SIISU",
+    "version": "1.0.0",
+    "source_type": "official_public",
+    "source_url": "https://siisu.upvictoria.edu.mx/",
+    "publisher": "Universidad Politécnica de Victoria",
+    "retrieved_at": "2026-11-20T19:09:48.120547+00:00",
+    "published_at": null,
+    "content": "En la portada pública de SIISU puedes abrir el formulario de inicio de sesión y el enlace de ayuda para dudas de acceso. Los servicios de una cuenta requieren autenticación.",
+    "validity": {
+      "status": "unknown",
+      "applicable_period": null,
+      "note": "Solo portada sin autenticación; no se verificaron servicios, cursos, registros o cuentas internas."
+    },
+    "provenance": {
+      "capture_kind": "http_html",
+      "capture_path": "runtime/sources/2026-11-20/refresh/upv-siisu.html",
+      "sha256": "c3425511bf19708e44fc6ffe0f54fa260999c2d3c9ee59ae118b529742c79098",
+      "source_location": "Portada SIISU: campos de acceso, botón de inicio y enlace de ayuda. Interfaz PIN observada sin activarla.",
+      "method": "Resumen propio tras lectura de HTML público con cadena completa hasta raíz confiable, hostname verificado y sin autenticación."
+    }
+  },
+  "campus": {
+    "document_id": "sic-upv-location-contact",
+    "title": "Ubicación general y contacto institucional de la UPV en el SIC",
+    "version": "1.0.0",
+    "source_type": "official_public",
+    "source_url": "https://sic.gob.mx/ficha.php?disciplina=&table=universidad&table_id=3497",
+    "publisher": "Secretaría de Cultura — Sistema de Información Cultural",
+    "retrieved_at": "2026-11-20T14:20:43.513715+00:00",
+    "published_at": null,
+    "content": "Av. Nuevas Tecnologías 5902, Parque Científico y Tecnológico de Tamaulipas, carretera Victoria–Soto la Marina km 5.5, C.P. 87138, Ciudad Victoria.",
+    "validity": {
+      "status": "unknown",
+      "applicable_period": null,
+      "note": "La última modificación es conocida; no se verificó con otra publicación reciente que dirección/contactos sigan vigentes en noviembre de 2026."
+    },
+    "provenance": {
+      "capture_kind": "http_html",
+      "capture_path": "runtime/sources/2026-11-20/sic-upv.html",
+      "sha256": "44ca40bb5ba5f488adbd084d6fe23ff986ee7aca4388addfdb92aa732f18136a",
+      "source_location": "Ficha Universidad Politécnica de Victoria: dirección, teléfonos, correo genérico, enlace Google Maps y última modificación.",
+      "method": "Resumen propio y selección manual de hechos públicos; sin contenido autenticado."
+    },
+    "source_updated_at": "2025-06-09"
+  },
+  "faculty-news": {
+    "document_id": "tamaulipas-upv-faculty-news-2026",
+    "title": "Atienden estudiantes de la UPV conferencia sobre adicción al celular",
+    "version": "1.0.0",
+    "source_type": "official_public",
+    "source_url": "https://tamaulipas.gob.mx/2026/06/atienden-estudiantes-de-la-upv-conferencia-sobre-adiccion-al-celular/",
+    "publisher": "Gobierno del Estado de Tamaulipas",
+    "retrieved_at": "2026-11-22T20:50:55.645516+00:00",
+    "published_at": "2026-06-25",
+    "content": "En junio de 2026, un boletín identificó a Federico Gabriel García Franco como profesor de asignatura de Ingeniería Mecatrónica.",
+    "validity": {
+      "status": "historical",
+      "applicable_period": "junio de 2026",
+      "note": "La adscripción corresponde al momento de la publicación."
+    },
+    "provenance": {
+      "capture_kind": "http_html",
+      "capture_path": "runtime/sources/2026-11-22/tamaulipas-upv-faculty-news.html",
+      "sha256": "bf8b4325fcb6137fed56cbf30499cd08359c078dc635cd43982f4f42e02f1de4",
+      "source_location": "Boletín UPV-013-2026, primer párrafo.",
+      "method": "Consulta HTTPS del boletín público y resumen del rol publicado."
+    }
+  }
+}

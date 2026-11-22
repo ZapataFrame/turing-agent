@@ -205,3 +205,6 @@ select {
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
 }
+
+.masthead-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem 1rem; }
+.admin-entry { color: var(--primary); font-size: .875rem; text-underline-offset: .18em; }

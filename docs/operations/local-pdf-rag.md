@@ -1,6 +1,6 @@
 # Operación local del RAG de PDF
 
-El portal administra dos perfiles con catálogos separados. El perfil `operational` publica versiones con una revisión registrada. `experiment` permite inspeccionar candidatos pendientes en forma aislada. La configuración del kiosco solo admite un catálogo operativo.
+El kiosco sirve la consulta en `/` y el acceso administrativo en `/admin/`, con un solo catálogo operativo. La colección experimental se conserva para las herramientas de evaluación por línea de comandos.
 
 ## 1. Preparar el equipo
 
@@ -34,26 +34,25 @@ uv run --locked --offline python -m ingestion.pdf_rag_ingest --profile experimen
 uv run --project tools/pdf-ingestion --locked --offline python -m ingestion.pdf_rag_ingest --profile experiment worker
 ```
 
-Para lanzar el portal del catálogo experimental usa el puerto 8768. Configura `UPV_RAG_ADMIN_PASSWORD` en el entorno con una contraseña propia de 12 caracteres o más antes de iniciarlo. Las credenciales se conservan fuera de Git.
+Si Docling agota el presupuesto de 180 segundos en un PDF, puede guardar una extracción parcial. Revisa el aviso y coteja las tablas con el original. Para dar más tiempo a los trabajos pendientes, reinicia el trabajador con `worker --document-timeout 600` cuando se haya detenido la instancia anterior. El cambio afecta a los trabajos pendientes, y los resultados parciales guardados conservan su diagnóstico.
 
-```bash
-uv run --locked --offline python -m apps.knowledge_admin.server --profile experiment --port 8768
+Inicia el kiosco y el trabajador con el mismo comando:
+
+```fish
+./start-kiosk.sh
 ```
 
-Puedes introducir la contraseña sin dejarla en el historial. En Bash usa `read -rs UPV_RAG_ADMIN_PASSWORD` y después `export UPV_RAG_ADMIN_PASSWORD`. En Fish usa `read -s -x UPV_RAG_ADMIN_PASSWORD`. La variable debe quedar definida en la misma terminal donde inicias el portal.
+En el primer arranque puedes añadir `--set-admin-password`. La contraseña se guarda localmente y los siguientes arranques la reutilizan. El supervisor arranca o reutiliza Ollama y precarga el modelo de respuesta. Consulta el [arranque diario](../../README.md#arranque-diario).
 
-Para mantenimiento operativo, inicia el portal en 8767 y su trabajador en otra terminal:
+Abre `http://127.0.0.1:8765/` y pulsa **Administración**. En **Agregar PDF** puedes cargar varios archivos. Registra la procedencia pública oficial de cada documento. En **Lotes** aparecen el progreso y los errores. Los PDF con extracción íntegra y metadatos válidos se activan automáticamente cuando terminan los embeddings. Una extracción parcial queda como error con el diagnóstico en la ficha.
 
-```bash
-uv run --locked --offline python -m apps.knowledge_admin.server
-uv run --project tools/pdf-ingestion --locked --offline python -m ingestion.pdf_rag_ingest worker --watch
-```
+La edición de metadatos de una fuente activa la oculta temporalmente hasta completar su actualización. Usa **Agregar versión** para sustituir un PDF y **Retirar del kiosco** para excluirlo.
 
-Abre `http://127.0.0.1:8767` y usa **Agregar PDF**. Puedes cargar varios archivos y editar la procedencia común o por archivo. En **Lotes** aparecen los errores y los reintentos. Abre una versión y compara **Contenido** y **Fragmentos** con la página original. Ajusta los metadatos si es necesario y confirma la procedencia pública, vigencia y revisión. **Aprobar y publicar** habilita la versión. **Retirar del kiosco** la excluye del índice de atención. Las versiones activas se sustituyen subiendo una nueva versión desde su detalle.
+## 3. Verificar el catálogo operativo
 
-## 3. Usar el catálogo operativo en el kiosco
+Consulta `http://127.0.0.1:8765/api/health` para comprobar la disponibilidad de evidencia y Ollama. Si una consulta falla, busca primero la fuente en **Administración → Fuentes** y confirma que aparezca como **Disponible en el kiosco**. Abre el original y compáralo con los fragmentos de la ficha para distinguir falta de cobertura y errores de extracción. Prueba una pregunta respaldada, una sobre otra convocatoria y otra que requiera información vigente. Abre la cita para comprobar el pasaje y el ciclo.
 
-En tu configuración local del kiosco, establece `"pdf_rag_root": "runtime/rag-operational"` y `"top_k": 5`. Inicia el kiosco sin el indicador de demostración. El endpoint de salud informa evidencia disponible cuando el catálogo ya tiene una generación publicada. Las citas incluyen la página y la sección del PDF. Las consultas históricas conservan el periodo publicado.
+Las consultas generales de los accesos rápidos usan [referencias oficiales versionadas](../../config/kiosk-references.json). Para verificar un PDF nuevo, pregunta por un dato que aparezca en ese documento. Si el origen es una convocatoria con plazo vencido, registra el periodo y la vigencia histórica. Si la universidad aloja un PDF emitido por otra institución, registra la entidad que lo publicó y comprueba a qué institución aplica.
 
 Para proteger datos y permitir recuperación, guarda el catálogo y sus originales juntos. El método `Store.backup()` crea una copia en un destino nuevo y verifica relaciones y hashes. La restauración técnica se prueba abriendo el destino como el mismo tipo de catálogo. Los archivos bajo `runtime/` se mantienen fuera de Git.
 

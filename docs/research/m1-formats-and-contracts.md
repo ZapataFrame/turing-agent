@@ -78,28 +78,9 @@ Se consultó documentación de [Python 3.14](https://docs.python.org/3.14/librar
 
 Para los formatos de datos no aplica calidad de voz, GPU ni licencia de modelo. La legibilidad y complejidad de las tablas son valoraciones de diseño; no son mediciones comparativas. No se han medido latencia, memoria ni compatibilidad con Windows. No se propone instalar ambos validadores: elegir uno del lado del backend según M2, y agregar otro solo si una necesidad justifica duplicar validación.
 
-## Experimento reproducible y resultados
+## Resultado del ensayo inicial
 
-Se creó [compare_m1_formats.py](experiments/compare_m1_formats.py), un ensayo aislado con biblioteca estándar de CPython 3.14.9, versión ejecutada en esta sesión. No fija el runtime del producto ni añade un paquete: su selección y manifiestos siguen en M2. No requiere lockfile de dependencias porque no instala ninguna. El código de este ensayo es propio del proyecto; su licencia general sigue pendiente.
-
-Ejecutar desde la raíz del repositorio:
-
-```bash
-python docs/research/experiments/compare_m1_formats.py
-```
-
-Comando ejecutado el 2026-11-18, con salida:
-
-```text
-Runtime: CPython 3.14.9
-JSON y Markdown con cabecera JSON: mismo contenido recuperado (1 documento).
-Array JSON y JSONL: 2 casos equivalentes; salto en pregunta escapado.
-JSON sintáctico acepta documento sin source_type: requiere esquema adicional.
-JSON sintáctico acepta referencia inexistente: requiere validación entre registros.
-Sin mediciones de rendimiento, validación JSON Schema ni ejecución de RAG.
-```
-
-El experimento usa un único documento inventado y dos casos didácticos, además de dos contraejemplos. La variante Markdown usa una cabecera JSON definida exclusivamente para este ensayo, no YAML front matter ni un parser completo de CommonMark. No mide cuál formato es más rápido ni prueba JSON Schema. Demuestra conservación de texto y la diferencia entre sintaxis, estructura requerida y referencias entre registros. No contiene datos finales del corpus ni casos reservados de evaluación.
+El ensayo del 18 de noviembre, con CPython 3.14.9, recuperó el mismo contenido al representar un documento didáctico en JSON y Markdown con cabecera JSON. El array JSON y JSONL representaron los mismos dos casos. El parser aceptó un documento sin el campo `source_type` y un caso con una referencia inexistente. El ensayo comprobó así la necesidad de una validación adicional de estructura y relaciones. La [comprobación actual de artefactos](../../CONTRIBUTING.md#comprobaciones-de-artefactos-m1) cubre ambas.
 
 ## Decisión recomendada y pendientes
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
-import {mkdtemp, rm} from "node:fs/promises";
+import {mkdtemp, rm, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {chromium} from "playwright-core";
@@ -9,14 +9,16 @@ const root = await mkdtemp(join(tmpdir(), "upv-knowledge-e2e-"));
 const password = "fixture-portal-password";
 const port = Number(process.env.KIOSK_ADMIN_TEST_PORT || 18767);
 const origin = "http://127.0.0.1:" + port;
+const config = join(root, "kiosk.json");
+await writeFile(config, JSON.stringify({listen_port: port, pdf_rag_root: join(root, "catalog"), top_k: 5}));
 const server = spawn(process.env.KIOSK_PYTHON || ".venv/bin/python", [
-  "-m", "apps.knowledge_admin.server", "--root", root, "--port", String(port),
+  "-m", "apps.backend.server", "--config", config,
 ], {env: {...process.env, UPV_RAG_ADMIN_PASSWORD: password}, stdio: "inherit"});
 let browser;
 try {
   for (let tries = 0; ; tries++) {
     try {
-      const response = await fetch(origin + "/login");
+      const response = await fetch(origin + "/admin/login");
       if (response.ok) break;
     } catch {}
     if (tries === 29 || server.exitCode !== null) throw new Error("Portal did not start");
@@ -29,9 +31,12 @@ try {
                                                response.status(), response.request().headers().origin);
   });
   await page.goto(origin);
-  await page.getByLabel("Contraseña de mantenimiento").fill(password);
+  await page.getByRole("link", {name: "Administración"}).click();
+  await page.getByLabel("Contraseña de administrador").fill(password);
   await page.getByRole("button", {name: "Iniciar sesión"}).click();
   await page.getByRole("link", {name: "Agregar PDF"}).click();
+  await page.locator('input[name="publisher"]').fill("Fuente técnica");
+  await page.locator('input[name="source_url"]').fill("https://example.invalid/collection");
   const file = (name, payload) => ({
     name, mimeType: "application/pdf", buffer: Buffer.from(payload),
   });

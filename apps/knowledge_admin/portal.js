@@ -123,7 +123,7 @@ if (summary) {
   let latest;
   async function update() {
     try {
-      const result = await fetch("/batches/" + summary.dataset.batch + "/status");
+      const result = await fetch("/admin/batches/" + summary.dataset.batch + "/status");
       if (!result.ok) return;
       const data = await result.json();
       // Preserve selections and focused controls when updating the list.
