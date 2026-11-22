@@ -16,7 +16,7 @@ const avatar = new Avatar(ui.avatar, ui.credit);
 const state = { health: null, session: null, work: null, changing: false, last: null };
 const headings = {
   answered: "Respuesta", no_evidence: "Información insuficiente",
-  needs_clarification: "Hace falta un detalle", conflict: "Fuentes por contrastar"
+  needs_clarification: "Orientación", conflict: "Fuentes por contrastar"
 };
 const sourceValidity = {
   current: "Vigente", historical: "Fuente histórica",

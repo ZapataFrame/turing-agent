@@ -2,6 +2,7 @@
 
 import json
 import re
+from collections import Counter
 from datetime import UTC, datetime
 
 from jsonschema import Draft202012Validator
@@ -9,8 +10,10 @@ from jsonschema import Draft202012Validator
 from ingestion.index import tokens
 from scripts.check_m1_artifacts import ROOT
 
+from .answer_facts import admission_facts, requested_fact, supports_fact
 from .pdf_knowledge import asks_for_offer, offer_programs
 from .public_references import PublicReferences
+from .query_context import conversation_reply, resolve_followup, split_question
 
 OUTPUT_SCHEMA = {
     "type": "object",
@@ -27,7 +30,7 @@ NO_EVIDENCE = "La información pública disponible no permite responder esa preg
 CLARIFICATION = "¿Puedes precisar el tema, la plataforma o el periodo de tu consulta?"
 CURRENT_TERMS = frozenset(
     "actual actuales actualmente vigente vigentes abierto abierta abiertas abiertos "
-    "ahora hoy proximo proxima proximos proximas siguiente abre abrir".split()
+    "ahora hoy proximo proxima proximos proximas siguiente".split()
 )
 PUBLIC_SCOPE = "El kiosco ofrece orientación pública. No puede consultar datos privados ni operar cuentas."
 RESTRICTED_TOPICS = {"calificacion", "calificaciones", "matricula", "matriculas", "expediente", "expedientes"}
@@ -36,15 +39,11 @@ ABBREVIATIONS = {"dr.", "dra.", "mtro.", "mtra.", "lic.", "av.", "km.", "c.", "p
 PORTALS = {"eclass", "siisu"}
 ADMISSION_STAGES = {"admision", "convocatoria", "registro", "solicitud", "inscripcion", "examen", "resultados"}
 DURATION_TERMS = {"dura", "duracion", "durara", "duran"}
+READER_CHARS = 2200
+READER_SEGMENTS = 12
 EXPLICIT_DURATION = re.compile(
     r"\b(?:curso|taller) con duraci[oó]n de\s+"
     r"(\d+(?:[.,]\d+)?\s+(?:horas?|d[ií]as?|semanas?|mes(?:es)?|a[ñn]os?))\b",
-    re.IGNORECASE,
-)
-RESULT_DATE = re.compile(
-    r"\b(?:publicaci[oó]n de resultados|resultados[^\n]{0,80}?\bestar[aá]n disponibles)"
-    r"[^\n]{0,120}?\b(\d{1,2} de (?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|"
-    r"septiembre|octubre|noviembre|diciembre) de (?:19|20)\d{2})\b",
     re.IGNORECASE,
 )
 
@@ -57,6 +56,38 @@ def passages(text):
             yield segment
             start = match.end()
     yield text[start:]
+
+
+def reader_passages(matches, question, fact_kind):
+    candidates = []
+    for fragment, document in matches:
+        sentences = list(passages(document["content"]))
+        if fact_kind:
+            relevant = {i for i, sentence in enumerate(sentences) if supports_fact(sentence, fact_kind)}
+            indices = sorted(relevant | {i - 1 for i in relevant if i})
+        else:
+            indices = range(len(sentences))
+        candidates.extend((fragment, sentences[i]) for i in indices)
+
+    if len(candidates) <= READER_SEGMENTS and sum(len(sentence) for _, sentence in candidates) <= READER_CHARS:
+        return candidates
+
+    terms = {term for term in tokens(question) if not term.isdecimal()}
+    overlaps = [terms & set(tokens(sentence)) for _, sentence in candidates]
+    frequency = Counter(term for words in overlaps for term in words)
+    weights = [
+        (sum(1 / frequency[word] for word in words), len(words))
+        for words in overlaps
+    ]
+    included, remaining = set(), READER_CHARS
+    for i in sorted(range(len(candidates)), key=weights.__getitem__, reverse=True):
+        if len(included) >= READER_SEGMENTS:
+            break
+        sentence = candidates[i][1]
+        if len(sentence) <= remaining:
+            included.add(i)
+            remaining -= len(sentence)
+    return [candidate for i, candidate in enumerate(candidates) if i in included]
 
 
 def course_duration(matches, question_terms):
@@ -80,18 +111,6 @@ def course_duration(matches, question_terms):
             f"La convocatoria citada{qualifier} indica que el curso dura {value}.",
             citation(fragment, document),
         )
-    return None
-
-
-def admission_result_date(matches, year):
-    dates = {}
-    for fragment, document in matches:
-        for value in RESULT_DATE.findall(document["content"]):
-            if value.endswith(f" {year}"):
-                dates.setdefault(value.casefold(), (fragment, document))
-    if len(dates) == 1:
-        value, (fragment, document) = next(iter(dates.items()))
-        return f"La convocatoria citada fijó el {value} para publicar los resultados.", citation(fragment, document)
     return None
 
 
@@ -192,34 +211,81 @@ class Conversation:
         return self.pdf_knowledge.eligible(pdf_citations, generation)
 
     async def answer(self, text, history):
-        context = [
-            {"question": turn["question"][:300], "answer": turn["answer"][:480]}
-            for turn in history[-2:]
-        ]
         terms = set(tokens(text))
-        personal = "mi" in text.casefold().split()
+        personal = bool(re.search(r"\bmis?\b", text, re.IGNORECASE))
         private_exam = personal and "examen" in terms and bool(terms & {"asigno", "personal", "cita"})
         if (terms & RESTRICTED_TOPICS or private_exam
                 or (personal and "cuenta" in terms and terms & ACCOUNT_TASKS)):
             return "no_evidence", PUBLIC_SCOPE, []
+        if self.pdf_knowledge is not None:
+            if reply := conversation_reply(text):
+                return "needs_clarification", reply, []
+            parts = split_question(text)
+            if len(parts) == 2:
+                return await self._answer_pair(parts, history)
+            if len(parts) > 2:
+                return "needs_clarification", "Haz una o dos preguntas a la vez para que pueda verificar sus fuentes.", []
+        return await self._answer_question(text, history)
+
+    async def _answer_pair(self, parts, history):
+        first = await self._answer_question(parts[0], history)
+        turn = {"question": resolve_followup(parts[0], history) or parts[0],
+                "answer": first[1], "status": first[0]}
+        second = await self._answer_question(parts[1], [*history[-1:], turn])
+        supported = [
+            (i, answer) for i, answer in enumerate((first, second)) if answer[2]
+        ]
+        if not supported:
+            return first if first[0] == "needs_clarification" else second
+        citations = {
+            source["citation_id"]: source
+            for _, answer in supported for source in answer[2]
+        }
+        replies = [answer[1] for _, answer in supported]
+        if len(supported) == 1:
+            missing = "segunda" if supported[0][0] == 0 else "primera"
+            unanswered = second if missing == "segunda" else first
+            if unanswered[0] == "no_evidence":
+                replies.append(f"Falta evidencia para responder la {missing} pregunta.")
+            else:
+                replies.append(f"Para la {missing} pregunta, {unanswered[1]}")
+        text = "\n\n".join(replies)
+        if len(citations) > 8 or len(text) > 8000:
+            return "needs_clarification", "Consulta cada pregunta por separado para ver todas sus fuentes.", []
+        if not self.eligible(list(citations.values())):
+            return "no_evidence", NO_EVIDENCE, []
+        status = "conflict" if any(answer[0] == "conflict" for _, answer in supported) else "answered"
+        return status, text, list(citations.values())
+
+    async def _answer_question(self, text, history):
+        if self.pdf_knowledge is not None:
+            effective = resolve_followup(text, history)
+            references = self.references.match(effective or text)
+            if references:
+                return (
+                    "answered", "\n\n".join(document["content"] for _, document in references),
+                    [self.reference_citations[fragment].copy() for fragment, _ in references],
+                )
+            if effective is None:
+                return "needs_clarification", "¿De qué trámite, programa o convocatoria quieres saber?", []
+            text = effective
+        context = [
+            {"question": turn["question"][:300], "answer": turn["answer"][:480]}
+            for turn in history[-2:] if turn.get("status", "answered") == "answered"
+        ]
+        terms = set(tokens(text))
         years = {term for term in terms if re.fullmatch(r"20[0-9]{2}", term)}
         broad_access = terms in ({"ingreso"}, {"acceso"})
         broad_deadline = bool(terms & {"fecha", "fechas"} and terms & {"ingreso", "entrar"}
                               and not terms & ADMISSION_STAGES and not years)
         if not context and (broad_access or broad_deadline):
             return "needs_clarification", CLARIFICATION, []
-        needs_current = bool(terms & CURRENT_TERMS) or (
-            years and min(map(int, years)) > datetime.now(UTC).year
+        needs_current = bool(
+            terms & CURRENT_TERMS or (not years and terms & {"abre", "abrir"})
+            or (years and min(map(int, years)) > datetime.now(UTC).year)
         )
         generation = None
         if self.pdf_knowledge is not None:
-            references = self.references.match(text)
-            if references:
-                return (
-                    "answered",
-                    "\n\n".join(document["content"] for _, document in references),
-                    [self.reference_citations[fragment].copy() for fragment, _ in references],
-                )
             matches, generation = await self.pdf_knowledge.retrieve(
                 text, self.top_k, years, needs_current,
             )
@@ -234,9 +300,17 @@ class Conversation:
             if (terms & DURATION_TERMS and terms & {"curso", "taller"}
                   and not re.search(r"\by\b", text, re.IGNORECASE)):
                 direct = course_duration(matches, terms)
-            elif (len(years) == 1 and {"resultados", "admision"} <= terms
-                  and terms & {"fecha", "publicaron"} and not terms & {"examen", "inscripcion", "requisitos"}):
-                direct = admission_result_date(matches, next(iter(years)))
+            elif len(years) == 1:
+                facts = admission_facts(matches, text, next(iter(years)))
+                if len(facts) > 1:
+                    return (
+                        "needs_clarification",
+                        "Encontré datos distintos para ese año. ¿Qué convocatoria o modalidad quieres consultar?",
+                        [],
+                    )
+                if facts:
+                    body, (fragment, document) = next(iter(facts.items()))
+                    direct = body, citation(fragment, document)
             if direct:
                 body, source = direct
                 if self.eligible([source], generation):
@@ -251,25 +325,29 @@ class Conversation:
             matches = preferred_sources(matches, terms, years)
         if not matches:
             return "no_evidence", NO_EVIDENCE, []
+        fact_kind = requested_fact(text) if self.pdf_knowledge is not None else None
         documents = dict(matches)
-        segments = {}
-        evidence = []
-        for fragment, document in matches:
-            numbered = {}
-            for sentence in passages(document["content"]):
-                number = len(segments) + 1
-                segments[number] = fragment, sentence
-                numbered[number] = sentence
-            evidence.append({
-                "title": document["title"],
-                "period": document["validity"]["applicable_period"],
-                "validity": document["validity"]["status"],
-                "segments": numbered,
-            })
+        candidates = (
+            reader_passages(matches, text, fact_kind) if self.pdf_knowledge is not None else
+            [(fragment, sentence) for fragment, doc in matches for sentence in passages(doc["content"])]
+        )
+        if not candidates or (fact_kind and not any(supports_fact(sentence, fact_kind)
+                                                    for _, sentence in candidates)):
+            return "no_evidence", NO_EVIDENCE, []
+        segments = dict(enumerate(candidates, start=1))
+        by_source = {}
+        for number, (fragment, sentence) in segments.items():
+            by_source.setdefault(fragment, {})[number] = sentence
+        evidence = [
+            {"title": documents[fragment]["title"], "period": documents[fragment]["validity"]["applicable_period"],
+             "validity": documents[fragment]["validity"]["status"], "segments": numbered}
+            for fragment, numbered in by_source.items()
+        ]
         messages = [
             {"role": "system", "content": self.prompt},
             {"role": "user", "content": json.dumps(
-                {"evidence": evidence, "recent_turns": context, "question": text}, ensure_ascii=False)},
+                {"evidence": evidence, "recent_turns": context if self.pdf_knowledge is None else [],
+                 "question": text}, ensure_ascii=False)},
         ]
         result = await self.model.chat(messages, OUTPUT_SCHEMA)
         if not OUTPUT.is_valid(result) or any(type(pick) is not int for pick in result["picks"]):
@@ -282,6 +360,8 @@ class Conversation:
 
         if not picks or any(pick not in segments for pick in picks):
             raise InvalidReference("No matching evidence for a selected segment")
+        if fact_kind and not any(supports_fact(segments[pick][1], fact_kind) for pick in picks):
+            return "no_evidence", NO_EVIDENCE, []
         expanded = set(picks)
         for pick in picks:
             key, sentence = segments[pick]
@@ -291,7 +371,7 @@ class Conversation:
         for pick in sorted(expanded):
             key, sentence = segments[pick]
             selections.setdefault(key, []).append(sentence)
-        if status == "conflict" and len(selections) < 2:
+        if status == "conflict" and len({documents[key]["document_id"] for key in selections}) < 2:
             raise InvalidReference("A conflict requires separate sources")
 
         paragraphs = []

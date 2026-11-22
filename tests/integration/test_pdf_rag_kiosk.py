@@ -133,26 +133,28 @@ class PdfRagKioskTests(unittest.IsolatedAsyncioTestCase):
                 status, result = await self.ask(await self.payload(question))
                 self.assertEqual((status, result["status"]), (200, "no_evidence"))
 
-    async def test_explicit_pdf_facts_are_extracted_with_page_citations(self):
-        pdf = self.store.root / "programs.pdf"
-        pdf.write_bytes(b"%PDF-1.7\nSynthetic offer fixture")
+    def publish_pages(self, name, title, chunks, sections=None):
+        pdf = self.store.root / f"{name}.pdf"
+        pdf.write_bytes(f"%PDF-1.7\nSynthetic document {name}".encode())
         self.store.add_pdf(self.store.create_batch(), pdf, {
-            "title": "Convocatoria nuevo ingreso 2026", "publisher": "Fixture aislada",
-            "source_type": "official_public", "source_url": "https://example.invalid/programs.pdf",
+            "title": title, "publisher": "Fixture aislada",
+            "source_type": "official_public", "source_url": f"https://example.invalid/{name}.pdf",
             "period": "2026", "validity": "historical", "retrieved_at": "2026-11-21T12:00:00Z",
         })
         job = self.store.claim()
-        chunks = [
+        published = self.store.finish(job["id"], [
+            {"page_start": page, "page_end": page, "section": sections[page - 1] if sections else "", "text": passage,
+             "search_text": passage, "vector": [1, 0]}
+            for page, passage in enumerate(chunks, start=1)
+        ], EMBEDDING, page_count=len(chunks), extraction={"status": "success", "missing_pages": []}, auto_publish=True)
+        self.assertTrue(published)
+
+    async def test_explicit_pdf_facts_are_extracted_with_page_citations(self):
+        self.publish_pages("programs", "Convocatoria nuevo ingreso 2026", [
             "Programas educativos\nIngeniería Ejemplo Azul\nLicenciatura Ejemplo Verde",
             "Taller de referencia Xelux.\nCurso con duración de 18 horas para el ciclo de ejemplo.",
             "Calendario de admisión. Etapa: Publicación de Resultados | Fecha: 19 de junio de 2026.",
-        ]
-        published = self.store.finish(job["id"], [
-            {"page_start": page, "page_end": page, "section": "", "text": passage,
-             "search_text": passage, "vector": [1, 0]}
-            for page, passage in enumerate(chunks, start=1)
-        ], EMBEDDING, page_count=3, extraction={"status": "success", "missing_pages": []}, auto_publish=True)
-        self.assertTrue(published)
+        ])
         for question, value, page in (
             ("¿Qué carreras aparecen en la convocatoria de ingreso 2026?", "Licenciatura Ejemplo Verde", 1),
             ("¿Cuánto dura el taller Xelux?", "18 horas", 2),
@@ -163,4 +165,70 @@ class PdfRagKioskTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual((status, result["status"]), (200, "answered"))
                 self.assertIn(value, result["text"])
                 self.assertTrue(result["citations"][0]["source_url"].endswith(f"#page={page}"))
+        self.assertEqual(self.model.calls, [])
+
+    async def test_followup_context_and_reset(self):
+        self.publish_pages("calendar", "Convocatoria de ingreso 2026", [
+            "Calendario de admisión. Solicitud de examen de admisión del 16 de febrero al 29 de mayo de 2026.",
+        ])
+        status, intro = await self.ask(await self.payload("Hola"))
+        self.assertEqual((status, intro["status"], intro["citations"]), (200, "needs_clarification", []))
+        status, period = await self.ask(await self.payload("¿Cuándo abre el registro de aspirantes de admisión de 2026?"))
+        self.assertEqual((status, period["status"]), (200, "answered"))
+        self.assertIn("16 de febrero", period["text"])
+        status, end = await self.ask(await self.payload("¿Y cuándo cierra?"))
+        self.assertEqual((status, end["status"]), (200, "answered"))
+        self.assertIn("29 de mayo de 2026 como cierre", end["text"])
+        self.assertEqual(end["citations"][0]["source_url"], period["citations"][0]["source_url"])
+        self.assertEqual(self.model.calls, [])
+        reset = await self.client.post("/api/session-command", json={
+            **{key: self.session[key] for key in ("session_id", "generation_epoch")},
+            "schema_version": "1.0.0", "kiosk_id": self.config.kiosk_id,
+            "command": "new_query", "command_id": "new-topic",
+        })
+        self.assertEqual(reset.status, 200)
+        self.session = await reset.json()
+        status, clarification = await self.ask(await self.payload("¿Y cuándo cierra?"))
+        self.assertEqual((status, clarification["status"], clarification["citations"]),
+                         (200, "needs_clarification", []))
+
+    async def test_combines_web_navigation_with_pdf_date_and_marks_partial_coverage(self):
+        self.publish_pages("calendar", "Convocatoria de ingreso 2026", [
+            "Calendario de admisión. Solicitud de examen de admisión del 16 de febrero al 29 de mayo de 2026.",
+        ])
+        status, result = await self.ask(await self.payload(
+            "¿Dónde me registro y cuándo cierra el registro de admisión de 2026?",
+        ))
+        self.assertEqual((status, result["status"]), (200, "answered"))
+        self.assertIn("29 de mayo", result["text"])
+        self.assertIn("SIISU", result["text"])
+        self.assertEqual([citation["source_url"] for citation in result["citations"]],
+                         ["https://www.upvictoria.edu.mx/aspirantes/", "https://example.invalid/calendar.pdf#page=1"])
+        status, partial = await self.ask(await self.payload(
+            "¿Dónde me registro y cuándo cierra el registro de admisión de 2099?",
+        ))
+        self.assertEqual((status, partial["status"], len(partial["citations"])), (200, "answered", 1))
+        self.assertIn("Falta evidencia para responder la segunda pregunta", partial["text"])
+
+    async def test_rejects_model_selection_without_requested_value(self):
+        self.publish_pages("prices", "Manual de kit Colibrí", [
+            "El kit Colibrí se entrega con instructivo. El kit Colibrí cuesta 300 pesos.",
+        ])
+        status, result = await self.ask(await self.payload("¿Cuánto cuesta el kit Colibrí?"))
+        self.assertEqual((status, result["status"], result["citations"]), (200, "no_evidence", []))
+        self.model.result = {"status": "answered", "picks": [2]}
+        status, result = await self.ask(await self.payload("¿Cuánto cuesta el kit Colibrí?"))
+        self.assertEqual((status, result["status"]), (200, "answered"))
+        self.assertIn("300 pesos", result["text"])
+
+    async def test_distinct_document_values_ask_for_the_call(self):
+        for name, price in (("regular", 300), ("alterna", 400)):
+            self.publish_pages(name, f"Convocatoria de admisión {name}", [
+                f"La inscripción al examen de admisión tiene un importe de {price} pesos.",
+            ])
+        status, result = await self.ask(await self.payload(
+            "¿Qué importe pedía el examen de admisión de 2026?",
+        ))
+        self.assertEqual((status, result["status"], result["citations"]), (200, "needs_clarification", []))
+        self.assertIn("modalidad", result["text"])
         self.assertEqual(self.model.calls, [])

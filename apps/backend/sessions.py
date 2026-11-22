@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 from .conversation import utc_stamp
+from .query_context import resolve_followup
 
 
 class KioskError(Exception):
@@ -184,7 +185,11 @@ class Sessions:
                 raise KioskError(*CANCELLED)
             work.response = response
             session.latest_completed = work.request_id
-            session.history.append({"question": payload["text"], "answer": response["text"]})
+            question = payload["text"]
+            if response["status"] == "answered":
+                question = resolve_followup(question, session.history) or question
+            session.history.append({"question": question, "answer": response["text"],
+                                    "status": response["status"]})
             del session.history[:-2]
             return response
         except asyncio.CancelledError as exc:

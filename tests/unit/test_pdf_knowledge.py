@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
+from apps.backend.conversation import READER_CHARS, READER_SEGMENTS, reader_passages
 from apps.backend.pdf_knowledge import PdfKnowledge, asks_for_offer, offer_programs
 
 
@@ -105,3 +106,12 @@ class PdfKnowledgeTests(unittest.TestCase):
             self.assertEqual([doc["content"] for _, doc in matches], ["Taller de certificación SOLIDWORKS."])
             matches, _ = self.knowledge._retrieve("¿Cuánto cuesta el estacionamiento?", 5, set(), False)
             self.assertEqual(matches, [])
+
+    def test_reader_keeps_specific_fact_within_prompt_budget(self):
+        procedural = "El registro de aspirantes inicia en la plataforma de la institución. " * 12
+        matches = [(f"fragment-{i}", {"content": procedural}) for i in range(7)]
+        matches.append(("fragment-last", {"content": "El registro solicitaba un correo electrónico personal."}))
+        segments = reader_passages(matches, "¿Qué tipo de correo pedía el registro de aspirantes?", None)
+        self.assertLessEqual(len(segments), READER_SEGMENTS)
+        self.assertLessEqual(sum(len(sentence) for _, sentence in segments), READER_CHARS)
+        self.assertTrue(any(fragment == "fragment-last" for fragment, _ in segments))

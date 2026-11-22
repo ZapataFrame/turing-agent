@@ -1,8 +1,11 @@
 """Resolve narrowly scoped questions against verified public webpages."""
 
+import re
+
 from ingestion.index import tokens
 from scripts.check_m1_artifacts import ROOT, read_json
 from scripts.corpus_review import document_digest
+from .query_context import normalized
 
 UPV = set("upv universidad politecnica victoria".split())
 QUESTION_WORDS = set("informacion info dime menciona enumera lista saber quiero cuales cuantos".split())
@@ -10,6 +13,7 @@ PROGRAM_WORDS = {"carrera", "carreras", "oferta", "educativa", "programa", "prog
 FACULTY_WORDS = {"profesores", "docentes", "maestros"}
 ADMISSION_WORDS = {"admision", "ingreso", "aspirantes", "convocatoria", "proceso"}
 NAVIGATION_WORDS = {"publica", "publican", "pagina", "sitio", "enlace", "veo", "ver", "encuentro", "consulto"}
+REGISTRATION_WORDS = {"registro", "registrarme", "inscribo", "registrar"}
 
 
 def reference_keys(terms):
@@ -43,4 +47,10 @@ class PublicReferences:
         }
 
     def match(self, question):
-        return [self.fragments[key] for key in reference_keys(set(tokens(question)))]
+        words = set(tokens(question))
+        keys = reference_keys(words)
+        if (re.match(r"^[¿\s]*donde\b", normalized(question))
+                and words & REGISTRATION_WORDS
+                and words <= ADMISSION_WORDS | UPV | REGISTRATION_WORDS | {"puedo", "debo"}):
+            keys = ("admissions",)
+        return [self.fragments[key] for key in keys]

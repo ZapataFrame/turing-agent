@@ -4,9 +4,29 @@ El servidor de `apps/backend/` sirve la consulta en `/` y monta `apps/knowledge_
 
 El portal registra los PDF y su procedencia en el catálogo SQLite. El trabajador de `ingestion/` guarda el original por su SHA-256, extrae los bloques por página, construye fragmentos y calcula los embeddings con Ollama. El portal muestra el progreso por archivo. El catálogo operativo publica la versión automáticamente en una transacción cuando la extracción está completa y los metadatos son válidos. Si falla una carga, el portal muestra el diagnóstico. Si falla una sustitución, la versión anterior sigue activa.
 
-El kiosco recupera fragmentos de versiones activas y conserva su página, procedencia y vigencia en las citas. La búsqueda híbrida evalúa si el texto del fragmento, además de sus metadatos, contiene el tema consultado. Ollama selecciona segmentos numerados dentro de un contexto acotado. La API comprueba las referencias antes de mostrar la respuesta o reproducirla por voz.
+## De la pregunta a la respuesta
+
+```mermaid
+flowchart LR
+  Q["Pregunta por voz o texto"] --> S["Referente y periodo de la sesión"]
+  S --> W["Referencia web para orientación"]
+  S --> R["Búsqueda híbrida en PDF"]
+  R --> N["Pasajes recuperados y vecinos relevantes"]
+  N --> F["Dato explícito o selección acotada con Ollama"]
+  W --> V["Respuesta y citas verificadas"]
+  F --> V
+  V --> U["Texto y voz"]
+```
+
+El backend resuelve seguimientos en español con la última pregunta que obtuvo una respuesta respaldada. Un saludo recibe orientación y una pregunta sin referente pide el trámite o el ciclo. El historial se mantiene en memoria de la sesión y se borra al reiniciarla o terminarla.
+
+La búsqueda híbrida combina coincidencias léxicas y semánticas en los PDF activos. Para solicitudes como fechas, montos y requisitos puede traer hasta dos pasajes contiguos de los primeros resultados. Cada pasaje conserva su propia página. Las convocatorias con listas distintas se muestran con su título y cita. Cuando un importe o una fecha resulta ambiguo entre convocatorias, el kiosco pide precisar la modalidad.
+
+Los datos explícitos se leen del fragmento. Para otras consultas, Ollama selecciona frases numeradas sobre un máximo de 12 segmentos y 2,200 caracteres de texto documental. Para fechas, montos y duraciones, la respuesta seleccionada debe contener ese tipo de dato. La API comprueba las referencias antes de mostrar la respuesta o reproducirla por voz. [Decisión y alternativas](../decisions/0013-conversational-evidence.md)
 
 Las consultas generales de oferta educativa, dónde consultar admisión, ejemplos de docentes, Eclass, SIISU y ubicación usan un conjunto acotado de [referencias públicas verificadas](../../config/kiosk-references.json). Incluyen fecha de consulta y huella de la captura. El kiosco usa esas referencias en local y las cita directamente. Una pregunta por un requisito, un ciclo concreto o una convocatoria abierta pasa a la búsqueda de documentos. Las referencias web se actualizan en el archivo versionado al verificar la publicación. El portal administra los PDF del catálogo SQLite.
+
+Cuando el visitante formula dos preguntas claras, el kiosco puede citar la página de orientación para una y un PDF para la otra. Si solo hay evidencia para una parte, responde esa parte e indica cuál falta.
 
 Los PDF del perfil experimental sirven para evaluación. La revisión manual por digest corresponde al corpus de demostración JSON de M1. [Operación](../operations/local-pdf-rag.md) · [Decisión técnica](../decisions/0012-local-pdf-rag.md) · [Corpus de demostración](m1-corpus-review.md)
 
