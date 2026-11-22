@@ -35,9 +35,12 @@ Completa los [recursos de Docling, tokenizador y OCR](docs/operations/local-pdf-
 
 Las consultas rápidas de carreras, admisión, docentes, Eclass, SIISU y ubicación usan páginas institucionales verificadas. Para probar un PDF recién cargado, pregunta por un dato específico de ese documento y, cuando aplique, indica el año.
 
+Para probar una conversación, pregunta «¿Cuándo abre el registro de aspirantes de admisión de 2026?» y después «¿Y cuándo cierra?». El kiosco usa el trámite y el año de la primera pregunta mientras conserves la sesión. **Nueva consulta** abre una sesión con el contexto limpio.
+
 La base operativa y los PDF viven en `runtime/rag-operational/`. Las copias experimentales, originales descargados, modelos y credenciales se guardan localmente.
 
 - [Operación, modelos y diagnóstico del RAG](docs/operations/local-pdf-rag.md)
 - [Preparación opcional de voz y avatares](docs/operations/local-kiosk.md)
 - [Arquitectura del catálogo operativo](docs/architecture/unified-knowledge-workflow.md) · [Roadmap](ROADMAP.md) · [Pruebas y contribución](CONTRIBUTING.md)
 - [Evaluación de pertinencia y tiempos de respuesta](evaluation/reports/rag-retrieval-validation.md)
+- [Evaluación de conversaciones con fuentes](evaluation/reports/rag-conversation-validation.md)

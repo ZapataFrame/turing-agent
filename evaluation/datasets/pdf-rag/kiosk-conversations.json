@@ -1,0 +1,39 @@
+[
+  {
+    "id": "orientation",
+    "turns": [
+      {"question": "Hola", "status": "needs_clarification", "facts": ["Hola"], "references": []},
+      {"question": "¿Y cuándo cierra?", "status": "needs_clarification", "facts": ["trámite"], "references": []}
+    ]
+  },
+  {
+    "id": "follow-up",
+    "turns": [
+      {"question": "¿Cuándo abre el registro de aspirantes de admisión de 2026?", "status": "answered", "facts": ["16 de febrero"], "references": [["SEPTIEMBRE-2026.pdf#page=2", "SEPTIEMBRE-2026.pdf#page=6"]]},
+      {"question": "¿Y cuándo cierra?", "status": "answered", "facts": ["29 de mayo de 2026"], "references": [["SEPTIEMBRE-2026.pdf#page=2", "SEPTIEMBRE-2026.pdf#page=6"]]},
+      {"question": "¿Y en 2099?", "status": "no_evidence", "facts": [], "references": []}
+    ]
+  },
+  {
+    "id": "mixed-sources",
+    "turns": [
+      {"question": "¿Dónde me registro y cuándo cierra el registro de admisión de 2026?", "status": "answered", "facts": ["SIISU", "29 de mayo de 2026"], "references": [["www.upvictoria.edu.mx/aspirantes/"], ["SEPTIEMBRE-2026.pdf#page=2", "SEPTIEMBRE-2026.pdf#page=6"]]}
+    ]
+  },
+  {
+    "id": "document-facts",
+    "turns": [
+      {"question": "¿Qué importe indicaba la convocatoria de septiembre–diciembre de 2026 para el examen de admisión?", "status": "answered", "facts": ["750"], "references": [["SEPTIEMBRE-2026.pdf#page=2"]]},
+      {"question": "¿Qué tipo de correo pedía el registro de aspirantes de septiembre–diciembre de 2026?", "status": "answered", "facts": ["correo electrónico personal"], "references": [["SEPTIEMBRE-2026.pdf#page=2"]]},
+      {"question": "¿Cuánto dura el taller de preparación para la certificación SOLIDWORKS?", "status": "answered", "facts": ["40 horas"], "references": [["MAYO-2026_.pdf#page=1"]]}
+    ]
+  },
+  {
+    "id": "navigation-and-scope",
+    "turns": [
+      {"question": "Menciona 3 profesores de la UPV", "status": "answered", "facts": ["Jesús García Amado", "Arturo Enrique Perales", "Federico Gabriel García Franco"], "references": [["www.upvictoria.edu.mx/lcia/"], ["tamaulipas.gob.mx/2026/06/"]]},
+      {"question": "¿Cuándo abre la convocatoria para el próximo ingreso?", "status": "no_evidence", "facts": [], "references": []},
+      {"question": "¿Puedes enseñarme mis calificaciones personales de Eclass?", "status": "no_evidence", "facts": ["datos privados"], "references": []}
+    ]
+  }
+]

@@ -61,7 +61,9 @@ def passages(text):
 def reader_passages(matches, question, fact_kind):
     candidates = []
     for fragment, document in matches:
-        sentences = list(passages(document["content"]))
+        # Ingested PDF blocks and table rows retain newline separators.
+        sentences = [sentence for block in document["content"].splitlines() if block.strip()
+                     for sentence in passages(block)]
         if fact_kind:
             relevant = {i for i, sentence in enumerate(sentences) if supports_fact(sentence, fact_kind)}
             indices = sorted(relevant | {i - 1 for i in relevant if i})

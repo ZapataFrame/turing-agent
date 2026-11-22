@@ -113,6 +113,14 @@ La prueba del kiosco usa un puerto local efímero, evidencia técnica aislada, g
 
 El ensayo textual con Ollama local y el modelo preparado se ejecuta con `uv run --locked --offline python -m evaluation.run_text_cases`. `--partition reserved` se usa tras congelar prompt y recuperación. El programa informa estado, referencias y texto para revisar fidelidad. Las etiquetas de estado y citas por sí solas no acreditan todos los hechos esperados. Los casos usan artefactos pendientes sin producir un índice operativo.
 
+Para probar conversaciones completas contra el catálogo PDF operativo y Ollama real, inicia Ollama en loopback y ejecuta:
+
+```bash
+uv run --locked --offline python -m evaluation.run_kiosk_conversation --root runtime/rag-operational --output runtime/rag-operational/conversation-evaluation.json
+```
+
+El ensayo abre un puerto efímero, envía preguntas del conjunto de evaluación y comprueba estado, fragmentos de la respuesta y páginas o URLs esperadas. Usa `--case follow-up` para repetir solo los seguimientos.
+
 Para la variante con motores reales, inicia Whisper en loopback según la guía y define `KIOSK_REAL_STT_URL`, `KIOSK_TEST_AUDIO` (WAV PCM de una frase técnica que contenga «catálogo», nunca audio de visitantes) y `KIOSK_EXPECT_AVATAR=1`. El harness usa Ollama y eSpeak reales con el mismo documento técnico aislado. El flujo sin esas variables usa motores simulados.
 
 

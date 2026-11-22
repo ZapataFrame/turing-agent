@@ -115,3 +115,8 @@ class PdfKnowledgeTests(unittest.TestCase):
         self.assertLessEqual(len(segments), READER_SEGMENTS)
         self.assertLessEqual(sum(len(sentence) for _, sentence in segments), READER_CHARS)
         self.assertTrue(any(fragment == "fragment-last" for fragment, _ in segments))
+
+    def test_reader_keeps_document_blocks_separate(self):
+        document = {"content": "Genera un comprobante de pago. 1\n1 Presenta documentación de estancia legal."}
+        segments = reader_passages([("pdf", document)], "¿Qué presento para acreditar la estancia legal?", None)
+        self.assertEqual(segments[1], ("pdf", "1 Presenta documentación de estancia legal."))
