@@ -113,3 +113,19 @@ El servidor de prueba escucha en un puerto local efímero y usa evidencia técni
 El ensayo textual con Ollama local y el modelo preparado se ejecuta con `uv run --locked --offline python -m evaluation.run_text_cases`. `--partition reserved` se usa tras congelar prompt y recuperación. El programa informa estado, referencias y texto para revisar fidelidad. Las etiquetas de estado y citas por sí solas no acreditan todos los hechos esperados. Los casos usan artefactos pendientes sin producir un índice operativo.
 
 Para la variante con motores reales, inicia Whisper en loopback según la guía y define `KIOSK_REAL_STT_URL`, `KIOSK_TEST_AUDIO` (WAV PCM de una frase técnica que contenga «catálogo», nunca audio de visitantes) y `KIOSK_EXPECT_AVATAR=1`. El harness usa Ollama y eSpeak reales con el mismo documento técnico aislado. El flujo sin esas variables usa motores simulados.
+
+
+## Recolección pública de PDFs
+
+Procedimiento y límites en [descarga de PDFs](docs/operations/public-pdf-collection.md).
+Biblioteca estándar, sin dependencias nuevas; comprobar los límites de dominio,
+selección, firma PDF, deduplicación y reanudación sin red:
+
+```bash
+uv run --locked --offline python -m unittest tests.unit.test_public_pdf_collection
+python scripts/collect_public_pdfs.py --help
+```
+
+En entornos donde la caché global sea de solo lectura, anteponer
+`UV_CACHE_DIR=runtime/cache/uv` a los comandos `uv`. La prueba no acredita
+contenido, vigencia ni aceptación de los documentos descargados.

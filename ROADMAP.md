@@ -9,6 +9,8 @@ Plan de desarrollo del prototipo de kiosco UPV con LivLiv Player, Ollama y conoc
 - M5–M7: interfaz local, ubicación general con fuente, voz neuronal opcional, control de volumen y LivLiv 0.5.1 con selección e importación local de personajes. La ubicación interior y el jaguar quedan pendientes.
 - M8–M9: supervisor local y [validación técnica local](evaluation/reports/kiosk-local-validation.md). Instalación y evaluación humana en Windows objetivo pendientes.
 
+La recolección de PDFs cuenta con un [descargador local](docs/operations/public-pdf-collection.md) que conserva el inventario y las capturas fuera del corpus activo. Descargar no acredita revisión, vigencia ni cierre de M1.
+
 ## Cómo usar este plan
 
 - Cada tarea tiene un identificador estable para relacionar implementación, decisiones y pruebas. Los milestones se cierran cuando sus tareas obligatorias y criterios de aceptación tienen evidencia.
