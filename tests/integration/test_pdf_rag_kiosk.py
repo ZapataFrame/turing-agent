@@ -154,11 +154,13 @@ class PdfRagKioskTests(unittest.IsolatedAsyncioTestCase):
             "Programas educativos\nIngeniería Ejemplo Azul\nLicenciatura Ejemplo Verde",
             "Taller de referencia Xelux.\nCurso con duración de 18 horas para el ciclo de ejemplo.",
             "Calendario de admisión. Etapa: Publicación de Resultados | Fecha: 19 de junio de 2026.",
+            "Regístrate en la plataforma con un correo electrónico personal para generar tus datos de ingreso.",
         ])
         for question, value, page in (
             ("¿Qué carreras aparecen en la convocatoria de ingreso 2026?", "Licenciatura Ejemplo Verde", 1),
             ("¿Cuánto dura el taller Xelux?", "18 horas", 2),
             ("¿En qué fecha se publicaron los resultados de admisión de 2026?", "19 de junio de 2026", 3),
+            ("¿Qué tipo de correo pedía el registro de aspirantes de admisión de 2026?", "correo electrónico personal", 4),
         ):
             with self.subTest(question=question):
                 status, result = await self.ask(await self.payload(question))

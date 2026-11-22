@@ -39,7 +39,8 @@ def normalized(text):
 
 
 def conversation_reply(text):
-    return SMALL_TALK.get(" ".join(re.findall(r"[^\W_]+", normalized(text))))
+    words = " ".join(re.findall(r"[^\W_]+", normalized(text)))
+    return SMALL_TALK.get(words, SMALL_TALK.get(words.removeprefix("hola ")))
 
 
 def split_question(text):

@@ -19,12 +19,19 @@ REGISTRATION_RANGE = re.compile(rf"\b(?:solicitud de examen de admision|registro
                                 rf"(?:al|hasta(?: el)?)\s+({DAY_MONTH})(?: de)? (20\d{{2}})\b")
 EXAM_PRICE = re.compile(r"\bexamen de admision\b[^\n;]{0,85}?("
                         r"\$\s*\d[\d.,]*\d|\d[\d.,]*\s*(?:pesos|mxn))\b")
-EVIDENCE_SHAPES = {"date": DATE, "price": MONEY, "duration": DURATION}
+EMAIL_KIND = r"correo(?: electronico)? (?:personal|institucional)"
+REGISTRATION_EMAIL = re.compile(
+    rf"\b(?:registrate|registrarse|registro|registrar)\b[^\n]{{0,150}}?\b({EMAIL_KIND})\b"
+    rf"(?!\s*(?:o|y)\s+(?:correo\s+)?(?:personal|institucional))"
+)
+EVIDENCE_SHAPES = {"date": DATE, "price": MONEY, "duration": DURATION, "email_kind": re.compile(EMAIL_KIND)}
 
 
 def requested_fact(question):
     words = set(tokens(question))
     plain = normalized(question)
+    if {"tipo", "correo"} <= words:
+        return "email_kind"
     if words & {"cuesta", "cuestan", "costo", "costos", "precio", "precios", "importe", "monto"}:
         return "price"
     if words & {"dura", "duran", "duraba", "duracion", "vigencia"} and (
@@ -54,6 +61,11 @@ def admission_facts(matches, question, year):
             for match in EXAM_PRICE.finditer(content):
                 value = re.sub(r"\$\s+", "$", match[1])
                 reply = f"El documento citado indica un importe de {value} para el examen de admisión de {year}."
+                values.setdefault(reply, (fragment, document))
+        if kind == "email_kind" and words & {"registro", "solicitud", "aspirantes"}:
+            for value in REGISTRATION_EMAIL.findall(content):
+                value = value.replace(" electronico ", " electrónico ")
+                reply = f"El documento citado pedía un {value} para el registro de aspirantes de {year}."
                 values.setdefault(reply, (fragment, document))
         if kind != "date":
             continue
