@@ -101,8 +101,6 @@ try {
   const sources = page.getByRole("region", { name: "Fuentes consultadas" });
   assert.equal(await sources.getByRole("link", { name: "Catálogo técnico" }).getAttribute("href"), "https://example.invalid/fixture");
   await sources.getByText("Fixture de navegador · Vigencia sin confirmar").waitFor();
-  await mkdir("runtime/browser", { recursive: true });
-  await page.screenshot({ path: "runtime/browser/desktop.png" });
 
   await mainStatus.getByText("Leyendo respuesta…").waitFor();
   assert.equal(await page.getByRole("button", { name: "Escuchar respuesta" }).isDisabled(), true);
@@ -113,6 +111,8 @@ try {
   await mainStatus.getByText("Leyendo respuesta…").waitFor();
   await page.getByRole("button", { name: "Detener", exact: true }).click();
   await mainStatus.getByText("Lectura detenida.").waitFor();
+  await mkdir("runtime/browser", { recursive: true });
+  await page.screenshot({ path: "runtime/browser/desktop.png" });
 
   await page.getByRole("button", { name: "Escuchar presentación" }).click();
   await introStatus.getByText("Reproduciendo presentación…").waitFor();

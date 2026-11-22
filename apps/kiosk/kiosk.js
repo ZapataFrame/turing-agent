@@ -367,7 +367,7 @@ function render(heading, text, citations = []) {
     const item = document.createElement("li");
     const metadata = document.createElement("span");
     metadata.className = "source-meta";
-    metadata.textContent = [source.publisher, sourceValidity[source.validity]].filter(Boolean).join(" · ");
+    metadata.textContent = [source.publisher, sourceValidity[source.validity], source.source_location].filter(Boolean).join(" · ");
     item.append(reference, metadata);
     ui.citations.append(item);
   }

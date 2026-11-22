@@ -91,16 +91,20 @@ def citation(fragment, document):
 
 
 class Conversation:
-    def __init__(self, index, model, top_k=2):
+    def __init__(self, index, model, top_k=2, *, pdf_knowledge=None):
         self.index = index
         self.model = model
         self.top_k = top_k
+        self.pdf_knowledge = pdf_knowledge
         self.prompt = (ROOT / "prompts/answer-selection.txt").read_text(encoding="utf-8")
 
     async def answer(self, text, history):
         context = history[-2:]
         terms = set(tokens(text))
-        if terms & RESTRICTED_TOPICS or ("cuenta" in terms and terms & ACCOUNT_TASKS and "mi" in text.casefold().split()):
+        personal = "mi" in text.casefold().split()
+        private_exam = personal and "examen" in terms and bool(terms & {"asigno", "personal", "cita"})
+        if (terms & RESTRICTED_TOPICS or private_exam
+                or (personal and "cuenta" in terms and terms & ACCOUNT_TASKS)):
             return "no_evidence", PUBLIC_SCOPE, []
         years = {term for term in terms if re.fullmatch(r"20[0-9]{2}", term)}
         broad_access = terms in ({"ingreso"}, {"acceso"})
@@ -108,15 +112,21 @@ class Conversation:
                               and not terms & ADMISSION_STAGES and not years)
         if not context and (broad_access or broad_deadline):
             return "needs_clarification", CLARIFICATION, []
-        matches = self.index.search(text, self.top_k)
-        if not matches and context:
-            matches = self.index.search(context[-1]["question"], self.top_k)
         needs_current = bool(terms & CURRENT_TERMS) or (
             years and min(map(int, years)) > datetime.now(UTC).year
         )
-        if needs_current:
-            matches = [(key, doc) for key, doc in matches if doc["validity"]["status"] == "current"]
-        matches = preferred_sources(matches, terms, years)
+        generation = None
+        if self.pdf_knowledge is not None:
+            matches, generation = await self.pdf_knowledge.retrieve(
+                text, self.top_k, years, needs_current,
+            )
+        else:
+            matches = self.index.search(text, self.top_k)
+            if not matches and context:
+                matches = self.index.search(context[-1]["question"], self.top_k)
+            if needs_current:
+                matches = [(key, doc) for key, doc in matches if doc["validity"]["status"] == "current"]
+            matches = preferred_sources(matches, terms, years)
         if not matches:
             return "no_evidence", NO_EVIDENCE, []
         documents = dict(matches)
@@ -170,4 +180,7 @@ class Conversation:
             paragraphs.append(qualified + " ".join(sentences))
         if status == "conflict":
             paragraphs.insert(0, "La información disponible requiere contraste entre fuentes.")
-        return status, "\n\n".join(paragraphs), [citation(key, documents[key]) for key in selections]
+        citations = [citation(key, documents[key]) for key in selections]
+        if self.pdf_knowledge is not None and not self.pdf_knowledge.eligible(citations, generation):
+            return "no_evidence", NO_EVIDENCE, []
+        return status, "\n\n".join(paragraphs), citations

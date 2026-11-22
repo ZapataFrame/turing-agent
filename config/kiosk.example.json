@@ -7,6 +7,7 @@
   "idle_timeout_seconds": 120,
   "request_timeout_seconds": 60,
   "top_k": 2,
+  "pdf_rag_root": null,
   "stt_url": null,
   "tts_command": null,
   "tts_voice": "es-419",

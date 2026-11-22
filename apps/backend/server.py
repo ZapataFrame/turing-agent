@@ -50,6 +50,7 @@ class Config:
     idle_timeout_seconds: int = 120
     request_timeout_seconds: int = 60
     top_k: int = 2
+    pdf_rag_root: str | None = None
     stt_url: str | None = None
     tts_command: str | None = None
     tts_voice: str = "es-419"
@@ -152,6 +153,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
     sessions = Sessions(config.kiosk_id, config.idle_timeout_seconds, config.request_timeout_seconds)
     app = web.Application(middlewares=[protect], client_max_size=1024 * 1024)
     conversation = None
+    pdf_knowledge = None
     campus = None
     avatars = {}
     if config.avatar_file:
@@ -206,8 +208,13 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         return (value, voice_id) if select_voice else value
 
     async def resources(_app):
-        nonlocal index, model, conversation, voice, campus
-        if index is None:
+        nonlocal index, model, conversation, voice, campus, pdf_knowledge
+        if config.pdf_rag_root is not None:
+            if preview_corpus or index is not None:
+                raise ValueError("PDF RAG requires a separate operational profile")
+            from .pdf_knowledge import PdfKnowledge
+            pdf_knowledge = PdfKnowledge(Path(config.pdf_rag_root), config.ollama_url)
+        elif index is None:
             try:
                 index = (Index(load_documents(require_reviewed=False))
                          if preview_corpus else Index.open(index_path))
@@ -226,7 +233,9 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
                                    piper_speaker=item.get("speaker"))
                     if engine.tts_available:
                         voice_choices[key] = (item["name"], engine)
-            if index is not None:
+            if pdf_knowledge is not None:
+                conversation = Conversation(None, model, config.top_k, pdf_knowledge=pdf_knowledge)
+            elif index is not None:
                 conversation = Conversation(index, model, config.top_k)
                 for fragment, document in index.fragments.items():
                     if document["document_id"] == CAMPUS_SOURCE and document["version"] == "1.0.0":
@@ -255,7 +264,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         voices = [{"id": "default", "name": default_label}] if voice_status["tts"] else []
         voices.extend({"id": key, "name": name} for key, (name, _) in voice_choices.items())
         return web.json_response({
-            "kiosk_id": config.kiosk_id, "ollama_ready": ready, "evidence_ready": index is not None,
+            "kiosk_id": config.kiosk_id, "ollama_ready": ready, "evidence_ready": pdf_knowledge.ready() if pdf_knowledge is not None else index is not None,
             "voice_ready": voice_status["stt"] or voice_status["tts"],
             "preview_corpus": preview_corpus,
             "stt_ready": voice_status["stt"], "tts_ready": voice_status["tts"],
@@ -349,6 +358,9 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
     async def query(request):
         value = await payload(request, "query")
         result = await wait_for_job(sessions.submit(value, execute))
+        if pdf_knowledge is not None and not pdf_knowledge.eligible(result["citations"]):
+            raise KioskError("evidence_unavailable", "Las fuentes de esta respuesta cambiaron. Inicia una consulta nueva.",
+                             503, retryable=True)
         return web.json_response(result, headers=expiry_headers(value))
 
     async def with_voice_errors(operation, arg):
@@ -387,6 +399,16 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         value, voice_id = await payload(request, "query", media=True, select_voice=True)
         engine = voice if voice_id == "default" else voice_choices[voice_id][1]
 
+        def verify_sources():
+            if pdf_knowledge is None or announcement is not None:
+                return
+            previous = sessions.require(value).results.get(value["request_id"])
+            if previous and previous.response and not pdf_knowledge.eligible(previous.response["citations"]):
+                raise KioskError("evidence_unavailable", "Las fuentes de esta respuesta cambiaron.",
+                                 503, retryable=True)
+
+        verify_sources()
+
         async def synthesize(text):
             if preview_corpus and announcement is None:
                 text = "Modo de demostración. " + text
@@ -394,6 +416,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
 
         job = sessions.start_media(value, synthesize, speech=True, announcement=announcement)
         audio = await wait_for_job(job)
+        verify_sources()
         session = sessions.require(value)
         lease = session.active.media_timer if session.active else None
         remaining = (lease.when() - asyncio.get_running_loop().time()) if lease else 0
