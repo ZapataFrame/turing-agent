@@ -630,7 +630,7 @@ class Store:
                     set(version_ids).issubset(json.loads(snapshot["version_ids"])))
 
     def search(self, question, vector=None, model=None, limit=5, period=None, current=False, mode="hybrid",
-               *, keywords=None, passage_priority=None):
+               *, keywords=None, passage_priority=None, neighbor_filter=None, one_per_version=False):
         """Fuse BM25 and cosine ranks, with optional passage eligibility and priority."""
         if mode not in ("hybrid", "lexical", "vector") or not 1 <= limit <= 20:
             raise ValueError("Configuración de búsqueda inválida")
@@ -680,25 +680,49 @@ class Store:
                 priority = passage_priority(chunk, metadata) if passage_priority is not None else ()
                 if priority is not None:
                     candidates.append((priority, ranked[chunk["id"]], -chunk["id"], chunk))
-            hits, seen, remaining = [], set(), 9000
+            hits, seen, selected_versions, remaining = [], set(), set(), 9000
             for _, score, _, chunk in sorted(candidates, key=lambda candidate: candidate[:3], reverse=True):
-                chunk_id = chunk["id"]
                 version = versions[chunk["version_id"]]
-                md = version["metadata"]
                 identity = (version["sha256"], chunk["page_start"], chunk["page_end"], chunk["text"])
-                if identity in seen or len(chunk["text"]) > remaining:
+                if (identity in seen or len(chunk["text"]) > remaining
+                        or (one_per_version and version["id"] in selected_versions)):
                     continue
                 remaining -= len(chunk["text"])
                 seen.add(identity)
-                hits.append(chunk | {
-                    "chunk_id": chunk_id, "title": md.get("title", ""), "source_url": md.get("source_url"),
-                    "metadata": md, "source_id": version["source_id"], "sha256": version["sha256"],
-                    "model": json.loads(version["model"]),
-                    "rank": len(hits) + 1, "score": score,
-                })
+                selected_versions.add(version["id"])
+                hits.append(self._hit(chunk, version) | {"rank": len(hits) + 1, "score": score})
                 if len(hits) >= limit:
                     break
+            if neighbor_filter is not None:
+                hits.extend(self._neighbor_hits(db, hits, versions, neighbor_filter))
             return {"generation": generation["id"], "mode": method, "hits": hits}
+
+    @staticmethod
+    def _hit(chunk, version):
+        metadata = version["metadata"]
+        return chunk | {
+            "chunk_id": chunk["id"], "title": metadata.get("title", ""),
+            "source_url": metadata.get("source_url"), "metadata": metadata,
+            "source_id": version["source_id"], "sha256": version["sha256"],
+            "model": json.loads(version["model"]),
+        }
+
+    def _neighbor_hits(self, db, anchors, versions, neighbor_filter):
+        seen = {hit["chunk_id"] for hit in anchors}
+        for anchor in anchors[:2]:
+            rows = db.execute(
+                "SELECT * FROM chunks WHERE version_id=? AND ordinal IN (?,?) ORDER BY ordinal DESC",
+                (anchor["version_id"], anchor["ordinal"] - 1, anchor["ordinal"] + 1),
+            )
+            for row in rows:
+                if (row["id"] in seen or row["page_start"] > anchor["page_end"] + 1
+                        or row["page_end"] < anchor["page_start"] - 1):
+                    continue
+                neighbor = dict(row)
+                if neighbor_filter(anchor, neighbor):
+                    seen.add(row["id"])
+                    yield self._hit(neighbor, versions[anchor["version_id"]]) | {"neighbor_of": anchor["chunk_id"]}
+                    break
 
     def backup(self, destination):
         """Capture a DB snapshot and its immutable source PDF files."""

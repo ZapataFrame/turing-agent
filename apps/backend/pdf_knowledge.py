@@ -13,6 +13,10 @@ from ingestion.pdf_rag_store import Store
 LOG = logging.getLogger(__name__)
 PASSAGE_BUDGET = 3200
 DATED_PASSAGE_BUDGET = 6500
+NEIGHBOR_BUDGET = 1600
+WINDOW_TERMS = frozenset(
+    "costo costos cuesta cuando duracion fecha fechas horario horarios importe pago precio requisitos".split()
+)
 QUERY_FILLER = frozenset(
     "actual actuales actualmente ahora aparece aparecen ayuda busca buscar cuales cuantas cuanto cuantos dame "
     "datos dime encuentra exacta exacto explica hoy incluye incluyen indica indican informacion lista "
@@ -104,9 +108,10 @@ class PdfKnowledge:
         if not keywords:
             return [], self.store.current_generation()
         if asks_for_offer(question):
-            filters["limit"] = 1
+            filters["limit"] = min(limit, 3) if years else 1
             result = self.store.search(question, mode="lexical", keywords=OFFER_PHRASES,
-                                       passage_priority=_offer_priority, **filters)
+                                       passage_priority=_offer_priority, one_per_version=True,
+                                       neighbor_filter=_offer_neighbor, **filters)
         elif keywords <= FACULTY_KEYWORDS:
             result = self.store.search(question, mode="lexical", keywords=FACULTY_PHRASES,
                                        passage_priority=_faculty_priority, **filters)
@@ -114,12 +119,21 @@ class PdfKnowledge:
             result = self._search_hybrid(question, keywords, filters)
         matches = []
         remaining = DATED_PASSAGE_BUDGET if years else PASSAGE_BUDGET
+        window_remaining = NEIGHBOR_BUDGET
+        anchors = set()
         for hit in result["hits"]:
-            if len(hit["text"]) > remaining:
-                continue
+            size = len(hit["text"])
+            if anchor := hit.get("neighbor_of"):
+                if anchor not in anchors or size > window_remaining:
+                    continue
+                window_remaining -= size
+            else:
+                if size > remaining:
+                    continue
+                anchors.add(hit["chunk_id"])
+                remaining -= size
             fragment, document = as_evidence(hit)
             matches.append((fragment, document))
-            remaining -= len(hit["text"])
         return matches, result["generation"]
 
     def _search_hybrid(self, question, keywords, filters):
@@ -129,6 +143,10 @@ class PdfKnowledge:
             # search_text also contains injected title and period, so only count the actual passage.
             words = set(tokens(passage["text"]))
             return () if topics & words else None
+
+        def neighbor_filter(anchor, neighbor):
+            shared_section = bool(anchor["section"] and anchor["section"] == neighbor["section"])
+            return shared_section or bool(topics & set(tokens(neighbor["text"])))
 
         model = self.store.active_model()
         vector = None
@@ -144,7 +162,9 @@ class PdfKnowledge:
                 LOG.warning("PDF embeddings unavailable; using lexical retrieval")
         return self.store.search(
             question, vector=vector, model=model, keywords=None if filters["period"] else keywords,
-            passage_priority=priority, **filters,
+            passage_priority=priority,
+            neighbor_filter=neighbor_filter if keywords & WINDOW_TERMS else None,
+            **filters,
         )
 
     def eligible(self, citations, generation=None):
@@ -157,6 +177,11 @@ class PdfKnowledge:
                 return False
             versions.append(int(match.group(1)))
         return self.store.eligible(versions, generation)
+
+
+def _offer_neighbor(anchor, neighbor):
+    return bool(anchor["section"] and anchor["section"] == neighbor["section"]
+                and offer_programs(neighbor["text"]))
 
 
 def as_evidence(hit):

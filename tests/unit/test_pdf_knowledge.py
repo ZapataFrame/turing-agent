@@ -28,10 +28,12 @@ class PdfKnowledgeTests(unittest.TestCase):
             "retrieved_at": "2026-11-22T15:00:00Z", "period": year, "validity": "unknown",
         })
         job = store.claim()
-        store.finish(job["id"], [{
-            "page_start": 1, "page_end": 1, "section": "Prueba", "text": text,
-            "search_text": f"{title} | {year} | {text}", "vector": vector,
-        }], MODEL, page_count=1)
+        pages = [text] if isinstance(text, str) else text
+        store.finish(job["id"], [
+            {"page_start": page, "page_end": page, "section": "Prueba", "text": body,
+             "search_text": f"{title} | {year} | {body}", "vector": vector}
+            for page, body in enumerate(pages, start=1)
+        ], MODEL, page_count=len(pages))
         version_id = item["version_id"]
         store.approve(version_id, "Prueba", "Documento sintético", store.detail(version_id)["fingerprint"])
 
@@ -64,6 +66,32 @@ class PdfKnowledgeTests(unittest.TestCase):
             matches, _ = self.knowledge._retrieve("Menciona 3 profesores de la UPV", 5, set(), False)
             self.assertEqual(matches, [])
             embedding.assert_not_called()
+
+    def test_dated_offer_keeps_distinct_calls_and_neighbors(self):
+        self.publish("regular", "Convocatoria de ingreso 2026 curso regular", [
+            "Programas educativos:\nIngeniería Ejemplo Uno\nLicenciatura Ejemplo Dos",
+            "Ingeniería Ejemplo Tres",
+        ], year="2026")
+        self.publish("alternate", "Convocatoria de ingreso 2026 modalidad alterna",
+                     "Programas educativos:\nIngeniería Ejemplo Cuatro\nLicenciatura Ejemplo Cinco", year="2026")
+        matches, _ = self.knowledge._retrieve("¿Qué carreras incluye la convocatoria de ingreso 2026?",
+                                              5, {"2026"}, False)
+        self.assertEqual(len({doc["document_id"] for _, doc in matches}), 2)
+        neighbor = next(doc for _, doc in matches if "Ejemplo Tres" in doc["content"])
+        self.assertTrue(neighbor["source_url"].endswith("#page=2"))
+
+    def test_same_section_adds_neighbor_with_its_own_locator(self):
+        self.publish("guide", "Guía de taller Colibrí", [
+            "Solicitud del taller Colibrí. La lista de requisitos continúa en la página siguiente.",
+            "Documento de identidad vigente y constancia institucional.",
+            "Anexo general que no se incluye en la ventana.",
+        ])
+        with patch("apps.backend.pdf_knowledge.OllamaEmbedder", side_effect=OSError):
+            matches, generation = self.knowledge._retrieve("¿Qué requisitos pide el taller Colibrí?",
+                                                             5, set(), False)
+        self.assertEqual(generation, self.knowledge.store.current_generation())
+        self.assertEqual(len(matches), 2)
+        self.assertTrue(matches[1][1]["source_url"].endswith("#page=2"))
 
     def test_generic_search_requires_topic_in_passage_text(self):
         self.publish("incorrect", "Convocatoria de certificación SOLIDWORKS y estacionamiento",

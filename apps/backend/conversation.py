@@ -95,6 +95,30 @@ def admission_result_date(matches, year):
     return None
 
 
+def cited_offers(matches, year):
+    """Keep lists from different calls attributable to their own editions."""
+    editions = {}
+    for fragment, document in matches:
+        programs = offer_programs(document["content"])
+        if programs:
+            title, names, sources = editions.setdefault(
+                document["document_id"], (document["title"], {}, []),
+            )
+            names.update((tuple(tokens(name)), name) for name in programs)
+            sources.append(citation(fragment, document))
+    blocks, citations, seen = [], [], set()
+    for title, names, sources in editions.values():
+        signature = frozenset(names)
+        if signature in seen:
+            continue
+        seen.add(signature)
+        heading = f"Según «{title}» ({year})"
+        blocks.append(heading + "\n" + "\n".join(f"• {name}" for name in names.values()))
+        citations.extend(sources)
+    text = "\n\n".join(blocks)
+    return (text, citations) if blocks and len(text) <= 6500 else None
+
+
 def preferred_sources(matches, terms, years):
     if years:
         dated = [(key, doc) for key, doc in matches if years & set(
@@ -199,17 +223,15 @@ class Conversation:
             matches, generation = await self.pdf_knowledge.retrieve(
                 text, self.top_k, years, needs_current,
             )
-            direct = None
             if matches and len(years) == 1 and asks_for_offer(text):
-                fragment, document = matches[0]
-                programs = offer_programs(document["content"])
-                if programs:
-                    direct = (
-                        f"La convocatoria citada enumera estas carreras para {next(iter(years))}.\n\n"
-                        + "\n".join(f"• {program}" for program in programs),
-                        citation(fragment, document),
-                    )
-            elif (terms & DURATION_TERMS and terms & {"curso", "taller"}
+                offer = cited_offers(matches, next(iter(years)))
+                if offer:
+                    body, citations = offer
+                    if self.eligible(citations, generation):
+                        return "answered", body, citations
+                    return "no_evidence", NO_EVIDENCE, []
+            direct = None
+            if (terms & DURATION_TERMS and terms & {"curso", "taller"}
                   and not re.search(r"\by\b", text, re.IGNORECASE)):
                 direct = course_duration(matches, terms)
             elif (len(years) == 1 and {"resultados", "admision"} <= terms
