@@ -1,6 +1,15 @@
 # Roadmap
 
-Plan de desarrollo del prototipo de kiosco UPV con LivLiv Player, Ollama y conocimiento público real. La fase 0 está completada; M1 está en curso con investigación inicial integrada mediante PR #12; M2–M9 están pendientes y M10 es una evolución condicional. La decisión 0003 del 2026-11-18 sustituye el corpus inventado y adelanta el trabajo con fuentes públicas a M1. El repositorio todavía contiene documentación y estructura, sin aplicación ejecutable.
+Plan de desarrollo del prototipo de kiosco UPV con LivLiv Player, Ollama y conocimiento público verificable. El kiosco local sirve atención y administración en una aplicación y recupera evidencia de su catálogo PDF. M1 mantiene su corpus JSON de demostración, con revisión pendiente. La instalación en el equipo objetivo y la aceptación del producto siguen pendientes.
+
+## Estado de la rama local
+
+- M1: [corpus y contraste](evaluation/reports/m1-local-audit.md) con decisiones humanas pendientes y estimación de inscripción en borrador.
+- M2–M4: [runtime local](docs/operations/local-kiosk.md), [catálogo PDF híbrido](docs/architecture/unified-knowledge-workflow.md) y [conversación con sesiones](docs/research/m4-text-conversation.md) implementados. El [ensayo de ingesta y recuperación](evaluation/reports/local-pdf-rag-execution.md) registra sus resultados y límites.
+- M5–M7: interfaz local, ubicación general con fuente, voz neuronal opcional, control de volumen y LivLiv 0.5.1 con selección e importación local de personajes. La ubicación interior y el jaguar quedan pendientes.
+- M8–M9: supervisor local y [validación técnica local](evaluation/reports/kiosk-local-validation.md). Instalación y evaluación humana en Windows objetivo pendientes.
+
+La recolección de PDFs cuenta con un [descargador local](docs/operations/public-pdf-collection.md) que conserva el inventario y las capturas fuera del corpus activo. Descargar no acredita revisión, vigencia ni cierre de M1.
 
 ## Cómo usar este plan
 
@@ -43,7 +52,7 @@ El objetivo es elegir la opción que mejor satisfaga los requisitos y la evidenc
 
 **Depende de:** M0. **Resultado:** conocimiento y comportamientos esperados revisables antes de implementar.
 
-Avance: [respuestas registradas y requisito offline acordado](docs/architecture/m1-scope-and-offline.md); [decisión 0004](docs/decisions/0004-m1-scope-and-tentative-dates.md) para la excepción acotada de fechas. Las aclaraciones del 2026-11-20 excluyen matrículas, permiten correos institucionales públicos sin verificación estudiantil y adoptan estimaciones históricas no confirmadas. Los rangos concretos se elaborarán con fuentes y método; M1-01 quedó integrado por PR #13. M1-02/M1-03/M1-04 quedaron integrados mediante PR #14. La entrega actual amplía a ocho documentos públicos, once entidades y dieciséis casos, con registro de fuentes y revisión humana pendiente; no completa M1.
+Avance: [respuestas registradas y requisito offline acordado](docs/architecture/m1-scope-and-offline.md); [decisión 0004](docs/decisions/0004-m1-scope-and-tentative-dates.md) para la excepción acotada de fechas. Las aclaraciones del 2026-11-20 excluyen matrículas, permiten correos institucionales públicos sin verificación estudiantil y adoptan estimaciones históricas no confirmadas. Los rangos concretos se elaborarán con fuentes y método; M1-01 quedó integrado por PR #13. M1-02/M1-03/M1-04 quedaron integrados mediante PR #14. La rama local prepara diez documentos, quince entidades, cinco relaciones y veintidós casos. El [contraste de M1](evaluation/reports/m1-local-audit.md) registra verificación técnica y revisión humana pendiente.
 
 ### Investigación y fundamentos
 
@@ -278,4 +287,4 @@ Avance: [respuestas registradas y requisito offline acordado](docs/architecture/
 
 ## Próxima actividad
 
-Con las [respuestas registradas](docs/architecture/m1-scope-questionnaire.md), avanzar M1-03/M1-04 sobre el [alcance inicial y requisito offline acordados](docs/architecture/m1-scope-and-offline.md). Las aclaraciones de M1-01 están resueltas: matrículas fuera de alcance, correo institucional público y estimaciones históricas no confirmadas. Alcance y contratos ya están integrados por PR #13/#14. Continuar M1-05–M1-08 con las fuentes ampliadas, la cola de revisión y sus límites de vigencia; las pruebas de producto siguen después. Revisar la [inspección pública inicial](docs/research/m1-public-source-survey.md) y conservar hechos públicos conforme a la [decisión 0003](docs/decisions/0003-public-knowledge-corpus.md), con la excepción acotada y todavía no materializada de la [decisión 0004](docs/decisions/0004-m1-scope-and-tentative-dates.md). La investigación M1-R1/M1-R2 fue integrada en PR #12; sus ejemplos inventados se mantienen solo como antecedentes didácticos fuera del corpus activo. No descargar modelos ni instalar el stack como consecuencia de este cambio.
+Verificar cobertura, vigencia y citas con el catálogo PDF operativo, conforme a la [decisión 0012](docs/decisions/0012-local-pdf-rag.md). Continuar M1-05–M1-08 con los pendientes del [corpus de demostración](evaluation/reports/m1-local-audit.md). Validar el arranque, la consulta, la voz y el avatar en el equipo de instalación antes de cerrar M8–M9.

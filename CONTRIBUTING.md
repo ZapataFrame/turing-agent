@@ -2,7 +2,7 @@
 
 ## Antes de cambiar código
 
-Leer [AGENTS.md](AGENTS.md) y [ROADMAP.md](ROADMAP.md). El repositorio sigue sin aplicación ejecutable ni suite de pruebas de producto. Existen herramientas aisladas para comprobar contratos y artefactos de M1; sus dependencias no seleccionan el backend. No añadir instrucciones de ejecución que no hayan sido verificadas.
+Leer [AGENTS.md](AGENTS.md), [ROADMAP.md](ROADMAP.md) y el [arranque del kiosco](README.md#arranque-diario). Las comprobaciones de artefactos M1 y las pruebas de la aplicación tienen comandos propios.
 
 Revisar `git status` y el diff antes de editar. Trabajar en cambios pequeños con un objetivo concreto. No sobrescribir cambios ajenos ni incluir archivos ajenos al objetivo.
 
@@ -10,6 +10,7 @@ Revisar `git status` y el diff antes de editar. Trabajar en cambios pequeños co
 
 - Interfaz y adaptación de LivLiv en `apps/kiosk/`.
 - API, sesión, RAG y voz en `apps/backend/`.
+- Administración del catálogo en `apps/knowledge_admin/`, servida por el kiosco en `/admin/`.
 - Preparación de documentos en `ingestion/`; instrucciones del LLM en `prompts/`.
 - Casos y corpus pequeños basados en fuentes públicas en `evaluation/datasets/`.
 - Documentar decisiones con contexto, alternativas, motivo y consecuencias en `docs/decisions/`.
@@ -70,12 +71,12 @@ Prerrequisitos comprobados: CPython 3.14.9 y uv 0.13.6. Dependencias y lockfile 
 UV_CACHE_DIR=runtime/cache/uv uv sync --project tools/artifact-checks --locked
 UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --offline python scripts/check_m1_artifacts.py
 UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --offline python scripts/check_m1_artifacts.py --check-captures
-UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --offline python -m unittest discover -s tests/unit -p 'test_*.py'
+UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --offline python -m unittest tests.unit.test_artifact_checks tests.unit.test_corpus_review tests.unit.test_source_catalog
 ```
 
-El comando con `--check-captures` requiere las capturas locales referidas en `runtime/sources/`, que no se versionan. Un clon sin ellas puede ejecutar la comprobación estructural y de referencias; no debe fingir que comprobó hashes de archivos ausentes. `--contracts-only` limita la ejecución a esquemas/ejemplos técnicos. Los datos `review_pending` no se activan al pasar estas verificaciones.
+El comando con `--check-captures` requiere las capturas locales referidas en `runtime/sources/`, que no se versionan. Usar `--check-capture DOCUMENT_ID` repetidamente para comprobar solo las capturas disponibles. Un clon sin ellas puede ejecutar la comprobación estructural y de referencias; no debe fingir que comprobó hashes de archivos ausentes. `--contracts-only` limita la ejecución a esquemas/ejemplos técnicos. Los datos `review_pending` no se activan al pasar estas verificaciones.
 
-Estos comandos no ejecutan RAG, API, sesiones, voz ni avatar. El [mantenimiento propuesto](docs/operations/corpus-maintenance.md) describe revisión manual por versión; los comandos de ingesta/activación y su validación se añadirán al implementarlos.
+La revisión manual por versión corresponde al corpus JSON de M1. Consulta la [operación PDF](docs/operations/local-pdf-rag.md) para las cargas del portal y para evaluar el lote experimental.
 
 ### Revisión de contenido y catálogo de fuentes
 
@@ -86,4 +87,54 @@ UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --
 UV_CACHE_DIR=runtime/cache/uv uv run --project tools/artifact-checks --locked --offline python scripts/check_m1_artifacts.py --require-reviewed
 ```
 
-El primer comando informa el estado sin modificarlo. El segundo devuelve error si falta revisión; con los ocho documentos actuales se comprobó ese rechazo esperado. El [procedimiento de revisión](docs/architecture/m1-corpus-review.md) distingue la consistencia del registro de la autenticación de un revisor o la activación del producto.
+El primer comando informa el estado sin modificarlo. El segundo devuelve error si falta revisión; con los documentos pendientes actuales se comprobó ese rechazo esperado. El [procedimiento de revisión](docs/architecture/m1-corpus-review.md) distingue la consistencia del registro de la autenticación de un revisor o la activación del producto.
+
+
+## Pruebas del prototipo
+
+Desde la raíz con uv 0.13.6 y CPython 3.14.9:
+
+```bash
+uv sync --locked
+uv run --locked --offline python -m unittest discover -s tests/unit
+uv run --locked --offline python -m unittest discover -s tests/integration
+uv run --locked --offline python scripts/check_m1_artifacts.py
+```
+
+Las pruebas de navegador usan Playwright Core fijado y Chromium. Con un Chromium ya instalado, señalar su ejecutable mediante `KIOSK_CHROMIUM`. Si no se dispone de uno, instalar Chromium durante preparación con el CLI de Playwright Core. El ensayo se ejecutó con Chromium headless, resolución de 1920 × 1080 y 390 × 844:
+
+```bash
+npm ci --prefix tests/e2e --ignore-scripts --no-audit --no-fund
+KIOSK_CHROMIUM=/ruta/a/chromium node tests/e2e/kiosk.mjs
+KIOSK_CHROMIUM=/ruta/a/chromium node tests/e2e/knowledge_admin.mjs
+```
+
+La prueba del kiosco usa un puerto local efímero, evidencia técnica aislada, generación simulada y micrófono virtual. Preparar el reproductor y Sena según la [guía local](docs/operations/local-kiosk.md) y definir `KIOSK_EXPECT_AVATAR=1` para exigir carga real del personaje. Los pantallazos quedan en `runtime/browser/`. La prueba del portal usa un catálogo temporal y el puerto 18767. Si está ocupado, establece `KIOSK_ADMIN_TEST_PORT`.
+
+El ensayo textual con Ollama local y el modelo preparado se ejecuta con `uv run --locked --offline python -m evaluation.run_text_cases`. `--partition reserved` se usa tras congelar prompt y recuperación. El programa informa estado, referencias y texto para revisar fidelidad. Las etiquetas de estado y citas por sí solas no acreditan todos los hechos esperados. Los casos usan artefactos pendientes sin producir un índice operativo.
+
+Para probar conversaciones completas contra el catálogo PDF operativo y Ollama real, inicia Ollama en loopback y ejecuta:
+
+```bash
+uv run --locked --offline python -m evaluation.run_kiosk_conversation --root runtime/rag-operational --output runtime/rag-operational/conversation-evaluation.json
+```
+
+El ensayo abre un puerto efímero, envía preguntas del conjunto de evaluación y comprueba estado, fragmentos de la respuesta y páginas o URLs esperadas. Usa `--case follow-up` para repetir solo los seguimientos.
+
+Para la variante con motores reales, inicia Whisper en loopback según la guía y define `KIOSK_REAL_STT_URL`, `KIOSK_TEST_AUDIO` (WAV PCM de una frase técnica que contenga «catálogo», nunca audio de visitantes) y `KIOSK_EXPECT_AVATAR=1`. El harness usa Ollama y eSpeak reales con el mismo documento técnico aislado. El flujo sin esas variables usa motores simulados.
+
+
+## Recolección pública de PDFs
+
+Procedimiento y límites en [descarga de PDFs](docs/operations/public-pdf-collection.md).
+Biblioteca estándar, sin dependencias nuevas; comprobar los límites de dominio,
+selección, firma PDF, deduplicación y reanudación sin red:
+
+```bash
+uv run --locked --offline python -m unittest tests.unit.test_public_pdf_collection
+python scripts/collect_public_pdfs.py --help
+```
+
+En entornos donde la caché global sea de solo lectura, anteponer
+`UV_CACHE_DIR=runtime/cache/uv` a los comandos `uv`. La prueba no acredita
+contenido, vigencia ni aceptación de los documentos descargados.

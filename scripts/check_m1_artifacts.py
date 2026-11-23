@@ -4,6 +4,8 @@ import argparse
 import hashlib
 import json
 import sys
+import unicodedata
+from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urldefrag
 
@@ -112,9 +114,9 @@ def check_contracts():
     print(f"Contracts: {len(checked)} schemas; {len(cases)} positive/negative cases passed")
 
 
-def check_source_catalog(documents):
-    catalog = read_json(ROOT / "config/sources.json")
-    validator = validators([ROOT / "config/sources.schema.json"])["sources.schema.json"]
+def check_source_catalog(documents, root=ROOT):
+    catalog = read_json(root / "config/sources.json")
+    validator = validators([root / "config/sources.schema.json"])["sources.schema.json"]
     errors = errors_for(validator, catalog)
     if errors:
         raise ValueError(f"Source catalog: {errors[0].message}")
@@ -142,7 +144,64 @@ def check_source_catalog(documents):
     return len(catalog["sources"])
 
 
-def check_public(check_captures, require_reviewed=False):
+def check_evidence(label, references, documents):
+    for ref in references:
+        document = documents.get(ref["document_id"])
+        if document is None:
+            raise ValueError(f"{label}: unresolved document reference")
+        if document["version"] != ref["document_version"]:
+            raise ValueError(f"{label}: evidence version mismatch")
+
+
+RELATION_TYPES = {
+    "uses_platform": ("admission_process", "public_platform"),
+    "teaches_in": ("staff_member", "academic_program"),
+    "located_in": ("university_service", "building"),
+    "part_of_campus": ("building", "campus"),
+}
+
+
+def check_entities(data, documents, validator):
+    errors = errors_for(validator, data)
+    if errors:
+        raise ValueError(f"Invalid entities: {errors[0].message}")
+    entities = {}
+    for entity in data["entities"]:
+        key = entity["entity_id"]
+        if key in entities:
+            raise ValueError(f"Duplicate entity_id: {key}")
+        entities[key] = entity["entity_type"]
+        check_evidence(key, entity["evidence"], documents)
+    relations = set()
+    for relation in data.get("relations", []):
+        kind = relation["type"]
+        origin, destination = relation["from_entity_id"], relation["to_entity_id"]
+        key = (kind, origin, destination)
+        if key in relations:
+            raise ValueError(f"Duplicate relation: {key}")
+        if origin not in entities or destination not in entities:
+            raise ValueError(f"Unresolved relation: {key}")
+        if (entities[origin], entities[destination]) != RELATION_TYPES[kind]:
+            raise ValueError(f"Wrong entity types for relation: {key}")
+        check_evidence(key, relation["evidence"], documents)
+        relations.add(key)
+    return len(entities), len(relations)
+
+
+def check_document_dates(document):
+    consultation_day = datetime.fromisoformat(document["retrieved_at"]).date()
+    published = document["published_at"]
+    updated = document.get("source_updated_at")
+    if any(day and date.fromisoformat(day) > consultation_day for day in (published, updated)):
+        raise ValueError(f"{document['document_id']}: source date after consultation")
+    if published and updated and updated < published:
+        raise ValueError(f"{document['document_id']}: update predates publication")
+    validity = document["validity"]
+    if validity["status"] == "historical" and not (validity["applicable_period"] or "").strip():
+        raise ValueError(f"{document['document_id']}: historical document without a period")
+
+
+def check_public(check_captures, require_reviewed=False, capture_ids=()):
     checked = validators(sorted(PUBLIC.glob("*.schema.json")))
     document_paths = sorted((PUBLIC / "documents").glob("*.json"))
     if not document_paths:
@@ -158,8 +217,9 @@ def check_public(check_captures, require_reviewed=False):
             raise ValueError(f"Duplicate document_id: {key}")
         if len(document["content"].split()) > 150:
             raise ValueError(f"{key}: selected summary exceeds 150 words")
+        check_document_dates(document)
         documents[key] = document
-        if check_captures:
+        if check_captures or key in capture_ids:
             capture = (ROOT / document["provenance"]["capture_path"]).resolve()
             capture.relative_to((ROOT / "runtime/sources").resolve())
             with capture.open("rb") as source:
@@ -167,23 +227,13 @@ def check_public(check_captures, require_reviewed=False):
             if digest != document["provenance"]["sha256"]:
                 raise ValueError(f"{key}: capture hash mismatch")
             captures += 1
+    missing_captures = set(capture_ids) - documents.keys()
+    if missing_captures:
+        raise ValueError(f"Unknown document for capture: {', '.join(sorted(missing_captures))}")
     entities = read_json(PUBLIC / "entities.json")
-    entity_ids = set()
-    if not isinstance(entities.get("entities"), list) or not entities["entities"]:
-        raise ValueError("Public entities must be a nonempty list")
-    for entity in entities["entities"]:
-        key = entity["entity_id"]
-        if key in entity_ids:
-            raise ValueError(f"Duplicate entity_id: {key}")
-        entity_ids.add(key)
-        if not entity["evidence"]:
-            raise ValueError(f"{key}: missing evidence")
-        for ref in entity["evidence"]:
-            if ref["document_id"] not in documents:
-                raise ValueError(f"{key}: unresolved document reference")
-            if documents[ref["document_id"]]["version"] != ref["document_version"]:
-                raise ValueError(f"{key}: evidence version mismatch")
-    case_ids, case_total = set(), 0
+    entity_count, relation_count = check_entities(entities, documents, checked["entities.schema.json"])
+    case_ids, questions, categories = set(), set(), set()
+    case_total = 0
     for partition in ("development", "reserved"):
         path = PUBLIC / f"{partition}.jsonl"
         partition_count = 0
@@ -197,6 +247,11 @@ def check_public(check_captures, require_reviewed=False):
             if case["case_id"] in case_ids or case["partition"] != partition:
                 raise ValueError(f"{path.name}:{line_no}: duplicate case or partition mismatch")
             case_ids.add(case["case_id"])
+            question = " ".join(unicodedata.normalize("NFKC", case["question"]).casefold().split())
+            if not question or question in questions:
+                raise ValueError(f"{path.name}:{line_no}: blank or repeated question")
+            questions.add(question)
+            categories.add(case["category"])
             for reference in case["expected_document_ids"]:
                 if reference not in documents:
                     raise ValueError(f"{case['case_id']}: unresolved expected document")
@@ -204,27 +259,33 @@ def check_public(check_captures, require_reviewed=False):
             partition_count += 1
         if not partition_count:
             raise ValueError(f"{path.name}: partition must contain at least one case")
+    missing_categories = set(checked["case.schema.json"].schema["properties"]["category"]["enum"]) - categories
+    if missing_categories:
+        raise ValueError(f"Missing case categories: {', '.join(sorted(missing_categories))}")
     source_count = check_source_catalog(documents)
     review = audit_reviews(read_json(PUBLIC / "reviews.json"), documents.values(),
                            require_reviewed=require_reviewed,
                            schema_path=ROOT / "config/corpus-review.schema.json")
     print(f"Source catalog: {source_count} entries; review records: {len(review['approved'])} approved, {len(review['pending'])} pending, {len(review['rejected'])} rejected")
-    print(f"Public artifacts: {len(documents)} documents; {len(entity_ids)} entities; {case_total} cases checked")
+    print(f"Public artifacts: {len(documents)} documents; {entity_count} entities; {relation_count} relations; {case_total} cases checked")
     print(f"Captures checked: {captures}; no website, RAG or answer model was executed")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--contracts-only", action="store_true")
-    parser.add_argument("--check-captures", action="store_true")
+    capture = parser.add_mutually_exclusive_group()
+    capture.add_argument("--check-captures", action="store_true")
+    capture.add_argument("--check-capture", action="append", default=[], metavar="DOCUMENT_ID",
+                         help="Check a particular local capture; repeat to select several")
     parser.add_argument("--require-reviewed", action="store_true",
                         help="Require matching review records and reviewed document markers")
     args = parser.parse_args()
-    if args.contracts_only and args.require_reviewed:
-        parser.error("--require-reviewed cannot be combined with --contracts-only")
+    if args.contracts_only and (args.require_reviewed or args.check_capture or args.check_captures):
+        parser.error("--contracts-only cannot be combined with document checks")
     check_contracts()
     if not args.contracts_only:
-        check_public(args.check_captures, args.require_reviewed)
+        check_public(args.check_captures, args.require_reviewed, args.check_capture)
     print("M1 artifact checks passed; human review and product behavior remain separate")
 
 

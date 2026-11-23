@@ -1,0 +1,7 @@
+{
+  "name": "upv-kiosk-avatar",
+  "private": true,
+  "dependencies": {
+    "@livliv-dev/player": "0.5.1"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "document_id": "upv-admission-call-2025",
+  "title": "Convocatoria UPV de nuevo ingreso septiembre–diciembre 2025",
+  "version": "1.0.0",
+  "source_type": "official_public",
+  "source_url": "https://www.upvictoria.edu.mx/wp-content/uploads/2025/01/Final_CONVOCATORIA-PARA-NUEVO-INGRESO-SEPTIEMBRE-2025-2.pdf",
+  "publisher": "Universidad Politécnica de Victoria",
+  "retrieved_at": "2026-11-20T23:26:27+00:00",
+  "published_at": null,
+  "content": "La convocatoria de ingeniería y licenciatura para el ingreso septiembre–diciembre 2025 fijó la solicitud de examen del 4 de febrero al 2 de mayo mediante SIISU aspirantes. Programó examen el 17 de mayo, consulta de resultados a partir del 17 de junio, inscripción del 13 al 19 de agosto e inicio de clases el 1 de septiembre. Indicó que Servicios Escolares recibe la documentación solicitada para la inscripción. Estos plazos corresponden a esa convocatoria histórica y no permiten afirmar que haya un proceso abierto.",
+  "validity": {
+    "status": "historical",
+    "applicable_period": "septiembre–diciembre 2025",
+    "note": "Plazos históricos de esta convocatoria. No acredita vigencia de requisitos, fechas o vías en otros ciclos."
+  },
+  "provenance": {
+    "capture_kind": "web_tool_summary",
+    "capture_path": "runtime/sources/2026-11-20/autonomous/upv-call-2025-summary.txt",
+    "sha256": "ab665a2f6d765f364d5cac01a2adf3900211d60e53feeb80ce0696c537b93fae",
+    "source_location": "Incisos I–III y tabla Calendario General del PDF.",
+    "method": "Lectura del PDF público con la herramienta web y captura de un resumen propio, sin autenticación."
+  },
+  "review_status": "review_pending"
+}

@@ -530,5 +530,27 @@
       "command": "end_session",
       "request_id": "fixture-request"
     }
+  },
+  {
+    "case_id": "activity-valid",
+    "schema_file": "session-activity.schema.json",
+    "valid": true,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "generation_epoch": 1
+    }
+  },
+  {
+    "case_id": "activity-invalid",
+    "schema_file": "session-activity.schema.json",
+    "valid": false,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "fixture-kiosk",
+      "session_id": "fixture-session",
+      "generation_epoch": 0
+    }
   }
 ]

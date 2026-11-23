@@ -2,7 +2,9 @@
 
 ## Propósito y estado
 
-Construir un prototipo de kiosco conversacional por voz sobre la UPV. LivLiv Player representa al personaje; Ollama sirve el LLM local. Actualmente solo hay documentación y estructura. Leer [README.md](README.md), [ROADMAP.md](ROADMAP.md), [CONTRIBUTING.md](CONTRIBUTING.md) y la [decisión vigente sobre fuentes públicas](docs/decisions/0003-public-knowledge-corpus.md) antes de implementar.
+Construir un prototipo de kiosco conversacional por voz sobre la UPV. LivLiv Player representa al personaje; Ollama sirve el LLM local. La rama local del prototipo incorpora un runtime, herramientas de corpus y pruebas. Consultar el estado actualizado en el roadmap y el informe de validación. Leer [README.md](README.md), [ROADMAP.md](ROADMAP.md), [CONTRIBUTING.md](CONTRIBUTING.md) y la [decisión vigente sobre fuentes públicas](docs/decisions/0003-public-knowledge-corpus.md) antes de implementar.
+
+Para trabajar con el catálogo PDF, consultar la [arquitectura operativa](docs/architecture/unified-knowledge-workflow.md) y la [guía de ingesta y diagnóstico](docs/operations/local-pdf-rag.md).
 
 ## Reglas del conocimiento
 
@@ -34,7 +36,7 @@ Diseñar una sesión activa por kiosco, nueva consulta y reinicio por inactivida
 5. Actualizar documentación y distinguir propuesto, implementado, validado y pendiente.
 6. En cada pull request, solicitar revisión en GitHub a los demás contribuidores o colaboradores humanos elegibles con permisos de revisión, excluyendo al autor y a bots. Hacerlo al abrir la PR, sin esperar al cierre del milestone, y comprobar que la solicitud quedó registrada. Si no hay revisores elegibles o GitHub rechaza la solicitud, registrar el motivo; no afirmar que existe revisión o aprobación.
 
-No hay aún comandos de compilación o pruebas del producto. No afirmar que este esqueleto funciona como aplicación. Cuando existan, documentar comandos exactos en CONTRIBUTING.md.
+Ejecutar los comandos exactos de CONTRIBUTING.md para el entorno, los artefactos, la API y el navegador según el cambio. Distinguir las pruebas con evidencia técnica y motores simulados, los ensayos con motores reales y la aceptación en el equipo de instalación.
 
 ## Archivos y Git
 

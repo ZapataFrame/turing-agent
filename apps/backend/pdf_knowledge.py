@@ -1,0 +1,211 @@
+"""Adapt published local PDF passages to the existing conversation contract."""
+
+import asyncio
+import logging
+import re
+from datetime import datetime
+from urllib.parse import urlsplit
+
+from ingestion.index import tokens
+from ingestion.pdf_rag_ingest import OllamaEmbedder
+from ingestion.pdf_rag_store import Store
+
+LOG = logging.getLogger(__name__)
+PASSAGE_BUDGET = 3200
+DATED_PASSAGE_BUDGET = 6500
+NEIGHBOR_BUDGET = 1600
+WINDOW_TERMS = frozenset(
+    "costo costos cuesta cuando duracion fecha fechas horario horarios importe pago precio requisitos".split()
+)
+QUERY_FILLER = frozenset(
+    "actual actuales actualmente ahora aparece aparecen ayuda busca buscar cuales cuantas cuanto cuantos dame "
+    "datos dime encuentra exacta exacto explica hoy incluye incluyen indica indican informacion lista "
+    "menciona mencionan mencioname muestra muestrame nombres ofrece ofrecen presenta presentan saber "
+    "tiene tienen upv upvictoria "
+    "universidad politecnica victoria quisiera quiero hay puedo vigente vigentes".split()
+)
+QUERY_QUALIFIERS = frozenset(
+    "consulta convocatoria costo costos cuesta cuestan cuota fecha fechas pasos precio precios "
+    "proceso procesos publica publicacion requisitos tramite tramites".split()
+)
+OFFER_PHRASES = ("oferta educativa", "oferta académica", "programas educativos", "programas académicos",
+                 "programa educativo", "programa académico")
+OFFER_TERMS = frozenset({"carrera", "carreras", "estudiar", "oferta"})
+OFFER_KEYWORDS = OFFER_TERMS | frozenset(tokens(" ".join(OFFER_PHRASES)) + [
+    "admision", "ciclo", "convocatoria", "estudio", "estudios", "ingreso", "nuevo", "opciones", "periodo",
+])
+FACULTY_KEYWORDS = frozenset({"docente", "docentes", "profesor", "profesora", "profesores", "profesoras"})
+FACULTY_PHRASES = ("directorio", "plantilla docente", "personal docente", "personal académico")
+
+
+def _question_keywords(question):
+    return {word for word in tokens(question) if word not in QUERY_FILLER and not word.isdecimal()}
+
+
+def asks_for_offer(question):
+    keywords = _question_keywords(question)
+    if not keywords <= OFFER_KEYWORDS:
+        return False
+    academic_programs = (keywords & {"programa", "programas"} and
+                         keywords & {"academico", "academicos", "educativo", "educativos", "estudio", "estudios"})
+    return bool(keywords & OFFER_TERMS or academic_programs)
+
+
+def offer_programs(text):
+    programs = {}
+    for line in text.splitlines():
+        name = line.lstrip(" •●▪*–-\t").strip()
+        words = tokens(name)
+        if 2 <= len(words) <= 14 and words[0] in {"ingenieria", "licenciatura"}:
+            programs.setdefault(tuple(words), name)
+    return list(programs.values())
+
+
+def _offer_priority(passage, metadata):
+    title_words = tokens(metadata.get("title", ""))
+    title = " ".join(title_words)
+    section = " ".join(tokens(passage["section"]))
+    body = " ".join(tokens(passage["text"]))
+    catalog = any(label in f"{title} {section}" for label in ("oferta educativa", "oferta academica"))
+    intake_title = "nuevo ingreso" in title or (
+        "convocatoria" in title_words and bool({"ingreso", "admision"}.intersection(title_words))
+    )
+    intake = (intake_title and
+              any(label in body for label in ("programas educativos", "programas academicos")))
+    if not (catalog or intake):
+        return None
+
+    program_count = len(offer_programs(passage["text"]))
+    if program_count < 2:
+        return None
+    years = re.findall(r"\b(?:19|20)\d{2}\b", metadata.get("period") or "")
+    return catalog, max(years, default=""), program_count
+
+
+def _faculty_priority(passage, metadata):
+    heading = " ".join(tokens(f"{metadata.get('title', '')} {passage['section']}"))
+    if any(" ".join(tokens(phrase)) in heading for phrase in FACULTY_PHRASES):
+        overlap = FACULTY_KEYWORDS.intersection(tokens(passage["text"]))
+        if overlap:
+            return (len(overlap),)
+    return None
+
+
+class PdfKnowledge:
+    def __init__(self, root, ollama_url):
+        self.store = Store(root, profile="operational")
+        self.ollama_url = ollama_url
+
+    def ready(self):
+        return self.store.active_model() is not None
+
+    async def retrieve(self, question, limit, years, needs_current):
+        return await asyncio.to_thread(self._retrieve, question, limit, years, needs_current)
+
+    def _retrieve(self, question, limit, years, needs_current):
+        keywords = _question_keywords(question)
+        filters = {"limit": min(limit, 5), "period": tuple(sorted(years)) or None, "current": needs_current}
+        if not keywords:
+            return [], self.store.current_generation()
+        if asks_for_offer(question):
+            filters["limit"] = min(limit, 3) if years else 1
+            result = self.store.search(question, mode="lexical", keywords=OFFER_PHRASES,
+                                       passage_priority=_offer_priority, one_per_version=True,
+                                       neighbor_filter=_offer_neighbor, **filters)
+        elif keywords <= FACULTY_KEYWORDS:
+            result = self.store.search(question, mode="lexical", keywords=FACULTY_PHRASES,
+                                       passage_priority=_faculty_priority, **filters)
+        else:
+            result = self._search_hybrid(question, keywords, filters)
+        matches = []
+        remaining = DATED_PASSAGE_BUDGET if years else PASSAGE_BUDGET
+        window_remaining = NEIGHBOR_BUDGET
+        anchors = set()
+        for hit in result["hits"]:
+            size = len(hit["text"])
+            if anchor := hit.get("neighbor_of"):
+                if anchor not in anchors or size > window_remaining:
+                    continue
+                window_remaining -= size
+            else:
+                if size > remaining:
+                    continue
+                anchors.add(hit["chunk_id"])
+                remaining -= size
+            fragment, document = as_evidence(hit)
+            matches.append((fragment, document))
+        return matches, result["generation"]
+
+    def _search_hybrid(self, question, keywords, filters):
+        topics = keywords - QUERY_QUALIFIERS or keywords
+
+        def priority(passage, _):
+            # search_text also contains injected title and period, so only count the actual passage.
+            words = set(tokens(passage["text"]))
+            return () if topics & words else None
+
+        def neighbor_filter(anchor, neighbor):
+            shared_section = bool(anchor["section"] and anchor["section"] == neighbor["section"])
+            return shared_section or bool(topics & set(tokens(neighbor["text"])))
+
+        model = self.store.active_model()
+        vector = None
+        if model:
+            try:
+                embedder = OllamaEmbedder(self.ollama_url, model["name"], dimension=model["dimension"],
+                                          timeout=3, attempts=1)
+                if embedder.model == model:
+                    vector = embedder.query(question)
+                else:
+                    LOG.warning("PDF embeddings local model differs from active index; using lexical retrieval")
+            except (OSError, ValueError, RuntimeError):
+                LOG.warning("PDF embeddings unavailable; using lexical retrieval")
+        return self.store.search(
+            question, vector=vector, model=model, keywords=None if filters["period"] else keywords,
+            passage_priority=priority,
+            neighbor_filter=neighbor_filter if keywords & WINDOW_TERMS else None,
+            **filters,
+        )
+
+    def eligible(self, citations, generation=None):
+        if not citations:
+            return True
+        versions = []
+        for entry in citations:
+            match = re.fullmatch(r"fragment-pdf-([0-9]+)-[0-9]+", entry["fragment_id"])
+            if match is None:
+                return False
+            versions.append(int(match.group(1)))
+        return self.store.eligible(versions, generation)
+
+
+def _offer_neighbor(anchor, neighbor):
+    return bool(anchor["section"] and anchor["section"] == neighbor["section"]
+                and offer_programs(neighbor["text"]))
+
+
+def as_evidence(hit):
+    metadata = hit["metadata"]
+    fragment = f"fragment-pdf-{hit['version_id']}-{hit['chunk_id']}"
+    pages = str(hit["page_start"])
+    if hit["page_start"] != hit["page_end"]:
+        pages = f"{pages}–{hit['page_end']}"
+    location = f"PDF, página {pages}"
+    if hit["section"]:
+        location += f" · {hit['section']}"
+    return fragment, {
+        "document_id": f"pdf-source-{hit.get('source_id', hit['version_id'])}",
+        "version": hit["sha256"],
+        "title": hit["title"],
+        "publisher": metadata["publisher"],
+        "source_type": "official_public",
+        "source_url": urlsplit(hit["source_url"])._replace(fragment=f"page={hit['page_start']}").geturl(),
+        "retrieved_at": datetime.fromisoformat(metadata["retrieved_at"]).isoformat(),
+        "published_at": metadata.get("published_at") or None,
+        "provenance": {"source_location": location[:500]},
+        "validity": {
+            "status": metadata.get("validity") or "unknown",
+            "applicable_period": metadata.get("period") or None,
+        },
+        "content": hit["text"],
+    }

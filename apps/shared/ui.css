@@ -1,0 +1,63 @@
+@font-face {
+  font-family: Manrope;
+  src: url("/manrope-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --upv-primary: #610e61;
+  --upv-heading: #4b1753;
+  --upv-background: #f5f5f7;
+  --upv-surface: #fff;
+  --upv-text: #1b2433;
+  --upv-muted: #555b69;
+  --upv-line: #dddbe2;
+  --upv-control-line: #ada8b4;
+  --upv-lavender: #eadff6;
+  --upv-soft-lavender: #f7f2fa;
+  --upv-success: #17683f;
+  --upv-warning: #75380c;
+  --upv-error: #9d202c;
+  --upv-radius: 1rem;
+  --upv-control-radius: .65rem;
+  --upv-tap: 2.75rem;
+  font: 400 1rem/1.55 Manrope, system-ui, sans-serif;
+  color: var(--upv-text);
+  background: var(--upv-background);
+}
+
+.upv-shell { width: min(100% - 3rem, 70rem); margin-inline: auto; }
+.upv-brand {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  color: var(--upv-heading);
+  text-decoration: none;
+}
+.brand-logo { display: block; flex: none; width: 106px; height: auto; }
+.brand-name { min-width: 0; max-width: 18rem; font-size: .8rem; line-height: 1.33; }
+.brand-name strong, .brand-name small { display: block; }
+.brand-name small { margin-top: .18rem; color: var(--upv-muted); font-size: .75rem; }
+
+:focus-visible { outline: 3px solid #7f438c; outline-offset: 3px; }
+::selection { color: #32123a; background: var(--upv-lavender); }
+.skip {
+  position: absolute;
+  top: .5rem;
+  left: .5rem;
+  z-index: 4;
+  padding: .6rem;
+  background: var(--upv-surface);
+  transform: translateY(-200%);
+}
+.skip:focus { transform: translateY(0); }
+
+@media (max-width: 43rem) {
+  .upv-shell { width: calc(100% - 2rem); }
+}
+@media (max-width: 30rem) {
+  .brand-logo { width: 85px; }
+  .brand-name { font-size: .77rem; }
+}
