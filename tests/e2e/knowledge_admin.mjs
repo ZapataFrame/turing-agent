@@ -25,7 +25,7 @@ try {
     await new Promise(resolve => setTimeout(resolve, 200));
   }
   browser = await chromium.launch({executablePath: process.env.KIOSK_CHROMIUM, headless: true});
-  const page = await browser.newPage();
+  const page = await browser.newPage({viewport: {width: 1366, height: 900}});
   page.on("response", response => {
     if (response.status() >= 400) console.error(response.request().method(), new URL(response.url()).pathname,
                                                response.status(), response.request().headers().origin);
@@ -34,9 +34,16 @@ try {
   await page.getByRole("link", {name: "Administración"}).click();
   await page.getByLabel("Contraseña de administrador").fill(password);
   await page.getByRole("button", {name: "Iniciar sesión"}).click();
+  await page.getByRole("heading", {name: "Documentos del kiosco"}).waitFor();
+  const filters = page.getByRole("navigation", {name: "Estado de los documentos"});
+  assert.deepEqual(await filters.getByRole("link").allTextContents(),
+                   ["Todos", "Disponibles", "Con errores", "Deshabilitados"]);
+  await page.waitForFunction(() => document.querySelector(".site-header .brand-logo")?.naturalWidth > 0);
   await page.getByRole("link", {name: "Agregar PDF"}).click();
-  await page.locator('input[name="publisher"]').fill("Fuente técnica");
-  await page.locator('input[name="source_url"]').fill("https://example.invalid/collection");
+  assert.equal(await page.locator('input[name="publisher"], input[name="source_url"]').count(), 0);
+  await page.locator(".file-options summary").click();
+  await page.getByLabel("Tema", {exact: true}).fill("Admisión");
+  await page.getByLabel("Periodo", {exact: true}).fill("2026");
   const file = (name, payload) => ({
     name, mimeType: "application/pdf", buffer: Buffer.from(payload),
   });
@@ -46,6 +53,22 @@ try {
     file("duplicado.pdf", "%PDF-1.7\nuno"),
     file("invalido.pdf", "non-PDF"),
   ]);
+  const drag = await page.evaluateHandle(() => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(["%PDF-1.7"], "arrastrado.pdf", {type: "application/pdf"}));
+    return transfer;
+  });
+  await page.locator("#drop-zone").dispatchEvent("drop", {dataTransfer: drag});
+  await page.getByRole("button", {name: "Quitar arrastrado.pdf"}).click();
+  assert.match(await page.locator("#upload-count").textContent(), /4 archivos/);
+  if (process.env.KIOSK_ADMIN_UPLOAD_SCREENSHOT) {
+    await page.screenshot({path: process.env.KIOSK_ADMIN_UPLOAD_SCREENSHOT});
+  }
+  await page.setViewportSize({width: 390, height: 844});
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  if (process.env.KIOSK_ADMIN_MOBILE_SCREENSHOT) {
+    await page.screenshot({path: process.env.KIOSK_ADMIN_MOBILE_SCREENSHOT, fullPage: true});
+  }
   await page.getByRole("button", {name: "Enviar a procesamiento"}).click();
   await page.waitForURL("**/batches/*");
   await page.getByRole("link", {name: "primero.pdf"}).waitFor();
@@ -54,8 +77,19 @@ try {
   await page.reload();
   await page.getByRole("link", {name: "segundo.pdf"}).waitFor();
   assert.match(await page.locator("#batch-progress").textContent(), /1 con error/);
+  await page.getByRole("link", {name: "Documentos", exact: true}).click();
+  await page.getByRole("link", {name: "Deshabilitados", exact: true}).click();
+  await page.getByRole("heading", {name: "No hay documentos en esta vista"}).waitFor();
   if (process.env.KIOSK_ADMIN_SCREENSHOT) await page.screenshot({path: process.env.KIOSK_ADMIN_SCREENSHOT});
-  console.log("Inicio de sesión, carga múltiple, duplicado, error y persistencia verificados en navegador.");
+  const native = await browser.newPage({javaScriptEnabled: false});
+  await native.goto(origin + "/admin/login");
+  await native.getByLabel("Contraseña de administrador").fill(password);
+  await native.getByRole("button", {name: "Iniciar sesión"}).click();
+  await native.getByRole("link", {name: "Agregar PDF"}).click();
+  await native.locator('input[name="files"]').setInputFiles(file("nativo.pdf", "%PDF-1.7\nnativo"));
+  await native.getByRole("button", {name: "Enviar a procesamiento"}).click();
+  await native.getByRole("link", {name: "nativo.pdf"}).waitFor();
+  console.log("Identidad, filtros, carga múltiple, arrastre, eliminación, duplicados y vista móvil verificados.");
 } finally {
   await browser?.close();
   server.kill();

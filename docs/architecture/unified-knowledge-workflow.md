@@ -2,7 +2,7 @@
 
 El servidor de `apps/backend/` sirve la consulta en `/` y monta `apps/knowledge_admin/` en `/admin/`. El enlace **Administración** abre el formulario de acceso. Toda carga, edición o retirada requiere sesión de mantenimiento y validación de origen y CSRF.
 
-El portal registra los PDF y su procedencia en el catálogo SQLite. El trabajador de `ingestion/` guarda el original por su SHA-256, extrae los bloques por página, construye fragmentos y calcula los embeddings con Ollama. El portal muestra el progreso por archivo. El catálogo operativo publica la versión automáticamente en una transacción cuando la extracción está completa y los metadatos son válidos. Si falla una carga, el portal muestra el diagnóstico. Si falla una sustitución, la versión anterior sigue activa.
+El portal registra los PDF en el catálogo SQLite. El trabajador de `ingestion/` guarda el original por su SHA-256, extrae los bloques por página, construye fragmentos y calcula los embeddings con Ollama. El panel muestra el progreso en el lote y agrupa los resultados en disponibles, con errores y deshabilitados. El catálogo publica una versión cuando tiene procedencia pública registrada y extracción completa. Una carga local puede quedar preparada y deshabilitada hasta vincular un manifiesto coincidente por SHA-256. Si falla una sustitución, la versión anterior sigue activa.
 
 ## De la pregunta a la respuesta
 

@@ -44,13 +44,21 @@ Inicia el kiosco y el trabajador con el mismo comando:
 
 En el primer arranque puedes añadir `--set-admin-password`. La contraseña se guarda localmente y los siguientes arranques la reutilizan. El supervisor arranca o reutiliza Ollama y precarga el modelo de respuesta. Consulta el [arranque diario](../../README.md#arranque-diario).
 
-Abre `http://127.0.0.1:8765/` y pulsa **Administración**. En **Agregar PDF** puedes cargar varios archivos. Registra la procedencia pública oficial de cada documento. En **Lotes** aparecen el progreso y los errores. Los PDF con extracción íntegra y metadatos válidos se activan automáticamente cuando terminan los embeddings. Una extracción parcial queda como error con el diagnóstico en la ficha.
+Abre `http://127.0.0.1:8765/` y pulsa **Administración**. En **Agregar PDF** puedes seleccionar o arrastrar archivos y revisar su tamaño antes de enviarlos. El tema y el periodo son opcionales y se aplican al envío. En **Lotes** aparecen el progreso y los errores. **Documentos** ofrece vistas para disponibles, con errores y deshabilitados.
 
-La edición de metadatos de una fuente activa la oculta temporalmente hasta completar su actualización. Usa **Agregar versión** para sustituir un PDF y **Retirar del kiosco** para excluirlo.
+Si los bytes coinciden con un PDF ya registrado, el lote enlaza su ficha. Un PDF nuevo sin procedencia pública registrada queda deshabilitado al completar la extracción y vectorización. Sigue disponible para consultar su original y sus fragmentos desde la administración. Para incorporar la procedencia, usa la publicación oficial verificada y su manifiesto. Copia el SHA-256 desde **Ver registro y procedencia** e importa solo esa entrada cuando termine la carga:
+
+```bash
+uv run --locked --offline python -m ingestion.pdf_rag_ingest --profile operational import-manifest RUTA_MANIFIESTO --sha256 SHA256_DEL_PDF
+```
+
+El manifiesto debe incluir el PDF verificado mediante `local_path`, `sha256`, `source_url`, `publisher`, `source_type: official_public` y `retrieved_at`. La ruta local es relativa al manifiesto. Si usas otro catálogo, añade `--root RUTA_CATALOGO` antes de `import-manifest`. La importación liga la procedencia por hash y el trabajador publica cuando termina el procesamiento completo. Una extracción parcial queda **Con error** y su diagnóstico aparece en el lote.
+
+Puedes cambiar el tema desde la ficha. Cambiar el periodo vuelve a procesar el PDF. Usa **Agregar versión** para preparar una sustitución y **Deshabilitar en el kiosco** para retirar una versión de las consultas.
 
 ## 3. Verificar el catálogo operativo
 
-Consulta `http://127.0.0.1:8765/api/health` para comprobar la disponibilidad de evidencia y Ollama. Si una consulta falla, busca primero la fuente en **Administración → Fuentes** y confirma que aparezca como **Disponible en el kiosco**. Abre el original y compáralo con los fragmentos de la ficha para distinguir falta de cobertura y errores de extracción. Prueba una pregunta respaldada, una sobre otra convocatoria y otra que requiera información vigente. Abre la cita para comprobar el pasaje y el ciclo.
+Consulta `http://127.0.0.1:8765/api/health` para comprobar la disponibilidad de evidencia y Ollama. Si una consulta falla, busca primero la fuente en **Administración → Documentos → Disponibles**. Abre el original y compáralo con los fragmentos de la ficha para distinguir falta de cobertura y errores de extracción. Prueba una pregunta respaldada, una sobre otra convocatoria y otra que requiera información vigente. Abre la cita para comprobar el pasaje y el ciclo.
 
 Las consultas generales de los accesos rápidos usan [referencias oficiales versionadas](../../config/kiosk-references.json). Para verificar un PDF nuevo, pregunta por un dato que aparezca en ese documento. Si el origen es una convocatoria con plazo vencido, registra el periodo y la vigencia histórica. Si la universidad aloja un PDF emitido por otra institución, registra la entidad que lo publicó y comprueba a qué institución aplica.
 

@@ -27,6 +27,8 @@ LOG = logging.getLogger(__name__)
 UI = ROOT / "apps/kiosk"
 ASSETS = {"/": "index.html", "/kiosk.css": "kiosk.css", "/kiosk.js": "kiosk.js",
           "/capture.js": "capture.js", "/avatar.js": "avatar.js",
+          "/ui.css": ROOT / "apps/shared/ui.css",
+          "/upv-logo.png": ROOT / "assets/brand/upv-logo.png",
           "/manrope-latin.woff2": ROOT / "assets/fonts/manrope-latin.woff2"}
 PLAYER = ROOT / "assets/avatars/node_modules/@livliv-dev/player/dist"
 CAMPUS_ID = "upv-campus-victoria"

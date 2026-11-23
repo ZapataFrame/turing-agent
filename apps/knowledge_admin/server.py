@@ -12,7 +12,7 @@ from urllib.parse import unquote
 
 from aiohttp import web
 
-from ingestion.pdf_rag_store import Store
+from ingestion.pdf_rag_store import LOCAL_UPLOAD
 from . import views
 
 STATIC = Path(__file__).parent
@@ -21,7 +21,7 @@ FILES, FILE_MIB, REQUEST_MIB = 20, 50, 150
 COOKIE = "upv_maintenance"
 SESSION_SECONDS = 1800
 POLICY = ("default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; "
-          "connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+          "font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
 FIELDS = {"title", "source_url", "publisher", "period", "published_at", "retrieved_at", "topic", "validity"}
 
 
@@ -143,8 +143,12 @@ def create_app(store, password):
         query = request.query
         current = number(query.get("page"))
         search, state, topic = (query.get(key, "")[:300] for key in ("q", "state", "topic"))
-        rows = await asyncio.to_thread(store.sources, search, state, 26, (current - 1) * 25, topic=topic)
-        return page(request, "Fuentes", views.source_list(rows[:25], search, state, topic, current, len(rows) > 25),
+        state = {"active": "available", "error": "errors", "ready": "disabled", "retired": "disabled"}.get(state, state)
+        group = views.STATUS_GROUPS.get(state)
+        states = group[1] if group else tuple(code for _, codes in views.STATUS_GROUPS.values() for code in codes)
+        rows = await asyncio.to_thread(store.sources, search, states, 26, (current - 1) * 25, topic=topic)
+        return page(request, "Documentos", views.source_list(rows[:25], search, state if group else "",
+                    topic, current, len(rows) > 25),
                     "sources")
 
     async def upload(request):
@@ -218,9 +222,9 @@ def create_app(store, password):
                         values["source_key"] = fields["source_key"]
                     else:
                         values["separate_source"] = True
-                    if not values.get("source_url") or not values.get("publisher"):
-                        raise ValueError("Indica la URL pública y la entidad publicadora")
-                    values["source_type"] = "official_public"
+                    if bool(values.get("source_url")) != bool(values.get("publisher")):
+                        raise ValueError("La procedencia requiere una URL pública y su entidad publicadora.")
+                    values["source_type"] = "official_public" if values.get("source_url") else LOCAL_UPLOAD
                     await asyncio.to_thread(store.add_pdf, batch, path, values)
                 except (ValueError, OSError) as exc:
                     await asyncio.to_thread(store.reject_item, batch, filename, str(exc))
@@ -239,15 +243,12 @@ def create_app(store, password):
 
     async def batch(request):
         data = await asyncio.to_thread(store.batch, int(request.match_info["batch"]))
-        content = views.batch_detail(data, request["csrf"])
         if request.path.endswith("/status"):
-            rows = content.split('id="batch-items">', 1)[1].split("</tbody>", 1)[0]
-            retry = content.split('id="batch-retry">', 1)[1].split("</div>", 1)[0]
+            rows, retry = views.batch_items(data["items"])
             finished = data["completed"] + data["errors"]
             return web.json_response({"rows": rows, "retry": retry, "total": data["total"],
-                                      "finished": finished, "summary": f"{data['completed']} preparados · "
-                                      f"{data['total'] - finished} en proceso · {data['errors']} con error"})
-        return page(request, "Lote", content, "batches")
+                                      "finished": finished, "summary": views.batch_summary(data)})
+        return page(request, "Lote", views.batch_detail(data, request["csrf"]), "batches")
 
     async def retry(request):
         form = await request.post()
@@ -270,9 +271,7 @@ def create_app(store, password):
             csrf(request, form.get("csrf"))
             fingerprint = form.get("fingerprint")
             if action == "metadata":
-                values = metadata(dict(form))
-                if values.get("source_url"):
-                    values["source_type"] = "official_public"
+                values = metadata({key: form[key] for key in ("topic", "period") if key in form})
                 await asyncio.to_thread(store.update_metadata, vid, values, fingerprint)
             else:
                 if action != "retire":

@@ -3,105 +3,141 @@
 const upload = document.querySelector("#upload");
 if (upload) {
   const picker = upload.querySelector('input[type="file"]');
+  const drop = document.querySelector("#drop-zone");
+  const count = document.querySelector("#upload-count");
   const status = document.querySelector("#upload-status");
-  const container = document.querySelector("#selected-files");
+  const issues = document.querySelector("#upload-issues");
+  const list = document.querySelector("#selected-files");
   const submit = upload.querySelector('button[type="submit"]');
   const maxFiles = Number(upload.dataset.maxFiles);
   const maxFile = Number(upload.dataset.maxFileMib) * 1024 ** 2;
   const maxRequest = Number(upload.dataset.maxRequestMib) * 1024 ** 2;
-  const attached = [];
+  const format = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 1 });
+  const files = [];
+  let sending = false;
 
-  function element(tag, text = "", className = "") {
+  upload.classList.add("enhanced");
+  count.hidden = false;
+  drop.querySelector(".drag-hint").hidden = false;
+  upload.querySelector(".file-options").hidden = false;
+  upload.querySelector(".file-options fieldset").disabled = false;
+
+  function element(tag, text, className) {
     const node = document.createElement(tag);
     node.textContent = text;
-    node.className = className;
+    if (className) node.className = className;
     return node;
   }
 
-  function synchronize() {
-    const transfer = new DataTransfer();
-    attached.forEach(({file}) => transfer.items.add(file));
-    picker.files = transfer.files;
+  function size(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 ** 2) return format.format(bytes / 1024) + " KiB";
+    return format.format(bytes / 1024 ** 2) + " MiB";
   }
 
-  picker.addEventListener("change", () => {
-    const issues = [];
-    for (const file of picker.files) {
-      if (attached.some(row => row.file.name === file.name && row.file.size === file.size &&
-          row.file.lastModified === file.lastModified)) continue;
-      if (!file.name.toLowerCase().endsWith(".pdf")) {
-        issues.push(file.name + " requiere un archivo PDF.");
-        continue;
-      }
-      if (file.size > maxFile) {
-        issues.push(file.name + " supera el límite por archivo.");
-        continue;
-      }
-      if (attached.length >= maxFiles ||
-          attached.reduce((sum, row) => sum + row.file.size, 0) + file.size > maxRequest) {
-        issues.push("El envío alcanzó su límite. Puedes agregar más archivos al lote al terminar.");
-        break;
-      }
-      const item = element("div", "", "upload-entry");
-      item.append(element("strong", file.name));
-      const remove = element("button", "Quitar");
+  function render() {
+    const transfer = new DataTransfer();
+    list.replaceChildren();
+    let total = 0;
+    for (const file of files) {
+      transfer.items.add(file);
+      total += file.size;
+      const row = element("li", "", "upload-entry");
+      const description = element("div", "");
+      description.append(element("strong", file.name), element("small", size(file.size)));
+      const remove = element("button", "Quitar", "quiet");
       remove.type = "button";
+      remove.disabled = sending;
       remove.setAttribute("aria-label", "Quitar " + file.name);
-      item.append(remove);
-      const detail = element("details");
-      detail.append(element("summary", "Metadatos de " + file.name));
-      const fields = element("div", "", "fields");
-      const editor = {};
-      for (const [name, label, type] of [
-        ["title", "Título", "text"],
-        ["publisher", "Entidad publicadora", "text"],
-        ["source_url", "URL de procedencia", "url"],
-        ["period", "Periodo descrito", "text"],
-        ["topic", "Tema", "text"],
-      ]) {
-        const wrapper = element("label", label);
-        const input = element("input");
-        input.type = type;
-        input.maxLength = type === "url" ? 2048 : 300;
-        editor[name] = input;
-        wrapper.append(input);
-        fields.append(wrapper);
-      }
-      detail.append(fields);
-      item.append(detail);
-      const row = {file, editor};
-      attached.push(row);
       remove.addEventListener("click", () => {
-        attached.splice(attached.indexOf(row), 1);
-        item.remove();
-        synchronize();
-        status.textContent = attached.length + " archivos seleccionados.";
+        files.splice(files.indexOf(file), 1);
+        issues.hidden = true;
+        render();
         picker.focus();
       });
-      container.append(item);
+      row.append(description, remove);
+      list.append(row);
     }
-    synchronize();
-    status.textContent = [attached.length + " archivos seleccionados.", ...issues].join(" ");
+    picker.files = transfer.files;
+    list.hidden = !files.length;
+    upload.classList.toggle("has-files", files.length > 0);
+    count.textContent = files.length ?
+      files.length + (files.length === 1 ? " archivo" : " archivos") + " · " + size(total) :
+      "Sin archivos seleccionados";
+    submit.disabled = !files.length || sending;
+  }
+
+  function addFiles(selection) {
+    if (sending) return;
+    const notices = [];
+    let total = files.reduce((sum, file) => sum + file.size, 0);
+    if (maxFiles === 1 && selection.length === 1 && selection[0].name.toLowerCase().endsWith(".pdf") &&
+        selection[0].size > 0 && selection[0].size <= maxFile) {
+      files.length = 0;
+      total = 0;
+    }
+    for (const file of selection) {
+      if (files.some(row => row.name === file.name && row.size === file.size &&
+          row.lastModified === file.lastModified)) continue;
+      if (!file.name.toLowerCase().endsWith(".pdf")) {
+        notices.push(file.name + " no es un PDF.");
+      } else if (!file.size || file.size > maxFile) {
+        notices.push(file.name + (file.size ? " supera el límite por archivo." : " está vacío."));
+      } else if (files.length >= maxFiles || total + file.size > maxRequest) {
+        notices.push("El envío alcanzó su límite. Puedes agregar más archivos al lote después.");
+        break;
+      } else {
+        files.push(file);
+        total += file.size;
+      }
+    }
+    issues.hidden = !notices.length;
+    issues.textContent = notices.join(" ");
+    status.hidden = true;
+    render();
+  }
+
+  picker.addEventListener("change", () => addFiles([...picker.files]));
+  for (const name of ["dragenter", "dragover"]) {
+    drop.addEventListener(name, event => {
+      if (!event.dataTransfer.types.includes("Files")) return;
+      event.preventDefault();
+      if (!sending) drop.classList.add("dragging");
+    });
+  }
+  drop.addEventListener("dragleave", event => {
+    if (!drop.contains(event.relatedTarget)) drop.classList.remove("dragging");
+  });
+  drop.addEventListener("drop", event => {
+    event.preventDefault();
+    drop.classList.remove("dragging");
+    addFiles([...event.dataTransfer.files]);
   });
 
   upload.addEventListener("submit", async event => {
     event.preventDefault();
+    if (sending || !files.length) return;
     const form = new FormData(upload);
     form.delete("files");
-    form.append("file_metadata", JSON.stringify(attached.map(({editor}) =>
-      Object.fromEntries(Object.entries(editor).map(([name, input]) => [name, input.value])))));
-    attached.forEach(({file}) => form.append("files", file));
-    submit.disabled = true;
-    status.textContent = "Enviando documentos.";
+    for (const file of files) form.append("files", file);
+    sending = true;
+    picker.disabled = true;
+    render();
+    status.hidden = false;
+    status.textContent = "Enviando documentos…";
     try {
       const response = await fetch(upload.action, {
         method: "POST", body: form, headers: {"Accept": "application/json"},
       });
-      const result = await response.json();
-      if (response.status === 401) {
-        status.textContent = "Tu sesión terminó. Inicia sesión en otra pestaña para volver a enviar.";
+      if (response.status === 401 || response.status === 403) {
+        status.textContent = "Tu sesión terminó. Inicia sesión de nuevo antes de enviar.";
         return;
       }
+      if (response.status === 413) {
+        status.textContent = "El envío es demasiado grande. Quita algunos archivos e inténtalo de nuevo.";
+        return;
+      }
+      const result = await response.json();
       if (response.ok) {
         location.assign(result.url);
         return;
@@ -110,9 +146,13 @@ if (upload) {
     } catch {
       status.textContent = "Se interrumpió el envío. Consulta los lotes antes de reintentar.";
     } finally {
-      submit.disabled = false;
+      sending = false;
+      picker.disabled = false;
+      render();
     }
   });
+
+  render();
 }
 
 const summary = document.querySelector(".batch-summary");
@@ -121,9 +161,16 @@ if (summary) {
   const progress = summary.querySelector("progress");
   const status = document.querySelector("#batch-progress");
   let latest;
+  let expired = false;
   async function update() {
     try {
-      const result = await fetch("/admin/batches/" + summary.dataset.batch + "/status");
+      const result = await fetch("/admin/batches/" + summary.dataset.batch + "/status",
+                                 {headers: {"Accept": "application/json"}});
+      if (result.status === 401) {
+        expired = true;
+        status.textContent = "Tu sesión terminó. Actualiza la página para iniciar sesión.";
+        return;
+      }
       if (!result.ok) return;
       const data = await result.json();
       // Preserve selections and focused controls when updating the list.
@@ -142,10 +189,11 @@ if (summary) {
       progress.value = data.finished;
     } catch {
       // Keep the latest successfully loaded status and let the next poll retry.
+    } finally {
+      if (!expired && progress.value < progress.max) window.setTimeout(update, 4000);
     }
   }
   update();
-  window.setInterval(update, 4000);
 }
 
 const preview = document.querySelector("[data-preview]");

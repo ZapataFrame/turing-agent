@@ -36,6 +36,9 @@ try {
   const info = await (await page.request.get(origin + "/api/health")).json();
   await page.getByRole("heading", { name: "¿En qué te puedo orientar?" }).waitFor();
   assert.match(await page.title(), /Universidad Politécnica de Victoria/);
+  await page.waitForFunction(() => document.querySelector(".masthead .brand-logo")?.naturalWidth > 0);
+  assert.equal(await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue("--upv-primary").trim()), "#610e61");
   const assistantJump = page.getByRole("link", { name: "Ver asistente" });
   assert.equal(await assistantJump.isVisible(), false);
   if (process.env.KIOSK_EXPECT_AVATAR === "1") {

@@ -68,6 +68,7 @@ PRAGMA user_version = 1;
 """
 
 MAX_PDF_BYTES = 50 * 1024 * 1024
+LOCAL_UPLOAD = "local_upload"
 PROFILE_STATES = {"experiment": ("ready", "active"), "operational": ("active",)}
 PROGRESS_STAGES = {"extracting", "extracted", "chunking", "chunked", "vectorizing"}
 
@@ -259,11 +260,36 @@ class Store:
                 temporary.close()
                 copy.unlink(missing_ok=True)
         separate = metadata.pop("separate_source", False)
-        key = metadata.get("source_key") or (_sha(f"{url}\n{digest}".encode()) if separate else url or digest)
+        source_key = metadata.get("source_key")
+        local = metadata.get("source_type") == LOCAL_UPLOAD
+        key = source_key or (_sha(f"{url}\n{digest}".encode()) if separate else url or digest)
         if not isinstance(key, str) or not key.strip() or len(key) > 2048:
             raise ValueError("Identificador de fuente inválido")
         with self._connect("write") as db:
             _row(db, "SELECT id FROM batches WHERE id=?", (batch_id,))
+            if local and not source_key:
+                match = db.execute(
+                    "SELECT s.key FROM versions v JOIN sources s ON s.id=v.source_id"
+                    " WHERE v.sha256=? ORDER BY (v.state='active') DESC,"
+                    " (json_extract(v.metadata,'$.source_type')='official_public') DESC, v.id DESC LIMIT 1",
+                    (digest,),
+                ).fetchone()
+                if match:
+                    key = match["key"]
+            linked = None
+            if self.profile == "operational" and not source_key and metadata.get("manifest_provenance") and url:
+                linked = db.execute(
+                    "SELECT v.*,s.key FROM versions v JOIN sources s ON s.id=v.source_id"
+                    " WHERE v.sha256=? AND v.state IN ('queued','ready','error')"
+                    " AND json_extract(v.metadata,'$.source_type')=? ORDER BY v.id DESC LIMIT 1",
+                    (digest, LOCAL_UPLOAD),
+                ).fetchone()
+                if linked:
+                    _validate_review_metadata(metadata)
+                    key = linked["key"]
+                    previous = json.loads(linked["metadata"])
+                    metadata = metadata | {field: previous[field] for field in ("topic", "period", "original_name")
+                                           if previous.get(field)}
             db.execute("INSERT INTO sources(key) VALUES (?) ON CONFLICT(key) DO NOTHING", (key,))
             source_id = _row(db, "SELECT id FROM sources WHERE key=?", (key,))["id"]
             existing = db.execute("SELECT id FROM versions WHERE source_id=? AND sha256=?",
@@ -271,6 +297,11 @@ class Store:
             if existing is not None:
                 version_id = existing["id"]
                 job_id = _row(db, "SELECT id FROM jobs WHERE version_id=?", (version_id,))["id"]
+                if linked is not None:
+                    db.execute("UPDATE versions SET state='queued',metadata=?,model=NULL WHERE id=?",
+                               (_json(metadata), version_id))
+                    db.execute("UPDATE jobs SET status='queued',stage='queued',checkpoint=NULL,error=NULL,"
+                               " updated_at=? WHERE id=?", (_now(), job_id))
             else:
                 version_id = db.execute(
                     "INSERT INTO versions(source_id,sha256,size,metadata,state,created_at)"
@@ -313,11 +344,14 @@ class Store:
 
     @staticmethod
     def _summary(items):
-        completed = sum(item["state"] in ("ready", "active", "retired") for item in items)
+        available = sum(item["state"] == "active" for item in items)
+        disabled = sum(item["state"] in ("ready", "retired") for item in items)
+        completed = available + disabled
         errors = sum(item["state"] == "error" for item in items)
         total = len(items)
         state = "processing" if completed + errors < total else ("completed" if total else "empty")
-        return {"state": state, "total": total, "completed": completed, "errors": errors}
+        return {"state": state, "total": total, "completed": completed, "errors": errors,
+                "available": available, "disabled": disabled}
 
     def batches(self, limit=25, offset=0):
         with self._connect("read") as db:
@@ -430,6 +464,8 @@ class Store:
                 try:
                     if extraction.get("status") != "success" or extraction.get("missing_pages"):
                         raise ValueError("Extracción incompleta. Corrige el PDF o reintenta la ingesta.")
+                    if json.loads(version["metadata"]).get("source_type") == LOCAL_UPLOAD:
+                        return None
                     self._publish(db, version, "Sistema de ingesta", "Publicación automática tras procesar el PDF.",
                                   self._fingerprint(db, version))
                 except (OSError, ValueError) as error:
@@ -469,8 +505,9 @@ class Store:
                            " (SELECT 1 FROM aliases a WHERE a.version_id=v.id AND instr(lower(a.url),lower(?)) > 0))")
             parameters.extend([query, query])
         if state:
-            filters.append("v.state=?")
-            parameters.append(state)
+            states = (state,) if isinstance(state, str) else state
+            filters.append("v.state IN (" + ",".join("?" for _ in states) + ")")
+            parameters.extend(states)
         if topic:
             filters.append("instr(lower(json_extract(v.metadata, '$.topic')),lower(?)) > 0")
             parameters.append(topic)
@@ -532,6 +569,9 @@ class Store:
             if url:
                 db.execute("INSERT OR IGNORE INTO aliases VALUES (?,?)", (version_id, url))
             if previous == updated:
+                return
+            if set(metadata) <= {"topic"}:
+                db.execute("UPDATE versions SET metadata=? WHERE id=?", (_json(updated), version_id))
                 return
             if version["state"] == "active":
                 _validate_review_metadata(updated)

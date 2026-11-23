@@ -365,12 +365,15 @@ def process(store, job, extractor, embedder, count_tokens):
     return extraction, published
 
 
-def manifest_batch(store, manifest):
+def manifest_batch(store, manifest, *, digest=None):
     grouped = defaultdict(list)
     for line in manifest.read_text(encoding="utf-8").splitlines():
         if line.strip():
             record = json.loads(line)
-            grouped[record["local_path"]].append(record)
+            if digest is None or record.get("sha256") == digest:
+                grouped[record["local_path"]].append(record)
+    if digest is not None and not grouped:
+        raise ValueError("No hay una publicación con ese SHA-256 en el manifiesto")
     base = manifest.parent.resolve()
     batch = store.create_batch()
     results = []
@@ -457,8 +460,9 @@ def work(store, args):
                 outcome = ("extracción parcial, requiere cotejo"
                            if extraction["status"] == "partial_success" or extraction["missing_pages"]
                            else "listo para revisión")
-                if published is not None:
-                    outcome = "publicado" if published else "error de publicación, consulta el lote"
+                if store.profile == "operational":
+                    outcome = {True: "publicado", False: "error de publicación, consulta el lote",
+                               None: "procesado, pendiente de procedencia pública"}[published]
                 print(f"Trabajo {job['id']}: {outcome} ({time.monotonic() - start:.1f} s)", flush=True)
 
 
@@ -470,6 +474,7 @@ def main(argv=None):
     manifest = commands.add_parser("import-manifest")
     manifest.add_argument("manifest", type=Path)
     manifest.add_argument("--report", type=Path)
+    manifest.add_argument("--sha256", help="Importa únicamente el PDF con este SHA-256 completo")
     worker = commands.add_parser("worker")
     worker.add_argument("--assets", type=Path, default=ASSETS)
     worker.add_argument("--ollama", default=OLLAMA_URL)
@@ -482,11 +487,13 @@ def main(argv=None):
         parser.error("--first requiere prefijos SHA-256 hexadecimales")
     if args.command == "worker" and args.document_timeout < 1:
         parser.error("--document-timeout debe ser mayor que cero")
+    if getattr(args, "sha256", None) and not re.fullmatch(r"[0-9a-f]{64}", args.sha256):
+        parser.error("--sha256 requiere 64 caracteres hexadecimales en minúsculas")
     root = args.root or REPO / "runtime" / f"rag-{args.profile}"
     try:
         store = Store(root, profile=args.profile)
         if args.command == "import-manifest":
-            report = manifest_batch(store, args.manifest)
+            report = manifest_batch(store, args.manifest, digest=args.sha256)
             if args.report:
                 args.report.parent.mkdir(parents=True, exist_ok=True)
                 args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

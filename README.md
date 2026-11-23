@@ -29,9 +29,9 @@ Completa los [recursos de Docling, tokenizador y OCR](docs/operations/local-pdf-
 
 ## Agregar conocimiento y probarlo
 
-1. Inicia sesión y elige **Agregar PDF**. Puedes seleccionar varios archivos. Indica su URL pública HTTPS, la entidad publicadora y su vigencia.
-2. Abre **Lotes**. Al completar la extracción, fragmentación y vectorización, los archivos válidos pasan a **Disponible en el kiosco** automáticamente. Los errores aparecen junto al archivo.
-3. Vuelve al kiosco, formula una pregunta que aparezca en el PDF y abre la cita para comprobar la página. Puedes editar los metadatos o retirar la fuente desde su ficha.
+1. Inicia sesión y elige **Agregar PDF**. Selecciona o arrastra uno o varios documentos públicos. Puedes añadir tema y periodo para el envío.
+2. Consulta **Lotes** para seguir el avance. Los PDF con procedencia pública registrada pueden quedar **Disponibles** cuando termine la ingesta. Los PDF sin procedencia registrada quedan **Deshabilitados** y conservan su ficha para revisión.
+3. Abre **Documentos** para ver los disponibles, los deshabilitados y los que tienen errores. Desde la ficha puedes consultar el contenido, ajustar tema o periodo y descargar el original.
 
 Las consultas rápidas de carreras, admisión, docentes, Eclass, SIISU y ubicación usan páginas institucionales verificadas. Para probar un PDF recién cargado, pregunta por un dato específico de ese documento y, cuando aplique, indica el año.
 
