@@ -4,9 +4,7 @@ import argparse
 import asyncio
 import json
 import logging
-import os
 import re
-from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
 from zipfile import BadZipFile, ZipFile
@@ -15,11 +13,12 @@ import aiohttp
 from aiohttp import web
 
 from ingestion.index import DEFAULT_INDEX, Index, load_documents, tokens
-from scripts.check_m1_artifacts import CONTRACTS, ROOT, errors_for, read_json, reject_constant, unique_object
+from scripts.check_m1_artifacts import CONTRACTS, ROOT, errors_for, reject_constant, unique_object
 from scripts.check_m1_artifacts import validators as load_validators
 
 from .conversation import Conversation, InvalidAnswer, InvalidReference, citation, utc_stamp
 from .ollama import Ollama, OllamaInvalidOutput, OllamaTimeout, OllamaUnavailable
+from .settings import Config, admin_password, kiosk_environment, load_config
 from .sessions import CANCELLED, KioskError, Sessions
 from .voice import Voice, VoiceInvalidInput, VoiceInvalidOutput, VoiceTimeout, VoiceUnavailable
 
@@ -39,74 +38,6 @@ POLICY = (
     "font-src 'self'; img-src 'self' blob:; media-src 'self' blob:; frame-src 'self'; "
     "base-uri 'none'; form-action 'self'; frame-ancestors 'self'"
 )
-
-
-@dataclass(frozen=True)
-class Config:
-    kiosk_id: str = "upv-kiosk-local"
-    listen_port: int = 8765
-    ollama_url: str = "http://127.0.0.1:11434"
-    ollama_model: str = "phi4-mini:latest"
-    ollama_digest: str | None = "78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753"
-    idle_timeout_seconds: int = 120
-    request_timeout_seconds: int = 60
-    top_k: int = 2
-    pdf_rag_root: str | None = None
-    stt_url: str | None = None
-    tts_command: str | None = None
-    tts_voice: str = "es-419"
-    piper_python: str | None = None
-    piper_model: str | None = None
-    voice_name: str = "Voz principal"
-    voice_choices: dict | None = None
-    avatar_file: str | None = None
-    avatar_name: str = "Personaje principal"
-    avatar_choices: dict | None = None
-    avatar_attribution: str = "Personaje: LivLiv (livliv.ai)"
-
-    def __post_init__(self):
-        if not isinstance(self.kiosk_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", self.kiosk_id):
-            raise ValueError("Invalid kiosk_id")
-        if self.avatar_file is not None:
-            self.validate_avatar(self.avatar_name, self.avatar_file, self.avatar_attribution)
-        if self.avatar_choices is not None:
-            if not isinstance(self.avatar_choices, dict) or len(self.avatar_choices) > 12:
-                raise ValueError("avatar_choices must be a catalog of at most 12 packages")
-            for key, item in self.avatar_choices.items():
-                if not isinstance(key, str) or key in {"default", "imported"} or not re.fullmatch(r"[a-z0-9-]{1,32}", key):
-                    raise ValueError("Invalid avatar choice ID")
-                if not isinstance(item, dict) or item.keys() != {"name", "file", "attribution"}:
-                    raise ValueError("Each avatar choice needs name, file and attribution")
-                self.validate_avatar(item["name"], item["file"], item["attribution"])
-        if not isinstance(self.voice_name, str) or not self.voice_name.strip():
-            raise ValueError("voice_name must be a display name")
-        if self.voice_choices is not None:
-            if not isinstance(self.voice_choices, dict) or len(self.voice_choices) > 8:
-                raise ValueError("voice_choices must be a catalog of at most eight entries")
-            if self.voice_choices and not (self.piper_python and self.piper_model):
-                raise ValueError("voice_choices requires a primary Piper voice")
-            for key, item in self.voice_choices.items():
-                if not isinstance(key, str) or key == "default" or not re.fullmatch(r"[a-z0-9-]{1,32}", key):
-                    raise ValueError("Invalid voice choice ID")
-                if not isinstance(item, dict) or not {"name", "model"} <= item.keys() <= {"name", "model", "speaker"}:
-                    raise ValueError("Each voice choice needs a name and model")
-                if not isinstance(item["name"], str) or not item["name"].strip():
-                    raise ValueError("Each voice choice needs a display name")
-        ranges = {
-            "listen_port": (1, 65535), "idle_timeout_seconds": (15, 3600),
-            "request_timeout_seconds": (15, 180), "top_k": (1, 8),
-        }
-        for key, limits in ranges.items():
-            value = getattr(self, key)
-            if type(value) is not int or not limits[0] <= value <= limits[1]:
-                raise ValueError(f"Invalid {key}; use an integer in {limits}")
-
-    @staticmethod
-    def validate_avatar(name, file, attribution):
-        if not isinstance(file, str) or Path(file).suffix.lower() != ".livliv":
-            raise ValueError("Each avatar needs a local .livliv package")
-        if not all(isinstance(value, str) and 0 < len(value.strip()) <= 200 for value in (name, attribution)):
-            raise ValueError("Each avatar needs a display name and attribution")
 
 
 @web.middleware
@@ -500,10 +431,12 @@ def main():
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING)
     try:
-        config = Config(**read_json(args.config)) if args.config else Config(pdf_rag_root="runtime/rag-operational", top_k=5)
+        runtime = ROOT / "runtime"
+        environment = kiosk_environment(ROOT / ".env")
+        config = load_config(args.config, runtime, environment, preview=args.preview_corpus)
         if args.preview_corpus and config.listen_port == Config().listen_port:
             raise ValueError("La demostración requiere un puerto distinto del kiosco estándar (8765).")
-        password = os.environ.get("UPV_RAG_ADMIN_PASSWORD") if config.pdf_rag_root and not args.preview_corpus else None
+        password = admin_password(runtime, environment) if config.pdf_rag_root and not args.preview_corpus else None
         web.run_app(create_app(config, preview_corpus=args.preview_corpus, admin_password=password), host="127.0.0.1", port=config.listen_port,
                     access_log=None, handler_cancellation=True)
     except (OSError, ValueError, TypeError) as exc:

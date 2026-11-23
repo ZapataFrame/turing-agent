@@ -12,7 +12,17 @@ Desde la raíz del repositorio:
 
 Esta orden arranca o reutiliza **Ollama**, precarga el modelo de respuesta, inicia el **kiosco y la ingesta PDF**, y usa las voces y los avatares ya preparados. Abre [el kiosco](http://127.0.0.1:8765/). Pulsa **Ctrl+C** en la terminal para detener los procesos que inició el supervisor. En Windows usa `uv run --locked --offline python -m deploy.run_kiosk`.
 
-Para habilitar la administración por primera vez, usa `./start-kiosk.sh --set-admin-password`. Elige una contraseña de al menos 12 caracteres. Queda guardada en `runtime/admin-password` y se usa en los siguientes arranques. También puedes usar la variable `UPV_RAG_ADMIN_PASSWORD` si prefieres gestionarla fuera del repositorio.
+## Configuración local
+
+Copia [`.env.example`](.env.example) a `.env` para personalizar el puerto, el catálogo PDF, Ollama, la voz y el avatar. El lanzador y el servidor leen el archivo al iniciar.
+
+```fish
+cp .env.example .env
+```
+
+Las variables exportadas prevalecen sobre `.env`. Los valores vacíos conservan los ajustes de `runtime/kiosk.json` o los valores predeterminados. Si pasas `--config RUTA`, el JSON indicado define los ajustes del kiosco. Las galerías se configuran en [`config/kiosk.example.json`](config/kiosk.example.json).
+
+Define `UPV_RAG_ADMIN_PASSWORD` con al menos 12 caracteres en tu `.env` local para habilitar la administración. Si prefieres guardar la contraseña en `runtime/admin-password`, deja ese valor vacío y ejecuta `./start-kiosk.sh --set-admin-password`. En Linux protege el archivo con `chmod 600 .env` si guardas la contraseña ahí.
 
 ## Preparación en un equipo nuevo
 

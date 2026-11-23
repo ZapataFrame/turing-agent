@@ -1,0 +1,148 @@
+"""Load kiosk configuration and local credentials at the process entry points."""
+
+import os
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+from dotenv import dotenv_values
+
+from scripts.check_m1_artifacts import read_json
+
+
+@dataclass(frozen=True)
+class Config:
+    kiosk_id: str = "upv-kiosk-local"
+    listen_port: int = 8765
+    ollama_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = "phi4-mini:latest"
+    ollama_digest: str | None = "78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753"
+    idle_timeout_seconds: int = 120
+    request_timeout_seconds: int = 60
+    top_k: int = 2
+    pdf_rag_root: str | None = None
+    stt_url: str | None = None
+    tts_command: str | None = None
+    tts_voice: str = "es-419"
+    piper_python: str | None = None
+    piper_model: str | None = None
+    voice_name: str = "Voz principal"
+    voice_choices: dict | None = None
+    avatar_file: str | None = None
+    avatar_name: str = "Personaje principal"
+    avatar_choices: dict | None = None
+    avatar_attribution: str = "Personaje: LivLiv (livliv.ai)"
+
+    def __post_init__(self):
+        if not isinstance(self.kiosk_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", self.kiosk_id):
+            raise ValueError("Invalid kiosk_id")
+        if self.avatar_file is not None:
+            self.validate_avatar(self.avatar_name, self.avatar_file, self.avatar_attribution)
+        if self.avatar_choices is not None:
+            if not isinstance(self.avatar_choices, dict) or len(self.avatar_choices) > 12:
+                raise ValueError("avatar_choices must be a catalog of at most 12 packages")
+            for key, item in self.avatar_choices.items():
+                if not isinstance(key, str) or key in {"default", "imported"} or not re.fullmatch(r"[a-z0-9-]{1,32}", key):
+                    raise ValueError("Invalid avatar choice ID")
+                if not isinstance(item, dict) or item.keys() != {"name", "file", "attribution"}:
+                    raise ValueError("Each avatar choice needs name, file and attribution")
+                self.validate_avatar(item["name"], item["file"], item["attribution"])
+        if not isinstance(self.voice_name, str) or not self.voice_name.strip():
+            raise ValueError("voice_name must be a display name")
+        if self.voice_choices is not None:
+            if not isinstance(self.voice_choices, dict) or len(self.voice_choices) > 8:
+                raise ValueError("voice_choices must be a catalog of at most eight entries")
+            if self.voice_choices and not (self.piper_python and self.piper_model):
+                raise ValueError("voice_choices requires a primary Piper voice")
+            for key, item in self.voice_choices.items():
+                if not isinstance(key, str) or key == "default" or not re.fullmatch(r"[a-z0-9-]{1,32}", key):
+                    raise ValueError("Invalid voice choice ID")
+                if not isinstance(item, dict) or not {"name", "model"} <= item.keys() <= {"name", "model", "speaker"}:
+                    raise ValueError("Each voice choice needs a name and model")
+                if not isinstance(item["name"], str) or not item["name"].strip():
+                    raise ValueError("Each voice choice needs a display name")
+        ranges = {
+            "listen_port": (1, 65535), "idle_timeout_seconds": (15, 3600),
+            "request_timeout_seconds": (15, 180), "top_k": (1, 8),
+        }
+        for key, limits in ranges.items():
+            value = getattr(self, key)
+            if type(value) is not int or not limits[0] <= value <= limits[1]:
+                raise ValueError(f"Invalid {key}; use an integer in {limits}")
+
+    @staticmethod
+    def validate_avatar(name, file, attribution):
+        if not isinstance(file, str) or Path(file).suffix.lower() != ".livliv":
+            raise ValueError("Each avatar needs a local .livliv package")
+        if not all(isinstance(value, str) and 0 < len(value.strip()) <= 200 for value in (name, attribution)):
+            raise ValueError("Each avatar needs a display name and attribution")
+
+
+ADMIN_PASSWORD = "UPV_RAG_ADMIN_PASSWORD"
+ENV_FIELDS = {
+    "UPV_KIOSK_ID": ("kiosk_id", str),
+    "UPV_KIOSK_PORT": ("listen_port", int),
+    "UPV_KIOSK_IDLE_TIMEOUT_SECONDS": ("idle_timeout_seconds", int),
+    "UPV_KIOSK_REQUEST_TIMEOUT_SECONDS": ("request_timeout_seconds", int),
+    "UPV_PDF_RAG_ROOT": ("pdf_rag_root", str),
+    "UPV_RAG_TOP_K": ("top_k", int),
+    "UPV_OLLAMA_URL": ("ollama_url", str),
+    "UPV_OLLAMA_MODEL": ("ollama_model", str),
+    "UPV_OLLAMA_DIGEST": ("ollama_digest", str),
+    "UPV_STT_URL": ("stt_url", str),
+    "UPV_TTS_COMMAND": ("tts_command", str),
+    "UPV_TTS_VOICE": ("tts_voice", str),
+    "UPV_PIPER_PYTHON": ("piper_python", str),
+    "UPV_PIPER_MODEL": ("piper_model", str),
+    "UPV_VOICE_NAME": ("voice_name", str),
+    "UPV_AVATAR_FILE": ("avatar_file", str),
+    "UPV_AVATAR_NAME": ("avatar_name", str),
+    "UPV_AVATAR_ATTRIBUTION": ("avatar_attribution", str),
+}
+PRESENTATION = (
+    "stt_url", "tts_command", "tts_voice", "piper_python", "piper_model",
+    "voice_name", "voice_choices", "avatar_file", "avatar_name", "avatar_choices", "avatar_attribution",
+)
+
+
+def kiosk_environment(path: Path):
+    """Read only supported values, keeping the project file out of os.environ."""
+    values = dotenv_values(path, encoding="utf-8-sig", interpolate=False)
+    return {name: os.environ.get(name, values.get(name)) for name in (*ENV_FIELDS, ADMIN_PASSWORD)}
+
+
+def load_config(explicit: Path | None, runtime: Path, environment, *, preview=False):
+    if explicit is not None:
+        return Config(**read_json(explicit.resolve()))
+
+    saved = runtime / "kiosk.json"
+    if saved.is_file() and not preview:
+        values = read_json(saved)
+    else:
+        presentation = runtime / "kiosk-preview.json"
+        saved_presentation = read_json(presentation) if presentation.is_file() else {}
+        values = {key: saved_presentation[key] for key in PRESENTATION if key in saved_presentation}
+        if not preview:
+            values.update(pdf_rag_root="runtime/rag-operational", top_k=5)
+
+    for name, (field, convert) in ENV_FIELDS.items():
+        value = environment.get(name)
+        if value in (None, "") or (preview and field == "pdf_rag_root"):
+            continue
+        try:
+            values[field] = convert(value)
+        except ValueError as exc:
+            raise ValueError(f"{name} debe ser un número entero.") from exc
+    return Config(**values)
+
+
+def admin_password(runtime: Path, environment):
+    password = environment.get(ADMIN_PASSWORD)
+    credential = runtime / "admin-password"
+    if not password and credential.is_file():
+        if os.name == "posix" and credential.stat().st_mode & 0o077:
+            raise ValueError("Protege runtime/admin-password con chmod 600.")
+        password = credential.read_text(encoding="utf-8")
+    if password and not 12 <= len(password) <= 1024:
+        raise ValueError(f"{ADMIN_PASSWORD} debe tener entre 12 y 1024 caracteres.")
+    return password or None
