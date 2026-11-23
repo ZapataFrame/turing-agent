@@ -17,10 +17,10 @@ from urllib.error import URLError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 from pathlib import Path
 
-from apps.backend.server import Config
 from apps.backend.local_http import loopback_origin
+from apps.backend.settings import ADMIN_PASSWORD, admin_password, kiosk_environment, load_config
 from ingestion.pdf_rag_ingest import MODEL
-from scripts.check_m1_artifacts import ROOT, read_json
+from scripts.check_m1_artifacts import ROOT
 
 
 class Service:
@@ -66,24 +66,9 @@ def unused(port):
         return sock.connect_ex(("127.0.0.1", port)) != 0
 
 
-PRESENTATION = (
-    "stt_url", "tts_command", "tts_voice", "piper_python", "piper_model",
-    "voice_name", "voice_choices", "avatar_file", "avatar_name", "avatar_choices", "avatar_attribution",
-)
-
-
-def load_config(explicit, runtime):
-    saved = explicit or runtime / "kiosk.json"
-    if explicit is not None or saved.is_file():
-        return Config(**read_json(saved.resolve()))
-    preview = runtime / "kiosk-preview.json"
-    presentation = read_json(preview) if preview.is_file() else {}
-    return Config(pdf_rag_root="runtime/rag-operational", top_k=5,
-                  **{key: presentation[key] for key in PRESENTATION if key in presentation})
-
-
-def admin_environment(runtime, setup):
+def admin_environment(runtime, setup, settings):
     environment = os.environ.copy()
+    environment.pop(ADMIN_PASSWORD, None)
     credential = runtime / "admin-password"
     if setup:
         password = getpass("Contraseña de administrador (mínimo 12 caracteres): ")
@@ -95,11 +80,10 @@ def admin_environment(runtime, setup):
             raise ValueError("Ya existe runtime/admin-password. Puedes usar UPV_RAG_ADMIN_PASSWORD para esta sesión.") from exc
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
             stream.write(password)
-        environment["UPV_RAG_ADMIN_PASSWORD"] = password
-    elif "UPV_RAG_ADMIN_PASSWORD" not in environment and credential.is_file():
-        if os.name == "posix" and credential.stat().st_mode & 0o077:
-            raise ValueError("Protege runtime/admin-password con chmod 600.")
-        environment["UPV_RAG_ADMIN_PASSWORD"] = credential.read_text(encoding="utf-8")
+    else:
+        password = admin_password(runtime, settings)
+    if password is not None:
+        environment[ADMIN_PASSWORD] = password
     return environment
 
 
@@ -129,7 +113,7 @@ def prepare_ollama(config, services):
         if not ollama:
             raise ValueError("Instala Ollama antes de iniciar el kiosco.")
         environment = os.environ | {"OLLAMA_HOST": "127.0.0.1:11434", "OLLAMA_NO_CLOUD": "1"}
-        environment.pop("UPV_RAG_ADMIN_PASSWORD", None)
+        environment.pop(ADMIN_PASSWORD, None)
         service = Service("Ollama", [ollama, "serve"], env=environment)
         services.append(service)
         service.start()
@@ -191,11 +175,12 @@ def main():
     runtime = ROOT / "runtime"
     try:
         runtime.mkdir(exist_ok=True)
-        config = load_config(args.config, runtime)
+        settings = kiosk_environment(ROOT / ".env")
+        config = load_config(args.config, runtime, settings)
         if not unused(config.listen_port):
             raise ValueError(f"El puerto del kiosco ya está en uso. Abre http://127.0.0.1:{config.listen_port}/ "
                              "o detén la instancia anterior para aplicar los cambios.")
-        environment = admin_environment(runtime, args.set_admin_password)
+        environment = admin_environment(runtime, args.set_admin_password, settings)
         prepare_ollama(config, services)
         with TemporaryDirectory(dir=runtime, prefix="kiosk-start-") as directory:
             config_path = Path(directory) / "kiosk.json"
@@ -212,7 +197,7 @@ def main():
                     print("Ingesta PDF: reutilizando el trabajador activo.", flush=True)
                 else:
                     worker_env = os.environ.copy()
-                    worker_env.pop("UPV_RAG_ADMIN_PASSWORD", None)
+                    worker_env.pop(ADMIN_PASSWORD, None)
                     services.append(Service("Ingesta PDF", [
                         str(python), "-m", "ingestion.pdf_rag_ingest", "--root", config.pdf_rag_root,
                         "worker", "--ollama", config.ollama_url, "--watch",
