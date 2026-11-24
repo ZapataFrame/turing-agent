@@ -1,5 +1,7 @@
 import asyncio
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -233,6 +235,70 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIn("¿En qué te puedo orientar?", engine.spoken)
                 self.assertFalse(hasattr(primary, "spoken"))
         factory.assert_called_once_with(piper_python="python", piper_model="other.onnx", piper_speaker=1)
+
+    async def test_large_voice_catalog_exposes_and_routes_its_last_voice(self):
+        class Engine:
+            tts_available = True
+
+            def __init__(self, token):
+                self.token = token
+
+            async def health(self):
+                return {"stt": False, "tts": True}
+
+            async def synthesize(self, text):
+                return self.token.encode()
+
+        def factory(**options):
+            return Engine(options["piper_model"])
+
+        choices = {f"voice-{number}": {"name": f"Voz {number}", "model": f"{number}.onnx"}
+                   for number in range(20)}
+        config = server.Config(piper_python="python", piper_model="primary.onnx", voice_choices=choices)
+        with patch.object(server, "Voice", side_effect=factory):
+            async with TestClient(TestServer(server.create_app(
+                    config, index=self.index, model=self.model, voice=Engine("primary")))) as client:
+                health = await (await client.get("/api/health")).json()
+                self.assertEqual(len(health["voices"]), 21)
+                self.assertEqual(health["voices"][-1]["id"], "voice-19")
+                session = await (await client.post("/api/sessions", json=self.kiosk)).json()
+                request = self.kiosk | {name: session[name] for name in ("session_id", "generation_epoch")}
+                response = await client.post("/api/voice/sample", json=request | {
+                    "request_id": "last-voice", "voice_id": "voice-19",
+                })
+                self.assertEqual(response.status, 200)
+                self.assertEqual(await response.read(), b"19.onnx")
+
+    async def test_health_exposes_avatar_voice_assignment(self):
+        class Engine:
+            tts_available = True
+
+            async def health(self):
+                return {"stt": False, "tts": True}
+
+        with TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder / "index.js").write_text("// fixture", encoding="utf-8")
+            package = folder / "fixture.livliv"
+            package.write_bytes(b"fixture")
+            config = server.Config(
+                avatar_file=str(package),
+                avatar_choices={"custom": {"name": "Propio", "file": str(package), "attribution": "Fixture"}},
+                piper_python="python", piper_model="primary.onnx",
+                voice_choices={"paired": {"name": "Asignada", "model": "other.onnx", "speaker": 1}},
+                avatar_voices={"custom": "paired"},
+                featured_avatar_ids=["custom"],
+            )
+            with patch.object(server, "PLAYER", folder), patch.object(server, "Voice", return_value=Engine()):
+                async with TestClient(TestServer(server.create_app(
+                        config, index=self.index, model=self.model, voice=Engine()))) as client:
+                    health = await (await client.get("/api/health")).json()
+                    avatars = {item["id"]: item for item in health["avatars"]}
+                    self.assertEqual(health["featured_avatar_ids"], ["custom"])
+                    self.assertEqual(set(avatars), {"default", "custom"})
+                    self.assertNotIn("voice_id", avatars["default"])
+                    self.assertEqual(avatars["custom"]["voice_id"], "paired")
+                    self.assertIn("paired", {item["id"] for item in health["voices"]})
 
     async def test_intro_can_speak_while_evidence_is_unavailable(self):
         class Voice:

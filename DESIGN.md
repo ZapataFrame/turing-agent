@@ -17,9 +17,10 @@ El kiosco y la administración comparten tipografía, logotipo, ancho base, colo
 ## Composición
 
 - Paneles de 16 px de radio, controles de 10 px y sugerencias con forma de píldora. Los botones principales usan morado y contrastan con el resto de las acciones.
-- La galería conserva cuatro columnas y dos filas para los ocho personajes. Cada tarjeta tiene una miniatura propia, nombre y estado seleccionado con borde y lavanda. Los botones se recorren por teclado.
+- La galería conserva cuatro columnas en escritorio y añade filas según el catálogo configurado, con hasta 24 alternativas además del personaje principal. Cada tarjeta tiene una miniatura propia, nombre y estado seleccionado con borde y lavanda. Los botones se recorren por teclado.
 - El título precede a los paneles de consulta y asistente. Los estados de grabación, transcripción y lectura se anuncian junto al formulario. La respuesta separa texto, acciones y **Fuentes de la respuesta**, en filas con procedencia y vigencia.
 - El panel del asistente muestra el personaje y la voz activos. **Personalizar asistente** abre la galería y la muestra de voz. **Más ajustes** contiene volumen, encuadre e importación. En pantallas estrechas los paneles se apilan sin desplazamiento horizontal.
+- Una lista inicial de tres personajes usa tres columnas. El catálogo completo puede desplegarse con un doble clic en **En espera**; el indicador conserva su apariencia, sin estilos de botón ni animación adicional.
 - El escenario del avatar crece con la altura de pantalla hasta 28 rem en escritorio y 22 rem en la vista apilada. En esta última, **Ver asistente** lleva del formulario al personaje.
 - El pie del escenario indica qué está haciendo el asistente. Los mensajes accesibles siguen junto al control que inició la acción. Las confirmaciones de cancelación duran cuatro segundos y el aviso de demostración permanece visible.
 - La tipografía Manrope variable se sirve desde el backend junto con su licencia OFL. Los títulos usan una escala corta y el texto de interfaz mantiene tamaños superiores en controles de interacción. [Paquete Manrope de Fontsource 5.2.8](https://www.npmjs.com/package/@fontsource-variable/manrope/v/5.2.8)

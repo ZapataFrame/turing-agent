@@ -1,0 +1,196 @@
+{
+  "kiosk_id": "upv-kiosk-local",
+  "listen_port": 8765,
+  "ollama_url": "http://127.0.0.1:11434",
+  "ollama_model": "phi4-mini:latest",
+  "ollama_digest": "78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753",
+  "idle_timeout_seconds": 120,
+  "request_timeout_seconds": 60,
+  "top_k": 5,
+  "pdf_rag_root": "runtime/rag-operational",
+  "stt_url": null,
+  "tts_command": null,
+  "tts_voice": "es-419",
+  "avatar_file": "runtime/avatars/k01.livliv",
+  "avatar_attribution": "Sena - LivLiv (livliv.ai)",
+  "piper_python": "tools/neural-voice/.venv/Scripts/python.exe",
+  "piper_model": "runtime/voices/piperhub/daniela-spanish-ar-high/voice.onnx",
+  "avatar_name": "Sena",
+  "avatar_choices": {
+    "custom-1121-7dd842": {
+      "name": "Jaguar chibi",
+      "file": "runtime/avatars/imported/1121-7dd842.livliv",
+      "attribution": "Jaguar chibi - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
+    },
+    "custom-1121-af49a8": {
+      "name": "Asistente formal",
+      "file": "runtime/avatars/imported/1121-af49a8.livliv",
+      "attribution": "Asistente formal - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
+    },
+    "custom-1121-79c065": {
+      "name": "Asistente camisa azul",
+      "file": "runtime/avatars/imported/1121-79c065.livliv",
+      "attribution": "Asistente camisa azul - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
+    },
+    "custom-1121-7264d8": {
+      "name": "Jaguar UPV",
+      "file": "runtime/avatars/imported/1121-7264d8.livliv",
+      "attribution": "Jaguar UPV - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
+    },
+    "custom-1123-cde1c2": {
+      "name": "Mika Turing",
+      "file": "runtime/avatars/imported/1123-cde1c2.livliv",
+      "attribution": "Mika Turing - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
+    },
+    "custom-1123-87956a": {
+      "name": "Asistente juvenil",
+      "file": "runtime/avatars/imported/1123-87956a.livliv",
+      "attribution": "Asistente juvenil - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
+    },
+    "custom-1123-e7b9f1": {
+      "name": "Coronado Cho",
+      "file": "runtime/avatars/imported/1123-e7b9f1.livliv",
+      "attribution": "Coronado Cho - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
+    },
+    "custom-1123-334106": {
+      "name": "Pantera",
+      "file": "runtime/avatars/imported/1123-334106.livliv",
+      "attribution": "Pantera - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
+    },
+    "custom-1123-c0bc4c": {
+      "name": "Panterita",
+      "file": "runtime/avatars/imported/1123-c0bc4c.livliv",
+      "attribution": "Panterita - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
+    },
+    "char07": {
+      "name": "Sora",
+      "file": "runtime/avatars/char07.livliv",
+      "attribution": "Sora - LivLiv (livliv.ai)"
+    },
+    "f05": {
+      "name": "Tsubaki",
+      "file": "runtime/avatars/f05.livliv",
+      "attribution": "Tsubaki - LivLiv (livliv.ai)"
+    },
+    "char06": {
+      "name": "Aoi",
+      "file": "runtime/avatars/char06.livliv",
+      "attribution": "Aoi - LivLiv (livliv.ai)"
+    },
+    "d01": {
+      "name": "Yui",
+      "file": "runtime/avatars/d01.livliv",
+      "attribution": "Yui - LivLiv (livliv.ai)"
+    },
+    "d02": {
+      "name": "Leo",
+      "file": "runtime/avatars/d02.livliv",
+      "attribution": "Leo - LivLiv (livliv.ai)"
+    },
+    "f06": {
+      "name": "Neve",
+      "file": "runtime/avatars/f06.livliv",
+      "attribution": "Neve - LivLiv (livliv.ai)"
+    },
+    "k02": {
+      "name": "Elio",
+      "file": "runtime/avatars/k02.livliv",
+      "attribution": "Elio - LivLiv (livliv.ai)"
+    }
+  },
+  "voice_name": "Daniela · Argentina",
+  "voice_choices": {
+    "ph-e696a60b97a4-0": {
+      "name": "Julia · España",
+      "model": "runtime/voices/piperhub/julia-spanish-es-medium/voice.onnx"
+    },
+    "ph-80863a007267-0": {
+      "name": "Esther · España",
+      "model": "runtime/voices/piperhub/esther-spanish-es-medium/voice.onnx"
+    },
+    "ph-9a14b13cda69-0": {
+      "name": "Adolfo · España",
+      "model": "runtime/voices/piperhub/adolfo-spanish-es-medium/voice.onnx"
+    },
+    "ph-ca633d9840fc-0": {
+      "name": "Davefx · España",
+      "model": "runtime/voices/piperhub/davefx-spanish-es-medium/voice.onnx"
+    },
+    "ph-2686ad17ed63-0": {
+      "name": "Sharvard · España · masculina",
+      "model": "runtime/voices/piperhub/sharvard-spanish-es-medium/voice.onnx",
+      "speaker": 0
+    },
+    "ph-2686ad17ed63-1": {
+      "name": "Sharvard · España · femenina",
+      "model": "runtime/voices/piperhub/sharvard-spanish-es-medium/voice.onnx",
+      "speaker": 1
+    },
+    "ph-6d6585b7e48e-0": {
+      "name": "Charlie · España",
+      "model": "runtime/voices/piperhub/charlie-spanish-es-medium/voice.onnx"
+    },
+    "ph-d88c9c7bb28a-0": {
+      "name": "Cortana · México",
+      "model": "runtime/voices/piperhub/cortana-spanish-mx-high/voice.onnx"
+    },
+    "ph-19bf49b406e5-0": {
+      "name": "Farid Dieck · México",
+      "model": "runtime/voices/piperhub/farid-dieck-spanish-mx-medium/voice.onnx"
+    },
+    "ph-28ce0e11f80c-0": {
+      "name": "Gevy · México",
+      "model": "runtime/voices/piperhub/gevy-spanish-mx-high/voice.onnx"
+    },
+    "ph-371119304d18-0": {
+      "name": "Ald · México · muy baja",
+      "model": "runtime/voices/piperhub/ald-spanish-mx-x-low/voice.onnx"
+    },
+    "ph-d0057f50a93d-0": {
+      "name": "Miro · España · Phoonnx",
+      "model": "runtime/voices/piperhub/miro-spanish-es-medium/voice.onnx"
+    },
+    "ph-2df2e6c28543-0": {
+      "name": "Miro · España · OpenVoiceOS",
+      "model": "runtime/voices/piperhub/miro-spanish-es-medium-openvoiceos/voice.onnx"
+    },
+    "ph-210eccc7fef3-0": {
+      "name": "Davefx · España · speaches-ai",
+      "model": "runtime/voices/piperhub/davefx-spanish-spain-medium-piper-voices/voice.onnx"
+    },
+    "ph-d04705fc5d6d-0": {
+      "name": "Carlfm · España · alta",
+      "model": "runtime/voices/piperhub/carlfm-spanish-es-high/voice.onnx"
+    },
+    "ph-5049667d5c9a-0": {
+      "name": "Claude · México",
+      "model": "runtime/voices/piperhub/claude-spanish-mx-high/voice.onnx"
+    },
+    "ph-9361db6670ff-0": {
+      "name": "Carlfm · España · muy baja",
+      "model": "runtime/voices/piperhub/carlfm-spanish-es-x-low/voice.onnx"
+    },
+    "ph-a6d2c8814110-0": {
+      "name": "MLS 9972 · España",
+      "model": "runtime/voices/piperhub/mls-9972-spanish-es-low/voice.onnx"
+    },
+    "ph-3156c118a557-0": {
+      "name": "Ald · México · media",
+      "model": "runtime/voices/piperhub/ald-spanish-mx-medium/voice.onnx"
+    },
+    "ph-faa34e7c1a17-0": {
+      "name": "MLS 10246 · España",
+      "model": "runtime/voices/piperhub/mls-10246-spanish-es-low/voice.onnx"
+    }
+  },
+  "avatar_voices": {
+    "custom-1121-7dd842": "ph-28ce0e11f80c-0",
+    "custom-1123-cde1c2": "ph-d88c9c7bb28a-0",
+    "custom-1123-c0bc4c": "ph-2686ad17ed63-1"
+  },
+  "featured_avatar_ids": [
+    "custom-1121-7dd842",
+    "custom-1123-cde1c2",
+    "custom-1123-c0bc4c"
+  ]
+}

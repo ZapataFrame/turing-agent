@@ -121,6 +121,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         if not (PLAYER / "index.js").is_file():
             return []
         return [{"id": key, "name": item["name"], "attribution": item["attribution"],
+                 **({"voice_id": config.avatar_voices[key]} if key in (config.avatar_voices or {}) else {}),
                  "thumbnail": f"/avatar-thumbnail/{key}.webp" if key in thumbnails else None}
                 for key, item in avatars.items() if avatar_files[key].is_file()]
 
@@ -227,6 +228,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
             "tts_engine": default_engine, "voices": voices,
             "avatar_ready": bool(catalog), "campus_ready": campus is not None,
             "avatar_attribution": catalog[0]["attribution"] if catalog else None, "avatars": catalog,
+            "featured_avatar_ids": config.featured_avatar_ids,
         })
 
     async def static(request):

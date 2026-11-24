@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from dotenv import dotenv_values
 
-from apps.backend.settings import ADMIN_PASSWORD, ENV_FIELDS, admin_password, kiosk_environment, load_config
+from apps.backend.settings import ADMIN_PASSWORD, ENV_FIELDS, Config, admin_password, kiosk_environment, load_config
 
 
 class KioskSettingsTests(unittest.TestCase):
@@ -59,6 +59,98 @@ class KioskSettingsTests(unittest.TestCase):
         self.assertEqual(config.avatar_file, "runtime/avatar.livliv")
         self.assertEqual(config.listen_port, 8765)
         self.assertEqual(config.pdf_rag_root, "runtime/rag-operational")
+
+    def test_loads_custom_avatars_alongside_featured_catalog(self):
+        choices = {
+            f"character-{number}": {
+                "name": f"Personaje {number}",
+                "file": f"runtime/avatars/character-{number}.livliv",
+                "attribution": "Personaje de prueba",
+            } for number in range(16)
+        }
+        saved = self.runtime / "kiosk.json"
+        saved.write_text(json.dumps({
+            "avatar_file": "runtime/avatars/main.livliv", "avatar_choices": choices,
+        }), encoding="utf-8")
+        config = load_config(None, self.runtime, {})
+        self.assertEqual(config.avatar_choices, choices)
+        self.assertEqual(config.avatar_file, "runtime/avatars/main.livliv")
+
+    def test_avatar_catalog_keeps_a_finite_limit(self):
+        choices = {
+            f"character-{number}": {
+                "name": f"Personaje {number}",
+                "file": f"runtime/avatars/character-{number}.livliv",
+                "attribution": "Personaje de prueba",
+            } for number in range(24)
+        }
+        Config(avatar_choices=choices)
+        with self.assertRaisesRegex(ValueError, "at most 24 packages"):
+            Config(avatar_choices=choices | {"additional": choices["character-0"]})
+
+    def test_loads_full_voice_catalog_and_preserves_speakers(self):
+        choices = {
+            f"voice-{number}": {
+                "name": f"Voz {number}", "model": f"runtime/voices/{number}.onnx",
+                "speaker": number % 2,
+            } for number in range(20)
+        }
+        saved = self.runtime / "kiosk.json"
+        saved.write_text(json.dumps({
+            "piper_python": "python", "piper_model": "runtime/voices/primary.onnx",
+            "voice_choices": choices,
+        }), encoding="utf-8")
+        config = load_config(None, self.runtime, {})
+        self.assertEqual(config.voice_choices, choices)
+
+    def test_voice_catalog_keeps_a_finite_limit(self):
+        choices = {
+            f"voice-{number}": {"name": f"Voz {number}", "model": f"{number}.onnx"}
+            for number in range(32)
+        }
+        Config(piper_python="python", piper_model="primary.onnx", voice_choices=choices)
+        with self.assertRaisesRegex(ValueError, "at most 32 entries"):
+            Config(piper_python="python", piper_model="primary.onnx",
+                   voice_choices=choices | {"additional": choices["voice-0"]})
+
+    def test_avatar_voice_assignments_survive_saved_and_preview_profiles(self):
+        values = {
+            "avatar_file": "runtime/avatars/primary.livliv",
+            "avatar_choices": {"custom": {"name": "Propio", "file": "runtime/avatars/custom.livliv",
+                                          "attribution": "Fixture"}},
+            "piper_python": "python", "piper_model": "runtime/voices/primary.onnx",
+            "voice_choices": {"paired": {"name": "Asignada", "model": "other.onnx", "speaker": 1}},
+            "avatar_voices": {"custom": "paired", "default": "default"},
+        }
+        for filename in ("kiosk.json", "kiosk-preview.json"):
+            (self.runtime / filename).write_text(json.dumps(values), encoding="utf-8")
+        for preview in (False, True):
+            with self.subTest(preview=preview):
+                config = load_config(None, self.runtime, {}, preview=preview)
+                self.assertEqual(config.avatar_voices, values["avatar_voices"])
+                self.assertEqual(config.voice_choices["paired"]["speaker"], 1)
+
+    def test_avatar_voice_assignments_reject_unknown_references(self):
+        for mapping in ([], {"missing": "default"}, {"default": "missing"}, {"default": []}):
+            with self.subTest(mapping=mapping), self.assertRaisesRegex(ValueError, "avatar_voices"):
+                Config(avatar_file="primary.livliv", avatar_voices=mapping)
+
+    def test_featured_avatars_survive_preview_profile_without_removing_catalog(self):
+        values = {
+            "avatar_file": "runtime/avatars/primary.livliv",
+            "avatar_choices": {"custom": {"name": "Propio", "file": "custom.livliv", "attribution": "Fixture"}},
+            "featured_avatar_ids": ["custom"],
+        }
+        (self.runtime / "kiosk-preview.json").write_text(json.dumps(values), encoding="utf-8")
+        config = load_config(None, self.runtime, {}, preview=True)
+        self.assertEqual(config.featured_avatar_ids, ["custom"])
+        self.assertEqual(config.avatar_file, values["avatar_file"])
+        self.assertEqual(config.avatar_choices, values["avatar_choices"])
+
+    def test_featured_avatars_reject_unknown_duplicate_and_invalid_ids(self):
+        for featured in ([], "default", ["missing"], ["default", "default"], [[]]):
+            with self.subTest(featured=featured), self.assertRaisesRegex(ValueError, "featured_avatar_ids"):
+                Config(avatar_file="primary.livliv", featured_avatar_ids=featured)
 
     def test_dotenv_keeps_password_literal_and_ignores_unrelated_variables(self):
         password = "literal ${HOME} $(false) #clave"
