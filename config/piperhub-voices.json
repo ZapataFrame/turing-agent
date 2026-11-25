@@ -8,13 +8,13 @@
     "revision": "7884d9b1a363fcd23f205074529c3084b329121d",
     "files": [
       {
-        "file": "runtime/voices/piperhub/julia-spanish-es-medium/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/julia-spanish-es-medium/voice.onnx.json",
         "source_url": "https://huggingface.co/PabloLXX/Julia-piper-es/resolve/7884d9b1a363fcd23f205074529c3084b329121d/es_Julia.onnx.json?download=true",
         "sha256": "7b1a2242e56fa2588a58f33038d5b776479d3dd6cf51c9f6c5d305c46b51e721",
         "size": 5243
       },
       {
-        "file": "runtime/voices/piperhub/julia-spanish-es-medium/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/julia-spanish-es-medium/voice.onnx",
         "source_url": "https://huggingface.co/PabloLXX/Julia-piper-es/resolve/7884d9b1a363fcd23f205074529c3084b329121d/es_Julia.onnx?download=true",
         "sha256": "f83193501a19b8b06fc575c77eba14efbc9e5bf76d0eac2c080c9697f9a8674b",
         "size": 63511038
@@ -30,13 +30,13 @@
     "revision": "c8690e96e4dc93793c547853557b498e2b2303c5",
     "files": [
       {
-        "file": "runtime/voices/piperhub/esther-spanish-es-medium/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/esther-spanish-es-medium/voice.onnx.json",
         "source_url": "https://huggingface.co/PabloLXX/Esther-piper-es/resolve/c8690e96e4dc93793c547853557b498e2b2303c5/es_Esther.onnx.json?download=true",
         "sha256": "7b1a2242e56fa2588a58f33038d5b776479d3dd6cf51c9f6c5d305c46b51e721",
         "size": 5243
       },
       {
-        "file": "runtime/voices/piperhub/esther-spanish-es-medium/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/esther-spanish-es-medium/voice.onnx",
         "source_url": "https://huggingface.co/PabloLXX/Esther-piper-es/resolve/c8690e96e4dc93793c547853557b498e2b2303c5/es_Esther.onnx?download=true",
         "sha256": "858dbab2aa560fafbc03d782b06d760dd3bbca1efe32a1fa3a92422ec13d406e",
         "size": 63511038
@@ -52,13 +52,13 @@
     "revision": "23bb7e5b3f6c6509e5a46686d03463104d77de99",
     "files": [
       {
-        "file": "runtime/voices/piperhub/adolfo-spanish-es-medium/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/adolfo-spanish-es-medium/voice.onnx.json",
         "source_url": "https://huggingface.co/PabloLXX/Adolfo-piper-es/resolve/23bb7e5b3f6c6509e5a46686d03463104d77de99/es_MX_Adolfo.onnx.json?download=true",
         "sha256": "531c4051502e1acbc10b42437f11679bfce9e3919e1796e51fabd73e01e7fd2e",
         "size": 5458
       },
       {
-        "file": "runtime/voices/piperhub/adolfo-spanish-es-medium/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/adolfo-spanish-es-medium/voice.onnx",
         "source_url": "https://huggingface.co/PabloLXX/Adolfo-piper-es/resolve/23bb7e5b3f6c6509e5a46686d03463104d77de99/es_MX_Adolfo.onnx?download=true",
         "sha256": "20907acae2273e0db657d8a54b472efd5def3fdccfef95fc40b52e9bae3c708b",
         "size": 63511038
@@ -74,13 +74,13 @@
     "revision": "e5349433ed883a32f893a434dc43a6c66b95ef7c",
     "files": [
       {
-        "file": "runtime/voices/piperhub/davefx-spanish-es-medium/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/davefx-spanish-es-medium/voice.onnx.json",
         "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/e5349433ed883a32f893a434dc43a6c66b95ef7c/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json?download=true",
         "sha256": "7d82d069eccca0f87963bd23c33166fe1ef6d24a6b231543931bfe692397f256",
         "size": 6175
       },
       {
-        "file": "runtime/voices/piperhub/davefx-spanish-es-medium/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/davefx-spanish-es-medium/voice.onnx",
         "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/e5349433ed883a32f893a434dc43a6c66b95ef7c/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx?download=true",
         "sha256": "d2c9224e122321aac3c33343957fff4d0f465226cb74c66b0f520ca3f8c0dd07",
         "size": 63221984
@@ -96,13 +96,13 @@
     "revision": "e5349433ed883a32f893a434dc43a6c66b95ef7c",
     "files": [
       {
-        "file": "runtime/voices/piperhub/sharvard-spanish-es-medium/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/sharvard-spanish-es-medium/voice.onnx.json",
         "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/e5349433ed883a32f893a434dc43a6c66b95ef7c/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json?download=true",
         "sha256": "c3d92a576c2fb5ac5120c9feeb6dd09e6577a564e20c75b91981ee1ceb441a90",
         "size": 6160
       },
       {
-        "file": "runtime/voices/piperhub/sharvard-spanish-es-medium/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/sharvard-spanish-es-medium/voice.onnx",
         "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/e5349433ed883a32f893a434dc43a6c66b95ef7c/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx?download=true",
         "sha256": "234dc4cf0fdb53ccb76b9b2c4d7ef1330364762674c1b78c1b62d8608c528a54",
         "size": 76753841
@@ -118,13 +118,13 @@
     "revision": "d7b6505a32653648cc09da0244fd1f79e732a336",
     "files": [
       {
-        "file": "runtime/voices/piperhub/charlie-spanish-es-medium/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/charlie-spanish-es-medium/voice.onnx.json",
         "source_url": "https://huggingface.co/fox3000foxy/piper-voices-collection/resolve/d7b6505a32653648cc09da0244fd1f79e732a336/Journey-Honey-Bee--Mi-Piper-TTS-Spanish/es-charlielaboratorios-medium.onnx.onnx.json?download=true",
         "sha256": "936ec16ce8cafc5fb747ae84b1d35e6f83e16c6eceafbf73eb6b33a813b45c2e",
         "size": 7097
       },
       {
-        "file": "runtime/voices/piperhub/charlie-spanish-es-medium/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/charlie-spanish-es-medium/voice.onnx",
         "source_url": "https://huggingface.co/fox3000foxy/piper-voices-collection/resolve/d7b6505a32653648cc09da0244fd1f79e732a336/Journey-Honey-Bee--Mi-Piper-TTS-Spanish/es-charlielaboratorios-medium.onnx.onnx?download=true",
         "sha256": "e2a64907b85f238e06c4b19c50efb2bf1ee6cbcaac0d9d435b70afea9f708fdd",
         "size": 63122309
@@ -140,13 +140,13 @@
     "revision": "d7b6505a32653648cc09da0244fd1f79e732a336",
     "files": [
       {
-        "file": "runtime/voices/piperhub/cortana-spanish-mx-high/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/cortana-spanish-mx-high/voice.onnx.json",
         "source_url": "https://huggingface.co/fox3000foxy/piper-voices-collection/resolve/d7b6505a32653648cc09da0244fd1f79e732a336/HirCoir--Piper-TTS-Spanish/es_MX-cortana-19669-epoch-high.onnx.onnx.json?download=true",
         "sha256": "36ae0277a0684f0cb0c4be4acc55904f5fa4ff28fd461453fe1d2f9a5655466f",
         "size": 7095
       },
       {
-        "file": "runtime/voices/piperhub/cortana-spanish-mx-high/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/cortana-spanish-mx-high/voice.onnx",
         "source_url": "https://huggingface.co/fox3000foxy/piper-voices-collection/resolve/d7b6505a32653648cc09da0244fd1f79e732a336/HirCoir--Piper-TTS-Spanish/es_MX-cortana-19669-epoch-high.onnx.onnx?download=true",
         "sha256": "f4871e05fdb55e56f85877c9c9ef1279faa879e2dfaa707e7ebcb81d2f6c2f8b",
         "size": 63122309
@@ -162,13 +162,13 @@
     "revision": "d7b6505a32653648cc09da0244fd1f79e732a336",
     "files": [
       {
-        "file": "runtime/voices/piperhub/farid-dieck-spanish-mx-medium/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/farid-dieck-spanish-mx-medium/voice.onnx.json",
         "source_url": "https://huggingface.co/fox3000foxy/piper-voices-collection/resolve/d7b6505a32653648cc09da0244fd1f79e732a336/Journey-Honey-Bee--Mi-Piper-TTS-Spanish/es_MX-farid_dieck-medium.onnx.onnx.json?download=true",
         "sha256": "2588395d50f2cb815a7d5ae759843ac715f7025c31e9732771af8a5145d351b6",
         "size": 7117
       },
       {
-        "file": "runtime/voices/piperhub/farid-dieck-spanish-mx-medium/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/farid-dieck-spanish-mx-medium/voice.onnx",
         "source_url": "https://huggingface.co/fox3000foxy/piper-voices-collection/resolve/d7b6505a32653648cc09da0244fd1f79e732a336/Journey-Honey-Bee--Mi-Piper-TTS-Spanish/es_MX-farid_dieck-medium.onnx.onnx?download=true",
         "sha256": "a1e1fcb4382e525a6117a77a54ed36fccaf07c1872509da555c997443882acc4",
         "size": 63122309
@@ -184,13 +184,13 @@
     "revision": "d7b6505a32653648cc09da0244fd1f79e732a336",
     "files": [
       {
-        "file": "runtime/voices/piperhub/gevy-spanish-mx-high/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/gevy-spanish-mx-high/voice.onnx.json",
         "source_url": "https://huggingface.co/fox3000foxy/piper-voices-collection/resolve/d7b6505a32653648cc09da0244fd1f79e732a336/HirCoir--Piper-TTS-Spanish/es_MX-gevy-10196-epoch-high.onnx.onnx.json?download=true",
         "sha256": "36ae0277a0684f0cb0c4be4acc55904f5fa4ff28fd461453fe1d2f9a5655466f",
         "size": 7095
       },
       {
-        "file": "runtime/voices/piperhub/gevy-spanish-mx-high/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/gevy-spanish-mx-high/voice.onnx",
         "source_url": "https://huggingface.co/fox3000foxy/piper-voices-collection/resolve/d7b6505a32653648cc09da0244fd1f79e732a336/HirCoir--Piper-TTS-Spanish/es_MX-gevy-10196-epoch-high.onnx.onnx?download=true",
         "sha256": "ec604711cf2385bfb853c8217d5d0e6361fe99b1ecae4067277b8a3eeedf49e1",
         "size": 63122309
@@ -206,13 +206,13 @@
     "revision": "e5349433ed883a32f893a434dc43a6c66b95ef7c",
     "files": [
       {
-        "file": "runtime/voices/piperhub/ald-spanish-mx-x-low/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/ald-spanish-mx-x-low/voice.onnx.json",
         "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/e5349433ed883a32f893a434dc43a6c66b95ef7c/es/es_MX/ald/x_low/es_MX-ald-x_low.onnx.json?download=true",
         "sha256": "5b372adf1f8c8d8f0610b9057fc2df001ad3f5f42cd9d6f853a78bef3f8b0644",
         "size": 4877
       },
       {
-        "file": "runtime/voices/piperhub/ald-spanish-mx-x-low/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/ald-spanish-mx-x-low/voice.onnx",
         "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/e5349433ed883a32f893a434dc43a6c66b95ef7c/es/es_MX/ald/x_low/es_MX-ald-x_low.onnx?download=true",
         "sha256": "d8aae54aee9eafb37fb85d6da676facafca31c2d84d11acdca1a5b6dd82b1df6",
         "size": 20986952
@@ -228,13 +228,13 @@
     "revision": "cc0867e6f211b451dc0bbc8195fc8bc3aaf02c19",
     "files": [
       {
-        "file": "runtime/voices/piperhub/miro-spanish-es-medium/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/miro-spanish-es-medium/voice.onnx.json",
         "source_url": "https://huggingface.co/Phoonnx/pipertts_es-ES_miro/resolve/cc0867e6f211b451dc0bbc8195fc8bc3aaf02c19/miro_es-ES.onnx.json?download=true",
         "sha256": "d7490c866121e8b948d09355c51190afeb3bc17df80729b846cf985734075d27",
         "size": 4936
       },
       {
-        "file": "runtime/voices/piperhub/miro-spanish-es-medium/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/miro-spanish-es-medium/voice.onnx",
         "source_url": "https://huggingface.co/Phoonnx/pipertts_es-ES_miro/resolve/cc0867e6f211b451dc0bbc8195fc8bc3aaf02c19/miro_es-ES.onnx?download=true",
         "sha256": "ac0c90c278d708604a4b878b966bffb43a7226361dd052f8cecc729a2797a3de",
         "size": 63511038
@@ -250,13 +250,13 @@
     "revision": "cc0867e6f211b451dc0bbc8195fc8bc3aaf02c19",
     "files": [
       {
-        "file": "runtime/voices/piperhub/miro-spanish-es-medium-openvoiceos/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/miro-spanish-es-medium-openvoiceos/voice.onnx.json",
         "source_url": "https://huggingface.co/OpenVoiceOS/pipertts_es-ES_miro/resolve/cc0867e6f211b451dc0bbc8195fc8bc3aaf02c19/miro_es-ES.onnx.json?download=true",
         "sha256": "d7490c866121e8b948d09355c51190afeb3bc17df80729b846cf985734075d27",
         "size": 4936
       },
       {
-        "file": "runtime/voices/piperhub/miro-spanish-es-medium-openvoiceos/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/miro-spanish-es-medium-openvoiceos/voice.onnx",
         "source_url": "https://huggingface.co/OpenVoiceOS/pipertts_es-ES_miro/resolve/cc0867e6f211b451dc0bbc8195fc8bc3aaf02c19/miro_es-ES.onnx?download=true",
         "sha256": "ac0c90c278d708604a4b878b966bffb43a7226361dd052f8cecc729a2797a3de",
         "size": 63511038
@@ -272,13 +272,13 @@
     "revision": "e5349433ed883a32f893a434dc43a6c66b95ef7c",
     "files": [
       {
-        "file": "runtime/voices/piperhub/daniela-spanish-ar-high/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/daniela-spanish-ar-high/voice.onnx.json",
         "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/e5349433ed883a32f893a434dc43a6c66b95ef7c/es/es_AR/daniela/high/es_AR-daniela-high.onnx.json?download=true",
         "sha256": "aedbf69647e1d754c62ecf8e0366ca5f16af3e768e3c6b5329af6eb6bde3852b",
         "size": 7248
       },
       {
-        "file": "runtime/voices/piperhub/daniela-spanish-ar-high/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/daniela-spanish-ar-high/voice.onnx",
         "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/e5349433ed883a32f893a434dc43a6c66b95ef7c/es/es_AR/daniela/high/es_AR-daniela-high.onnx?download=true",
         "sha256": "7ceb1fc0dab349418c5b54a639ae9ee595212d7c9ea422220d8419163d5cc985",
         "size": 114199011
@@ -294,13 +294,13 @@
     "revision": "ad86de69a9f5263856c3486565dd6d2e60293eee",
     "files": [
       {
-        "file": "runtime/voices/piperhub/davefx-spanish-spain-medium-piper-voices/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/davefx-spanish-spain-medium-piper-voices/voice.onnx.json",
         "source_url": "https://huggingface.co/speaches-ai/piper-es_ES-davefx-medium/resolve/ad86de69a9f5263856c3486565dd6d2e60293eee/config.json?download=true",
         "sha256": "0e0dda87c732f6f38771ff274a6380d9252f327dca77aa2963d5fbdf9ec54842",
         "size": 4817
       },
       {
-        "file": "runtime/voices/piperhub/davefx-spanish-spain-medium-piper-voices/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/davefx-spanish-spain-medium-piper-voices/voice.onnx",
         "source_url": "https://huggingface.co/speaches-ai/piper-es_ES-davefx-medium/resolve/ad86de69a9f5263856c3486565dd6d2e60293eee/model.onnx?download=true",
         "sha256": "6658b03b1a6c316ee4c265a9896abc1393353c2d9e1bca7d66c2c442e222a917",
         "size": 63201294
@@ -316,13 +316,13 @@
     "revision": "901b4e5482d44f38086d05104c5f61d9b70526e9",
     "files": [
       {
-        "file": "runtime/voices/piperhub/carlfm-spanish-es-high/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/carlfm-spanish-es-high/voice.onnx.json",
         "source_url": "https://huggingface.co/friyin/vits-piper-es_ES-carlfm-high/resolve/901b4e5482d44f38086d05104c5f61d9b70526e9/es_ES-carlfm-high.onnx.json?download=true",
         "sha256": "2a2ea2141106680ff2899969769401a253e434c4bd5921321dfea0b95b692365",
         "size": 7078
       },
       {
-        "file": "runtime/voices/piperhub/carlfm-spanish-es-high/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/carlfm-spanish-es-high/voice.onnx",
         "source_url": "https://huggingface.co/friyin/vits-piper-es_ES-carlfm-high/resolve/901b4e5482d44f38086d05104c5f61d9b70526e9/es_ES-carlfm-high.onnx?download=true",
         "sha256": "8ac46a30b9c14e9b6ea6f8a633da5fe0277745227d2f6248ac37bf52a4a2921d",
         "size": 114219449
@@ -338,13 +338,13 @@
     "revision": "e5349433ed883a32f893a434dc43a6c66b95ef7c",
     "files": [
       {
-        "file": "runtime/voices/piperhub/claude-spanish-mx-high/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/claude-spanish-mx-high/voice.onnx.json",
         "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/e5349433ed883a32f893a434dc43a6c66b95ef7c/es/es_MX/claude/high/es_MX-claude-high.onnx.json?download=true",
         "sha256": "1afc81f703c0e4cb3b4d7c0dca096b8b54a98806807f0170cf5eb5557723c12d",
         "size": 4963
       },
       {
-        "file": "runtime/voices/piperhub/claude-spanish-mx-high/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/claude-spanish-mx-high/voice.onnx",
         "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/e5349433ed883a32f893a434dc43a6c66b95ef7c/es/es_MX/claude/high/es_MX-claude-high.onnx?download=true",
         "sha256": "3ef40a71ea63852cd8ab7e6fa7d2ecdcfa67a0b47c9c48e3f10e02ee02083ea0",
         "size": 63122309
@@ -360,13 +360,13 @@
     "revision": "e5349433ed883a32f893a434dc43a6c66b95ef7c",
     "files": [
       {
-        "file": "runtime/voices/piperhub/carlfm-spanish-es-x-low/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/carlfm-spanish-es-x-low/voice.onnx.json",
         "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/e5349433ed883a32f893a434dc43a6c66b95ef7c/es/es_ES/carlfm/x_low/es_ES-carlfm-x_low.onnx.json?download=true",
         "sha256": "d9bdfa9ff01eb2bc9e62e7d2593939d1e4c4d8eb7cf75f972731539d12399966",
         "size": 4159
       },
       {
-        "file": "runtime/voices/piperhub/carlfm-spanish-es-x-low/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/carlfm-spanish-es-x-low/voice.onnx",
         "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/e5349433ed883a32f893a434dc43a6c66b95ef7c/es/es_ES/carlfm/x_low/es_ES-carlfm-x_low.onnx?download=true",
         "sha256": "d69677323a907cd4963f42b29c20a98b5d6bfa7f3e64df339915e4650c00d125",
         "size": 28130791
@@ -382,13 +382,13 @@
     "revision": "e5349433ed883a32f893a434dc43a6c66b95ef7c",
     "files": [
       {
-        "file": "runtime/voices/piperhub/mls-9972-spanish-es-low/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/mls-9972-spanish-es-low/voice.onnx.json",
         "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/e5349433ed883a32f893a434dc43a6c66b95ef7c/es/es_ES/mls_9972/low/es_ES-mls_9972-low.onnx.json?download=true",
         "sha256": "32234a0701c480bb6ba62d4f05d0c03a95369f2133aa655370db1c00b2193340",
         "size": 4159
       },
       {
-        "file": "runtime/voices/piperhub/mls-9972-spanish-es-low/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/mls-9972-spanish-es-low/voice.onnx",
         "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/e5349433ed883a32f893a434dc43a6c66b95ef7c/es/es_ES/mls_9972/low/es_ES-mls_9972-low.onnx?download=true",
         "sha256": "afdd61beb26d3aba18245c0352a8173e7f96196fbe4979e115590e8f775c95f0",
         "size": 63104526
@@ -404,13 +404,13 @@
     "revision": "e5349433ed883a32f893a434dc43a6c66b95ef7c",
     "files": [
       {
-        "file": "runtime/voices/piperhub/ald-spanish-mx-medium/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/ald-spanish-mx-medium/voice.onnx.json",
         "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/e5349433ed883a32f893a434dc43a6c66b95ef7c/es/es_MX/ald/medium/es_MX-ald-medium.onnx.json?download=true",
         "sha256": "94bd0137c7736b2b13ec5c04943e4a0a121b2793ad4bf20c64d625365839edc9",
         "size": 6173
       },
       {
-        "file": "runtime/voices/piperhub/ald-spanish-mx-medium/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/ald-spanish-mx-medium/voice.onnx",
         "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/e5349433ed883a32f893a434dc43a6c66b95ef7c/es/es_MX/ald/medium/es_MX-ald-medium.onnx?download=true",
         "sha256": "6ca4b9bc22b3fa19792c212822186fa0f34cb73c1bdced6be83e4038aa946e10",
         "size": 63221984
@@ -426,13 +426,13 @@
     "revision": "e5349433ed883a32f893a434dc43a6c66b95ef7c",
     "files": [
       {
-        "file": "runtime/voices/piperhub/mls-10246-spanish-es-low/voice.onnx.json",
+        "file": "assets/presentation/voices/piperhub/mls-10246-spanish-es-low/voice.onnx.json",
         "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/e5349433ed883a32f893a434dc43a6c66b95ef7c/es/es_ES/mls_10246/low/es_ES-mls_10246-low.onnx.json?download=true",
         "sha256": "a865944d7f6972af347263b0b8152466dabba3b78b8fe5a6985f7d3b19fd06a1",
         "size": 4160
       },
       {
-        "file": "runtime/voices/piperhub/mls-10246-spanish-es-low/voice.onnx",
+        "file": "assets/presentation/voices/piperhub/mls-10246-spanish-es-low/voice.onnx",
         "source_url": "https://huggingface.co/rhasspy/piper-voices/resolve/e5349433ed883a32f893a434dc43a6c66b95ef7c/es/es_ES/mls_10246/low/es_ES-mls_10246-low.onnx?download=true",
         "sha256": "3f9d76d2778778942297aab052aa7b2e67248d3f43614c889ee82901a230e197",
         "size": 63104526

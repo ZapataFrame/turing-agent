@@ -57,6 +57,8 @@ Esta instrucción se aplica a cada milestone que se comience del ROADMAP. El cam
 
 Conservar `.gitkeep` solo en directorios vacíos. Usar `runtime/` para modelos, índices, cachés, audios y salidas temporales. Revisar con `git check-ignore -v RUTA` si una regla excluye un archivo necesario. Los informes de evaluación seleccionados no se ignoran globalmente.
 
+Excepción acotada por solicitud del usuario: `assets/presentation/` conserva los nueve personajes propios y 20 modelos Piper del perfil de personajes y voces. Sus `.livliv` y `.onnx` usan Git LFS según `.gitattributes`; comprobar hashes y `git lfs fsck` antes de publicar cambios. Mantener sus avisos y metadatos, sin añadir muestras de audio ni ampliar la excepción a otros recursos de `runtime/`. Véase su [guía de preparación y condiciones](assets/presentation/README.md).
+
 Cada vez que se añada contenido versionado real a una carpeta o a sus subcarpetas, eliminar en ese mismo commit los `.gitkeep` que dejan de ser necesarios. Revisar también los directorios antecesores y comprobar el diff preparado antes de abrir una PR. Conservar los placeholders de carpetas que continúen vacías; no crear un archivo de reemplazo solo para justificar su eliminación.
 
 Antes de proponer un commit, revisar el diff y confirmar que no incluye datos privados, artefactos voluminosos o resultados que no puedan justificarse. Los commits, cuando se soliciten, usarán Conventional Commits. No publicar ni desplegar como consecuencia automática de una contribución.

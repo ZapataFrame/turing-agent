@@ -33,7 +33,9 @@ En el navegador local se comprobaron las asociaciones Jaguar chibi/Gevy, Mika Tu
 
 La suite unitaria completa tuvo cuatro errores en Windows (expectativas de timeout y ejecutables simulados de Unix) y una prueba omitida; no se declara esa suite completa como aprobada. Las verificaciones específicas de configuración y la suite de integración sí pasan. No se realizó aceptación humana en el equipo de instalación.
 
-La configuración reproducible de presentación se conserva en `config/characters-voices.windows.example.json`; `config/piperhub-voices.json` publica únicamente procedencia, revisiones y hashes. Los originales LivLiv, pesos, muestras de audio e inventarios con rutas personales permanecen en `runtime/`, fuera de Git.
+La configuración reproducible de presentación se conserva en `config/characters-voices.windows.example.json`; `config/piperhub-voices.json` publica procedencia, revisiones y hashes. En la preparación del 2026-11-23 los originales LivLiv, pesos, muestras e inventarios personales permanecían en `runtime/`, fuera de Git.
+
+Actualización del 2026-11-25 por solicitud del usuario: se incluyen copias idénticas de nueve exportaciones propias y de los 20 pesos Piper en `assets/presentation/`, con binarios mediante Git LFS. El perfil y el inventario apuntan a esas rutas; se conservan los metadatos y los avisos de origen disponibles. Los ocho personajes de muestra se siguen preparando desde LivLiv. Las muestras y los inventarios con rutas personales permanecen locales. Esta incorporación no modifica los motores ni constituye una nueva aceptación de calidad o permisos de uso.
 
 | Modelo / ficha | Hablantes comprobados | Síntesis |
 | --- | --- | --- |
