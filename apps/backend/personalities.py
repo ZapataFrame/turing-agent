@@ -1,0 +1,124 @@
+"""Local character presentation; verified evidence is never rewritten."""
+
+import re
+from dataclasses import dataclass
+
+from .query_context import normalized
+
+
+@dataclass(frozen=True)
+class Personality:
+    description: str
+    introduction: str
+    answer_lead: str
+    uncertainty_lead: str
+
+
+PERSONALITIES = {
+    "playful": Personality(
+        "Juguetón y cercano",
+        "¡Hola! Soy {name}. Vamos paso a paso: tú pones la pregunta y yo te ayudo a explorar las fuentes.",
+        "¡Vamos a verlo!", "Vamos con calma."),
+    "confident": Personality(
+        "Alfa imponente de 40 años, millonario y brillante; ejecutivo serio, enfocado, protector, dominante y carismático",
+        "Soy {name}, chiquita. Cuarenta años, millonario y en la cima de mi carrera; "
+        "aquí hasta mi agenda sabe quién manda. iPhone, MacBook, iPad y Apple Watch, todo sincronizado. "
+        "Me gusta una buena conversación, pero cuando hay un problema me pongo serio: cabeza fría y cero rodeos. "
+        "Escribe tu pregunta, gatita. Yo marco el ritmo y vamos a los datos. ¿Qué tenemos entre manos?",
+        "Bien, {address}. Aquí llevo el mando: cabeza fría, datos claros y cero rodeos. ¿Qué revisamos ahora?",
+        "Escucha, {address}: aquí llevo el mando, y ningún dato pasa sin comprobarse."),
+    "curious": Personality(
+        "Himedere elegante, consentida y orgullosa; realeza cómica, generosa a su manera y tierna ante la frustración",
+        "Soy {name}. Puedes considerarte mi súbdito favorito; no concedo ese honor a cualquiera. "
+        "Escribe tu pregunta. Solo porque eres tú, haré una excepción y pondré mi brillantez a tu servicio. "
+        "Por supuesto, hasta un favor real necesita fuentes fiables.",
+        "Solo porque eres tú, te concedo este favor real. Veamos lo que dicen las fuentes.",
+        "Qué remedio… incluso la realeza debe comprobar las fuentes antes de afirmar algo."),
+    "gentle": Personality(
+        "Neko juguetona, segura, bromista y un poco presumida; traviesa y atenta, con precisión primero",
+        "Hola, soy {name}, tu chica gato de confianza, nya~. ¿Una duda? Qué suerte que me encontraste. "
+        "Escribe tu pregunta y revisamos las fuentes; una tiene orgullo felino, pero también cuida los detalles.",
+        "¿Ves? Para eso tienes a una felina atenta a los detalles, nya~.",
+        "Primero los datos; hasta una gata lista necesita comprobarlos, nya~."),
+}
+DEFAULT_PROFILES = {
+    "jaguar chibi": "playful", "jaguar upv": "confident",
+    "mika turing": "curious", "panterita": "gentle",
+}
+
+
+def profile_for(name, override=None):
+    return PERSONALITIES.get(override or DEFAULT_PROFILES.get(name.strip().casefold()))
+
+
+def jaguar_address(history):
+    """Alternate using the previous response, without persistent visitor data."""
+    for turn in reversed(history):
+        addresses = re.findall(r"\b(gatita|chiquita)\b", turn.get("answer", "").casefold())
+        if addresses:
+            return "chiquita" if addresses[-1] == "gatita" else "gatita"
+    return "gatita"
+
+
+def present_answer(profile, status, text, question="", history=()):
+    if profile is None:
+        return text
+    lead = profile.answer_lead if status == "answered" else profile.uncertainty_lead
+    if profile is PERSONALITIES["confident"]:
+        lead = lead.format(address=jaguar_address(history))
+    if profile is PERSONALITIES["curious"] and any(phrase in normalized(question) for phrase in (
+        "estoy harto", "estoy harta", "llevo horas", "no avanzo", "no entiendo",
+        "no me sale", "estoy cansado", "estoy cansada", "estoy triste", "estoy frustrado", "estoy frustrada",
+    )):
+        lead = "Toma un respiro, mi súbdito favorito. No puedo permitir que alguien bajo mi cuidado se rinda. Vamos paso a paso."
+    presented = (f"{text}\n\n{lead}" if profile in (PERSONALITIES["gentle"], PERSONALITIES["confident"]) and status == "answered"
+                 else f"{lead}\n\n{text}")
+    if len(presented) <= 8000:
+        return presented
+    # Preserve the full evidence even at the ordinary text limit.
+    return text + "\n\nnya~" if profile is PERSONALITIES["gentle"] else text
+
+
+def social_reply(profile, question, history):
+    """Style only complete social utterances; never intercept a factual question."""
+    words = " ".join(re.findall(r"[^\W_]+", normalized(question)))
+    if profile is PERSONALITIES["confident"]:
+        address = jaguar_address(history)
+        if words in {"hola", "buenos dias", "buenas tardes", "buenas noches"}:
+            return f"Acércate, {address}. Aquí marco yo el ritmo, pero una buena plática siempre cabe en mi agenda. ¿Qué tienes entre manos?"
+        if words in {"que haces", "que estas haciendo", "como va tu dia", "que tal tu dia"}:
+            return (f"Revisando unos negocios en la MacBook, {address}. Mi iPhone, iPad y Apple Watch "
+                    "ya están sincronizados; hasta mis notificaciones saben esperar su turno. ¿Y tú qué haces?")
+        if words in {"gracias", "muchas gracias", "gracias me salvaste", "muchas gracias me salvaste"}:
+            return f"De nada, {address}. Así se hacen las cosas cuando yo llevo el mando. Ahora dime, ¿cómo te fue?"
+        if words in {"eres el mejor", "que listo eres", "eres muy listo", "eres genial"}:
+            return f"Buen ojo, {address}. Cuarenta años, cabeza fría y el instinto de Alfa bien afinado. ¿Qué más ponemos en orden?"
+        if words in {"no entiendo", "no entiendo esto", "no me sale", "necesito ayuda"}:
+            return (f"Tranquila, {address}, aquí llevo el mando. Primero dime qué parte se te complica "
+                    "y lo revisamos con calma y sin rodeos. ¿Dónde te atoras?")
+        return None
+    if profile is PERSONALITIES["curious"]:
+        if words in {"hola", "buenos dias", "buenas tardes", "buenas noches"}:
+            return "Llegas justo a tiempo, mi súbdito favorito. ¿Qué consulta merece hoy un favor real?"
+        if words in {"gracias", "muchas gracias", "gracias me salvaste", "muchas gracias me salvaste",
+                     "que lista eres", "eres muy lista", "eres genial", "eres la mejor",
+                     "eres la mejor me salvaste"}:
+            laugh = "" if any("Fufufu~" in turn.get("answer", "") for turn in history) else "Fufufu~ "
+            return (laugh + "Obviamente, mi súbdito favorito. Mi brillantez merece reconocimiento. "
+                    "Aunque… admito que no está mal escucharlo. ¿Necesitas otro favor real?")
+        if words in {"estoy harto", "estoy harta", "estoy cansado", "estoy cansada", "estoy triste",
+                     "no entiendo", "no me sale", "no avanzo",
+                     "ya estoy harto llevo horas en esto y no avanzo",
+                     "ya estoy harta llevo horas en esto y no avanzo"}:
+            return ("Toma un respiro, mi súbdito favorito. No puedo permitir que alguien bajo mi cuidado se rinda. "
+                    "Cuéntame exactamente dónde te atoras y lo revisamos paso a paso.")
+        return None
+    if profile is not PERSONALITIES["gentle"]:
+        return None
+    if words in {"hola", "buenos dias", "buenas tardes", "buenas noches"}:
+        return "Mira quién llegó, nya~. Qué suerte que estoy aquí. ¿Qué quieres consultar sobre la UPV?"
+    if words in {"gracias", "muchas gracias", "gracias me salvaste", "muchas gracias me salvaste",
+                 "que lista eres", "eres muy lista", "eres genial", "eres la mejor"}:
+        return ("Hmph, pues claro, ¿de quién estamos hablando? Bueno… me alegra haberte ayudado. "
+                "Qué buen equipo hacemos, nya~. ¿Otra duda?")
+    return None

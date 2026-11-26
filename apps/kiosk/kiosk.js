@@ -3,13 +3,11 @@ import { Avatar } from "/avatar.js";
 const byId = (id) => document.getElementById(id);
 const ui = Object.fromEntries(
   ["session-tools", "new", "end", "campus", "answer", "answer-heading", "answer-text",
-   "answer-actions", "sources", "citations", "query-form", "question", "send", "microphone",
-   "stop", "status", "retry", "reset", "idle", "extend", "avatar", "credit",
-   "voice-setting", "auto-speech", "introduce", "preview-notice", "presentation-settings",
-   "avatar-settings", "avatar-grid", "avatar-extra", "avatar-frame", "avatar-file", "avatar-feedback",
-   "audio-settings", "audio-extra", "voice-volume", "voice-select", "voice-sample",
-   "active-voice", "active-voice-name", "extra-settings", "intro-status", "sample-status", "assistant-jump",
-   "assistant-phase"]
+   "answer-actions", "sources", "citations", "query-form", "question", "send",
+   "status", "retry", "reset", "idle", "extend", "avatar", "credit",
+   "preview-notice", "personalize", "character-dialog", "close-characters",
+   "avatar-grid", "avatar-feedback", "intro-status", "assistant-jump",
+   "assistant-phase", "question-bubble", "question-echo", "conversation-history"]
     .map((id) => [id, byId(id)])
 );
 const avatar = new Avatar(ui.avatar, ui.credit);
@@ -23,16 +21,16 @@ const sourceValidity = {
   unknown: "Vigencia sin confirmar", unconfirmed: "Estimación no confirmada"
 };
 const assistantPhases = {
-  ready: "En espera", connecting: "Abriendo micrófono", listening: "Escuchando",
-  transcribing: "Transcribiendo", processing: "Consultando", preparing: "Preparando voz", speaking: "Hablando"
+  ready: "Listo", processing: "Consultando", preparing: "Preparando voz", speaking: "Hablando"
 };
 const stoppedMessages = {
-  query: "Consulta detenida.", capture: "Captura de voz detenida.", speech: "Lectura detenida.",
+  query: "Consulta detenida.", speech: "Lectura detenida.",
   intro: "Presentación detenida.", sample: "Muestra detenida."
 };
 const feedbackTimers = new Map();
-let audioContext, audioWorklet, noticeTimer, expiryTimer;
-let activeAvatar, avatarChange = 0;
+let audioContext, noticeTimer, expiryTimer;
+let activeAvatar, avatarChange = 0, selectedVoice = "default";
+
 let avatarCatalogUnlocked = false;
 
 function visibleAvatars(choices) {
@@ -68,16 +66,9 @@ function playbackFeedback(kind) {
   return ui[`${kind}-status`] ?? ui.status;
 }
 
-function updateVoiceSummary() {
-  ui["active-voice-name"].textContent = ui["voice-select"].selectedOptions[0]?.text ?? "";
-}
-
 function selectAvatarVoice(id) {
   const voiceId = state.health?.avatars?.find((item) => item.id === id)?.voice_id;
-  if (voiceId && state.health?.voices?.some((item) => item.id === voiceId)) {
-    ui["voice-select"].value = voiceId;
-    updateVoiceSummary();
-  }
+  selectedVoice = state.health?.voices?.some((item) => item.id === voiceId) ? voiceId : "default";
 }
 
 async function api(path, { json, signal, body, headers, post = false } = {}) {
@@ -95,41 +86,48 @@ async function api(path, { json, signal, body, headers, post = false } = {}) {
 
 function controls() {
   const active = Boolean(state.work);
-  const recording = state.work?.kind === "capture" && state.work.capture;
   const locked = active || state.changing;
   ui["session-tools"].hidden = !state.session;
   ui.new.disabled = ui.end.disabled = state.changing;
-  ui.send.disabled = locked;
+  ui.send.disabled = state.changing;
+  ui.send.type = active ? "button" : "submit";
+  ui.send.textContent = active ? "Detener" : "Consultar";
+  ui.send.dataset.action = active ? "stop" : "query";
   ui.question.readOnly = locked;
-  ui.microphone.hidden = !state.health?.stt_ready && !recording;
-  ui.microphone.disabled = state.changing || (active && !recording);
-  ui.microphone.textContent = recording ? "Terminar grabación" : "Hablar";
-  ui.microphone.setAttribute("aria-pressed", String(Boolean(recording)));
-  ui.stop.hidden = !active;
-  const hasVoices = Boolean(state.health?.voices?.length);
   const hasAvatars = Boolean(state.health?.avatar_ready);
-  const introducing = state.work?.kind === "intro";
-  ui["voice-setting"].hidden = !hasVoices;
-  ui.introduce.hidden = !hasVoices;
-  ui.introduce.disabled = locked && !introducing;
-  ui.introduce.textContent = introducing ? "Detener presentación" : "Escuchar presentación";
-  ui["active-voice"].hidden = !hasVoices;
-  ui["assistant-jump"].hidden = ui["presentation-settings"].hidden = !hasAvatars && !hasVoices;
-  ui["avatar-settings"].hidden = ui["avatar-extra"].hidden = !hasAvatars;
-  ui["audio-settings"].hidden = ui["audio-extra"].hidden = !hasVoices;
-  ui["voice-select"].disabled = locked;
-  ui["avatar-file"].disabled = locked;
+  ui["assistant-jump"].hidden = ui.personalize.hidden = !hasAvatars;
+  ui.personalize.disabled = locked;
   for (const card of ui["avatar-grid"].querySelectorAll("button")) card.disabled = locked;
-  const sampling = state.work?.kind === "sample";
-  ui["voice-sample"].disabled = locked && !sampling;
-  ui["voice-sample"].textContent = sampling ? "Detener muestra" : "Probar voz";
   const replay = ui["answer-actions"].querySelector("[data-speak]");
   if (replay) replay.disabled = locked;
 }
 
+function archiveTurn() {
+  if (ui["question-bubble"].hidden && ui.answer.hidden) return;
+  const turn = document.createElement("div");
+  turn.className = "history-turn";
+  for (const original of [ui["question-bubble"], ui.answer]) {
+    if (original.hidden) continue;
+    const copy = original.cloneNode(true);
+    // Only the latest answer can be replayed by the backend. Keep historical
+    // text and source links, without stale action buttons or duplicate IDs.
+    copy.querySelectorAll("button").forEach((button) => button.remove());
+    for (const element of [copy, ...copy.querySelectorAll("*")]) {
+      element.removeAttribute("id");
+      element.removeAttribute("aria-labelledby");
+      element.removeAttribute("tabindex");
+    }
+    turn.append(copy);
+  }
+  ui["conversation-history"].append(turn);
+}
+
 function clearAnswer() {
+  ui["question-bubble"].hidden = true;
+  ui["question-echo"].textContent = "";
   ui.answer.hidden = true;
   ui.sources.hidden = true;
+  ui.sources.open = false;
   ui["answer-text"].textContent = "";
   ui.citations.replaceChildren();
   ui["answer-actions"].replaceChildren();
@@ -137,26 +135,21 @@ function clearAnswer() {
 
 function clearQuery() {
   state.last = null;
+  ui["conversation-history"].replaceChildren();
   clearAnswer();
   ui.question.value = "";
   status("");
   status("", "info", ui["intro-status"]);
-  status("", "info", ui["sample-status"]);
 }
 
 function resetView({ restoreAvatar = true } = {}) {
   clearQuery();
   avatarCatalogUnlocked = false;
   renderAvatarCatalog(state.health?.avatars || []);
-  ui["auto-speech"].checked = true;
-  ui["voice-volume"].value = "90";
-  ui["voice-select"].selectedIndex = 0;
-  updateVoiceSummary();
-  ui["avatar-frame"].value = "portrait";
-  ui["extra-settings"].open = ui["presentation-settings"].open = false;
+  selectedVoice = "default";
+  ui["character-dialog"].close();
   avatar.frame(false);
   ui["avatar-feedback"].textContent = "";
-  ui["avatar-file"].value = "";
   const primary = initialAvatar();
   if (restoreAvatar && (activeAvatar !== primary?.id || avatar.pending)) {
     avatar.dispose();
@@ -198,13 +191,8 @@ async function health({ retryAvatar = false } = {}) {
     state.health = await (await api("/api/health")).json();
     ui["preview-notice"].hidden = !state.health.preview_corpus;
     const avatars = state.health.avatars || [];
-    const voices = state.health.voices || [];
     renderAvatarCatalog(avatars);
-    const selectedVoice = ui["voice-select"].value;
-    ui["voice-select"].replaceChildren(...voices.map(({ name, id }) => new Option(name, id)));
-    ui["voice-select"].value = voices.some(({ id }) => id === selectedVoice)
-      ? selectedVoice : voices[0]?.id ?? "";
-    updateVoiceSummary();
+    selectAvatarVoice(activeAvatar);
     const primary = initialAvatar();
     if (primary && (!avatar.player?.model || retryAvatar)) void showAvatar(primary.id);
     if (!state.session && !state.work) {
@@ -308,7 +296,7 @@ function holds(work) {
 function begin(kind, data) {
   const work = { kind, data, abort: new AbortController(), sent: false };
   state.work = work;
-  if (kind !== "capture") setExpiry(new Date(Date.now() + state.session.idle_timeout_seconds * 1000).toISOString());
+  setExpiry(new Date(Date.now() + state.session.idle_timeout_seconds * 1000).toISOString());
   controls();
   return work;
 }
@@ -403,6 +391,7 @@ function render(heading, text, citations = []) {
     ui.citations.append(item);
   }
   ui.sources.hidden = !ui.citations.childElementCount;
+  ui.sources.open = false;
   ui["answer-heading"].focus();
 }
 
@@ -414,6 +403,8 @@ async function showCampus(button) {
   try {
     const data = await (await api("/api/campus")).json();
     if (state.session?.session_id !== snapshot.session_id || state.work || state.changing) return;
+    archiveTurn();
+    clearAnswer();
     state.last = null;
     render("Ubicación general del campus", data.address + "\n\nLa ubicación del kiosco dentro del campus está sin confirmar.",
            [data.citation]);
@@ -431,12 +422,16 @@ async function ask(event) {
   event.preventDefault();
   const text = ui.question.value.trim();
   if (!text || state.work || state.changing) return;
-  const autoSpeech = ui["auto-speech"].checked && state.health?.voices?.length;
+  const autoSpeech = Boolean(state.health?.voices?.length);
   const preparedAudio = autoSpeech ? sound().catch(() => null) : null;
   if (!(await ensureSession())) return;
   let evidencePending = false;
   state.last = null;
+  archiveTurn();
   clearAnswer();
+  ui["question-echo"].textContent = text;
+  ui["question-bubble"].hidden = false;
+  ui["question-bubble"].scrollIntoView({ block: "nearest" });
   const work = begin("query", { ...token(), request_id: crypto.randomUUID() });
   work.sent = true;
   status("Consultando fuentes públicas…");
@@ -445,7 +440,7 @@ async function ask(event) {
     if (holds(work)) status("La consulta sigue en curso. Puedes detenerla e intentar una más específica.");
   }, 8000);
   try {
-    const response = await api("/api/query", { json: { ...work.data, text }, signal: work.abort.signal });
+    const response = await api("/api/query", { json: { ...work.data, text, ...(activeAvatar ? { avatar_id: activeAvatar } : {}) }, signal: work.abort.signal });
     const result = await response.json();
     if (!holds(work) || Object.keys(work.data).some((key) => result[key] !== work.data[key])) return;
     refreshExpiry(response);
@@ -455,7 +450,16 @@ async function ask(event) {
     if (state.health?.voices?.length) {
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = "Escuchar respuesta";
+      button.className = "audio-replay";
+      button.setAttribute("aria-label", "Escuchar respuesta");
+      button.title = "Escuchar respuesta";
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS(svg.namespaceURI, "path");
+      path.setAttribute("d", "M11 4 6 8H3v8h3l5 4V4Zm4 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14");
+      svg.append(path);
+      button.append(svg);
       button.dataset.speak = "";
       button.addEventListener("click", () => speak());
       ui["answer-actions"].append(button);
@@ -502,7 +506,7 @@ async function speak({ intro = false, sample = false, preparedAudio = null, afte
   if (announcement && !(await ensureSession(feedback))) return;
   const data = announcement ? { ...token(), request_id: crypto.randomUUID() } : state.last;
   const work = begin(kind, data);
-  const voiceId = ui["voice-select"].value || "default";
+  const voiceId = selectedVoice;
   status("Preparando audio…", "info", feedback);
   assistantPhase("preparing");
   try {
@@ -512,7 +516,7 @@ async function speak({ intro = false, sample = false, preparedAudio = null, afte
     work.sent = true;
     const route = sample ? "sample" : intro ? "intro" : "speak";
     const response = await api("/api/voice/" + route, {
-      json: { ...work.data, voice_id: voiceId }, signal: work.abort.signal
+      json: { ...work.data, voice_id: voiceId, ...(activeAvatar ? { avatar_id: activeAvatar } : {}) }, signal: work.abort.signal
     });
     work.audioReady = true;
     const endAt = performance.now() + Number(response.headers.get("X-Kiosk-Speech-Remaining-Ms")) - 200;
@@ -527,7 +531,7 @@ async function speak({ intro = false, sample = false, preparedAudio = null, afte
     source.buffer = buffer;
     const gain = context.createGain();
     work.gain = gain;
-    gain.gain.value = Number(ui["voice-volume"].value) / 100;
+    gain.gain.value = .9;
     source.connect(analyser).connect(gain).connect(context.destination);
     const wave = new Float32Array(analyser.fftSize);
     let frame;
@@ -569,158 +573,19 @@ async function speak({ intro = false, sample = false, preparedAudio = null, afte
   }
 }
 
-function wav(samples) {
-  const bytes = new ArrayBuffer(44 + samples.length * 2);
-  const header = new DataView(bytes);
-  const tag = (at, value) => [...value].forEach((char, i) => header.setUint8(at + i, char.charCodeAt(0)));
-  tag(0, "RIFF");
-  header.setUint32(4, bytes.byteLength - 8, true);
-  tag(8, "WAVE");
-  tag(12, "fmt ");
-  header.setUint32(16, 16, true);
-  header.setUint16(20, 1, true);
-  header.setUint16(22, 1, true);
-  header.setUint32(24, 16000, true);
-  header.setUint32(28, 32000, true);
-  header.setUint16(32, 2, true);
-  header.setUint16(34, 16, true);
-  tag(36, "data");
-  header.setUint32(40, samples.length * 2, true);
-  samples.forEach((sample, i) => header.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 32767, true));
-  return bytes;
-}
-
-async function transcribe(work, chunks, length, rate) {
-  const ctx = new OfflineAudioContext(1, Math.ceil(length * 16000 / rate), 16000);
-  const track = ctx.createBuffer(1, length, rate);
-  let offset = 0;
-  for (const chunk of chunks) {
-    track.copyToChannel(chunk, 0, offset);
-    offset += chunk.length;
-  }
-  const source = ctx.createBufferSource();
-  source.buffer = track;
-  source.connect(ctx.destination);
-  source.start();
-  const samples = (await ctx.startRendering()).getChannelData(0);
-  if (!holds(work)) return;
-  const energy = samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length;
-  if (energy < 0.000001) {
-    status("No se detectó voz. Intenta de nuevo o escribe la consulta.", "warning");
-    return;
-  }
-  work.sent = true;
-  const headers = {
-    "Content-Type": "audio/wav", "X-Schema-Version": work.data.schema_version,
-    "X-Kiosk-Id": work.data.kiosk_id, "X-Session-Id": work.data.session_id,
-    "X-Request-Id": work.data.request_id, "X-Generation-Epoch": String(work.data.generation_epoch)
-  };
-  const response = await api("/api/voice/transcribe", { body: wav(samples), headers, signal: work.abort.signal });
-  const result = await response.json();
-  if (!holds(work) || Object.keys(work.data).some((key) => result[key] !== work.data[key])) return;
-  refreshExpiry(response);
-  if (result.text) ui.question.value = result.text;
-  status(result.text ? "Revisa la transcripción antes de consultar." : "No se reconocieron palabras.",
-         result.text ? "success" : "warning");
-}
-
-async function microphone() {
-  if (state.work?.kind === "capture" && state.work.capture) {
-    state.work.capture();
-    return;
-  }
-  if (state.work || !state.health?.stt_ready || !(await ensureSession())) return;
-  const work = begin("capture", { ...token(), request_id: crypto.randomUUID() });
-  let stream;
-  try {
-    status("Abriendo micrófono…");
-    assistantPhase("connecting");
-    const context = await sound();
-    const activity = await api("/api/session-activity", { json: token(), signal: work.abort.signal });
-    if (!holds(work)) return;
-    refreshExpiry(activity);
-    audioWorklet ??= context.audioWorklet.addModule("/capture.js").catch((error) => {
-      audioWorklet = undefined;
-      throw error;
-    });
-    await audioWorklet;
-    if (!holds(work)) return;
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: false, audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true }
-    });
-    if (!holds(work)) return;
-    const input = context.createMediaStreamSource(stream);
-    const processor = new AudioWorkletNode(context, "capture", { channelCount: 1 });
-    input.connect(processor).connect(context.destination);
-    status("Escuchando. Pulsa Terminar grabación cuando acabes.");
-    assistantPhase("listening");
-    const chunks = [];
-    let length = 0;
-    await new Promise((resolve) => {
-      let flushTimer;
-      const finish = () => {
-        clearTimeout(timer);
-        clearTimeout(flushTimer);
-        processor.port.close();
-        input.disconnect();
-        processor.disconnect();
-        stream.getTracks().forEach((track) => track.stop());
-        resolve();
-      };
-      const end = () => {
-        work.capture = null;
-        controls();
-        assistantPhase("transcribing");
-        status("Transcribiendo audio…");
-        processor.port.postMessage("flush");
-        flushTimer = setTimeout(finish, 500);
-      };
-      const timer = setTimeout(end, 25000);
-      work.dispose = finish;
-      work.capture = end;
-      processor.port.onmessage = ({ data }) => {
-        if (data === "done") finish();
-        else if (length + data.length <= context.sampleRate * 26) {
-          chunks.push(data);
-          length += data.length;
-        }
-      };
-      controls();
-      if (document.activeElement === document.body) ui.microphone.focus({ preventScroll: true });
-    });
-    work.dispose = null;
-    if (holds(work) && length) await transcribe(work, chunks, length, context.sampleRate);
-    else if (holds(work)) status("No se capturó audio. Intenta de nuevo o escribe la consulta.", "warning");
-  } catch (error) {
-    if (holds(work)) status(error.code ? error.message
-      : "No se pudo usar el micrófono. Puedes escribir la consulta.", "error");
-  } finally {
-    stream?.getTracks().forEach((track) => track.stop());
-    if (state.work === work) {
-      cancelLocal();
-      ui.question.focus();
-    }
-  }
-}
-
 ui["query-form"].addEventListener("submit", ask);
-ui.stop.addEventListener("click", () => command("stop_response"));
+ui.send.addEventListener("click", (event) => {
+  if (state.work) {
+    event.preventDefault();
+    void command("stop_response", ui.send);
+  }
+});
 ui.new.addEventListener("click", () => command("new_query"));
 ui.end.addEventListener("click", () => command("end_session"));
-ui.microphone.addEventListener("click", microphone);
-ui.introduce.addEventListener("click", () => {
-  if (state.work?.kind === "intro") void command("stop_response", ui.introduce);
-  else void speak({ intro: true,
-    after: state.health?.evidence_ready ? "" : "El catálogo de documentos aún no está listo."
-  });
-});
 ui.campus.addEventListener("click", () => showCampus(ui.campus));
 ui.retry.addEventListener("click", () => health({ retryAvatar: true }));
-ui["voice-sample"].addEventListener("click", () => {
-  if (state.work?.kind === "sample") void command("stop_response", ui["voice-sample"]);
-  else void speak({ sample: true });
-});
-ui["voice-select"].addEventListener("change", updateVoiceSummary);
+ui.personalize.addEventListener("click", () => ui["character-dialog"].showModal());
+ui["close-characters"].addEventListener("click", () => ui["character-dialog"].close());
 ui["assistant-phase"].addEventListener("dblclick", () => {
   if (ui["assistant-phase"].dataset.phase !== "ready" || state.work || state.changing) return;
   avatarCatalogUnlocked = true;
@@ -729,25 +594,34 @@ ui["assistant-phase"].addEventListener("dblclick", () => {
 });
 ui["avatar-grid"].addEventListener("click", async (event) => {
   const card = event.target.closest("button[data-avatar-id]");
-  if (!card || !(await ensureSession())) return;
+  if (!card || state.work || state.changing) return;
   const id = card.dataset.avatarId;
-  if (id !== activeAvatar) void showAvatar(id);
-});
-ui["avatar-file"].addEventListener("change", async (event) => {
-  const input = event.currentTarget;
-  const file = input.files[0];
-  input.value = "";
-  if (!file) return;
-  if (!file.name.toLowerCase().endsWith(".livliv") || !file.size || file.size > 25 * 1024 * 1024) {
-    ui["avatar-feedback"].textContent = "Selecciona un archivo .livliv de hasta 25 MB.";
-    return;
+  if (id === activeAvatar) return;
+  // Resume audio during the user gesture, before the asynchronous model load.
+  const preparedAudio = sound().catch(() => null);
+  // new_query clears both the visible turns and the backend's conversational
+  // context, and advances the epoch so previous results cannot enter this view.
+  if (state.session) await command("new_query", ui.personalize);
+  if (!(await ensureSession())) return;
+  const session = token();
+  state.changing = true;
+  controls();
+  try {
+    await showAvatar(id);
+    if (activeAvatar !== id || !state.session || state.work
+        || Object.keys(session).some((key) => state.session[key] !== session[key])) return;
+    clearQuery();
+    const introduction = state.health.avatars?.find((item) => item.id === activeAvatar)?.introduction_text
+      || state.health.introduction_text || "Hola. Soy el asistente del kiosco de la UPV.";
+    render("Presentación", introduction);
+    ui["character-dialog"].close();
+  } finally {
+    state.changing = false;
+    controls();
   }
-  if (await ensureSession()) void showAvatar(null, file);
-});
-ui["avatar-frame"].addEventListener("change", (event) => avatar.frame(event.currentTarget.value === "face"));
-ui["voice-volume"].addEventListener("input", (event) => {
-  const gain = state.work?.gain;
-  if (gain) gain.gain.setTargetAtTime(Number(event.currentTarget.value) / 100, audioContext.currentTime, .02);
+  if (activeAvatar === id && state.session && state.health.voices?.length) {
+    void speak({ intro: true, preparedAudio });
+  }
 });
 ui.extend.addEventListener("click", async () => {
   if (!state.session) return;

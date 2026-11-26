@@ -16,6 +16,7 @@ from ingestion.index import DEFAULT_INDEX, Index, load_documents, tokens
 from scripts.check_m1_artifacts import CONTRACTS, ROOT, errors_for, reject_constant, unique_object
 from scripts.check_m1_artifacts import validators as load_validators
 
+from .personalities import profile_for, present_answer, social_reply
 from .conversation import Conversation, InvalidAnswer, InvalidReference, citation, utc_stamp
 from .ollama import Ollama, OllamaInvalidOutput, OllamaTimeout, OllamaUnavailable
 from .settings import Config, admin_password, kiosk_environment, load_config
@@ -117,11 +118,17 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
     thumbnails = {key: content for key, path in avatar_files.items() if (content := avatar_thumbnail(path))}
     voice_choices = {}
 
+    def personality(avatar_id):
+        item = avatars.get(avatar_id)
+        return profile_for(item["name"], (config.avatar_personalities or {}).get(avatar_id)) if item else None
+
     def available_avatars():
         if not (PLAYER / "index.js").is_file():
             return []
         return [{"id": key, "name": item["name"], "attribution": item["attribution"],
                  **({"voice_id": config.avatar_voices[key]} if key in (config.avatar_voices or {}) else {}),
+                 "personality": personality(key).description if personality(key) else None,
+                 "introduction_text": introduction_text(key),
                  "thumbnail": f"/avatar-thumbnail/{key}.webp" if key in thumbnails else None}
                 for key, item in avatars.items() if avatar_files[key].is_file()]
 
@@ -134,6 +141,9 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
             raise KioskError(*invalid)
         if value["kiosk_id"] != config.kiosk_id:
             raise KioskError("invalid_request", "El kiosco no coincide con la instalación.", 400)
+        avatar_id = value.get("avatar_id")
+        if avatar_id is not None and avatar_id not in avatars:
+            raise KioskError("invalid_request", "Ese personaje no está disponible.", 400)
         return value
 
     async def payload(request, schema, *, media=False, select_voice=False):
@@ -223,7 +233,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         return web.json_response({
             "kiosk_id": config.kiosk_id, "ollama_ready": ready, "evidence_ready": pdf_knowledge.ready() if pdf_knowledge is not None else index is not None,
             "voice_ready": voice_status["stt"] or voice_status["tts"],
-            "preview_corpus": preview_corpus,
+            "preview_corpus": preview_corpus, "introduction_text": introduction_text(),
             "stt_ready": voice_status["stt"], "tts_ready": voice_status["tts"],
             "tts_engine": default_engine, "voices": voices,
             "avatar_ready": bool(catalog), "campus_ready": campus is not None,
@@ -276,8 +286,13 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         if conversation is None:
             raise KioskError("evidence_unavailable", "La información del kiosco aún no está lista.",
                              503, retryable=True)
+        profile = personality(value.get("avatar_id", "default"))
+        social = social_reply(profile, value["text"], history)
         try:
-            status, text, citations = await conversation.answer(value["text"], history)
+            if social is not None:
+                status, text, citations = "needs_clarification", social, []
+            else:
+                status, text, citations = await conversation.answer(value["text"], history)
         except OllamaUnavailable as exc:
             raise KioskError("service_unavailable", "Esta consulta requiere el modelo local. Prueba una consulta rápida.", 503,
                              retryable=True) from exc
@@ -289,13 +304,15 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
                              retryable=True) from exc
         except (OllamaInvalidOutput, InvalidAnswer) as exc:
             raise KioskError("invalid_output", "No pude validar la respuesta.", 502, retryable=True) from exc
-        result = {key: item for key, item in value.items() if key != "text"}
+        result = {key: item for key, item in value.items() if key not in {"text", "avatar_id"}}
         actions = []
         if campus and status == "answered" and set(tokens(value["text"])) & {"mapa", "direccion", "ubicacion"}:
             source_id = campus["citation"]["citation_id"]
             if any(item["citation_id"] == source_id for item in citations):
                 actions = [{"action_id": "campus-location", "type": "display_location", "target_id": CAMPUS_ID,
                             "citation_ids": [source_id], "requires_network": False}]
+        if social is None:
+            text = present_answer(profile, status, text, value["text"], history)
         result.update(status=status, text=text, citations=citations, actions=actions, completed_at=utc_stamp())
         if not schemas["response.schema.json"].is_valid(result):
             raise KioskError("invalid_output", "No pude validar la respuesta.", 502, retryable=True)
@@ -356,6 +373,8 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
 
     async def speech_response(request, announcement=None):
         value, voice_id = await payload(request, "query", media=True, select_voice=True)
+        if callable(announcement):
+            announcement = announcement(value.get("avatar_id", "default"))
         engine = voice if voice_id == "default" else voice_choices[voice_id][1]
 
         def verify_sources():
@@ -385,15 +404,21 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
     async def speak(request):
         return await speech_response(request)
 
-    async def introduce(request):
-        text = "Hola. Soy el asistente del kiosco. Puedes escribir una pregunta o usar el botón Hablar."
+    def introduction_text(avatar_id="default"):
+        text = "Hola. Soy el asistente del kiosco. Escribe tu pregunta para comenzar."
         if preview_corpus and conversation is not None:
             text = ("Hola. Soy el asistente del kiosco. Esta demostración usa fuentes públicas "
-                    "pendientes de revisión humana. Puedes escribir una pregunta o usar el botón Hablar.")
+                    "pendientes de revisión humana. Escribe tu pregunta para comenzar.")
         elif conversation is None:
             text = ("Hola. Soy el asistente del kiosco. Puedes probar la voz del kiosco. "
                     "Las respuestas sobre la universidad se habilitarán cuando se aprueben las fuentes.")
-        return await speech_response(request, announcement=text)
+        profile = personality(avatar_id)
+        if profile:
+            text = profile.introduction.format(name=avatars[avatar_id]["name"]) + " " + text.removeprefix("Hola. Soy el asistente del kiosco. ")
+        return text
+
+    async def introduce(request):
+        return await speech_response(request, announcement=introduction_text)
 
     async def sample(request):
         text = "Hola. Soy la voz del kiosco de la Universidad Politécnica de Victoria. ¿En qué te puedo orientar?"

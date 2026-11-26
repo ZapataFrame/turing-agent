@@ -31,7 +31,8 @@ try {
                                                response.status(), response.request().headers().origin);
   });
   await page.goto(origin);
-  await page.getByRole("link", {name: "Administración"}).click();
+  assert.equal(await page.getByRole("link", {name: "Administración"}).count(), 0);
+  await page.goto(origin + "/admin/");
   await page.getByLabel("Contraseña de administrador").fill(password);
   await page.getByRole("button", {name: "Iniciar sesión"}).click();
   await page.getByRole("heading", {name: "Documentos del kiosco"}).waitFor();

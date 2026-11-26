@@ -73,7 +73,7 @@ class KnowledgeAdminTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(published)
         self.assertEqual(sum(item["state"] == "active" for item in self.store.sources()), 2)
         home = await (await self.client.get("/")).text()
-        self.assertIn('href="/admin/"', home)
+        self.assertNotIn('href="/admin/"', home)
         kiosk = {"schema_version": "1.0.0", "kiosk_id": self.config.kiosk_id}
         session = await (await self.client.post("/api/sessions", json=kiosk)).json()
         query = kiosk | {key: session[key] for key in ("session_id", "generation_epoch")}

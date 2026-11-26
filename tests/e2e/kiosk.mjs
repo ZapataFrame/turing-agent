@@ -14,17 +14,14 @@ const origin = await Promise.race([
 ]);
 assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
 let browser;
-const realAudio = process.env.KIOSK_TEST_AUDIO;
-const realSpeech = Boolean(process.env.KIOSK_REAL_STT_URL);
 try {
   browser = await chromium.launch({
     executablePath: process.env.KIOSK_CHROMIUM,
-    args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--enable-unsafe-swiftshader",
-           ...(realAudio ? ["--use-file-for-fake-audio-capture=" + realAudio] : [])],
+    args: ["--enable-unsafe-swiftshader"],
   });
-  const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, permissions: ["microphone"] });
+  const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const page = await context.newPage();
-  page.setDefaultTimeout(realSpeech ? 75000 : 15000);
+  page.setDefaultTimeout(15000);
   const errors = [];
   const exterior = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -36,165 +33,141 @@ try {
   const info = await (await page.request.get(origin + "/api/health")).json();
   await page.getByRole("heading", { name: "¿En qué te puedo orientar?" }).waitFor();
   assert.match(await page.title(), /Universidad Politécnica de Victoria/);
-  await page.waitForFunction(() => document.querySelector(".masthead .brand-logo")?.naturalWidth > 0);
-  assert.equal(await page.evaluate(() =>
-    getComputedStyle(document.documentElement).getPropertyValue("--upv-primary").trim()), "#610e61");
-  const assistantJump = page.getByRole("link", { name: "Ver asistente" });
-  assert.equal(await assistantJump.isVisible(), false);
-  if (process.env.KIOSK_EXPECT_AVATAR === "1") {
-    assert.equal(info.avatar_ready, true);
-    await page.getByText("Personaje: LivLiv (livliv.ai)").waitFor();
-    assert.ok((await page.locator("#character").boundingBox()).height >= 400);
-  }
-
-  const settings = page.locator("#presentation-settings");
-  const customize = settings.locator("summary").first();
-  const mainStatus = page.locator("#query-form").getByRole("status");
-  const sampleStatus = page.locator("#sample-status");
+  assert.equal(await page.locator(".masthead").count(), 0);
+  assert.equal(await page.getByRole("link", { name: "Administración" }).count(), 0);
+  assert.equal(await page.locator("input[type=checkbox],select,input[type=range],input[type=file]").count(), 0);
+  assert.equal(await page.locator(".privacy").count(), 0);
+  assert.equal(await page.locator("#stop,#query-form .feedback").count(), 0);
+  assert.equal(await page.locator(".status-stack #status").count(), 1);
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--upv-primary").trim()), "#610e61");
+  assert.equal(await page.locator("#microphone,#microphone-label,#voice-availability").count(), 0);
+  assert.doesNotMatch(info.introduction_text, /botón Hablar/);
+  assert.equal(await page.evaluate(async () => (await navigator.permissions.query({ name: "microphone" })).state), "prompt");
+  const question = page.getByRole("textbox", { name: "Tu pregunta" });
+  const mainStatus = page.locator("#status");
   const introStatus = page.locator("#intro-status");
   const phase = page.locator("#assistant-phase");
-  await customize.waitFor();
-  await page.locator("#active-voice").getByText(info.voices[0].name, { exact: true }).waitFor();
-  assert.equal(await settings.evaluate((el) => el.open), false);
-  await customize.focus();
-  await page.keyboard.press("Enter");
-  await page.getByRole("button", { name: "Probar voz", exact: true }).waitFor();
-  if (info.avatars.some(({ id }) => id === "sora")) {
-    const gallery = page.getByRole("group", { name: "Elige un personaje" });
-    await gallery.getByRole("button", { name: "Sora", exact: true }).click();
-    await page.getByText("Sora · LivLiv").waitFor();
-    assert.equal(await gallery.getByRole("button", { name: "Sora" }).getAttribute("aria-pressed"), "true");
-    const freshQuery = page.waitForResponse((response) => response.url().endsWith("/api/session-command"));
-    await page.getByRole("button", { name: "Nueva consulta" }).click();
-    assert.equal((await freshQuery).ok(), true);
-    assert.equal(await gallery.getByRole("button", { name: "Sora" }).getAttribute("aria-pressed"), "true");
-    await page.getByText("Más ajustes").click();
-    await page.getByLabel("Encuadre").selectOption("face");
-    const file = page.getByLabel("Cargar un personaje LivLiv");
-    await file.setInputFiles("runtime/avatars/k01.livliv");
-    await page.getByText("Personaje importado durante esta sesión.").waitFor();
-    await file.setInputFiles({ name: "invalid.livliv", mimeType: "application/octet-stream", buffer: Buffer.from("invalid") });
-    await page.getByText("No se pudo cargar ese personaje.").waitFor();
-    assert.equal(await gallery.locator('[aria-pressed="true"]').count(), 0);
-    await page.getByRole("button", { name: "Terminar sesión" }).click();
-    await page.getByText("Personaje: LivLiv (livliv.ai)").waitFor();
-    assert.equal(await settings.evaluate((el) => el.open), false);
+  const customize = page.getByRole("button", { name: "Personalizar asistente", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Elige un personaje" });
+  const assistantJump = page.getByRole("link", { name: "Ver asistente" });
+  assert.equal(await assistantJump.isVisible(), false);
+  if (info.avatar_ready) {
+    await page.locator("#avatar").waitFor();
     await customize.click();
-    assert.equal(await gallery.getByRole("button", { name: "Sena", exact: true }).getAttribute("aria-pressed"), "true");
-    await page.getByText("Más ajustes").click();
-    assert.equal(await page.getByLabel("Encuadre").inputValue(), "portrait");
+    await dialog.waitFor();
+    assert.equal(await dialog.locator("select,input").count(), 0);
+    assert.equal(await dialog.locator("button[data-avatar-id]").count(), info.avatars.length);
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert.equal(await customize.evaluate(el => el === document.activeElement), true);
+    if (info.avatars.length > 1) {
+      await customize.click();
+      const next = info.avatars[1];
+      const introRequest = page.waitForRequest(request => request.url().endsWith("/api/voice/intro"));
+      await dialog.locator(`[data-avatar-id="${next.id}"]`).click();
+      await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
+      assert.equal((await introRequest).postDataJSON().avatar_id, next.id);
+      assert.equal((await introRequest).postDataJSON().voice_id, next.voice_id || "default");
+      assert.equal(await page.locator("#answer-text").textContent(), next.introduction_text);
+      assert.equal(await dialog.isVisible(), false);
+      await page.getByRole("button", { name: "Detener", exact: true }).click();
+      await introStatus.getByText("Presentación detenida.").waitFor();
+    }
   }
-
-  await page.getByRole("button", { name: "Probar voz", exact: true }).click();
-  await page.getByRole("button", { name: "Detener muestra", exact: true }).waitFor();
-  await sampleStatus.getByText("Reproduciendo muestra…").waitFor();
-  assert.equal(await phase.textContent(), "Hablando");
-  await page.getByRole("button", { name: "Detener muestra", exact: true }).click();
-  await sampleStatus.getByText("Muestra detenida.").waitFor();
-  assert.equal(await phase.textContent(), "En espera");
-  assert.equal(await page.getByRole("button", { name: "Probar voz" }).evaluate((el) => el === document.activeElement), true);
-  await customize.click();
-
-  const question = page.getByRole("textbox", { name: "Tu pregunta" });
-  await question.focus();
-  assert.equal(await question.evaluate((el) => el.matches(":focus-visible")), true);
   await question.fill("¿Qué contiene el catálogo?");
-  await page.getByRole("button", { name: "Consultar", exact: true }).click();
-  await page.getByText(/contiene una ficha de prueba/).waitFor();
-  const sources = page.getByRole("region", { name: "Fuentes de la respuesta" });
-  assert.equal(await sources.getByRole("link", { name: "Catálogo técnico" }).getAttribute("href"), "https://example.invalid/fixture");
-  await sources.getByText("Fixture de navegador · Vigencia sin confirmar").waitFor();
-
-  await mainStatus.getByText("Leyendo respuesta…").waitFor();
-  assert.equal(await page.getByRole("button", { name: "Escuchar respuesta" }).isDisabled(), true);
+  await page.locator("#send").click();
+  await page.locator("#answer-text").getByText(/contiene una ficha de prueba/).waitFor();
+  await page.getByRole("button", { name: "Detener", exact: true }).waitFor();
+  await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
   await page.getByRole("button", { name: "Detener", exact: true }).click();
   await mainStatus.getByText("Lectura detenida.").waitFor();
-  await page.getByText(/contiene una ficha de prueba/).waitFor();
-  await page.getByRole("button", { name: "Escuchar respuesta", exact: true }).click();
-  await mainStatus.getByText("Leyendo respuesta…").waitFor();
+  assert.equal(await page.locator("#sources").evaluate(el => el.open), false);
+  assert.equal(await page.locator("#answer .answer-help a").getAttribute("href"), "tel:+528341711100");
+  await page.locator("#sources summary").click();
+  assert.equal(await page.locator("#citations a").isVisible(), true);
+  await page.locator("#sources summary").click();
+  assert.equal(await page.locator("#citations a").getAttribute("href"), "https://example.invalid/fixture");
+  await question.fill("¿Qué dice el catálogo?");
+  await page.locator("#send").click();
+  await page.locator("#answer-text").getByText(/contiene una ficha de prueba/).waitFor();
+  await page.getByRole("button", { name: "Detener", exact: true }).waitFor();
+  await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
   await page.getByRole("button", { name: "Detener", exact: true }).click();
   await mainStatus.getByText("Lectura detenida.").waitFor();
+  assert.equal(await page.locator("#conversation-history .question-bubble p").last().innerText(), "¿Qué contiene el catálogo?");
+  assert.equal(await page.locator("#conversation-history .sources a").last().getAttribute("href"), "https://example.invalid/fixture");
+  assert.equal(await page.locator("#conversation-history button,#conversation-history [id]").count(), 0);
   await mkdir("runtime/browser", { recursive: true });
+  await page.screenshot({ path: "runtime/browser/history.png" });
   await page.screenshot({ path: "runtime/browser/desktop.png" });
-
-  await page.getByRole("button", { name: "Escuchar presentación" }).click();
-  await introStatus.getByText("Reproduciendo presentación…").waitFor();
-  await page.getByRole("button", { name: "Detener presentación" }).click();
-  const introStopped = introStatus.getByText("Presentación detenida.");
-  await introStopped.waitFor();
-
-  let phaseAtTranscription;
-  await page.route("**/api/voice/transcribe", async (route) => {
-    phaseAtTranscription = await phase.textContent();
-    await route.continue();
-  }, { times: 1 });
-  await page.getByRole("button", { name: "Hablar", exact: true }).click();
-  await mainStatus.getByText(/Escuchando/).waitFor();
-  assert.equal(await phase.textContent(), "Escuchando");
-  await page.waitForTimeout(realSpeech ? 3800 : 600);
-  await page.getByRole("button", { name: "Terminar grabación" }).click();
-  await mainStatus.getByText("Revisa la transcripción antes de consultar.").waitFor();
-  assert.equal(phaseAtTranscription, "Transcribiendo");
-  assert.equal(await question.evaluate((el) => el === document.activeElement && !el.readOnly), true);
-  if (realSpeech) {
-    assert.match(await question.inputValue(), /cat[aá]logo/i);
-  } else {
-    assert.equal(await question.inputValue(), "¿Qué contiene el catálogo?");
+  assert.equal(await page.locator("[data-speak]").textContent(), "");
+  assert.equal(await page.getByRole("button", { name: "Escuchar respuesta", exact: true }).count(), 1);
+  await page.locator("[data-speak]").click();
+  await page.getByRole("button", { name: "Detener", exact: true }).waitFor();
+  await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
+  if (info.avatars.length > 1) {
+    await page.getByRole("button", { name: "Detener", exact: true }).click();
+    await mainStatus.getByText("Lectura detenida.").waitFor();
+    await customize.click();
+    const restarted = page.waitForResponse(response => response.url().endsWith("/api/session-command")
+      && response.request().postDataJSON().command === "new_query");
+    await dialog.locator(`[data-avatar-id="${info.avatars[0].id}"]`).click();
+    const resetResponse = await restarted;
+    const resetState = await resetResponse.json();
+    assert.ok(resetState.generation_epoch > resetResponse.request().postDataJSON().generation_epoch);
+    await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
+    assert.equal(await page.locator("#conversation-history").textContent(), "");
+    assert.equal(await page.locator("#question-echo").textContent(), "");
+    assert.equal(await question.inputValue(), "");
+    assert.equal(await page.locator("#citations a").count(), 0);
+    assert.equal(await page.locator("#answer-text").textContent(), info.avatars[0].introduction_text);
+    await page.screenshot({ path: "runtime/browser/character-new-conversation.png" });
   }
-  await introStopped.waitFor({ state: "hidden", timeout: 6500 });
-  assert.equal(await mainStatus.textContent(), "Revisa la transcripción antes de consultar.");
-
-  await question.fill("catálogo espera");
-  await page.getByRole("button", { name: "Consultar", exact: true }).click();
-  await page.getByText("Consultando fuentes públicas…").waitFor();
-  assert.equal(await phase.textContent(), "Consultando");
-  await page.getByRole("button", { name: "Nueva consulta" }).click();
-  await question.waitFor();
-  assert.equal(await question.inputValue(), "");
-  assert.equal(await page.getByText(/contiene una ficha de prueba/).isVisible(), false);
-  await page.getByLabel("Leer respuestas en voz alta").uncheck();
-  await question.fill("¿Cuál es mi matrícula?");
-  await page.getByRole("button", { name: "Consultar", exact: true }).click();
-  await page.getByRole("heading", { name: "Información insuficiente" }).waitFor();
-  assert.equal(await sources.isVisible(), false);
-
-  await customize.click();
-  await page.getByRole("button", { name: "Probar voz", exact: true }).click();
-  await sampleStatus.getByText("Reproduciendo muestra…").waitFor();
-  await page.getByRole("button", { name: "Detener muestra", exact: true }).click();
-  await sampleStatus.getByText("Muestra detenida.").waitFor();
-  await page.getByRole("button", { name: "Escuchar respuesta", exact: true }).click();
-  await mainStatus.getByText("Leyendo respuesta…").waitFor();
-
   await page.getByRole("button", { name: "Terminar sesión" }).click();
-  await page.getByRole("button", { name: "Terminar sesión" }).waitFor({ state: "hidden" });
-  assert.equal(await phase.textContent(), "En espera");
-  assert.equal(await sampleStatus.textContent(), "");
+  assert.equal(await page.locator("#conversation-history").textContent(), "");
+  assert.equal(await page.locator("#question-echo").textContent(), "");
+  assert.equal(await dialog.isVisible(), false);
+  await question.fill("catálogo espera");
+  await page.locator("#send").click();
+  await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "processing");
+  await page.getByRole("button", { name: "Nueva consulta" }).click();
+  assert.equal(await question.inputValue(), "");
+  assert.equal(await page.locator("#conversation-history").textContent(), "");
+  await question.fill("¿Cuál es mi matrícula?");
+  await page.locator("#send").click();
+  await page.getByRole("heading", { name: "Información insuficiente" }).waitFor();
+  assert.equal(await page.locator("#sources").isVisible(), false);
+  await page.getByRole("button", { name: "Detener", exact: true }).waitFor();
+  await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
+  await page.getByRole("button", { name: "Terminar sesión" }).click();
+  assert.equal(await phase.textContent(), "Listo");
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  const consult = await page.getByRole("button", { name: "Consultar", exact: true }).boundingBox();
-  const topics = await page.getByRole("heading", { name: "Consultas rápidas" }).boundingBox();
-  assert.ok(consult.y + consult.height < topics.y && consult.y + consult.height < 844);
+  const consult = await page.locator("#send").boundingBox();
+  assert.ok(consult.y + consult.height < 844);
+  assert.ok((await question.boundingBox()).height >= 80);
   await page.screenshot({ path: "runtime/browser/mobile.png" });
   await assistantJump.click();
-  const assistantHeading = page.getByRole("heading", { name: "Asistente virtual" });
-  assert.equal(await assistantHeading.evaluate((el) => el === document.activeElement), true);
-  if (process.env.KIOSK_EXPECT_AVATAR === "1") {
-    assert.ok((await page.locator("#character").boundingBox()).height >= 300);
-  }
-  if (info.avatar_ready && !realSpeech) {
-    await page.route("**/avatar-model.livliv", (route) => route.abort());
-    const failedAsset = page.waitForEvent("requestfailed", (request) => request.url().endsWith(".livliv"));
-    await page.reload();
-    await failedAsset;
-    assert.equal(await page.locator("#avatar").isVisible(), false);
-    await question.fill("¿Qué contiene el catálogo?");
-    await page.getByRole("button", { name: "Consultar", exact: true }).click();
-    await page.getByText(/contiene una ficha de prueba/).waitFor();
+  assert.equal(await page.locator("#presentation-title").evaluate(el => el === document.activeElement), true);
+  if (info.avatar_ready) {
+    await customize.click();
+    await dialog.waitFor();
+    await page.screenshot({ path: "runtime/browser/characters-modal.png" });
+    await page.getByRole("button", { name: "Cerrar personajes" }).click();
+    {
+      await page.route("**/avatar-model.livliv", route => route.abort());
+      const failed = page.waitForEvent("requestfailed", request => request.url().endsWith(".livliv"));
+      await page.reload();
+      await failed;
+      assert.equal(await page.locator("#avatar").isVisible(), false);
+      await question.fill("¿Qué contiene el catálogo?");
+      await page.locator("#send").click();
+      await page.locator("#answer-text").getByText(/contiene una ficha de prueba/).waitFor();
+    }
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(exterior, []);
-  console.log("Browser checks passed at 1920×1080 and 390×844.");
+  console.log("Browser checks passed at 1920×1080 and 390×844, including session history and character dialog.");
 } finally {
   await browser?.close();
   server.kill();

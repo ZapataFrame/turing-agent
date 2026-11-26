@@ -11,6 +11,8 @@ Plan de desarrollo del prototipo de kiosco UPV con LivLiv Player, Ollama y conoc
 
 La recolección de PDFs cuenta con un [descargador local](docs/operations/public-pdf-collection.md) que conserva el inventario y las capturas fuera del corpus activo. Descargar no acredita revisión, vigencia ni cierre de M1.
 
+Incremento local del 2026-11-26: [cuatro personalidades de presentación](evaluation/reports/character-personalities-2026-11-26.md) implementadas con saludos y acompañamiento propios; conservan evidencia y citas. Validación técnica con motores simulados y navegador; aceptación humana de estilo y voz pendiente.
+
 ## Cómo usar este plan
 
 - Cada tarea tiene un identificador estable para relacionar implementación, decisiones y pruebas. Los milestones se cierran cuando sus tareas obligatorias y criterios de aceptación tienen evidencia.
@@ -53,6 +55,7 @@ El objetivo es elegir la opción que mejor satisfaga los requisitos y la evidenc
 **Depende de:** M0. **Resultado:** conocimiento y comportamientos esperados revisables antes de implementar.
 
 Avance: [respuestas registradas y requisito offline acordado](docs/architecture/m1-scope-and-offline.md); [decisión 0004](docs/decisions/0004-m1-scope-and-tentative-dates.md) para la excepción acotada de fechas. Las aclaraciones del 2026-11-20 excluyen matrículas, permiten correos institucionales públicos sin verificación estudiantil y adoptan estimaciones históricas no confirmadas. Los rangos concretos se elaborarán con fuentes y método; M1-01 quedó integrado por PR #13. M1-02/M1-03/M1-04 quedaron integrados mediante PR #14. La rama local prepara diez documentos, quince entidades, cinco relaciones y veintidós casos. El [contraste de M1](evaluation/reports/m1-local-audit.md) registra verificación técnica y revisión humana pendiente.
+
 
 ### Investigación y fundamentos
 
@@ -99,6 +102,7 @@ Avance: [respuestas registradas y requisito offline acordado](docs/architecture/
 **Aceptación:** backend e interfaz arrancan según las instrucciones; se identifica la configuración exacta del modelo y sus límites medidos; caída y timeout de Ollama producen errores controlados. Este hito no acredita RAG ni funcionamiento conjunto con voz/avatar.
 
 ## M3. Ingesta e índice de recuperación
+
 
 **Depende de:** M1 y M2. **Resultado:** recuperación reproducible y trazable de evidencia.
 
@@ -169,9 +173,11 @@ Avance: [respuestas registradas y requisito offline acordado](docs/architecture/
 
 **Aceptación:** la ubicación mostrada coincide con la configuración y el mapa; cada destino válido se señala correctamente; un destino desconocido no se inventa; controles utilizables por teclado y texto disponible ante fallos. Los edificios, puntos y recorridos deben corresponder a evidencia real; una prueba automática no sustituye la comprobación de ubicación y accesibilidad en sitio.
 
-## M6. Voz local: captura, STT, TTS y cancelación
+## M6. Voz local: salida TTS y cancelación
 
-**Depende de:** M4; integrar con la interfaz M5. **Resultado:** consulta hablada con transcripción visible y respuesta audible.
+**Depende de:** M4; integrar con la interfaz M5. **Resultado:** consulta escrita y respuesta audible.
+
+Aclaración de alcance del usuario el 2026-11-26: no se contempla la opción Hablar. La interfaz retira control, captura y transcripción de micrófono y conserva TTS. Las tareas de entrada por voz que siguen se mantienen como antecedente del plan original y quedan fuera del alcance vigente, sin obligación de implementarlas para cerrar M6; véase la [decisión 0014](docs/decisions/0014-text-input-spoken-output.md). Los requisitos de micrófono de M8/M9 también quedan como antecedentes.
 
 ### Investigación y fundamentos
 

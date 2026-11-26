@@ -11,6 +11,17 @@ from apps.backend.settings import ADMIN_PASSWORD, ENV_FIELDS, Config, admin_pass
 
 
 class KioskSettingsTests(unittest.TestCase):
+    def test_avatar_voice_assignment_survives_preview_loading_and_validates_references(self):
+        values = {"avatar_file": "fixture.livliv", "avatar_voices": {"default": "paired"},
+                  "piper_python": "python", "piper_model": "primary.onnx",
+                  "voice_choices": {"paired": {"name": "Asignada", "model": "other.onnx", "speaker": 1}}}
+        Config(**values)
+        for mapping in ({"unknown": "paired"}, {"default": "missing"}, [], {"default": 1}):
+            with self.subTest(mapping=mapping), self.assertRaises(ValueError):
+                Config(**(values | {"avatar_voices": mapping}))
+        (self.runtime / "kiosk-preview.json").write_text(json.dumps(values))
+        self.assertEqual(load_config(None, self.runtime, {}).avatar_voices, {"default": "paired"})
+
     def setUp(self):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)

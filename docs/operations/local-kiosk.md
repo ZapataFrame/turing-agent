@@ -16,12 +16,11 @@ Para probar la conversación con las fuentes JSON de M1 mientras se realiza su r
 uv run --locked --offline python -m apps.backend.server --config runtime/kiosk-preview.json --preview-corpus
 ```
 
-El perfil valida los documentos, el catálogo y las decisiones registradas. Prepara un índice temporal en memoria con los documentos públicos que no tengan un rechazo registrado. Muestra un aviso visible y anuncia por voz que se trata de una demostración. El [arranque diario](../../README.md#arranque-diario) usa el catálogo PDF operativo con su propio flujo de publicación. La presentación permite probar audio y movimiento del avatar en ambos perfiles. El visitante puede desactivar la lectura automática de respuestas.
+El perfil valida los documentos, el catálogo y las decisiones registradas. Prepara un índice temporal en memoria con los documentos públicos que no tengan un rechazo registrado. Muestra un aviso visible y anuncia por voz que se trata de una demostración. El [arranque diario](../../README.md#arranque-diario) usa el catálogo PDF operativo con su propio flujo de publicación. La presentación permite probar audio y movimiento del avatar en ambos perfiles. Las respuestas se leen automáticamente cuando hay voz disponible; el visitante puede detener la reproducción.
 
 ## Voz y avatar opcionales
 
 - Voz de salida: prepara Piper y Daniela con los comandos de abajo. Para el respaldo, instala eSpeak NG 1.52.0 y establece `"tts_command": "espeak-ng"` (o su ruta de instalación) y `"tts_voice": "es-419"`.
-- Micrófono: prepara [whisper.cpp v1.9.5](https://github.com/ggml-org/whisper.cpp/releases/tag/v1.9.5) y su modelo multilingüe fuera de Git. Inicia `whisper-server --host 127.0.0.1 --port 8080 --threads 4 --language es --no-timestamps --model RUTA_MODELO` y establece `"stt_url": "http://127.0.0.1:8080"`. El servidor recibe WAV PCM en memoria sin la opción `--convert`. Consulta el [ensayo de voz](../research/m6-voice.md) para los artefactos probados. Permite micrófono para el origen local del kiosco. Pulsa Hablar y luego Terminar grabación. Revisa la transcripción antes de consultar.
 - Avatar: instala el reproductor con `npm ci --prefix assets/avatars --omit=optional --ignore-scripts --no-audit --no-fund` durante preparación. Obtén [Sena v0.5.1](https://github.com/livliv-dev/player/releases/download/v0.5.1/k01.livliv), comprueba el SHA-256 de [atribuciones](../../assets/avatars/README.md), deja el paquete en `runtime/avatars/k01.livliv` y establece `"avatar_file": "runtime/avatars/k01.livliv"`. Reinicia. Al fallar WebGL o el recurso, la interfaz conserva texto y voz disponibles.
 
 ### Piper y Daniela
@@ -41,8 +40,6 @@ Configura `piper_python` con `tools/neural-voice/.venv/bin/python` en Linux o `t
 
 ### Galería y selector de voz
 
-`voice_choices` admite hasta 32 alternativas además de la voz principal. Cada entrada referencia un modelo Piper local y, si corresponde, su identificador de hablante. Mantener el `.onnx` y su `.onnx.json` juntos, conservar la procedencia y las condiciones de cada modelo y comprobar una síntesis real antes de habilitarlo. Los pesos se preparan con conexión; la síntesis se ejecuta localmente. Reiniciar el servidor después de actualizar el catálogo.
-
 Para preparar por primera vez la presentación operativa, copia `config/kiosk.example.json` a `runtime/kiosk.json` si todavía no tienes un archivo de configuración propio. Desde la raíz:
 
 ```bash
@@ -53,13 +50,15 @@ uv run --locked --offline python scripts/prepare_presentation.py --config runtim
 
 La preparación obtiene los ocho paquetes LivLiv 0.5.1 y tres modelos Piper de una revisión fija. Verifica SHA-256 antes de actualizar la configuración y reutiliza los archivos locales con hash correcto. Reiniciar el proceso para cargar la galería. El backend sirve las miniaturas extraídas de cada paquete. Las fuentes y condiciones se mantienen en [atribuciones de LivLiv](../../assets/avatars/README.md) y en el [ensayo de voces](../research/m6-voice.md#catálogo-de-voces).
 
-Abre **Personalizar asistente** para cambiar de avatar desde la cuadrícula y seleccionar una voz. **Probar voz** reproduce la misma frase con la opción elegida, que también se aplica a las respuestas. En **Más ajustes** quedan el volumen, el encuadre y la importación de archivos `.livliv` de hasta 25 MB. **Nueva consulta** conserva los ajustes. Al terminar la sesión o expirar por inactividad, el navegador vuelve al personaje y la voz iniciales y descarta el personaje importado. Para ofrecer alternativas manuales, usa `avatar_choices` con los campos `name`, `file` y `attribution`. Usa `voice_choices` con `name`, `model` y `speaker` opcional para un modelo con varios hablantes.
+Abre **Personalizar asistente** para elegir un personaje en una ventana modal. Puedes cerrarla con el botón de cierre o Escape; el foco regresa al botón de apertura. El visitante no puede cambiar voces, volumen, encuadre ni importar archivos. **Nueva consulta** conserva el personaje; terminar o expirar la sesión restaura el inicial. El operador configura los personajes mediante `avatar_choices` (`name`, `file`, `attribution`) y las voces mediante `voice_choices` (`name`, `model`, `speaker` opcional).
 
-La galería admite hasta 24 alternativas en `avatar_choices`, además del personaje principal. Para incorporar paquetes propios de forma persistente, conservar los originales, copiar los `.livliv` a `runtime/avatars/` y registrar cada uno en las configuraciones locales que se usen. Conservar los metadatos, condiciones y marca del paquete; los nombres del catálogo no cambian la autoría ni la licencia. Reiniciar el servidor y recargar el navegador para ver el catálogo actualizado.
+El campo `avatar_voices` del JSON local asocia identificadores de personajes con identificadores de voces; por ejemplo, `{"default": "default", "mika": "cortana"}`. Ambos identificadores deben existir en los catálogos correspondientes; `default` representa el personaje o voz principal. Al cargar correctamente un personaje se selecciona su voz si está disponible. La voz no se elige desde la interfaz: un personaje sin asociación usa la voz principal. Al terminar o expirar la sesión se restaura también la voz asignada al personaje principal.
 
-Para asignar una voz a un personaje, añadir `avatar_voices` al JSON local, por ejemplo `"avatar_voices": {"mi-personaje": "mi-voz"}`. Las claves son identificadores de `avatar_choices` y los valores son identificadores de `voice_choices`; `default` representa el personaje o la voz principal. La configuración rechaza referencias inexistentes. Al cargar correctamente un personaje se selecciona su voz asignada si está disponible; después se puede elegir otra voz manualmente. Los personajes sin asociación conservan la voz seleccionada. **Nueva consulta** conserva la elección y terminar o expirar la sesión restaura la presentación inicial.
+Las variables de `.env` prevalecen sobre los campos del JSON cuando no se usa `--config`. En particular, `UPV_VOICE_NAME` puede ocultar el nombre de una voz guardada. Conserva copias de los perfiles propios antes de ejecutar `prepare_presentation.py`, que reemplaza la galería y las voces del perfil indicado. El [ajuste local del 2026-11-26](../../evaluation/reports/character-voice-repair-2026-11-26.md) documenta la recuperación de las cuatro asociaciones personalizadas, incluida la cuarta del commit `acac5cd`.
 
-`featured_avatar_ids` permite limitar los personajes visibles al iniciar, sin eliminar paquetes ni entradas del catálogo. El primer identificador de la lista define el personaje inicial. Un doble clic sobre **En espera** muestra todo el catálogo durante esa sesión, conservando el aspecto del indicador y sin animaciones nuevas. Un clic simple o un doble clic durante otra actividad no lo despliega. **Nueva consulta** conserva el catálogo desplegado; terminar la sesión, la inactividad o recargar vuelven a la lista inicial. Con `null` se muestran todos los personajes desde el principio.
+La galería admite hasta 24 alternativas y hasta 32 voces.
+
+`featured_avatar_ids` permite limitar los personajes visibles al iniciar, sin eliminar paquetes ni entradas del catálogo. El primer identificador de la lista define el personaje inicial. Un doble clic sobre **Listo** muestra todo el catálogo durante esa sesión, conservando el aspecto del indicador y sin animaciones nuevas. Un clic simple o un doble clic durante otra actividad no lo despliega. **Nueva consulta** conserva el catálogo desplegado; terminar la sesión, la inactividad o recargar vuelven a la lista inicial. Con `null` se muestran todos los personajes desde el principio.
 
 #### Perfil de personajes y voces del 2026-11-23
 
@@ -82,7 +81,7 @@ Para reconstruir la presentación completa, prepara el reproductor, Piper y los 
 
 `prepare_presentation.py` instala el catálogo base y reemplaza sus selecciones: ejecútalo antes de aplicar el perfil personalizado. Las condiciones de cada exportación LivLiv y de cada voz se revisan por separado; esta configuración no concede derechos de redistribución o uso institucional. Consulta la [validación local](../../evaluation/reports/local-piperhub-voices-2026-11-23.md) para resultados y límites.
 
-Durante la reproducción, **Detener** corta el audio y **Escuchar respuesta** permite volver a leer la misma respuesta con la voz elegida.
+Durante la reproducción, **Detener** corta el audio y el icono circular de audio (**Escuchar respuesta** para lectores de pantalla) permite volver a leer la misma respuesta con la voz asignada al personaje.
 
 La ubicación que ofrece la interfaz corresponde a la dirección general publicada por el SIC. La ubicación exacta del kiosco requiere constatación en sitio. Abrir un mapa externo requiere acción del visitante y conexión.
 
@@ -93,3 +92,92 @@ Consultas, respuestas, transcripciones, WAV y referencias temporales viven en me
 Si falta evidencia, consulta el [diagnóstico del catálogo PDF](local-pdf-rag.md#3-verificar-el-catálogo-operativo). Si falla Ollama, comprueba proceso, nombre del modelo y digest. `/api/health` informa la disponibilidad de voz, micrófono y avatar. La interfaz conserva la consulta por texto ante fallos de presentación.
 
 Para revertir la aplicación, detén los procesos y arranca con el checkout, configuración y copia de catálogo de la versión anterior. Verifica el arranque, los recursos y una consulta con cita. Conserva versiones de los pesos y paquetes fuera de Git.
+
+### Presentación de la conversación
+
+La pantalla de conversación usa fondo morado UPV, escenario para el personaje y panel claro con el historial de preguntas, respuestas y fuentes de la sesión. Cada consulta añade un turno y conserva los anteriores en memoria del navegador. Nueva consulta, terminar sesión, caducidad y recarga descartan ese historial; no se usa almacenamiento local ni base de datos para conservarlo. Solo la respuesta más reciente conserva el control de lectura, porque el backend vincula la síntesis a la solicitud vigente. En pantallas estrechas la consulta aparece primero y el enlace «Ver asistente» permite llegar al personaje. El modal contiene únicamente la selección de personajes y el cierre. Las atribuciones y voces se conservan en la configuración y documentación del operador; no se muestran bajo el avatar. El panel conserva el campo de escritura al pie y desplaza las respuestas y preguntas sugeridas dentro de su área de lectura. No hay barra superior ni enlace administrativo en el asistente: la administración se abre directamente en `/admin/` y conserva su autenticación.
+
+Al elegir otro personaje se inicia una conversación limpia: se vacían los turnos visibles y se envía `new_query` al backend, que cierra la sesión anterior, borra su contexto y crea otra sesión con un identificador y época nuevos. Después aparece la presentación y se reproduce con la voz asociada. El botón **Detener** permite interrumpirla. La selección del personaje es el gesto que habilita audio en el navegador; la carga inicial no inicia una presentación automática. Si falla el audio, el texto permanece visible. `/api/health` publica `introduction_text`, la misma definición usada por `/api/voice/intro`, para mantener texto y voz coincidentes.
+
+Para aplicar estos cambios, reinicia el backend y recarga el navegador con Ctrl+Shift+R. El recorrido `KIOSK_CHROMIUM=/ruta/a/chromium node tests/e2e/kiosk.mjs` comprueba escritorio y móvil con motores simulados; no sustituye la prueba de audio y legibilidad en el equipo de instalación.
+
+Las referencias de cada respuesta quedan bajo **Ver fuentes**, cerrado inicialmente. La línea breve de ayuda enlaza al teléfono general (834) 171 1100; no promete soporte especializado de SIISU ni un horario. Procedencia: [ficha pública del SIC](https://sic.gob.mx/ficha.php?disciplina=&table=universidad&table_id=3497), consultada nuevamente en su página pública el 2026-11-26; coincide con la captura y el registro de contacto del 2026-11-20. La [ficha estatal de transparencia](https://transparencia.tamaulipas.gob.mx/informacion-publica/entidades/universidad-politecnica-de-victoria/) publica la misma línea con una extensión propia de transparencia, que no se ofrece como ayuda general. No se comprobó atención telefónica efectiva.
+
+El compositor usa un solo botón: **Consultar** en reposo y **Detener** durante recuperación o reproducción. Cancelar devuelve el botón a su estado de consulta. Los estados y avisos se agrupan en una pila compacta arriba a la derecha del personaje, sin ocupar filas del panel de conversación. En móvil la pila se fija en la esquina superior derecha para seguir visible aunque el personaje esté más abajo. Los errores y avisos de recuperación permanecen accesibles.
+
+### Personalidad de los cuatro personajes
+
+La presentación reconoce los nombres configurados (sin distinguir mayúsculas):
+
+| Personaje | Estilo | Inicio de una respuesta respaldada |
+| --- | --- | --- |
+| Jaguar chibi | Juguetón y cercano | «¡Vamos a verlo!» |
+| Jaguar UPV | Alfa imponente de 40 años, millonario, brillante y carismático; ejecutivo serio, enfocado y dominante | Tras el dato: «Bien, gatita. Aquí llevo el mando: cabeza fría, datos claros y cero rodeos. ¿Qué revisamos ahora?» |
+| Mika Turing | Himedere elegante, consentida y orgullosa; realeza cómica con un lado tierno | «Solo porque eres tú, te concedo este favor real. Veamos lo que dicen las fuentes.» |
+| Panterita | Neko juguetona, segura, bromista y algo presumida; traviesa y atenta | Tras el dato: «¿Ves? Para eso tienes a una felina atenta a los detalles, nya~.» |
+
+Jaguar UPV interpreta una identidad ficticia de 40 años, millonario y en la cima de su carrera, con iPhone,
+MacBook, Apple Watch e iPad sincronizados. Usa «gatita» y «chiquita», humor de autoridad exagerada
+y toma la iniciativa al orientar. Estos rasgos pertenecen al personaje; no son
+hechos de la universidad ni documentos del corpus. Su tono dominante no cambia
+la obligación de verificar datos ni la disponibilidad de los controles de sesión.
+
+Cada uno tiene un saludo propio, compartido entre texto y síntesis. Para asignar
+un estilo a otro nombre, el operador puede añadir `avatar_personalities` al JSON,
+por ejemplo `{"default": "playful", "mika": "curious"}`. Los perfiles permitidos
+son `playful`, `confident`, `curious` y `gentle`; las claves deben existir en la
+galería. El arranque conserva este campo al tomar el perfil de presentación.
+Un personaje sin coincidencia ni asignación usa el estilo general.
+
+La petición de consulta y la presentación de voz admiten `avatar_id` opcional,
+validado contra la galería configurada; omitirlo selecciona el principal. El
+backend añade frases de acompañamiento controladas después de verificar la evidencia,
+sin reescribirla ni cambiar citas, vigencia, abstención o parámetros de Ollama.
+Es una primera diferenciación de presentación; no incorpora generación libre de
+personajes ni cambios de entonación, gestos o velocidad de Piper. Si una respuesta
+ya ocupa el límite de 8,000 caracteres, conserva el texto completo sin añadir la
+frase larga. Panterita conserva además su «nya~» en una línea separada; el contrato
+de respuesta admite los seis caracteres adicionales, hasta 8,006. Cambiar personaje sigue iniciando una conversación limpia.
+
+La consulta del visitante se introduce por texto. Por aclaración del usuario del
+2026-11-26 no se contempla la opción **Hablar**: el kiosco no muestra un control
+de micrófono, no solicita su permiso y no carga captura ni transcripción en el
+navegador. La presentación invita a escribir. Se conservan la voz de salida,
+**Detener** y **Escuchar respuesta**. La integración STT previa del backend queda
+como antecedente técnico, sin acceso desde la interfaz ni requisito de operación.
+Véase la [decisión de alcance](../decisions/0014-text-input-spoken-output.md).
+
+Panterita prioriza la respuesta respaldada y añade después una frase breve de
+orgullo felino. Ante falta de evidencia conserva la advertencia sin bromas sobre
+la dificultad del visitante. Los saludos, agradecimientos y elogios completos
+tienen respuestas sociales propias, sin citas ni llamada al modelo. Un mensaje
+que combina agradecimiento y una pregunta concreta sigue el recorrido de evidencia.
+Por nueva indicación del usuario, «nya~» aparece en cada texto de Panterita:
+presentación, saludo, agradecimiento, respuesta respaldada y aviso de falta de
+evidencia, aclaración o conflicto. Ya no se limita según los turnos anteriores. No se añaden acciones entre asteriscos, para mantener
+natural la síntesis, ni comentarios automáticos durante la inactividad. Esta sigue
+cerrando la sesión según el tiempo configurado. El identificador de configuración
+`gentle` se conserva para no invalidar las asociaciones existentes de Panterita.
+
+Mika Turing trata al visitante como su «súbdito favorito» y presenta su ayuda como
+un favor real. La arrogancia es cómica y no impide orientar ni altera la evidencia.
+Tiene respuestas sociales propias para saludos, agradecimientos y elogios completos;
+«Fufufu~» aparece solo al recibir reconocimiento y se omite si ya está en cualquiera
+de los dos turnos anteriores. Ante expresiones reconocidas de frustración, cansancio
+o tristeza, cambia el orgullo por un mensaje de ánimo y pide precisar el problema.
+Si ese mensaje incluye una pregunta concreta, conserva la consulta al corpus y sus
+citas, con una frase de acompañamiento amable. Este reconocimiento usa expresiones
+acotadas; no constituye detección general de emociones. No incluye gestos ni
+berrinches automáticos por inactividad. El perfil conserva el identificador
+`curious` para mantener compatibles las asociaciones existentes.
+
+Jaguar UPV alterna «gatita» y «chiquita» a partir del último apelativo de las
+respuestas de la sesión; repetir una petición conserva el resultado idempotente.
+Los mensajes sociales completos como «¿Qué haces?», «Gracias» o «No entiendo esto»
+reciben respuestas propias, con anécdotas ficticias del ejecutivo y preguntas para
+continuar la plática. Una consulta que mezcla agradecimiento o charla con datos
+universitarios pasa por la recuperación habitual. En respuestas respaldadas,
+el dato y su advertencia de vigencia aparecen primero; después, el tono dominante
+y la invitación a continuar. Ante falta de evidencia no promete resolver sin
+fuentes. La ficción de negocios, riqueza y dispositivos nunca entra al corpus
+ni produce citas institucionales. No cambia los controles del visitante.

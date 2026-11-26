@@ -1,6 +1,6 @@
 # Kiosco UPV
 
-Kiosco local para consultas por texto y voz sobre la Universidad Politécnica de Victoria. Cita páginas oficiales y usa Ollama para seleccionar evidencia de los PDF. LivLiv muestra el personaje.
+Kiosco local para consultas por texto con respuestas por voz sobre la Universidad Politécnica de Victoria. Cita páginas oficiales y usa Ollama para seleccionar evidencia de los PDF. LivLiv muestra el personaje.
 
 ## Arranque diario
 

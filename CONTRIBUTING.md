@@ -111,7 +111,7 @@ KIOSK_CHROMIUM=/ruta/a/chromium node tests/e2e/kiosk.mjs
 KIOSK_CHROMIUM=/ruta/a/chromium node tests/e2e/knowledge_admin.mjs
 ```
 
-La prueba del kiosco usa un puerto local efímero, evidencia técnica aislada, generación simulada y micrófono virtual. Preparar el reproductor y Sena según la [guía local](docs/operations/local-kiosk.md) y definir `KIOSK_EXPECT_AVATAR=1` para exigir carga real del personaje. Los pantallazos quedan en `runtime/browser/`. La prueba del portal usa un catálogo temporal y el puerto 18767. Si está ocupado, establece `KIOSK_ADMIN_TEST_PORT`.
+La prueba del kiosco usa un puerto local efímero, evidencia técnica aislada, generación y síntesis simuladas, sin permisos de micrófono. Preparar el reproductor y Sena según la [guía local](docs/operations/local-kiosk.md) y definir `KIOSK_EXPECT_AVATAR=1` para exigir carga real del personaje. Los pantallazos quedan en `runtime/browser/`. La prueba del portal usa un catálogo temporal y el puerto 18767. Si está ocupado, establece `KIOSK_ADMIN_TEST_PORT`.
 
 El ensayo textual con Ollama local y el modelo preparado se ejecuta con `uv run --locked --offline python -m evaluation.run_text_cases`. `--partition reserved` se usa tras congelar prompt y recuperación. El programa informa estado, referencias y texto para revisar fidelidad. Las etiquetas de estado y citas por sí solas no acreditan todos los hechos esperados. Los casos usan artefactos pendientes sin producir un índice operativo.
 
@@ -123,7 +123,7 @@ uv run --locked --offline python -m evaluation.run_kiosk_conversation --root run
 
 El ensayo abre un puerto efímero, envía preguntas del conjunto de evaluación y comprueba estado, fragmentos de la respuesta y páginas o URLs esperadas. Usa `--case follow-up` para repetir solo los seguimientos.
 
-Para la variante con motores reales, inicia Whisper en loopback según la guía y define `KIOSK_REAL_STT_URL`, `KIOSK_TEST_AUDIO` (WAV PCM de una frase técnica que contenga «catálogo», nunca audio de visitantes) y `KIOSK_EXPECT_AVATAR=1`. El harness usa Ollama y eSpeak reales con el mismo documento técnico aislado. El flujo sin esas variables usa motores simulados.
+El recorrido actual del kiosco usa entrada por texto y salida de voz simulada. Ya no usa `KIOSK_REAL_STT_URL` ni `KIOSK_TEST_AUDIO`; los ensayos históricos de captura no forman parte del alcance vigente. El adaptador STT previo conserva sus pruebas técnicas de backend, separadas de la interfaz.
 
 
 ## Recolección pública de PDFs
@@ -140,3 +140,9 @@ python scripts/collect_public_pdfs.py --help
 En entornos donde la caché global sea de solo lectura, anteponer
 `UV_CACHE_DIR=runtime/cache/uv` a los comandos `uv`. La prueba no acredita
 contenido, vigencia ni aceptación de los documentos descargados.
+
+Las personalidades se comprueban con las suites unitarias, de integración y el
+recorrido del kiosco anteriores. El caso técnico de cuatro personajes verifica
+citas intactas, presentaciones habladas e IDs de galería válidos. Véase el
+[informe de personalidades](evaluation/reports/character-personalities-2026-11-26.md)
+para resultados, límites y la corrección de las pruebas del acceso administrativo.

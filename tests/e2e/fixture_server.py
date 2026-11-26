@@ -4,7 +4,6 @@ import asyncio
 import io
 import json
 import math
-import os
 import struct
 import wave
 from pathlib import Path
@@ -36,7 +35,7 @@ class Model:
 
 
 class Voice:
-    available = {"stt": True, "tts": True}
+    available = {"stt": True, "tts": True}  # UI must ignore legacy STT availability.
 
     async def health(self):
         return self.available
@@ -59,13 +58,13 @@ class Voice:
 async def main():
     asset = Path("runtime/avatars/k01.livliv")
     avatar = str(asset) if asset.exists() else None
-    stt = os.environ.get("KIOSK_REAL_STT_URL")
     alternate = Path("runtime/avatars/char07.livliv")
     choices = {"sora": {"name": "Sora", "file": str(alternate), "attribution": "Sora · LivLiv"}}
-    config = Config(avatar_file=avatar, avatar_name="Sena", avatar_choices=choices if alternate.is_file() else None,
-                    stt_url=stt, tts_command="espeak-ng" if stt else None)
+    config = Config(avatar_file=avatar, avatar_name="Jaguar chibi",
+                    avatar_personalities={"sora": "curious"} if alternate.is_file() else None,
+                    avatar_choices=choices if alternate.is_file() else None)
     app = create_app(config, index=Index({DOCUMENT["document_id"]: DOCUMENT}),
-                     model=None if stt else Model(), voice=None if stt else Voice())
+                     model=Model(), voice=Voice())
     runner = web.AppRunner(app, access_log=None, handler_cancellation=True)
     await runner.setup()
     try:
