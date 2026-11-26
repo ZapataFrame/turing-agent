@@ -41,6 +41,8 @@ Configura `piper_python` con `tools/neural-voice/.venv/bin/python` en Linux o `t
 
 ### Galería y selector de voz
 
+`voice_choices` admite hasta 32 alternativas además de la voz principal. Cada entrada referencia un modelo Piper local y, si corresponde, su identificador de hablante. Mantener el `.onnx` y su `.onnx.json` juntos, conservar la procedencia y las condiciones de cada modelo y comprobar una síntesis real antes de habilitarlo. Los pesos se preparan con conexión; la síntesis se ejecuta localmente. Reiniciar el servidor después de actualizar el catálogo.
+
 Para preparar por primera vez la presentación operativa, copia `config/kiosk.example.json` a `runtime/kiosk.json` si todavía no tienes un archivo de configuración propio. Desde la raíz:
 
 ```bash
@@ -52,6 +54,33 @@ uv run --locked --offline python scripts/prepare_presentation.py --config runtim
 La preparación obtiene los ocho paquetes LivLiv 0.5.1 y tres modelos Piper de una revisión fija. Verifica SHA-256 antes de actualizar la configuración y reutiliza los archivos locales con hash correcto. Reiniciar el proceso para cargar la galería. El backend sirve las miniaturas extraídas de cada paquete. Las fuentes y condiciones se mantienen en [atribuciones de LivLiv](../../assets/avatars/README.md) y en el [ensayo de voces](../research/m6-voice.md#catálogo-de-voces).
 
 Abre **Personalizar asistente** para cambiar de avatar desde la cuadrícula y seleccionar una voz. **Probar voz** reproduce la misma frase con la opción elegida, que también se aplica a las respuestas. En **Más ajustes** quedan el volumen, el encuadre y la importación de archivos `.livliv` de hasta 25 MB. **Nueva consulta** conserva los ajustes. Al terminar la sesión o expirar por inactividad, el navegador vuelve al personaje y la voz iniciales y descarta el personaje importado. Para ofrecer alternativas manuales, usa `avatar_choices` con los campos `name`, `file` y `attribution`. Usa `voice_choices` con `name`, `model` y `speaker` opcional para un modelo con varios hablantes.
+
+La galería admite hasta 24 alternativas en `avatar_choices`, además del personaje principal. Para incorporar paquetes propios de forma persistente, conservar los originales, copiar los `.livliv` a `runtime/avatars/` y registrar cada uno en las configuraciones locales que se usen. Conservar los metadatos, condiciones y marca del paquete; los nombres del catálogo no cambian la autoría ni la licencia. Reiniciar el servidor y recargar el navegador para ver el catálogo actualizado.
+
+Para asignar una voz a un personaje, añadir `avatar_voices` al JSON local, por ejemplo `"avatar_voices": {"mi-personaje": "mi-voz"}`. Las claves son identificadores de `avatar_choices` y los valores son identificadores de `voice_choices`; `default` representa el personaje o la voz principal. La configuración rechaza referencias inexistentes. Al cargar correctamente un personaje se selecciona su voz asignada si está disponible; después se puede elegir otra voz manualmente. Los personajes sin asociación conservan la voz seleccionada. **Nueva consulta** conserva la elección y terminar o expirar la sesión restaura la presentación inicial.
+
+`featured_avatar_ids` permite limitar los personajes visibles al iniciar, sin eliminar paquetes ni entradas del catálogo. El primer identificador de la lista define el personaje inicial. Un doble clic sobre **En espera** muestra todo el catálogo durante esa sesión, conservando el aspecto del indicador y sin animaciones nuevas. Un clic simple o un doble clic durante otra actividad no lo despliega. **Nueva consulta** conserva el catálogo desplegado; terminar la sesión, la inactividad o recargar vuelven a la lista inicial. Con `null` se muestran todos los personajes desde el principio.
+
+#### Perfil de personajes y voces del 2026-11-23
+
+[characters-voices.windows.example.json](../../config/characters-voices.windows.example.json) conserva el catálogo de 17 personajes y 21 opciones de voz de la instalación Windows, con estas asociaciones:
+
+| Personaje visible al iniciar | Voz local |
+| --- | --- |
+| Jaguar chibi | Gevy · México |
+| Jaguar UPV | Sharvard · España · masculina (hablante 0) |
+| Mika Turing | Cortana · México |
+| Panterita | Sharvard · España · femenina (hablante 1) |
+
+La selección del 2026-11-26 conserva el chibi como personaje inicial y añade Jaguar UPV a los visibles. Las voces se sintetizan con Piper, sin modificar el tono. Ambos hablantes Sharvard comparten el mismo modelo; estas cuatro asociaciones requieren tres modelos distintos.
+
+El ejemplo usa las opciones de Ollama del ejemplo general; conserva tu configuración del modelo y del catálogo PDF al trasladar únicamente los campos de presentación. En Linux cambia `piper_python` a `tools/neural-voice/.venv/bin/python`. No sobrescribas una configuración local sin guardar una copia.
+
+Desde el 2026-11-25 los nueve personajes propios y los 20 modelos Piper se incluyen en [assets/presentation/](../../assets/presentation/README.md), con binarios mediante Git LFS. Instala Git LFS y ejecuta `git lfs pull --include="assets/presentation/**"` en esta rama antes de usar el perfil. El [inventario de voces](../../config/piperhub-voices.json) conserva las URLs de origen con revisión fija, destinos y SHA-256; `license_catalog` es solo la etiqueta publicada por PiperHub. Los metadatos de los personajes y los avisos de voces disponibles se conservan junto a los archivos.
+
+Para reconstruir la presentación completa, prepara el reproductor, Piper y los ocho paquetes de muestra con los comandos anteriores, usando una configuración nueva. Estos ocho personajes se descargan del origen oficial y no se redistribuyen en este repositorio. Después aplica los campos de presentación del ejemplo y reinicia el servidor. Los nueve personajes propios y todas las voces se leen directamente de `assets/presentation/`; las instalaciones que ya usan copias en `runtime/` pueden conservar sus rutas locales.
+
+`prepare_presentation.py` instala el catálogo base y reemplaza sus selecciones: ejecútalo antes de aplicar el perfil personalizado. Las condiciones de cada exportación LivLiv y de cada voz se revisan por separado; esta configuración no concede derechos de redistribución o uso institucional. Consulta la [validación local](../../evaluation/reports/local-piperhub-voices-2026-11-23.md) para resultados y límites.
 
 Durante la reproducción, **Detener** corta el audio y **Escuchar respuesta** permite volver a leer la misma respuesta con la voz elegida.
 

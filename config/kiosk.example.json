@@ -18,5 +18,7 @@
   "avatar_name": "Personaje principal",
   "avatar_choices": {},
   "voice_name": "Voz principal",
-  "voice_choices": {}
+  "voice_choices": {},
+  "avatar_voices": {},
+  "featured_avatar_ids": null
 }

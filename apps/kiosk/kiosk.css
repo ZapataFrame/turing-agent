@@ -112,6 +112,7 @@ input[type="checkbox"] { width: 1.13rem; height: 1.13rem; margin: 0; accent-colo
   color: var(--upv-heading); padding: .45rem .7rem .6rem; font-size: .75rem; overflow-wrap: anywhere;
 }
 #assistant-phase {
+  user-select: none; cursor: default;
   display: inline-flex; align-items: center; gap: .38rem; border-radius: 100vmax;
   padding: .25rem .62rem; color: var(--info); background: var(--info-surface); font-size: .86rem; font-weight: 740;
 }
@@ -127,6 +128,7 @@ input[type="checkbox"] { width: 1.13rem; height: 1.13rem; margin: 0; accent-colo
 .settings-section { margin-top: .85rem; }
 .settings-section h3, .section-label { display: block; color: var(--upv-heading); margin-bottom: .45rem; }
 .avatar-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; }
+.avatar-grid-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .avatar-card {
   display: grid; grid-template-rows: auto 1fr; justify-items: center; align-items: center; gap: .2rem;
   width: 100%; min-width: 0; padding: .24rem; background: var(--quiet-surface); border-radius: .65rem;

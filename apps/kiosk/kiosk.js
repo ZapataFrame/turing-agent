@@ -33,6 +33,20 @@ const stoppedMessages = {
 const feedbackTimers = new Map();
 let audioContext, audioWorklet, noticeTimer, expiryTimer;
 let activeAvatar, avatarChange = 0;
+let avatarCatalogUnlocked = false;
+
+function visibleAvatars(choices) {
+  const featured = state.health?.featured_avatar_ids;
+  return !featured?.length || avatarCatalogUnlocked
+    ? choices : choices.filter(({ id }) => featured.includes(id));
+}
+
+function initialAvatar() {
+  const choices = state.health?.avatars || [];
+  const featured = state.health?.featured_avatar_ids;
+  return featured?.length
+    ? featured.map((id) => choices.find((item) => item.id === id)).find(Boolean) : choices[0];
+}
 
 function status(text, tone = "info", feedback = ui.status, duration = 0) {
   clearTimeout(feedbackTimers.get(feedback));
@@ -56,6 +70,14 @@ function playbackFeedback(kind) {
 
 function updateVoiceSummary() {
   ui["active-voice-name"].textContent = ui["voice-select"].selectedOptions[0]?.text ?? "";
+}
+
+function selectAvatarVoice(id) {
+  const voiceId = state.health?.avatars?.find((item) => item.id === id)?.voice_id;
+  if (voiceId && state.health?.voices?.some((item) => item.id === voiceId)) {
+    ui["voice-select"].value = voiceId;
+    updateVoiceSummary();
+  }
 }
 
 async function api(path, { json, signal, body, headers, post = false } = {}) {
@@ -124,6 +146,8 @@ function clearQuery() {
 
 function resetView({ restoreAvatar = true } = {}) {
   clearQuery();
+  avatarCatalogUnlocked = false;
+  renderAvatarCatalog(state.health?.avatars || []);
   ui["auto-speech"].checked = true;
   ui["voice-volume"].value = "90";
   ui["voice-select"].selectedIndex = 0;
@@ -133,12 +157,14 @@ function resetView({ restoreAvatar = true } = {}) {
   avatar.frame(false);
   ui["avatar-feedback"].textContent = "";
   ui["avatar-file"].value = "";
-  const primary = state.health?.avatars?.[0];
+  const primary = initialAvatar();
   if (restoreAvatar && (activeAvatar !== primary?.id || avatar.pending)) {
     avatar.dispose();
     activeAvatar = undefined;
     updateAvatarSelection();
     if (primary) void showAvatar(primary.id);
+  } else if (restoreAvatar && primary) {
+    selectAvatarVoice(primary.id);
   }
 }
 
@@ -179,7 +205,8 @@ async function health({ retryAvatar = false } = {}) {
     ui["voice-select"].value = voices.some(({ id }) => id === selectedVoice)
       ? selectedVoice : voices[0]?.id ?? "";
     updateVoiceSummary();
-    if (avatars.length && (!avatar.player?.model || retryAvatar)) void showAvatar(avatars[0].id);
+    const primary = initialAvatar();
+    if (primary && (!avatar.player?.model || retryAvatar)) void showAvatar(primary.id);
     if (!state.session && !state.work) {
       status(!state.health.evidence_ready ? "El catálogo de documentos aún no está listo."
         : !state.health.ollama_ready ? "El modelo local no está disponible. Prueba las consultas rápidas." : "", "warning");
@@ -194,7 +221,7 @@ async function health({ retryAvatar = false } = {}) {
 }
 
 function renderAvatarCatalog(choices) {
-  const cards = choices.map(({ id, name, thumbnail }) => {
+  const cards = visibleAvatars(choices).map(({ id, name, thumbnail }) => {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "avatar-card";
@@ -217,6 +244,7 @@ function renderAvatarCatalog(choices) {
     return card;
   });
   ui["avatar-grid"].replaceChildren(...cards);
+  ui["avatar-grid"].classList.toggle("avatar-grid-compact", cards.length === 3);
   updateAvatarSelection();
 }
 
@@ -233,7 +261,10 @@ async function showAvatar(id, file = null) {
   const source = file ?? (id === "default" ? "/avatar-model.livliv" : "/avatar-model/" + id + ".livliv");
   const model = await avatar.load(source, choice?.attribution);
   if (change !== avatarChange) return;
-  if (model) activeAvatar = file ? "imported" : id;
+  if (model) {
+    activeAvatar = file ? "imported" : id;
+    if (!file) selectAvatarVoice(id);
+  }
   updateAvatarSelection();
   ui["avatar-feedback"].textContent = model
     ? (file ? "Personaje importado durante esta sesión." : "")
@@ -690,6 +721,12 @@ ui["voice-sample"].addEventListener("click", () => {
   else void speak({ sample: true });
 });
 ui["voice-select"].addEventListener("change", updateVoiceSummary);
+ui["assistant-phase"].addEventListener("dblclick", () => {
+  if (ui["assistant-phase"].dataset.phase !== "ready" || state.work || state.changing) return;
+  avatarCatalogUnlocked = true;
+  renderAvatarCatalog(state.health?.avatars || []);
+  controls();
+});
 ui["avatar-grid"].addEventListener("click", async (event) => {
   const card = event.target.closest("button[data-avatar-id]");
   if (!card || !(await ensureSession())) return;

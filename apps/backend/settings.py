@@ -32,6 +32,8 @@ class Config:
     avatar_name: str = "Personaje principal"
     avatar_choices: dict | None = None
     avatar_attribution: str = "Personaje: LivLiv (livliv.ai)"
+    avatar_voices: dict | None = None
+    featured_avatar_ids: list[str] | None = None
 
     def __post_init__(self):
         if not isinstance(self.kiosk_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", self.kiosk_id):
@@ -39,8 +41,8 @@ class Config:
         if self.avatar_file is not None:
             self.validate_avatar(self.avatar_name, self.avatar_file, self.avatar_attribution)
         if self.avatar_choices is not None:
-            if not isinstance(self.avatar_choices, dict) or len(self.avatar_choices) > 12:
-                raise ValueError("avatar_choices must be a catalog of at most 12 packages")
+            if not isinstance(self.avatar_choices, dict) or len(self.avatar_choices) > 24:
+                raise ValueError("avatar_choices must be a catalog of at most 24 packages")
             for key, item in self.avatar_choices.items():
                 if not isinstance(key, str) or key in {"default", "imported"} or not re.fullmatch(r"[a-z0-9-]{1,32}", key):
                     raise ValueError("Invalid avatar choice ID")
@@ -50,8 +52,8 @@ class Config:
         if not isinstance(self.voice_name, str) or not self.voice_name.strip():
             raise ValueError("voice_name must be a display name")
         if self.voice_choices is not None:
-            if not isinstance(self.voice_choices, dict) or len(self.voice_choices) > 8:
-                raise ValueError("voice_choices must be a catalog of at most eight entries")
+            if not isinstance(self.voice_choices, dict) or len(self.voice_choices) > 32:
+                raise ValueError("voice_choices must be a catalog of at most 32 entries")
             if self.voice_choices and not (self.piper_python and self.piper_model):
                 raise ValueError("voice_choices requires a primary Piper voice")
             for key, item in self.voice_choices.items():
@@ -61,6 +63,22 @@ class Config:
                     raise ValueError("Each voice choice needs a name and model")
                 if not isinstance(item["name"], str) or not item["name"].strip():
                     raise ValueError("Each voice choice needs a display name")
+        avatars = set(self.avatar_choices or {})
+        if self.avatar_file:
+            avatars.add("default")
+        if self.featured_avatar_ids is not None:
+            featured = self.featured_avatar_ids
+            if (not isinstance(featured, list) or not featured
+                    or any(not isinstance(value, str) or value not in avatars for value in featured)
+                    or len(featured) != len(set(featured))):
+                raise ValueError("featured_avatar_ids must list unique configured avatars")
+        if self.avatar_voices is not None:
+            if not isinstance(self.avatar_voices, dict):
+                raise ValueError("avatar_voices must map avatar IDs to voice IDs")
+            voices = {"default"} | set(self.voice_choices or {})
+            for avatar_id, voice_id in self.avatar_voices.items():
+                if avatar_id not in avatars or not isinstance(voice_id, str) or voice_id not in voices:
+                    raise ValueError("avatar_voices must reference configured avatars and voices")
         ranges = {
             "listen_port": (1, 65535), "idle_timeout_seconds": (15, 3600),
             "request_timeout_seconds": (15, 180), "top_k": (1, 8),
@@ -101,7 +119,8 @@ ENV_FIELDS = {
 }
 PRESENTATION = (
     "stt_url", "tts_command", "tts_voice", "piper_python", "piper_model",
-    "voice_name", "voice_choices", "avatar_file", "avatar_name", "avatar_choices", "avatar_attribution",
+    "voice_name", "voice_choices", "avatar_file", "avatar_name", "avatar_choices", "avatar_attribution", "avatar_voices",
+    "featured_avatar_ids",
 )
 
 

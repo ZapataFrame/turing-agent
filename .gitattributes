@@ -1,0 +1,4 @@
+/assets/presentation/avatars/*.livliv filter=lfs diff=lfs merge=lfs -text
+/assets/presentation/voices/piperhub/*/*.onnx filter=lfs diff=lfs merge=lfs -text
+/assets/presentation/voices/piperhub/*/voice.onnx.json -text
+/assets/presentation/voices/piperhub/*/notice-* -text -whitespace
