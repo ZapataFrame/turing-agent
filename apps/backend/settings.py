@@ -34,6 +34,7 @@ class Config:
     avatar_attribution: str = "Personaje: LivLiv (livliv.ai)"
     avatar_voices: dict | None = None
     featured_avatar_ids: list[str] | None = None
+    avatar_personalities: dict | None = None
 
     def __post_init__(self):
         if not isinstance(self.kiosk_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", self.kiosk_id):
@@ -79,6 +80,15 @@ class Config:
             for avatar_id, voice_id in self.avatar_voices.items():
                 if avatar_id not in avatars or not isinstance(voice_id, str) or voice_id not in voices:
                     raise ValueError("avatar_voices must reference configured avatars and voices")
+        if self.avatar_personalities is not None:
+            from .personalities import PERSONALITIES
+
+            avatars = set(self.avatar_choices or {}) | ({"default"} if self.avatar_file else set())
+            if not isinstance(self.avatar_personalities, dict) or any(
+                key not in avatars or not isinstance(value, str) or value not in PERSONALITIES
+                for key, value in self.avatar_personalities.items()
+            ):
+                raise ValueError("avatar_personalities must reference configured avatars and known profiles")
         ranges = {
             "listen_port": (1, 65535), "idle_timeout_seconds": (15, 3600),
             "request_timeout_seconds": (15, 180), "top_k": (1, 8),
@@ -120,7 +130,7 @@ ENV_FIELDS = {
 PRESENTATION = (
     "stt_url", "tts_command", "tts_voice", "piper_python", "piper_model",
     "voice_name", "voice_choices", "avatar_file", "avatar_name", "avatar_choices", "avatar_attribution", "avatar_voices",
-    "featured_avatar_ids",
+    "featured_avatar_ids", "avatar_personalities",
 )
 
 

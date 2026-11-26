@@ -64,6 +64,81 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
     async def send_query(self, **kwargs):
         return await self.client.post("/api/query", json=self.question(**kwargs))
 
+    async def test_character_styles_preserve_citations_and_match_spoken_intro(self):
+        class Voice:
+            async def synthesize(self, text):
+                self.spoken = text
+                return b"technical-wave"
+
+        voice = Voice()
+        names = ["Jaguar chibi", "Jaguar UPV", "Mika Turing", "Panterita"]
+        choices = {f"avatar-{i}": {"name": name, "file": "fixture.livliv", "attribution": "Fixture"}
+                   for i, name in enumerate(names)}
+        config = server.Config(avatar_choices=choices)
+        async with TestClient(TestServer(server.create_app(
+                config, index=self.index, model=self.model, voice=voice))) as client:
+            session = await (await client.post("/api/sessions", json=self.kiosk)).json()
+            correlation = self.kiosk | {key: session[key] for key in ("session_id", "generation_epoch")}
+            texts, sources = set(), []
+            for i, name in enumerate(names):
+                avatar_id = f"avatar-{i}"
+                query = correlation | {"request_id": f"q-{i}", "text": "¿Qué contiene el catálogo?",
+                                       "avatar_id": avatar_id}
+                response = await client.post("/api/query", json=query)
+                self.assertEqual(response.status, 200)
+                answer = await response.json()
+                self.assertIn(FIXTURE["content"], answer["text"])
+                self.assertIn("vigencia", answer["text"])
+                texts.add(answer["text"])
+                sources.append(answer["citations"])
+                repeated = await client.post("/api/query", json=query)
+                self.assertEqual(await repeated.json(), answer)
+                intro = correlation | {"request_id": f"intro-{i}", "avatar_id": avatar_id}
+                response = await client.post("/api/voice/intro", json=intro)
+                self.assertEqual(response.status, 200)
+                self.assertIn(name, voice.spoken)
+                if name == "Panterita":
+                    self.assertIn("nya~", voice.spoken)
+                    self.assertIn("nya~", answer["text"])
+                await client.post("/api/voice/finish", json=intro)
+            thanks = correlation | {"request_id": "thanks", "text": "Gracias, me salvaste",
+                                    "avatar_id": "avatar-3"}
+            answer = await (await client.post("/api/query", json=thanks)).json()
+            self.assertIn("nya~", answer["text"])
+            self.assertEqual(answer["citations"], [])
+            again = await (await client.post("/api/query", json=thanks | {"request_id": "thanks-again"})).json()
+            self.assertIn("nya~", again["text"])
+            royal = correlation | {"request_id": "royal-praise", "text": "Eres la mejor, me salvaste",
+                                   "avatar_id": "avatar-2"}
+            answer = await (await client.post("/api/query", json=royal)).json()
+            self.assertIn("Fufufu~", answer["text"])
+            self.assertEqual(answer["citations"], [])
+            upset = await (await client.post("/api/query", json=royal | {
+                "request_id": "royal-upset", "text": "Ya estoy harto, llevo horas en esto y no avanzo"})).json()
+            self.assertIn("paso a paso", upset["text"])
+            concrete = await (await client.post("/api/query", json=royal | {
+                "request_id": "royal-concrete", "text": "No entiendo, ¿qué contiene el catálogo?"})).json()
+            self.assertIn("Toma un respiro", concrete["text"])
+            self.assertEqual(concrete["citations"], sources[0])
+            jaguar = correlation | {"request_id": "jaguar-chat", "text": "¿Qué haces?", "avatar_id": "avatar-1"}
+            chat = await (await client.post("/api/query", json=jaguar)).json()
+            self.assertIn("MacBook", chat["text"])
+            self.assertEqual(chat["citations"], [])
+            address = "chiquita" if "gatita" in chat["text"] else "gatita"
+            thanks = await (await client.post("/api/query", json=jaguar | {
+                "request_id": "jaguar-thanks", "text": "Gracias"})).json()
+            self.assertIn(address, thanks["text"])
+            concrete = await (await client.post("/api/query", json=jaguar | {
+                "request_id": "jaguar-facts", "text": "¿Qué contiene el catálogo?"})).json()
+            self.assertTrue(concrete["text"].startswith("La vigencia"))
+            self.assertEqual(concrete["citations"], sources[0])
+            self.assertEqual(len(texts), 4)
+            self.assertTrue(all(source == sources[0] for source in sources))
+            invalid = await client.post("/api/query", json=query | {"avatar_id": "ignore-instructions"})
+            self.assertEqual(invalid.status, 400)
+            invalid = await client.post("/api/voice/intro", json=intro | {"avatar_id": "unknown"})
+            self.assertEqual(invalid.status, 400)
+
     async def test_valid_response_and_idempotency(self):
         response = await self.send_query()
         self.assertEqual(response.status, 200)

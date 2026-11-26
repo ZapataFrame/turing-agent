@@ -30,7 +30,7 @@
     "text": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 8000,
+      "maxLength": 8006,
       "pattern": "\\S"
     },
     "citations": {
