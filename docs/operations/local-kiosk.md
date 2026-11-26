@@ -68,8 +68,11 @@ Para asignar una voz a un personaje, añadir `avatar_voices` al JSON local, por 
 | Personaje visible al iniciar | Voz local |
 | --- | --- |
 | Jaguar chibi | Gevy · México |
+| Jaguar UPV | Sharvard · España · masculina (hablante 0) |
 | Mika Turing | Cortana · México |
 | Panterita | Sharvard · España · femenina (hablante 1) |
+
+La selección del 2026-11-26 conserva el chibi como personaje inicial y añade Jaguar UPV a los visibles. Las voces se sintetizan con Piper, sin modificar el tono. Ambos hablantes Sharvard comparten el mismo modelo; estas cuatro asociaciones requieren tres modelos distintos.
 
 El ejemplo usa las opciones de Ollama del ejemplo general; conserva tu configuración del modelo y del catálogo PDF al trasladar únicamente los campos de presentación. En Linux cambia `piper_python` a `tools/neural-voice/.venv/bin/python`. No sobrescribas una configuración local sin guardar una copia.
 

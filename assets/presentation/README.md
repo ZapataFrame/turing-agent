@@ -18,7 +18,7 @@ Git LFS es almacenamiento para preparar el equipo, no un proveedor de voz: la s�
 
 ## Configuración y procedencia
 
-- [Perfil Windows](../../config/characters-voices.windows.example.json): usa estas rutas para los nueve personajes propios y todas las voces. Conserva las asociaciones Jaguar chibi/Gevy, Mika Turing/Cortana y Panterita/Sharvard femenina.
+- [Perfil Windows](../../config/characters-voices.windows.example.json): usa estas rutas para los nueve personajes propios y todas las voces. Conserva las asociaciones Jaguar chibi/Gevy, Jaguar UPV/Sharvard masculina, Mika Turing/Cortana y Panterita/Sharvard femenina.
 - [Catálogo de avatares](avatars/catalog.json): nombres, hashes y metadatos de las exportaciones. Los paquetes se conservan sin redibujar ni eliminar su marca.
 - [Inventario de voces](../../config/piperhub-voices.json): destinos, URLs de origen fijadas a un commit, SHA-256 y etiqueta de licencia del catálogo. Los archivos `notice-*` conservan los avisos disponibles en los repositorios de origen.
 - [Preparación del kiosco](../../docs/operations/local-kiosk.md#perfil-de-personajes-y-voces-del-2026-11-23): dependencias del reproductor y Piper, descarga de los ocho personajes de muestra y aplicación del perfil sin sustituir los ajustes de conocimiento o del LLM.

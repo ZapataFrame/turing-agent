@@ -37,7 +37,7 @@ ollama pull qwen3-embedding:0.6b-q8_0
 
 Completa los [recursos de Docling, tokenizador y OCR](docs/operations/local-pdf-rag.md#1-preparar-el-equipo) y la [preparación de voces Piper y avatares LivLiv](docs/operations/local-kiosk.md#galería-y-selector-de-voz). Si ya tienes la galería en `runtime/kiosk-preview.json`, el arranque toma de ahí la presentación y usa el catálogo operativo. Para personalizar todo, usa `runtime/kiosk.json` o `--config RUTA`.
 
-El [perfil de personajes y voces](assets/presentation/README.md) incluye nueve personajes propios y 20 modelos Piper mediante Git LFS. Instala Git LFS y ejecuta `git lfs pull --include="assets/presentation/**"` para recuperar sus binarios; el ejemplo de configuración conserva las tres asociaciones de personaje y voz y el catálogo completo.
+El [perfil de personajes y voces](assets/presentation/README.md) incluye nueve personajes propios y 20 modelos Piper mediante Git LFS. Instala Git LFS y ejecuta `git lfs pull --include="assets/presentation/**"` para recuperar sus binarios; el ejemplo de configuración conserva las cuatro asociaciones de personaje y voz y el catálogo completo.
 
 ## Agregar conocimiento y probarlo
 

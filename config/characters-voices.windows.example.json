@@ -186,10 +186,12 @@
   "avatar_voices": {
     "custom-1121-7dd842": "ph-28ce0e11f80c-0",
     "custom-1123-cde1c2": "ph-d88c9c7bb28a-0",
-    "custom-1123-c0bc4c": "ph-2686ad17ed63-1"
+    "custom-1123-c0bc4c": "ph-2686ad17ed63-1",
+    "custom-1121-7264d8": "ph-2686ad17ed63-0"
   },
   "featured_avatar_ids": [
     "custom-1121-7dd842",
+    "custom-1121-7264d8",
     "custom-1123-cde1c2",
     "custom-1123-c0bc4c"
   ]
