@@ -1,0 +1,1169 @@
+{
+  "description": "Control externo de los 38 documentos completados del prototipo. No incorporar como contenido del PDF. Las confirmaciones públicas de aportaciones anteriores son antecedentes y no bloquean la aceptación del escenario según la decisión 0015.",
+  "documents": [
+    {
+      "document_id": "01-admission-and-new-entry",
+      "source_file": "01-admission-and-new-entry.tex",
+      "title": "Admisión y Nuevo Ingreso",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Convocatoria de Nuevo Ingreso Septiembre--Diciembre 2026",
+      "sources_consulted": "23 y 26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "editorial_additions": [
+        {
+          "provenance": "Aportaciones del usuario en el chat, incorporación expresamente autorizada el 27 de noviembre de 2026.",
+          "details": "Modalidad, turno y lista de documentos aportados por el usuario; orientación de inducción autorizada. Contraste público pendiente, incluida diferencia con grupos de inmersión publicados.",
+          "public_source_confirmation": "pending"
+        }
+      ],
+      "base_edition": {
+        "version": "1.3.3",
+        "source_sha256": "231098a8d26baed3baf751ef3dffe8c575148b7c77103c03012738125a60b03c",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "87cf171bd0a6b307e237b706b1d990ee0d72693a8500f2e44f68818ccdcae56c",
+      "completion_provenance": {
+        "collection": "completed-batch-one",
+        "manifest": "provenance/completed-batch-one.json",
+        "copied_from": "runtime/completed-batch-one/sources/01-admission-and-new-entry.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "02-enrollment-and-reenrollment",
+      "source_file": "02-enrollment-and-reenrollment.tex",
+      "title": "Inscripción, Reinscripción, Reactivación y Continuidad TSU",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Cuatrimestre Septiembre--Diciembre 2026",
+      "sources_consulted": "27 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "editorial_additions": [
+        {
+          "provenance": "Aportaciones del usuario en el chat, incorporación expresamente autorizada el 27 de noviembre de 2026.",
+          "details": "Lista de documentación aportada por el usuario.",
+          "public_source_confirmation": "pending"
+        }
+      ],
+      "base_edition": {
+        "version": "1.4.3",
+        "source_sha256": "79d5938bf08a934bf672b265682dfebe69e1f3804137fd42cf0c5adbdc12d3a5",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "6ae9bdcebacb0547b29dc79330454b284e10f3c120178920b334dd5fec9a7762",
+      "completion_provenance": {
+        "collection": "completed-batch-one",
+        "manifest": "provenance/completed-batch-one.json",
+        "copied_from": "runtime/completed-batch-one/sources/02-enrollment-and-reenrollment.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "03a-program-mechatronics-engineering",
+      "source_file": "03a-program-mechatronics-engineering.tex",
+      "title": "Ingeniería Mecatrónica",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Oferta Educativa 2026 (titulación intermedia en TSU en Automatización)",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "d2a1a453dcf1a4abb96bdf77ba6bac9d75d4d514e39d658174d4f1368dcca14b",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "f43da948c8832d23d43294fa7fd5a82a4ba5fe76eee6ec949b91de857735a6eb",
+      "completion_provenance": {
+        "collection": "completed-batch-two",
+        "manifest": "provenance/completed-batch-two.json",
+        "copied_from": "runtime/completed-batch-two/sources/03a-program-mechatronics-engineering.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "03b-program-it-digital-innovation",
+      "source_file": "03b-program-it-digital-innovation.tex",
+      "title": "Ingeniería en Tecnologías de la Información e Innovación Digital",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Oferta Educativa 2026 (titulación intermedia en TSU en Desarrollo de Software Multiplataforma)",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "8c9eea84d2ea66b875a91d3ddcb93f60dc64667c430d094a623547075de69002",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "f4e447167cbd1eadaf41321cb5efe89d100e76ea81eb0440d609972db9f8575e",
+      "completion_provenance": {
+        "collection": "completed-batch-two",
+        "manifest": "provenance/completed-batch-two.json",
+        "copied_from": "runtime/completed-batch-two/sources/03b-program-it-digital-innovation.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "03c-program-advanced-manufacturing",
+      "source_file": "03c-program-advanced-manufacturing.tex",
+      "title": "Ingeniería en Manufactura Avanzada",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Oferta Educativa 2026 (titulación intermedia en TSU en Procesos de Fabricación)",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "60bd9ec100860a41d52587c416d98aa6bd6926ebdf44dbb261a0888ae265d3cd",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "557e6c42b21475e56cd21b77fbd9fb7d1a68f17ba9a10391c906840c0cc034ce",
+      "completion_provenance": {
+        "collection": "completed-batch-two",
+        "manifest": "provenance/completed-batch-two.json",
+        "copied_from": "runtime/completed-batch-two/sources/03c-program-advanced-manufacturing.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "03d-program-automotive-systems",
+      "source_file": "03d-program-automotive-systems.tex",
+      "title": "Ingeniería en Sistemas Automotrices",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Oferta Educativa 2026 (titulación intermedia en TSU en Sistemas Automotrices)",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "4e92d94dba9c9a968f7eb8a96ca67aeebfd2a286086a770a861707b7d60c9522",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "f862f6c9465485da3742d2836aaf34c78966412ded5e23792ad64bc6131f3efd",
+      "completion_provenance": {
+        "collection": "completed-batch-two",
+        "manifest": "provenance/completed-batch-two.json",
+        "copied_from": "runtime/completed-batch-two/sources/03d-program-automotive-systems.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "03e-program-administration",
+      "source_file": "03e-program-administration.tex",
+      "title": "Licenciatura en Administración",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Oferta Educativa 2026 (titulación intermedia en TSU en Emprendimiento, Formulación y Evaluación de Proyectos)",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "4d57cc3e805e31ef43bcf5d1244d98737801814ee7cf9934d2a951bc7f6e16d8",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "3a0095422159d8deafcdf9d830de5a5b6eef7b4724ad93a77760a0c1d76d71d3",
+      "completion_provenance": {
+        "collection": "completed-batch-two",
+        "manifest": "provenance/completed-batch-two.json",
+        "copied_from": "runtime/completed-batch-two/sources/03e-program-administration.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "03f-program-international-trade-customs",
+      "source_file": "03f-program-international-trade-customs.tex",
+      "title": "Licenciatura en Comercio Internacional y Aduanas",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Oferta Educativa 2026 (modalidad BIS; titulación intermedia en TSU en Clasificación Arancelaria y Despacho Aduanero)",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "eaeb61efa2dd6e74382c85b8f3b700fe8b74526138edb5edd5504087fe321a32",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "67c4d4f61ac523cd13f802213234529a8ecd4ea4bb29f084d123c40c62ebb5d5",
+      "completion_provenance": {
+        "collection": "completed-batch-two",
+        "manifest": "provenance/completed-batch-two.json",
+        "copied_from": "runtime/completed-batch-two/sources/03f-program-international-trade-customs.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "03g-program-master-engineering",
+      "source_file": "03g-program-master-engineering.tex",
+      "title": "Maestría en Ingeniería",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Oferta Educativa de Posgrado (página institucional actualizada el 30 de abril de 2026)",
+      "sources_consulted": "27 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.1.2",
+        "source_sha256": "637614adf5c23a17b3cd069e4fa8611562826ae68024a1eefd5a698f07606cfd",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "9e08d212e18a2635fd0b55d04906615d93c2d769ca03f25b024459ce30fdd5d0",
+      "completion_provenance": {
+        "collection": "completed-batch-two",
+        "manifest": "provenance/completed-batch-two.json",
+        "copied_from": "runtime/completed-batch-two/sources/03g-program-master-engineering.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "03h-program-doctorate-advanced-sciences",
+      "source_file": "03h-program-doctorate-advanced-sciences.tex",
+      "title": "Doctorado en Ciencias y Tecnologías Avanzadas",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Oferta Educativa de Posgrado y Convocatoria de Admisión Septiembre 2026",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "e314228cfa5c286659bf44af7ce658b27f7cf7e6a4e22ce5dcab0bee10389152",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "709f12db88bc2c05795741d59b73631f0186640c260a5af33411a27b55b06c4a",
+      "completion_provenance": {
+        "collection": "completed-batch-two",
+        "manifest": "provenance/completed-batch-two.json",
+        "copied_from": "runtime/completed-batch-two/sources/03h-program-doctorate-advanced-sciences.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "04a-study-plan-mechatronics-engineering-2024",
+      "source_file": "04a-study-plan-mechatronics-engineering-2024.tex",
+      "title": "Plan de Estudios: Ingeniería Mecatrónica (2024)",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Plan de estudios vigente a partir de septiembre de 2024 (generación 2024 en adelante)",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "0bbbe165824b1d6bcb6663fd1cf87ea99a2377eeac173d728495003b8df328c4",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "fbbce4403c26fc5b5ce2b30efdb1dbee8609e02680bb75d42bdf7ae3d6c236b2",
+      "completion_provenance": {
+        "collection": "completed-batch-five",
+        "manifest": "provenance/completed-batch-five.json",
+        "copied_from": "runtime/completed-batch-five/sources/04a-study-plan-mechatronics-engineering-2024.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "04a-syllabi-mechatronics-engineering-2024",
+      "source_file": "04a-syllabi-mechatronics-engineering-2024.tex",
+      "title": "Programas de asignatura: Ingeniería Mecatrónica (2024)",
+      "version": "2.1.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Programas de asignatura vigentes a partir de septiembre de 2024",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "aab7001274c14c7c6186633ee0b2bc288d7a03b1ec9aa9a711e502928a68f667",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "187376c555d47f303d5aa37a68a8addba96ac524c7f30abb2ed4b9890d65fcad",
+      "completion_provenance": {
+        "collection": "completed-batch-six",
+        "manifest": "provenance/completed-batch-six.json",
+        "copied_from": "runtime/completed-batch-six/sources/04a-syllabi-mechatronics-engineering-2024.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "04b-study-plan-it-digital-innovation-2024",
+      "source_file": "04b-study-plan-it-digital-innovation-2024.tex",
+      "title": "Plan de Estudios: Ingeniería en TI e Innovación Digital (2024)",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Plan de estudios vigente a partir de septiembre de 2024 (generación 2024 en adelante)",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "f875b0debc35d799a42561571766f361c492de426e1b63e5eae64efd503c5778",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "aecaafa1633ccdcfbae76f8cb70fff4deeded955e9a42d255936d7e44ca1d056",
+      "completion_provenance": {
+        "collection": "completed-batch-five",
+        "manifest": "provenance/completed-batch-five.json",
+        "copied_from": "runtime/completed-batch-five/sources/04b-study-plan-it-digital-innovation-2024.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "04b-syllabi-it-digital-innovation-2024",
+      "source_file": "04b-syllabi-it-digital-innovation-2024.tex",
+      "title": "Programas de asignatura: Ingeniería en TI e Innovación Digital (2024)",
+      "version": "2.1.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Programas de asignatura vigentes a partir de septiembre de 2024",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "a87be1d445c06480ecf58f262ac3e37c5f02f9139c95b70dfb43a050c8afa93f",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "c40a1981faf4795168b51f3861679c28a91e513e70ceefc5eaf9176f6a7d9ede",
+      "completion_provenance": {
+        "collection": "completed-batch-six",
+        "manifest": "provenance/completed-batch-six.json",
+        "copied_from": "runtime/completed-batch-six/sources/04b-syllabi-it-digital-innovation-2024.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "04c-study-plan-advanced-manufacturing-2024",
+      "source_file": "04c-study-plan-advanced-manufacturing-2024.tex",
+      "title": "Plan de Estudios: Ingeniería en Manufactura Avanzada (2024)",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Plan de estudios vigente a partir de septiembre de 2024 (generación 2024 en adelante)",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "87ddaae53b4573c4d31f4707eec17eaa56aa4c097eca6b160e2dc4db93c4135c",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "fb93fecb3172af95896d3eec342a47142143d9040a14e6331d8845e5684e2694",
+      "completion_provenance": {
+        "collection": "completed-batch-five",
+        "manifest": "provenance/completed-batch-five.json",
+        "copied_from": "runtime/completed-batch-five/sources/04c-study-plan-advanced-manufacturing-2024.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "04c-syllabi-advanced-manufacturing-2024",
+      "source_file": "04c-syllabi-advanced-manufacturing-2024.tex",
+      "title": "Programas de asignatura: Ingeniería en Manufactura Avanzada (2024)",
+      "version": "2.1.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Programas de asignatura vigentes a partir de septiembre de 2024",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "23ea5c35914215e42d583febf1351ca310d9ee1b3274d4639b9570e2664714f6",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "cc0a023eda7791d965459c56ce689c4341ebcc2b724acc2700739641664994a4",
+      "completion_provenance": {
+        "collection": "completed-batch-six",
+        "manifest": "provenance/completed-batch-six.json",
+        "copied_from": "runtime/completed-batch-six/sources/04c-syllabi-advanced-manufacturing-2024.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "04d-study-plan-automotive-systems-2024",
+      "source_file": "04d-study-plan-automotive-systems-2024.tex",
+      "title": "Plan de Estudios: Ingeniería en Sistemas Automotrices (2024)",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Plan de estudios vigente a partir de septiembre de 2024 (generación 2024 en adelante)",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "e2b7653dbdb340647dce72e19b52fe248ea7d6ad1710f1bebc43cd0c4e0b01a2",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "ca29d3702dd38a4297f0281ac2b11b015141405ae258c7fe73588b58f54cad8d",
+      "completion_provenance": {
+        "collection": "completed-batch-five",
+        "manifest": "provenance/completed-batch-five.json",
+        "copied_from": "runtime/completed-batch-five/sources/04d-study-plan-automotive-systems-2024.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "04d-syllabi-automotive-systems-2024",
+      "source_file": "04d-syllabi-automotive-systems-2024.tex",
+      "title": "Programas de asignatura: Ingeniería en Sistemas Automotrices (2024)",
+      "version": "2.1.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Programas de asignatura vigentes a partir de septiembre de 2024",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "a3f409f70602f448057f812e5e40bbc37e0f99250c496dbb16ec035da4ff2a89",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "329f64a7a7aba1a7a3bb48ffdbbf9f75d51ee77736b927bb4863293da7ab78ff",
+      "completion_provenance": {
+        "collection": "completed-batch-six",
+        "manifest": "provenance/completed-batch-six.json",
+        "copied_from": "runtime/completed-batch-six/sources/04d-syllabi-automotive-systems-2024.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "04e-study-plan-administration-2024",
+      "source_file": "04e-study-plan-administration-2024.tex",
+      "title": "Plan de Estudios: Licenciatura en Administración (2024)",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Plan de estudios vigente a partir de septiembre de 2024 (generación 2024 en adelante)",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "01f724111acca42d563310481db423a883b0c7b814d962ff00ead99872bef1a5",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "d31ec2abfcc1efbc9a4bea99bc6ab7b5622942c852b998945cfd11c8bbd8e153",
+      "completion_provenance": {
+        "collection": "completed-batch-five",
+        "manifest": "provenance/completed-batch-five.json",
+        "copied_from": "runtime/completed-batch-five/sources/04e-study-plan-administration-2024.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "04e-syllabi-administration-2024",
+      "source_file": "04e-syllabi-administration-2024.tex",
+      "title": "Programas de asignatura: Licenciatura en Administración (2024)",
+      "version": "2.1.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Programas de asignatura vigentes a partir de septiembre de 2024",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "ce52b63b82c8f82b0aed5fd3e33c5091e7da9a2daec51e73b58a5e691204ad1e",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "81907e7250ecb473089a6280735690773e25139fd84e2cd1b1953e031fca614f",
+      "completion_provenance": {
+        "collection": "completed-batch-six",
+        "manifest": "provenance/completed-batch-six.json",
+        "copied_from": "runtime/completed-batch-six/sources/04e-syllabi-administration-2024.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "04f-study-plan-international-trade-customs-2024",
+      "source_file": "04f-study-plan-international-trade-customs-2024.tex",
+      "title": "Plan de Estudios: Comercio Internacional y Aduanas (2024 BIS)",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Plan de estudios BIS vigente a partir de septiembre de 2024 (generación 2024 en adelante)",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "e5ccc1e718d94cd2ff2e49721ce17c0c4cb1548bab6be5e9dcc0cc6ba2558b5d",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "969ef345e19aca9401ca297b586bb0c5388293f7efcbb374088cc6342bb27754",
+      "completion_provenance": {
+        "collection": "completed-batch-five",
+        "manifest": "provenance/completed-batch-five.json",
+        "copied_from": "runtime/completed-batch-five/sources/04f-study-plan-international-trade-customs-2024.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "04f-syllabi-international-trade-customs-2024",
+      "source_file": "04f-syllabi-international-trade-customs-2024.tex",
+      "title": "Programas de asignatura: Comercio Internacional y Aduanas (2024 BIS)",
+      "version": "2.1.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Programas de asignatura BIS vigentes a partir de septiembre de 2024",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "fc541a9cf3a435350b501ef45e81c2146f55e8f6287a17f9f11e0dcd5b77d60c",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "f43eefc90cf7b19c9468c638bd658c4e83bc73a7a13e6b738b8a5e7b014112ec",
+      "completion_provenance": {
+        "collection": "completed-batch-six",
+        "manifest": "provenance/completed-batch-six.json",
+        "copied_from": "runtime/completed-batch-six/sources/04f-syllabi-international-trade-customs-2024.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "05-academic-calendar-2026-2027",
+      "source_file": "05-academic-calendar-2026-2027.tex",
+      "title": "Calendario Escolar 2026--2027",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Ciclo Escolar 2026--2027 (agosto de 2026 a agosto de 2027)",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "editorial_additions": [
+        {
+          "provenance": "Aportaciones del usuario en el chat, incorporación expresamente autorizada el 27 de noviembre de 2026.",
+          "details": "Criterio de programación de evaluaciones aportado por el usuario, sin fijar fechas.",
+          "public_source_confirmation": "pending"
+        }
+      ],
+      "base_edition": {
+        "version": "1.3.3",
+        "source_sha256": "f78c9c3168cf6b4d33ab3d5ecd286b02d3c1ab15c46595050d8724c6038ab123",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "1280ca8ab4eb3fbfbc5fb93a85977ef684dc7515c6700ef34a3acfa01f4d6082",
+      "completion_provenance": {
+        "collection": "completed-batch-one",
+        "manifest": "provenance/completed-batch-one.json",
+        "copied_from": "runtime/completed-batch-one/sources/05-academic-calendar-2026-2027.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "06-tuition-fees-and-payments",
+      "source_file": "06-tuition-fees-and-payments.tex",
+      "title": "Costos, Tarifas Escolares y Formas de Pago",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Tarifas aprobadas el 27 de noviembre de 2025 (UMAs 2025) y procesos 2026",
+      "sources_consulted": "27 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "editorial_additions": [
+        {
+          "provenance": "Aportaciones del usuario en el chat, incorporación expresamente autorizada el 27 de noviembre de 2026.",
+          "details": "Atención presencial y notificación aportadas por el usuario; alcance limitado a trámites escolares, sin extender a idiomas, lockers o biblioteca.",
+          "public_source_confirmation": "pending"
+        }
+      ],
+      "base_edition": {
+        "version": "1.4.3",
+        "source_sha256": "c0f4f53d7cfb95c8ccfe30cd7a910163ddeec3209ae3435b82dcb75a458c69c1",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "3705f68f4e1bd9fb7ee39ce461d4cbd3d5122ea9fc565c72d7b81cd533908b35",
+      "completion_provenance": {
+        "collection": "completed-batch-one",
+        "manifest": "provenance/completed-batch-one.json",
+        "copied_from": "runtime/completed-batch-one/sources/06-tuition-fees-and-payments.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "07-contact-directory",
+      "source_file": "07-contact-directory.tex",
+      "title": "Directorio de Atención Institucional",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Contactos de atención institucional 2025--2026",
+      "sources_consulted": "27 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "editorial_additions": [
+        {
+          "provenance": "Aportaciones del usuario en el chat, incorporación expresamente autorizada el 27 de noviembre de 2026.",
+          "details": "Ubicaciones y horario de Servicios Escolares aportados por el usuario. Horario de Finanzas publicado conservado.",
+          "public_source_confirmation": "pending"
+        }
+      ],
+      "base_edition": {
+        "version": "1.1.3",
+        "source_sha256": "a4d61c9215d8eb753bea38f81d5f6ae7ca57f8e0179d08e3ab460a8f9f549f6a",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "0cf20d9083e8e3acc3e24bd1c985eb27ba71b4738b867ffb55456b2a916cfe62",
+      "completion_provenance": {
+        "collection": "completed-batches-three-four",
+        "manifest": "provenance/completed-batches-three-four.json",
+        "copied_from": "runtime/completed-batches-three-four/sources/07-contact-directory.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "08-academic-procedures",
+      "source_file": "08-academic-procedures.tex",
+      "title": "Trámites Escolares y Servicios Administrativos",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Tarifas aprobadas el 27 de noviembre de 2025 y procedimientos vigentes 2026",
+      "sources_consulted": "27 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "editorial_additions": [
+        {
+          "provenance": "Aportaciones del usuario en el chat, incorporación expresamente autorizada el 27 de noviembre de 2026.",
+          "details": "Ubicaciones y horario de Servicios Escolares aportados por el usuario; precisión del alcance de las 24 horas según captura de /constancia/.",
+          "public_source_confirmation": "pending"
+        }
+      ],
+      "base_edition": {
+        "version": "1.1.3",
+        "source_sha256": "73314cc104b331ac293a969bb856daf0850b2ebcd2040d78b6d5753b4df61de9",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "ddecba6acf8848c043ea4842776f6dc975f1d5264fe42ca70fcd78990161669d",
+      "completion_provenance": {
+        "collection": "completed-batches-three-four",
+        "manifest": "provenance/completed-batches-three-four.json",
+        "copied_from": "runtime/completed-batches-three-four/sources/08-academic-procedures.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "09-student-id-card",
+      "source_file": "09-student-id-card.tex",
+      "title": "Credencial Estudiantil",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Tarifas aprobadas el 27 de noviembre de 2025 y Reglamento de Alumnos vigente",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "editorial_additions": [
+        {
+          "section": "Solicitud y entrega",
+          "provenance": "Frase propuesta en el chat y autorizada expresamente por el usuario el 27 de noviembre de 2026; notificación por correo aportada por el usuario.",
+          "public_source_confirmation": "pending"
+        },
+        {
+          "provenance": "Aportaciones del usuario en el chat, incorporación expresamente autorizada el 27 de noviembre de 2026.",
+          "details": "Ubicación y horario de Servicios Escolares aportados por el usuario.",
+          "public_source_confirmation": "pending"
+        }
+      ],
+      "base_edition": {
+        "version": "1.0.4",
+        "source_sha256": "7f3687b4f8408f7c32abea5ed956ac8af767cde5cc99ff1d2eb5394360eb8aed",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "833dd53e1057ecaa77494ac9d0d9ecdc1074c1a7441a2ce54422182d27c093ee",
+      "completion_provenance": {
+        "collection": "completed-batches-three-four",
+        "manifest": "provenance/completed-batches-three-four.json",
+        "copied_from": "runtime/completed-batches-three-four/sources/09-student-id-card.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "10-school-transport-access",
+      "source_file": "10-school-transport-access.tex",
+      "title": "Transporte Escolar: Acceso al Servicio y Venta de Boletos",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Información administrativa publicada en septiembre de 2025 y tarifas vigentes 2025--2026",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "826c93352d989606c10b5707b716794898604d7a5583715d9b77a006f605c110",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "e4582598725f154dd4320377493309e3777d4b2d0f137154e54bf515d7faf935",
+      "completion_provenance": {
+        "collection": "completed-batches-three-four",
+        "manifest": "provenance/completed-batches-three-four.json",
+        "copied_from": "runtime/completed-batches-three-four/sources/10-school-transport-access.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "11-school-transport-routes-and-schedules",
+      "source_file": "11-school-transport-routes-and-schedules.tex",
+      "title": "Transporte Escolar: Rutas, Paradas y Horarios",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Rutas oficiales UPV--Transpais publicadas en septiembre de 2025 (turno matutino, entrada 07:00 a.m.)",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "e9a1f4f531c9aeb2dbf50147024728f45cbd63b7b0fe1107c53ec63334e24084",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "114246653c11e0b05186c28020bbc1e50359e98b8cf21c7660db0e4ae5e79de6",
+      "completion_provenance": {
+        "collection": "completed-batches-three-four",
+        "manifest": "provenance/completed-batches-three-four.json",
+        "copied_from": "runtime/completed-batches-three-four/sources/11-school-transport-routes-and-schedules.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "12-scholarships-and-financial-aid",
+      "source_file": "12-scholarships-and-financial-aid.tex",
+      "title": "Becas y Apoyos Institucionales",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Lineamientos del Programa de Becas Institucionales vigentes en 2026",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "fe7f26a26939812ec1cba77a88ec504d362faf1d95da4b348acf53c7155e13ec",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "9285a9b012e5b40af33d2fc6abbed92963bf9b4161893df3b96490948fd00736",
+      "completion_provenance": {
+        "collection": "completed-batches-three-four",
+        "manifest": "provenance/completed-batches-three-four.json",
+        "copied_from": "runtime/completed-batches-three-four/sources/12-scholarships-and-financial-aid.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "13-student-regulations-and-academic-rules",
+      "source_file": "13-student-regulations-and-academic-rules.tex",
+      "title": "Reglamento de Alumnos y Reglas Académicas",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Reglamento de Alumnos (aprobación 2010, reformas 2015) y criterios de permanencia 2026",
+      "sources_consulted": "23 y 26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "editorial_additions": [
+        {
+          "provenance": "Aportaciones del usuario en el chat, incorporación expresamente autorizada el 27 de noviembre de 2026.",
+          "details": "Asistencia, escala y calificación aportadas por el usuario; sin atribuirlas a un artículo del reglamento. Confirmación pública pendiente.",
+          "public_source_confirmation": "pending"
+        }
+      ],
+      "base_edition": {
+        "version": "1.3.3",
+        "source_sha256": "5be0f9ede71def04f440c2ae3f5dbb36527d50c3614f89e8b0bf53c80fdfadf5",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "aced26be183c1cd0d40d52f19c83e347fe5b28aca7d09d172d9bc7eac1edc210",
+      "completion_provenance": {
+        "collection": "completed-batch-one",
+        "manifest": "provenance/completed-batch-one.json",
+        "copied_from": "runtime/completed-batch-one/sources/13-student-regulations-and-academic-rules.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "14-internships-and-professional-practice",
+      "source_file": "14-internships-and-professional-practice.tex",
+      "title": "Estancias, Estadías y Vinculación Profesional",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Modelo educativo basado en competencias y planes de estudio 2024--2026",
+      "sources_consulted": "27 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.1.2",
+        "source_sha256": "428795607db88a0b17914e0851afcee080d0bc1b472ebbfd42726ef3a658d222",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "697dd2400190bf67b58bc871ca14b0668ac2ec8f22c24992bd740d6b98a5c254",
+      "completion_provenance": {
+        "collection": "completed-batches-three-four",
+        "manifest": "provenance/completed-batches-three-four.json",
+        "copied_from": "runtime/completed-batches-three-four/sources/14-internships-and-professional-practice.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "15-graduation-and-degree-process",
+      "source_file": "15-graduation-and-degree-process.tex",
+      "title": "Titulación, Egreso y Cédula Profesional",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Tarifas 2025--2026 y proceso de egreso TSU Septiembre--Diciembre 2026",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "ebee173ff811a9ea920d2f28303ca83107c10dd0358f4032c9ea02e363d49f56",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "0f28dba27db720b19f6c3e7897a1827c27780672921e07e3d7e8a60e057c00c1",
+      "completion_provenance": {
+        "collection": "completed-batches-three-four",
+        "manifest": "provenance/completed-batches-three-four.json",
+        "copied_from": "runtime/completed-batches-three-four/sources/15-graduation-and-degree-process.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "16-siisu-and-eclass-platforms",
+      "source_file": "16-siisu-and-eclass-platforms.tex",
+      "title": "Plataformas Digitales: SIISU, Eclass, SIITA y Meeting",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Instrucciones públicas vigentes de acceso y uso (2026)",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "ca777702f38369680cdb940d2d6da58c36d915f400ac093810f43b3946641f8d",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "3ddd1ab4c6a8d9fea973ef6ed21460a15b8ca17ac6d435d87f8f907b863c65f2",
+      "completion_provenance": {
+        "collection": "completed-batches-three-four",
+        "manifest": "provenance/completed-batches-three-four.json",
+        "copied_from": "runtime/completed-batches-three-four/sources/16-siisu-and-eclass-platforms.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "17-campus-services-and-student-health",
+      "source_file": "17-campus-services-and-student-health.tex",
+      "title": "Servicios del Campus: Salud, Psicopedagogía, Tutorías, Biblioteca y Lockers",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Servicios estudiantiles y tarifas 2025--2026",
+      "sources_consulted": "27 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.1.2",
+        "source_sha256": "64a916f4ed8b484118d71c732b8ff3836d02e1ebc4e396605336b2c308b019b2",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "4cf69e2b2ef943e1691e80819176817985dd0fa64eb1ecaefae2921311364f44",
+      "completion_provenance": {
+        "collection": "completed-batches-three-four",
+        "manifest": "provenance/completed-batches-three-four.json",
+        "copied_from": "runtime/completed-batches-three-four/sources/17-campus-services-and-student-health.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "18-campus-location-and-orientation",
+      "source_file": "18-campus-location-and-orientation.tex",
+      "title": "Ubicación y Orientación del Campus Universitario",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Información pública de ubicación institucional vigente (2025--2026)",
+      "sources_consulted": "26 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "c7e29696fa539266d22b70e7d71fb2fd8215174a89438fef676f8c8e8d82e488",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "d7f172765fe91bcb63f6168a4bd2350c58388b43a55a736c90e48c4d6a710ca8",
+      "completion_provenance": {
+        "collection": "completed-batches-three-four",
+        "manifest": "provenance/completed-batches-three-four.json",
+        "copied_from": "runtime/completed-batches-three-four/sources/18-campus-location-and-orientation.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "19-student-activities-and-opportunities",
+      "source_file": "19-student-activities-and-opportunities.tex",
+      "title": "Actividades y Oportunidades: Deportes, Cultura, Idiomas, Movilidad y Vinculación",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Programas estudiantiles, idiomas, movilidad, diplomados y vinculación (2024--2026)",
+      "sources_consulted": "27 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.1.2",
+        "source_sha256": "c1ffc6d1384316cc03761c441db455a4e0853590ed1b2c515ecf4ec00f81db9d",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "8faa9040e1890e3477a39deaf6a58251aff52c7f11bd4e5f9f85fe67c56f377b",
+      "completion_provenance": {
+        "collection": "completed-batches-three-four",
+        "manifest": "provenance/completed-batches-three-four.json",
+        "copied_from": "runtime/completed-batches-three-four/sources/19-student-activities-and-opportunities.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    },
+    {
+      "document_id": "20-institutional-identity-and-governance",
+      "source_file": "20-institutional-identity-and-governance.tex",
+      "title": "Identidad Institucional, Calidad, Privacidad, Ética y Transparencia",
+      "version": "2.0.0",
+      "updated": "27 de noviembre de 2026",
+      "applicable_period": "Información institucional 2025--2026",
+      "sources_consulted": "27 de noviembre de 2026",
+      "prepared_by": "Equipo de documentación del Kiosco UPV",
+      "institutional_review": "pending",
+      "institutional_approval": null,
+      "nature": "Documento del prototipo que combina material público, aportaciones del usuario y contenido elaborado; procedencia detallada en el manifiesto externo.",
+      "base_edition": {
+        "version": "1.0.2",
+        "source_sha256": "a8d5a4d32d4c386bc1c6fa53b46d81bb4e118e87f2e80267235572d9f7672e1c",
+        "nature": "Recopilación propia basada en publicaciones públicas; la presentación institucional no acredita emisión o aprobación por la UPV."
+      },
+      "source_type": "synthetic_demo",
+      "source_sha256": "1a80a64928804694d707a6e1149d08c039e41ee1f658d58c1ffe0214135d6917",
+      "completion_provenance": {
+        "collection": "completed-batch-seven",
+        "manifest": "provenance/completed-batch-seven.json",
+        "copied_from": "runtime/completed-batch-seven/sources/20-institutional-identity-and-governance.tex",
+        "consolidated_on": "2026-11-27",
+        "original_runtime_copy_removed_on": "2026-11-27",
+        "copied_from_is_historical": true
+      },
+      "active_catalog": false
+    }
+  ],
+  "scope_decision": "../decisions/0015-prototype-document-corpus.md"
+}

@@ -1,0 +1,158 @@
+{
+  "collection": "completed-batches-three-four",
+  "purpose": "Copias sintéticas para pruebas privadas; no representan procedimientos o datos oficialmente verificados.",
+  "source_type": "synthetic_demo",
+  "active_catalog": false,
+  "references_scope": "Las referencias documentales corresponden al material base; no respaldan los campos generados.",
+  "user_provided_transport": "Tres rutas: Libertad, Tamatán y Mixta. Solo matutino, de ida al campus, sin servicio de regreso ni vespertino.",
+  "generated_transport": "Paradas y horarios de Mixta y detalles operativos añadidos son sintéticos; no se verificaron con operadores.",
+  "generated_affiliations": "Los tres bachilleratos del apartado de convenio son entidades sintéticas del escenario, sin contactos reales.",
+  "campus_map": "Esquema sintético sin escala; la ubicación del kiosco es parte del escenario, no una instalación real.",
+  "exclusions": "No se inventaron rutas de transporte público urbano ni contactos personales nuevos; se usan canales institucionales de contexto. No se determinó elegibilidad para becas externas reales.",
+  "documents": [
+    {
+      "file": "07-contact-directory.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/07-contact-directory.tex",
+      "base_sha256": "a4d61c9215d8eb753bea38f81d5f6ae7ca57f8e0179d08e3ab460a8f9f549f6a",
+      "generated_sections": [
+        "Ubicación y atención de áreas administrativas"
+      ],
+      "public_verification": false
+    },
+    {
+      "file": "08-academic-procedures.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/08-academic-procedures.tex",
+      "base_sha256": "73314cc104b331ac293a969bb856daf0850b2ebcd2040d78b6d5753b4df61de9",
+      "generated_sections": [
+        "Requisitos y tiempos de otros trámites"
+      ],
+      "public_verification": false
+    },
+    {
+      "file": "09-student-id-card.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/09-student-id-card.tex",
+      "base_sha256": "7f3687b4f8408f7c32abea5ed956ac8af767cde5cc99ff1d2eb5394360eb8aed",
+      "generated_sections": [
+        "Requisitos por tipo de expedición",
+        "Vigencia, entrega y corrección de datos"
+      ],
+      "public_verification": false
+    },
+    {
+      "file": "10-school-transport-access.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/10-school-transport-access.tex",
+      "base_sha256": "826c93352d989606c10b5707b716794898604d7a5583715d9b77a006f605c110",
+      "generated_sections": [
+        "Registro, compra y uso de boletos",
+        "Conducta, incidencias y avisos"
+      ],
+      "public_verification": false
+    },
+    {
+      "file": "11-school-transport-routes-and-schedules.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/11-school-transport-routes-and-schedules.tex",
+      "base_sha256": "e9a1f4f531c9aeb2dbf50147024728f45cbd63b7b0fe1107c53ec63334e24084",
+      "generated_sections": [
+        "Ruta 03 --- Mixta (Turno Matutino, entrada 07:00 a.m.)",
+        "Días de operación y alcance del servicio"
+      ],
+      "public_verification": false
+    },
+    {
+      "file": "12-scholarships-and-financial-aid.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/12-scholarships-and-financial-aid.tex",
+      "base_sha256": "fe7f26a26939812ec1cba77a88ec504d362faf1d95da4b348acf53c7155e13ec",
+      "generated_sections": [
+        "Duración, renovación y compatibilidad",
+        "Convenios de bachillerato y apoyos externos"
+      ],
+      "public_verification": false
+    },
+    {
+      "file": "14-internships-and-professional-practice.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/14-internships-and-professional-practice.tex",
+      "base_sha256": "428795607db88a0b17914e0851afcee080d0bc1b472ebbfd42726ef3a658d222",
+      "generated_sections": [
+        "Registro y evaluación de prácticas",
+        "Servicio social"
+      ],
+      "public_verification": false
+    },
+    {
+      "file": "15-graduation-and-degree-process.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/15-graduation-and-degree-process.tex",
+      "base_sha256": "ebee173ff811a9ea920d2f28303ca83107c10dd0358f4032c9ea02e363d49f56",
+      "generated_sections": [
+        "Modalidades y requisitos de titulación",
+        "Expediente, registro y entrega del título"
+      ],
+      "public_verification": false
+    },
+    {
+      "file": "16-siisu-and-eclass-platforms.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/16-siisu-and-eclass-platforms.tex",
+      "base_sha256": "ca777702f38369680cdb940d2d6da58c36d915f400ac093810f43b3946641f8d",
+      "generated_sections": [
+        "Guía de consultas de estudiantes en SIISU",
+        "Recuperación de acceso y soporte"
+      ],
+      "public_verification": false
+    },
+    {
+      "file": "17-campus-services-and-student-health.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/17-campus-services-and-student-health.tex",
+      "base_sha256": "64a916f4ed8b484118d71c732b8ff3836d02e1ebc4e396605336b2c308b019b2",
+      "generated_sections": [
+        "Biblioteca: ubicación, préstamo y reservas",
+        "Cafetería, cómputo, laboratorios y Enfermería"
+      ],
+      "public_verification": false
+    },
+    {
+      "file": "18-campus-location-and-orientation.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/18-campus-location-and-orientation.tex",
+      "base_sha256": "c7e29696fa539266d22b70e7d71fb2fd8215174a89438fef676f8c8e8d82e488",
+      "generated_sections": [
+        "Guía de edificios y puntos de atención",
+        "Esquema de orientación",
+        "Accesibilidad y acceso de visitantes"
+      ],
+      "public_verification": false
+    },
+    {
+      "file": "19-student-activities-and-opportunities.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/19-student-activities-and-opportunities.tex",
+      "base_sha256": "c1ffc6d1384316cc03761c441db455a4e0853590ed1b2c515ecf4ec00f81db9d",
+      "generated_sections": [
+        "Inscripción a deportes y cultura",
+        "Certificaciones y movilidad de 2027",
+        "Bolsa de Trabajo: registro y seguimiento"
+      ],
+      "public_verification": false
+    }
+  ]
+}

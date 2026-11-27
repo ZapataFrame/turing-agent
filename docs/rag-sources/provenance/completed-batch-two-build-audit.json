@@ -1,0 +1,66 @@
+[
+  {
+    "file": "03a-program-mechatronics-engineering.pdf",
+    "pages": 4,
+    "page_labels": 4,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "86b35b93d565d375d2609f4f80526ee16a456859c7b57868eecda09d76a1c272"
+  },
+  {
+    "file": "03b-program-it-digital-innovation.pdf",
+    "pages": 4,
+    "page_labels": 4,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "aea9d63f06d2f6aec93aee2bb9a5d48c30da1f528199083e268bd229101e6637"
+  },
+  {
+    "file": "03c-program-advanced-manufacturing.pdf",
+    "pages": 4,
+    "page_labels": 4,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "8d5807bb5204754287cda2e88814e4cab155c7c851cdf01e1725d4127718673d"
+  },
+  {
+    "file": "03d-program-automotive-systems.pdf",
+    "pages": 3,
+    "page_labels": 3,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "a64cda6cf113877d836888e931519b578579051645a46c1f0b8be8cff0e3c9d8"
+  },
+  {
+    "file": "03e-program-administration.pdf",
+    "pages": 4,
+    "page_labels": 4,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "08331f6e1d9a08fc19fe983115e6d50aeffb07a6d6de7c451a0304cc9960e255"
+  },
+  {
+    "file": "03f-program-international-trade-customs.pdf",
+    "pages": 4,
+    "page_labels": 4,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "902ec9d3edbc899e4da3f5d42cf7f69405622fb377e5c0c74bbaf7b07162f2b6"
+  },
+  {
+    "file": "03g-program-master-engineering.pdf",
+    "pages": 4,
+    "page_labels": 4,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "8da5c11d73bfd27c6ed14a24eb02e48612f850ccd23d44c67c3b81c0767e2817"
+  },
+  {
+    "file": "03h-program-doctorate-advanced-sciences.pdf",
+    "pages": 4,
+    "page_labels": 4,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "97b697a6227768f35f90322efa5fb9e7ba94da94f9f6853568dba11aef366efc"
+  }
+]

@@ -1,6 +1,8 @@
 # Kiosco UPV
 
-Kiosco local para consultas por texto con respuestas por voz sobre la Universidad Politécnica de Victoria. Cita páginas oficiales y usa Ollama para seleccionar evidencia de los PDF. LivLiv muestra el personaje.
+Kiosco local para consultas por texto con respuestas por voz sobre la Universidad Politécnica de Victoria. Cita evidencia de los PDF y usa Ollama para seleccionarla. LivLiv muestra el personaje.
+
+El [alcance del prototipo](docs/decisions/0015-prototype-document-corpus.md) permite documentos públicos, aportados por el usuario y elaborados. Su aceptación se basa en coherencia y respuestas respaldadas por el corpus. Los lotes preparados requieren integración y pruebas; el catálogo actual conserva sus filtros de procedencia pública.
 
 ## Arranque diario
 

@@ -12,13 +12,13 @@ Revisar `git status` y el diff antes de editar. Trabajar en cambios pequeños co
 - API, sesión, RAG y voz en `apps/backend/`.
 - Administración del catálogo en `apps/knowledge_admin/`, servida por el kiosco en `/admin/`.
 - Preparación de documentos en `ingestion/`; instrucciones del LLM en `prompts/`.
-- Casos y corpus pequeños basados en fuentes públicas en `evaluation/datasets/`.
+- Casos y corpus pequeños del prototipo, con procedencia externa registrada en `evaluation/datasets/`.
 - Documentar decisiones con contexto, alternativas, motivo y consecuencias en `docs/decisions/`.
 - Documentar arranque y recuperación en `docs/operations/` cuando existan procedimientos reales.
 
 ## Corpus de prototipo
 
-Desde el 2026-11-18 el conocimiento debe proceder únicamente de información pública real y verificable, según la [decisión 0003](docs/decisions/0003-public-knowledge-corpus.md). Registrar URL, entidad publicadora, consulta y vigencia, y distinguir fuentes localizadas de documentos leídos, revisados e incorporados. No iniciar sesión ni acceder a contenido privado de SIISU/Eclass; no inventar personas, lugares o procedimientos. Conservar los ejemplos sintéticos históricos fuera del corpus activo. Mantener casos de abstención y referencias trazables; las respuestas del cuestionario se registran explícitamente, sin asumir las opciones recomendadas. La [decisión 0004](docs/decisions/0004-m1-scope-and-tentative-dates.md) recoge la elección confirmada el 2026-11-20 de estimaciones basadas en antecedentes públicos, claramente no confirmadas y con método/referencias; sus rangos concretos requieren elaboración. No se etiquetan como oficiales ni habilitan inventar el resto del corpus. Matrículas queda fuera del alcance y los correos institucionales públicamente publicados no requieren verificar identidad estudiantil.
+Desde el 2026-11-27 se admite contenido público, aportado por el usuario y elaborado para completar el escenario, conforme a la [decisión 0015](docs/decisions/0015-prototype-document-corpus.md). La aceptación documental evalúa cobertura, coherencia, extracción y trazabilidad de la versión seleccionada; no exige que todos los datos sean institucionalmente reales. Registrar identidad, versión, hash y procedencia en un manifiesto externo, sin exigir avisos dentro del PDF. Conservar `official_public` solo para originales públicos y clasificar los documentos mixtos o elaborados según su origen. Las URLs y contactos atribuidos a personas reales requieren respaldo; no acceder a información privada de SIISU/Eclass ni recopilar matrículas individuales. Mantener abstención ante información ausente y casos de desarrollo/reserva separados. Las decisiones 0003/0004 quedan como antecedentes para este prototipo y siguen orientando la verificación de afirmaciones presentadas como institucionalmente reales. El cambio documental no activa el lote ni modifica los esquemas, filtros o pruebas del catálogo público existente.
 
 ## Dependencias y configuración
 

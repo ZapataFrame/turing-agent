@@ -1,0 +1,1005 @@
+{
+  "collection": "completed-batch-five",
+  "source_type": "synthetic_demo",
+  "active_catalog": false,
+  "purpose": "Planes para pruebas privadas; seriación completada para el escenario, no normativa oficial verificada.",
+  "selection": "Los seis mapas 2024 son los más recientes disponibles en el inventario local. La búsqueda pública de mapas 2025/2026 no devolvió resultados; no demuestra ausencia de otras publicaciones. No se incorporan planes obsoletos.",
+  "user_instructions": {
+    "commerce_bis": "Propedéutico 0, después 1 a 10; estadías 6 y 10. Solo Comercio es BIS.",
+    "administration_choice": "TSU en Emprendimiento, Formulación y Evaluación de Proyectos, según mapa 2024 EFEP.",
+    "prerequisites": "El usuario confirma que existen secuencias de matemáticas e inglés; las relaciones individuales se generaron y se comprobaron contra los nombres y orden de cuatrimestres del mapa."
+  },
+  "references_scope": "Los enlaces de contexto respaldan los mapas base, no las relaciones de seriación añadidas.",
+  "documents": [
+    {
+      "file": "04a-study-plan-mechatronics-engineering-2024.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/04a-study-plan-mechatronics-engineering-2024.tex",
+      "base_sha256": "0bbbe165824b1d6bcb6663fd1cf87ea99a2377eeac173d728495003b8df328c4",
+      "plan_year": 2024,
+      "subjects": {
+        "Inglés I": 1,
+        "Desarrollo Humano y Valores": 1,
+        "Fundamentos Matemáticos": 1,
+        "Procesos Industriales": 1,
+        "Metodología de la Programación": 1,
+        "Metrología": 1,
+        "Comunicación y Habilidades Digitales": 1,
+        "Inglés II": 2,
+        "Habilidades Socioemocionales y Manejo de Conflictos": 2,
+        "Cálculo Diferencial": 2,
+        "Física": 2,
+        "Probabilidad y Estadística": 2,
+        "Circuitos Eléctricos": 2,
+        "Dibujo para Ingeniería": 2,
+        "Inglés III": 3,
+        "Desarrollo del Pensamiento y Toma de Decisiones": 3,
+        "Cálculo Integral": 3,
+        "Elementos Mecánicos": 3,
+        "Electrónica Digital": 3,
+        "Electrónica Analógica y de Potencia": 3,
+        "Proyecto Integrador I": 3,
+        "Inglés IV": 4,
+        "Ética Profesional": 4,
+        "Cálculo de Varias Variables": 4,
+        "Estructura y Propiedades de los Materiales": 4,
+        "Control de Motores Eléctricos": 4,
+        "Sistemas Neumáticos e Hidráulicos": 4,
+        "Instrumentación Industrial": 4,
+        "Inglés V": 5,
+        "Liderazgo de Equipos de Alto Desempeño": 5,
+        "Ecuaciones Diferenciales": 5,
+        "Controladores Lógicos Programables": 5,
+        "Procesos de Manufactura": 5,
+        "Implementación de Sistemas Automáticos": 5,
+        "Proyecto Integrador II": 5,
+        "Estadía — Técnico Superior Universitario en Mecatrónica Área Automatización": 6,
+        "Inglés VI": 7,
+        "Habilidades Gerenciales": 7,
+        "Modelado y Simulación de Sistemas": 7,
+        "Cinemática y Dinámica de Robots": 7,
+        "Análisis de Mecanismos": 7,
+        "Instrumentación Virtual": 7,
+        "Sistemas Embebidos": 7,
+        "Inglés VII": 8,
+        "Diseño Asistido por Computadora": 8,
+        "Ingeniería de Control": 8,
+        "Programación de Robots Industriales": 8,
+        "Diseño Mecánico": 8,
+        "Sistemas CAM CNC": 8,
+        "Diseño de Sistemas Mecatrónicos": 8,
+        "Inglés VIII": 9,
+        "Sistemas Eléctricos Industriales": 9,
+        "Control Avanzado": 9,
+        "Administración de Mantenimiento": 9,
+        "Ingeniería Asistida por Computadora": 9,
+        "Sistemas de Manufactura Flexible": 9,
+        "Proyecto Integrador III": 9,
+        "Estadía — Licenciatura en Ingeniería Mecatrónica": 10
+      },
+      "prerequisites": [
+        [
+          "Inglés I",
+          "Inglés II"
+        ],
+        [
+          "Inglés II",
+          "Inglés III"
+        ],
+        [
+          "Inglés III",
+          "Inglés IV"
+        ],
+        [
+          "Inglés IV",
+          "Inglés V"
+        ],
+        [
+          "Inglés V",
+          "Inglés VI"
+        ],
+        [
+          "Inglés VI",
+          "Inglés VII"
+        ],
+        [
+          "Inglés VII",
+          "Inglés VIII"
+        ],
+        [
+          "Fundamentos Matemáticos",
+          "Cálculo Diferencial"
+        ],
+        [
+          "Cálculo Diferencial",
+          "Cálculo Integral"
+        ],
+        [
+          "Cálculo Integral",
+          "Cálculo de Varias Variables"
+        ],
+        [
+          "Cálculo de Varias Variables",
+          "Ecuaciones Diferenciales"
+        ],
+        [
+          "Proyecto Integrador I",
+          "Proyecto Integrador II"
+        ],
+        [
+          "Proyecto Integrador II",
+          "Proyecto Integrador III"
+        ],
+        [
+          "Metodología de la Programación",
+          "Controladores Lógicos Programables"
+        ],
+        [
+          "Controladores Lógicos Programables",
+          "Programación de Robots Industriales"
+        ],
+        [
+          "Circuitos Eléctricos",
+          "Electrónica Analógica y de Potencia"
+        ],
+        [
+          "Electrónica Analógica y de Potencia",
+          "Instrumentación Industrial"
+        ],
+        [
+          "Instrumentación Industrial",
+          "Instrumentación Virtual"
+        ],
+        [
+          "Elementos Mecánicos",
+          "Análisis de Mecanismos"
+        ],
+        [
+          "Análisis de Mecanismos",
+          "Diseño Mecánico"
+        ],
+        [
+          "Cálculo de Varias Variables",
+          "Modelado y Simulación de Sistemas"
+        ],
+        [
+          "Modelado y Simulación de Sistemas",
+          "Ingeniería de Control"
+        ],
+        [
+          "Ingeniería de Control",
+          "Control Avanzado"
+        ]
+      ],
+      "added_public_verification": false
+    },
+    {
+      "file": "04b-study-plan-it-digital-innovation-2024.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/04b-study-plan-it-digital-innovation-2024.tex",
+      "base_sha256": "f875b0debc35d799a42561571766f361c492de426e1b63e5eae64efd503c5778",
+      "plan_year": 2024,
+      "subjects": {
+        "Inglés I": 1,
+        "Desarrollo Humano y Valores": 1,
+        "Fundamentos Matemáticos": 1,
+        "Fundamentos de Redes": 1,
+        "Física": 1,
+        "Fundamentos de Programación": 1,
+        "Comunicación y Habilidades Digitales": 1,
+        "Inglés II": 2,
+        "Habilidades Socioemocionales y Manejo de Conflictos": 2,
+        "Cálculo Diferencial": 2,
+        "Conmutación y Enrutamiento de Redes": 2,
+        "Probabilidad y Estadística": 2,
+        "Programación Estructurada": 2,
+        "Sistemas Operativos": 2,
+        "Inglés III": 3,
+        "Desarrollo del Pensamiento y Toma de Decisiones": 3,
+        "Cálculo Integral": 3,
+        "Tópicos de Calidad para el Diseño de Software": 3,
+        "Bases de Datos": 3,
+        "Programación Orientada a Objetos": 3,
+        "Proyecto Integrador I": 3,
+        "Inglés IV": 4,
+        "Ética Profesional": 4,
+        "Cálculo de Varias Variables": 4,
+        "Aplicaciones Web": 4,
+        "Estructura de Datos": 4,
+        "Desarrollo de Aplicaciones Móviles": 4,
+        "Análisis y Diseño de Software": 4,
+        "Inglés V": 5,
+        "Liderazgo de Equipos de Alto Desempeño": 5,
+        "Ecuaciones Diferenciales": 5,
+        "Aplicaciones Web Orientadas a Servicios": 5,
+        "Bases de Datos Avanzadas": 5,
+        "Estándares y Métricas para el Desarrollo de Software": 5,
+        "Proyecto Integrador II": 5,
+        "Estadía — Técnico Superior Universitario en Desarrollo de Software Multiplataforma": 6,
+        "Inglés VI": 7,
+        "Habilidades Gerenciales": 7,
+        "Formulación de Proyectos de Tecnología": 7,
+        "Fundamentos de Inteligencia Artificial": 7,
+        "Ética y Legislación en Tecnologías de la Información": 7,
+        "Optativa I: Modelación de Datos en la Nube": 7,
+        "Seguridad Informática": 7,
+        "Inglés VII": 8,
+        "Electrónica Digital": 8,
+        "Gestión de Proyectos de Tecnología": 8,
+        "Programación para Inteligencia Artificial": 8,
+        "Administración de Servidores": 8,
+        "Optativa II: Programación Móvil Avanzada": 8,
+        "Informática Forense": 8,
+        "Inglés VIII": 9,
+        "Internet de las Cosas": 9,
+        "Evaluación de Proyectos de Tecnología": 9,
+        "Ciencia de Datos": 9,
+        "Tecnologías Disruptivas": 9,
+        "Optativa III: Frameworks para el Desarrollo": 9,
+        "Proyecto Integrador III": 9,
+        "Estadía — Licenciatura en Ingeniería en Tecnologías de la Información e Innovación Digital": 10
+      },
+      "prerequisites": [
+        [
+          "Inglés I",
+          "Inglés II"
+        ],
+        [
+          "Inglés II",
+          "Inglés III"
+        ],
+        [
+          "Inglés III",
+          "Inglés IV"
+        ],
+        [
+          "Inglés IV",
+          "Inglés V"
+        ],
+        [
+          "Inglés V",
+          "Inglés VI"
+        ],
+        [
+          "Inglés VI",
+          "Inglés VII"
+        ],
+        [
+          "Inglés VII",
+          "Inglés VIII"
+        ],
+        [
+          "Fundamentos Matemáticos",
+          "Cálculo Diferencial"
+        ],
+        [
+          "Cálculo Diferencial",
+          "Cálculo Integral"
+        ],
+        [
+          "Cálculo Integral",
+          "Cálculo de Varias Variables"
+        ],
+        [
+          "Cálculo de Varias Variables",
+          "Ecuaciones Diferenciales"
+        ],
+        [
+          "Proyecto Integrador I",
+          "Proyecto Integrador II"
+        ],
+        [
+          "Proyecto Integrador II",
+          "Proyecto Integrador III"
+        ],
+        [
+          "Fundamentos de Programación",
+          "Programación Estructurada"
+        ],
+        [
+          "Programación Estructurada",
+          "Programación Orientada a Objetos"
+        ],
+        [
+          "Programación Orientada a Objetos",
+          "Estructura de Datos"
+        ],
+        [
+          "Estructura de Datos",
+          "Programación para Inteligencia Artificial"
+        ],
+        [
+          "Programación para Inteligencia Artificial",
+          "Ciencia de Datos"
+        ],
+        [
+          "Fundamentos de Redes",
+          "Conmutación y Enrutamiento de Redes"
+        ],
+        [
+          "Conmutación y Enrutamiento de Redes",
+          "Seguridad Informática"
+        ],
+        [
+          "Seguridad Informática",
+          "Informática Forense"
+        ],
+        [
+          "Bases de Datos",
+          "Bases de Datos Avanzadas"
+        ],
+        [
+          "Aplicaciones Web",
+          "Aplicaciones Web Orientadas a Servicios"
+        ],
+        [
+          "Formulación de Proyectos de Tecnología",
+          "Gestión de Proyectos de Tecnología"
+        ],
+        [
+          "Gestión de Proyectos de Tecnología",
+          "Evaluación de Proyectos de Tecnología"
+        ]
+      ],
+      "added_public_verification": false
+    },
+    {
+      "file": "04c-study-plan-advanced-manufacturing-2024.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/04c-study-plan-advanced-manufacturing-2024.tex",
+      "base_sha256": "87ddaae53b4573c4d31f4707eec17eaa56aa4c097eca6b160e2dc4db93c4135c",
+      "plan_year": 2024,
+      "subjects": {
+        "Inglés I": 1,
+        "Desarrollo Humano y Valores": 1,
+        "Fundamentos Matemáticos": 1,
+        "Seguridad, Higiene y Medio Ambiente": 1,
+        "Química Básica": 1,
+        "Metrología": 1,
+        "Comunicación y Habilidades Digitales": 1,
+        "Inglés II": 2,
+        "Habilidades Socioemocionales y Manejo de Conflictos": 2,
+        "Cálculo Diferencial": 2,
+        "Física": 2,
+        "Estudio del Trabajo": 2,
+        "Costos de Producción": 2,
+        "Probabilidad y Estadística": 2,
+        "Inglés III": 3,
+        "Desarrollo del Pensamiento y Toma de Decisiones": 3,
+        "Cálculo Integral": 3,
+        "Dibujo Industrial": 3,
+        "Procesos de Fabricación": 3,
+        "Control de Calidad": 3,
+        "Proyecto Integrador I": 3,
+        "Inglés IV": 4,
+        "Ética Profesional": 4,
+        "Cálculo de Varias Variables": 4,
+        "Dibujo para Ingeniería": 4,
+        "Procesos de Fabricación (Maquinaria y Herramientas)": 4,
+        "Mantenimiento Industrial": 4,
+        "Fundamentos de Mecánica": 4,
+        "Inglés V": 5,
+        "Liderazgo de Equipos de Alto Desempeño": 5,
+        "Ecuaciones Diferenciales": 5,
+        "Manufactura Asistida por Computadora": 5,
+        "Dimensiones y Tolerancias Geométricas": 5,
+        "Electricidad y Electrónica Industrial": 5,
+        "Proyecto Integrador II": 5,
+        "Estadía — Técnico Superior Universitario en Procesos de Fabricación": 6,
+        "Inglés VI": 7,
+        "Habilidades Gerenciales": 7,
+        "Sistemas de Producción (MRP y ERP)": 7,
+        "Mecánica de Materiales": 7,
+        "Sistemas Neumáticos e Hidráulicos": 7,
+        "Lógica Digital para la Manufactura": 7,
+        "Ingeniería de Plástico": 7,
+        "Inglés VII": 8,
+        "Sistemas Avanzados de la Calidad": 8,
+        "Administración Financiera": 8,
+        "Diseño del Producto": 8,
+        "Manufactura Aditiva": 8,
+        "PLC y Redes Industriales": 8,
+        "Investigación de Operaciones": 8,
+        "Inglés VIII": 9,
+        "Simulación de Procesos de Manufactura": 9,
+        "Lean Six Sigma": 9,
+        "Ingeniería Asistida por Computadora": 9,
+        "Sistemas de Manufactura Flexible": 9,
+        "Innovaciones de Manufactura": 9,
+        "Proyecto Integrador III": 9,
+        "Estadía — Licenciatura en Ingeniería en Manufactura Avanzada": 10
+      },
+      "prerequisites": [
+        [
+          "Inglés I",
+          "Inglés II"
+        ],
+        [
+          "Inglés II",
+          "Inglés III"
+        ],
+        [
+          "Inglés III",
+          "Inglés IV"
+        ],
+        [
+          "Inglés IV",
+          "Inglés V"
+        ],
+        [
+          "Inglés V",
+          "Inglés VI"
+        ],
+        [
+          "Inglés VI",
+          "Inglés VII"
+        ],
+        [
+          "Inglés VII",
+          "Inglés VIII"
+        ],
+        [
+          "Fundamentos Matemáticos",
+          "Cálculo Diferencial"
+        ],
+        [
+          "Cálculo Diferencial",
+          "Cálculo Integral"
+        ],
+        [
+          "Cálculo Integral",
+          "Cálculo de Varias Variables"
+        ],
+        [
+          "Cálculo de Varias Variables",
+          "Ecuaciones Diferenciales"
+        ],
+        [
+          "Proyecto Integrador I",
+          "Proyecto Integrador II"
+        ],
+        [
+          "Proyecto Integrador II",
+          "Proyecto Integrador III"
+        ],
+        [
+          "Metrología",
+          "Dimensiones y Tolerancias Geométricas"
+        ],
+        [
+          "Procesos de Fabricación",
+          "Procesos de Fabricación (Maquinaria y Herramientas)"
+        ],
+        [
+          "Procesos de Fabricación (Maquinaria y Herramientas)",
+          "Manufactura Asistida por Computadora"
+        ],
+        [
+          "Manufactura Asistida por Computadora",
+          "Manufactura Aditiva"
+        ],
+        [
+          "Probabilidad y Estadística",
+          "Control de Calidad"
+        ],
+        [
+          "Control de Calidad",
+          "Sistemas Avanzados de la Calidad"
+        ],
+        [
+          "Sistemas Avanzados de la Calidad",
+          "Lean Six Sigma"
+        ],
+        [
+          "Fundamentos de Mecánica",
+          "Mecánica de Materiales"
+        ],
+        [
+          "Dibujo Industrial",
+          "Dibujo para Ingeniería"
+        ],
+        [
+          "Dibujo para Ingeniería",
+          "Diseño del Producto"
+        ],
+        [
+          "Diseño del Producto",
+          "Ingeniería Asistida por Computadora"
+        ]
+      ],
+      "added_public_verification": false
+    },
+    {
+      "file": "04d-study-plan-automotive-systems-2024.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/04d-study-plan-automotive-systems-2024.tex",
+      "base_sha256": "e2b7653dbdb340647dce72e19b52fe248ea7d6ad1710f1bebc43cd0c4e0b01a2",
+      "plan_year": 2024,
+      "subjects": {
+        "Inglés I": 1,
+        "Desarrollo Humano y Valores": 1,
+        "Fundamentos Matemáticos": 1,
+        "Metrología": 1,
+        "Física": 1,
+        "Materiales Automotrices": 1,
+        "Comunicación y Habilidades Digitales": 1,
+        "Inglés II": 2,
+        "Habilidades Socioemocionales y Manejo de Conflictos": 2,
+        "Cálculo Diferencial": 2,
+        "Dibujo por Computadora": 2,
+        "Probabilidad y Estadística": 2,
+        "Procesos Industriales Automotrices": 2,
+        "Electricidad Automotriz": 2,
+        "Inglés III": 3,
+        "Desarrollo del Pensamiento y Toma de Decisiones": 3,
+        "Cálculo Integral": 3,
+        "Termodinámica Automotriz": 3,
+        "Máquinas Eléctricas Automotrices": 3,
+        "Control y Aseguramiento de la Calidad": 3,
+        "Proyecto Integrador I": 3,
+        "Inglés IV": 4,
+        "Ética Profesional": 4,
+        "Cálculo de Varias Variables": 4,
+        "Electrónica Automotriz": 4,
+        "Mecánica de Materiales": 4,
+        "Sistemas Hidráulicos y Neumáticos": 4,
+        "Seis Sigma": 4,
+        "Inglés V": 5,
+        "Liderazgo de Equipos de Alto Desempeño": 5,
+        "Ecuaciones Diferenciales": 5,
+        "Sistemas Mecánicos Automotrices": 5,
+        "Automoción": 5,
+        "Autotrónica": 5,
+        "Proyecto Integrador II": 5,
+        "Estadía — Técnico Superior Universitario en Sistemas Automotrices": 6,
+        "Inglés VI": 7,
+        "Habilidades Gerenciales": 7,
+        "Sistemas Embebidos": 7,
+        "Tecnología del Plástico": 7,
+        "Manufactura Esbelta": 7,
+        "Manufactura CAE": 7,
+        "Control de la Producción": 7,
+        "Inglés VII": 8,
+        "Cómputo Automotriz": 8,
+        "Administración y Evaluación de Proyectos": 8,
+        "Marketing y Costos": 8,
+        "Innovación Tecnológica": 8,
+        "Redes Industriales": 8,
+        "Vibraciones Mecánicas": 8,
+        "Inglés VIII": 9,
+        "Sistemas Inteligentes": 9,
+        "Motores Automotrices Alternativos": 9,
+        "Diseño Automotriz": 9,
+        "Manufactura Avanzada": 9,
+        "Análisis Multifísico": 9,
+        "Proyecto Integrador III": 9,
+        "Estadía — Licenciatura en Ingeniería en Sistemas Automotrices": 10
+      },
+      "prerequisites": [
+        [
+          "Inglés I",
+          "Inglés II"
+        ],
+        [
+          "Inglés II",
+          "Inglés III"
+        ],
+        [
+          "Inglés III",
+          "Inglés IV"
+        ],
+        [
+          "Inglés IV",
+          "Inglés V"
+        ],
+        [
+          "Inglés V",
+          "Inglés VI"
+        ],
+        [
+          "Inglés VI",
+          "Inglés VII"
+        ],
+        [
+          "Inglés VII",
+          "Inglés VIII"
+        ],
+        [
+          "Fundamentos Matemáticos",
+          "Cálculo Diferencial"
+        ],
+        [
+          "Cálculo Diferencial",
+          "Cálculo Integral"
+        ],
+        [
+          "Cálculo Integral",
+          "Cálculo de Varias Variables"
+        ],
+        [
+          "Cálculo de Varias Variables",
+          "Ecuaciones Diferenciales"
+        ],
+        [
+          "Proyecto Integrador I",
+          "Proyecto Integrador II"
+        ],
+        [
+          "Proyecto Integrador II",
+          "Proyecto Integrador III"
+        ],
+        [
+          "Física",
+          "Termodinámica Automotriz"
+        ],
+        [
+          "Termodinámica Automotriz",
+          "Automoción"
+        ],
+        [
+          "Automoción",
+          "Motores Automotrices Alternativos"
+        ],
+        [
+          "Electricidad Automotriz",
+          "Máquinas Eléctricas Automotrices"
+        ],
+        [
+          "Máquinas Eléctricas Automotrices",
+          "Electrónica Automotriz"
+        ],
+        [
+          "Electrónica Automotriz",
+          "Autotrónica"
+        ],
+        [
+          "Autotrónica",
+          "Sistemas Embebidos"
+        ],
+        [
+          "Sistemas Embebidos",
+          "Redes Industriales"
+        ],
+        [
+          "Materiales Automotrices",
+          "Mecánica de Materiales"
+        ],
+        [
+          "Mecánica de Materiales",
+          "Vibraciones Mecánicas"
+        ],
+        [
+          "Dibujo por Computadora",
+          "Manufactura CAE"
+        ],
+        [
+          "Manufactura CAE",
+          "Diseño Automotriz"
+        ]
+      ],
+      "added_public_verification": false
+    },
+    {
+      "file": "04e-study-plan-administration-2024.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/04e-study-plan-administration-2024.tex",
+      "base_sha256": "01f724111acca42d563310481db423a883b0c7b814d962ff00ead99872bef1a5",
+      "plan_year": 2024,
+      "subjects": {
+        "Inglés I": 1,
+        "Desarrollo Humano y Valores": 1,
+        "Fundamentos Matemáticos": 1,
+        "Contabilidad I": 1,
+        "Fundamentos de Administración": 1,
+        "Marco Legal de las Organizaciones": 1,
+        "Comunicación y Habilidades Digitales": 1,
+        "Inglés II": 2,
+        "Habilidades Socioemocionales y Manejo de Conflictos": 2,
+        "Probabilidad y Estadística": 2,
+        "Contabilidad II": 2,
+        "Planeación Estratégica": 2,
+        "Microeconomía": 2,
+        "Derecho Corporativo": 2,
+        "Inglés III": 3,
+        "Desarrollo del Pensamiento y Toma de Decisiones": 3,
+        "Fundamentos de Mercadotecnia": 3,
+        "Análisis Financiero": 3,
+        "Fundamentos de Calidad": 3,
+        "Macroeconomía": 3,
+        "Proyecto Integrador I": 3,
+        "Inglés IV": 4,
+        "Ética Profesional": 4,
+        "Innovación y Emprendimiento": 4,
+        "Estudio de Mercado": 4,
+        "Administración de Proyectos I": 4,
+        "Fundamentos de Sistemas de Producción": 4,
+        "Estudio Técnico y Organizacional": 4,
+        "Inglés V": 5,
+        "Liderazgo de Equipos de Alto Desempeño": 5,
+        "Diagnóstico Local y Regional": 5,
+        "Estudio Financiero": 5,
+        "Administración de Proyectos II": 5,
+        "Evaluación Financiera de Proyectos": 5,
+        "Proyecto Integrador II": 5,
+        "Estadía — Técnico Superior Universitario en Emprendimiento, Formulación y Evaluación de Proyectos": 6,
+        "Inglés VI": 7,
+        "Habilidades Gerenciales": 7,
+        "Mercadotecnia Estratégica": 7,
+        "Tecnologías Aplicadas a los Negocios": 7,
+        "Proyectos de Innovación Sostenibles": 7,
+        "Gestión del Talento Humano": 7,
+        "Administración de la Producción": 7,
+        "Inglés VII": 8,
+        "Dirección Estratégica": 8,
+        "Investigación de Operaciones": 8,
+        "Sistemas de la Información Aplicados en la Organización": 8,
+        "Modelos de Negocios": 8,
+        "Evaluación en el Desempeño del Capital Humano": 8,
+        "Administración y Gestión de la Calidad": 8,
+        "Inglés VIII": 9,
+        "Comercio y Logística Internacional": 9,
+        "Consultoría Empresarial": 9,
+        "Gestión de la Propiedad Intelectual": 9,
+        "Desarrollo en Proyectos de Emprendimiento Social": 9,
+        "Finanzas Corporativas": 9,
+        "Proyecto Integrador III": 9,
+        "Estadía — Licenciatura en Administración": 10
+      },
+      "prerequisites": [
+        [
+          "Inglés I",
+          "Inglés II"
+        ],
+        [
+          "Inglés II",
+          "Inglés III"
+        ],
+        [
+          "Inglés III",
+          "Inglés IV"
+        ],
+        [
+          "Inglés IV",
+          "Inglés V"
+        ],
+        [
+          "Inglés V",
+          "Inglés VI"
+        ],
+        [
+          "Inglés VI",
+          "Inglés VII"
+        ],
+        [
+          "Inglés VII",
+          "Inglés VIII"
+        ],
+        [
+          "Fundamentos Matemáticos",
+          "Probabilidad y Estadística"
+        ],
+        [
+          "Proyecto Integrador I",
+          "Proyecto Integrador II"
+        ],
+        [
+          "Proyecto Integrador II",
+          "Proyecto Integrador III"
+        ],
+        [
+          "Contabilidad I",
+          "Contabilidad II"
+        ],
+        [
+          "Contabilidad II",
+          "Análisis Financiero"
+        ],
+        [
+          "Análisis Financiero",
+          "Estudio Financiero"
+        ],
+        [
+          "Estudio Financiero",
+          "Finanzas Corporativas"
+        ],
+        [
+          "Fundamentos de Administración",
+          "Planeación Estratégica"
+        ],
+        [
+          "Planeación Estratégica",
+          "Dirección Estratégica"
+        ],
+        [
+          "Fundamentos de Mercadotecnia",
+          "Estudio de Mercado"
+        ],
+        [
+          "Estudio de Mercado",
+          "Mercadotecnia Estratégica"
+        ],
+        [
+          "Microeconomía",
+          "Macroeconomía"
+        ],
+        [
+          "Administración de Proyectos I",
+          "Administración de Proyectos II"
+        ],
+        [
+          "Administración de Proyectos II",
+          "Proyectos de Innovación Sostenibles"
+        ],
+        [
+          "Gestión del Talento Humano",
+          "Evaluación en el Desempeño del Capital Humano"
+        ]
+      ],
+      "added_public_verification": false
+    },
+    {
+      "file": "04f-study-plan-international-trade-customs-2024.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/04f-study-plan-international-trade-customs-2024.tex",
+      "base_sha256": "e5ccc1e718d94cd2ff2e49721ce17c0c4cb1548bab6be5e9dcc0cc6ba2558b5d",
+      "plan_year": 2024,
+      "subjects": {
+        "Introducción a la Lengua Inglesa": 0,
+        "Desarrollo de Competencias Globales": 0,
+        "Desarrollo Sostenible": 0,
+        "Tutorías BIS": 0,
+        "Inglés I": 1,
+        "Desarrollo Humano y Valores": 1,
+        "Fundamentos Matemáticos": 1,
+        "Introducción a Negocios Internacionales": 1,
+        "Introducción a la Logística": 1,
+        "Introducción a la Normatividad del Comercio Internacional": 1,
+        "Comunicación y Habilidades Digitales": 1,
+        "Inglés II": 2,
+        "Habilidades Socioemocionales y Manejo de Conflictos": 2,
+        "Probabilidad y Estadística": 2,
+        "Mercadotecnia": 2,
+        "Introducción a la Economía": 2,
+        "Introducción al Sistema Armonizado y Merceología": 2,
+        "Fundamentos de Administración": 2,
+        "Inglés III": 3,
+        "Desarrollo del Pensamiento y Toma de Decisiones": 3,
+        "Contabilidad": 3,
+        "Legislación Aplicada a los Negocios": 3,
+        "Geografía Económica Internacional": 3,
+        "Clasificación Arancelaria I": 3,
+        "Proyecto Integrador I": 3,
+        "Inglés IV": 4,
+        "Ética Profesional": 4,
+        "Introducción a Pedimentos": 4,
+        "Financiamiento y Formas de Pago Internacional": 4,
+        "Tecnologías Aplicadas al Proceso de Importación y Exportación": 4,
+        "Clasificación Arancelaria II": 4,
+        "Infracciones y Sanciones": 4,
+        "Inglés V": 5,
+        "Liderazgo de Equipos de Alto Desempeño": 5,
+        "Medios de Defensa": 5,
+        "Programas de Fomento a la Exportación": 5,
+        "Introducción a Procedimientos y Trámites Aduanales": 5,
+        "Clasificación Arancelaria III": 5,
+        "Proyecto Integrador II": 5,
+        "Estadía — Técnico Superior Universitario en Clasificación Arancelaria y Despacho Aduanero": 6,
+        "Inglés VI": 7,
+        "Habilidades Gerenciales": 7,
+        "Derecho Internacional": 7,
+        "Comercio Sostenible": 7,
+        "Investigación de Operaciones": 7,
+        "Logística Internacional": 7,
+        "Envase y Embalaje": 7,
+        "Inglés VII": 8,
+        "Pedimentos y Legislación Aduanera I": 8,
+        "Tratados y Acuerdos Comerciales Internacionales": 8,
+        "Multiculturalidad y Protocolo de Negocios": 8,
+        "Evaluación de Proyectos": 8,
+        "Ecosistemas Digitales Comerciales": 8,
+        "Organismos de Apoyo al Comercio Exterior": 8,
+        "Inglés VIII": 9,
+        "Pedimentos y Legislación Aduanera II": 9,
+        "Plan de Negocios de Exportación": 9,
+        "Estrategias de Negociación Internacional": 9,
+        "Procedimientos y Trámites Aduanales": 9,
+        "Desarrollo Emprendedor y Consultoría": 9,
+        "Proyecto Integrador III": 9,
+        "Estadía — Licenciatura en Comercio Internacional y Aduanas": 10
+      },
+      "prerequisites": [
+        [
+          "Inglés I",
+          "Inglés II"
+        ],
+        [
+          "Inglés II",
+          "Inglés III"
+        ],
+        [
+          "Inglés III",
+          "Inglés IV"
+        ],
+        [
+          "Inglés IV",
+          "Inglés V"
+        ],
+        [
+          "Inglés V",
+          "Inglés VI"
+        ],
+        [
+          "Inglés VI",
+          "Inglés VII"
+        ],
+        [
+          "Inglés VII",
+          "Inglés VIII"
+        ],
+        [
+          "Fundamentos Matemáticos",
+          "Probabilidad y Estadística"
+        ],
+        [
+          "Proyecto Integrador I",
+          "Proyecto Integrador II"
+        ],
+        [
+          "Proyecto Integrador II",
+          "Proyecto Integrador III"
+        ],
+        [
+          "Introducción a la Lengua Inglesa",
+          "Inglés I"
+        ],
+        [
+          "Introducción al Sistema Armonizado y Merceología",
+          "Clasificación Arancelaria I"
+        ],
+        [
+          "Clasificación Arancelaria I",
+          "Clasificación Arancelaria II"
+        ],
+        [
+          "Clasificación Arancelaria II",
+          "Clasificación Arancelaria III"
+        ],
+        [
+          "Introducción a Pedimentos",
+          "Pedimentos y Legislación Aduanera I"
+        ],
+        [
+          "Pedimentos y Legislación Aduanera I",
+          "Pedimentos y Legislación Aduanera II"
+        ],
+        [
+          "Introducción a la Logística",
+          "Logística Internacional"
+        ],
+        [
+          "Introducción a la Normatividad del Comercio Internacional",
+          "Legislación Aplicada a los Negocios"
+        ],
+        [
+          "Legislación Aplicada a los Negocios",
+          "Infracciones y Sanciones"
+        ],
+        [
+          "Infracciones y Sanciones",
+          "Medios de Defensa"
+        ],
+        [
+          "Introducción a Procedimientos y Trámites Aduanales",
+          "Procedimientos y Trámites Aduanales"
+        ]
+      ],
+      "added_public_verification": false
+    }
+  ]
+}

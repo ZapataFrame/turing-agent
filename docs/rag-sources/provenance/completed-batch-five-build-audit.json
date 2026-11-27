@@ -1,0 +1,50 @@
+[
+  {
+    "file": "04a-study-plan-mechatronics-engineering-2024.pdf",
+    "pages": 5,
+    "page_labels": 5,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "26f663659ddd8c6d6ad5811907707e63ddb20f60c8f2efac94ee98a18b996035"
+  },
+  {
+    "file": "04b-study-plan-it-digital-innovation-2024.pdf",
+    "pages": 5,
+    "page_labels": 5,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "a6ab0a9675c5581fe4be948fee7fe88b3f34b24a5947935151c715ebd75e6bfd"
+  },
+  {
+    "file": "04c-study-plan-advanced-manufacturing-2024.pdf",
+    "pages": 5,
+    "page_labels": 5,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "0a25b46d15f5e5c68367fb5f17de2f579e82a78e1f639dfac461ff7c8ea1fcf5"
+  },
+  {
+    "file": "04d-study-plan-automotive-systems-2024.pdf",
+    "pages": 5,
+    "page_labels": 5,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "02fac5e3412f10e4e3eea378a457fa24375343b335707ea9abdebd662ce95152"
+  },
+  {
+    "file": "04e-study-plan-administration-2024.pdf",
+    "pages": 5,
+    "page_labels": 5,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "e9ba1255105f40535c1bec18f52e21bf6b671bc2622724287600430306d3480e"
+  },
+  {
+    "file": "04f-study-plan-international-trade-customs-2024.pdf",
+    "pages": 6,
+    "page_labels": 6,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "ee7e080d66f0fe69f3d15e3293b3742993d6ec436c97e55f0331e9a78b334ea3"
+  }
+]

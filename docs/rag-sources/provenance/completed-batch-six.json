@@ -1,0 +1,2219 @@
+{
+  "collection": "completed-batch-six",
+  "purpose": "Catálogos para el escenario privado; sin objetivos, prácticas ni evaluación. Se completaron trece temarios por inferencia a petición expresa del usuario; no son unidades oficiales verificadas.",
+  "source_type": "synthetic_demo",
+  "active_catalog": false,
+  "reuse_basis": "Autorización del usuario para reutilizar unidades de asignaturas con el mismo nombre en otras carreras; no acredita equivalencia oficial entre programas.",
+  "removed": "Se excluye la sección de nueve asignaturas adicionales de Capital Humano ajena al mapa EFEP; se conservan las asignaturas de capital humano que sí figuran en el mapa EFEP.",
+  "reused": [
+    {
+      "career": "c",
+      "subject": "Ética Profesional",
+      "provider": "04a-syllabi-mechatronics-engineering-2024.tex"
+    },
+    {
+      "career": "c",
+      "subject": "Cálculo de Varias Variables",
+      "provider": "04a-syllabi-mechatronics-engineering-2024.tex"
+    },
+    {
+      "career": "c",
+      "subject": "Dibujo para Ingeniería",
+      "provider": "04a-syllabi-mechatronics-engineering-2024.tex"
+    },
+    {
+      "career": "d",
+      "subject": "Física",
+      "provider": "04a-syllabi-mechatronics-engineering-2024.tex"
+    },
+    {
+      "career": "e",
+      "subject": "Comunicación y Habilidades Digitales",
+      "provider": "04a-syllabi-mechatronics-engineering-2024.tex"
+    }
+  ],
+  "generated": [
+    {
+      "career": "e",
+      "quarter": 4,
+      "subject": "Innovación y Emprendimiento",
+      "method": "Inferencia temática a partir del nombre y la carrera, autorizada por el usuario."
+    },
+    {
+      "career": "e",
+      "quarter": 4,
+      "subject": "Estudio de Mercado",
+      "method": "Inferencia temática a partir del nombre y la carrera, autorizada por el usuario."
+    },
+    {
+      "career": "e",
+      "quarter": 4,
+      "subject": "Administración de Proyectos I",
+      "method": "Inferencia temática a partir del nombre y la carrera, autorizada por el usuario."
+    },
+    {
+      "career": "e",
+      "quarter": 4,
+      "subject": "Fundamentos de Sistemas de Producción",
+      "method": "Inferencia temática a partir del nombre y la carrera, autorizada por el usuario."
+    },
+    {
+      "career": "e",
+      "quarter": 4,
+      "subject": "Estudio Técnico y Organizacional",
+      "method": "Inferencia temática a partir del nombre y la carrera, autorizada por el usuario."
+    },
+    {
+      "career": "e",
+      "quarter": 5,
+      "subject": "Diagnóstico Local y Regional",
+      "method": "Inferencia temática a partir del nombre y la carrera, autorizada por el usuario."
+    },
+    {
+      "career": "e",
+      "quarter": 5,
+      "subject": "Estudio Financiero",
+      "method": "Inferencia temática a partir del nombre y la carrera, autorizada por el usuario."
+    },
+    {
+      "career": "e",
+      "quarter": 5,
+      "subject": "Administración de Proyectos II",
+      "method": "Inferencia temática a partir del nombre y la carrera, autorizada por el usuario."
+    },
+    {
+      "career": "e",
+      "quarter": 5,
+      "subject": "Evaluación Financiera de Proyectos",
+      "method": "Inferencia temática a partir del nombre y la carrera, autorizada por el usuario."
+    },
+    {
+      "career": "f",
+      "quarter": 0,
+      "subject": "Introducción a la Lengua Inglesa",
+      "method": "Inferencia temática a partir del nombre y la carrera, autorizada por el usuario."
+    },
+    {
+      "career": "f",
+      "quarter": 0,
+      "subject": "Desarrollo de Competencias Globales",
+      "method": "Inferencia temática a partir del nombre y la carrera, autorizada por el usuario."
+    },
+    {
+      "career": "f",
+      "quarter": 0,
+      "subject": "Desarrollo Sostenible",
+      "method": "Inferencia temática a partir del nombre y la carrera, autorizada por el usuario."
+    },
+    {
+      "career": "f",
+      "quarter": 0,
+      "subject": "Tutorías BIS",
+      "method": "Inferencia temática a partir del nombre y la carrera, autorizada por el usuario."
+    }
+  ],
+  "missing": [],
+  "documents": [
+    {
+      "file": "04a-syllabi-mechatronics-engineering-2024.tex",
+      "expected": 56,
+      "included": 56,
+      "source_sha256": "aab7001274c14c7c6186633ee0b2bc288d7a03b1ec9aa9a711e502928a68f667",
+      "subjects": [
+        {
+          "quarter": 1,
+          "subject": "Inglés I",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Presentación; II. Actividades Diarias y de Rutina."
+        },
+        {
+          "quarter": 1,
+          "subject": "Desarrollo Humano y Valores",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Desarrollo Humano; II. Axiología; III. Derechos Humanos."
+        },
+        {
+          "quarter": 1,
+          "subject": "Fundamentos Matemáticos",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Álgebra; II. Ecuaciones e inecuaciones; III. Solución de ecuaciones con matrices; IV. Trigonometría y geometría analítica."
+        },
+        {
+          "quarter": 1,
+          "subject": "Procesos Industriales",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Clasificación y características de los procesos industriales; II. Variables y simbología de procesos; III. Interpretación gráfica de control de calidad; IV. Introducción al Mantenimiento y Seguridad Industrial."
+        },
+        {
+          "quarter": 1,
+          "subject": "Metodología de la Programación",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Algoritmos, Diagramas de Flujo, Pseudocódigos y Diagramas de estado finito; II. Elementos y Estructuras de; III. Lenguaje de Programación."
+        },
+        {
+          "quarter": 1,
+          "subject": "Metrología",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Fundamentos de metrología; II. Metrología dimensional; III. Metrología eléctrica."
+        },
+        {
+          "quarter": 1,
+          "subject": "Comunicación y Habilidades Digitales",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Fundamentos de la Información; II. Comunicación efectiva; III. Herramientas digitales de comunicación; IV. Ética y responsabilidad digital."
+        },
+        {
+          "quarter": 2,
+          "subject": "Inglés II",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. El presente continuo; II. La cantidad."
+        },
+        {
+          "quarter": 2,
+          "subject": "Habilidades Socioemocionales y Manejo de Conflictos",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Estrategias de comunicación asertiva; II. Componentes de la inteligencia emocional; III. Resolución de conflictos."
+        },
+        {
+          "quarter": 2,
+          "subject": "Cálculo Diferencial",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Funciones Matemáticas; II. Límites y Continuidad; III. La derivada; IV. Optimización."
+        },
+        {
+          "quarter": 2,
+          "subject": "Física",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Estática; II. Cinemática; III. Dinámica; IV. Electricidad y magnetismo."
+        },
+        {
+          "quarter": 2,
+          "subject": "Probabilidad y Estadística",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Estadística Descriptiva; II. Probabilidad; III. Estadística Inferencial."
+        },
+        {
+          "quarter": 2,
+          "subject": "Circuitos Eléctricos",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Principios y leyes de circuitos eléctricos; II. Análisis de circuitos eléctricos en CD; III. Análisis de circuitos eléctricos en CA."
+        },
+        {
+          "quarter": 2,
+          "subject": "Dibujo para Ingeniería",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Fundamentos de dibujo en ingeniería; II. Dibujo en 2D y 3D Asistido por Computadora; III. Ensambles 3D y elaboración de planos."
+        },
+        {
+          "quarter": 3,
+          "subject": "Inglés III",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Planes y Proyectos; II. Invitaciones y Sugerencias."
+        },
+        {
+          "quarter": 3,
+          "subject": "Desarrollo del Pensamiento y Toma de Decisiones",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Habilidades del pensamiento; II. Pensamiento crítico; III. Creatividad e Innovación."
+        },
+        {
+          "quarter": 3,
+          "subject": "Cálculo Integral",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Integral indefinida; II. Integral definida."
+        },
+        {
+          "quarter": 3,
+          "subject": "Elementos Mecánicos",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Introducción a los elementos mecánicos; II. Sistemas de transmisión de movimiento y potencia; III. Mantenimiento de elementos mecánicos."
+        },
+        {
+          "quarter": 3,
+          "subject": "Electrónica Digital",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Circuitos lógicos; II. Programación de microcontroladores; III. Aplicaciones en instrumentación y control."
+        },
+        {
+          "quarter": 3,
+          "subject": "Electrónica Analógica y de Potencia",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Diodos y transistores; II. Acondicionamiento de señales; III. Electrónica de potencia."
+        },
+        {
+          "quarter": 3,
+          "subject": "Proyecto Integrador I",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Análisis de entorno y conceptualización del proyecto; II. Planificación del proyecto; III. Diseño, aplicación, desarrollo y pruebas del Proyecto; IV. Adaptación y divulgación del proyecto."
+        },
+        {
+          "quarter": 4,
+          "subject": "Inglés IV",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. El pasado; II. Pasado Simple vs. Pasado Continuo."
+        },
+        {
+          "quarter": 4,
+          "subject": "Ética Profesional",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Introducción a la Ética; II. Ética Profesional y Códigos de Ética; III. Bioética."
+        },
+        {
+          "quarter": 4,
+          "subject": "Cálculo de Varias Variables",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Funciones de varias variables; II. Derivadas parciales; III. Integral Múltiple; IV. Funciones vectoriales."
+        },
+        {
+          "quarter": 4,
+          "subject": "Estructura y Propiedades de los Materiales",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Estructura de los materiales; II. Propiedades de los materiales; III. Materiales semiconductores."
+        },
+        {
+          "quarter": 4,
+          "subject": "Control de Motores Eléctricos",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Fuentes de alimentación eléctrica; II. Máquinas de inducción y de corriente directa; III. Dispositivos de control, fuerza y protección de motores eléctricos."
+        },
+        {
+          "quarter": 4,
+          "subject": "Sistemas Neumáticos e Hidráulicos",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Neumática; II. Electroneumática; III. Hidráulica; IV. Electrohidráulica."
+        },
+        {
+          "quarter": 4,
+          "subject": "Instrumentación Industrial",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Fundamentos de la instrumentación industrial; II. Variables de procesos; III. Instrumentación de Control; IV. Instrumentación de Salida (Actuadores)."
+        },
+        {
+          "quarter": 5,
+          "subject": "Inglés V",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Comparativos y Superlativos; II. Presente perfecto; III. Entorno laboral."
+        },
+        {
+          "quarter": 5,
+          "subject": "Liderazgo de Equipos de Alto Desempeño",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Introducción a las relaciones humanas; II. Liderazgo; III. Equipos de alto desempeño."
+        },
+        {
+          "quarter": 5,
+          "subject": "Ecuaciones Diferenciales",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Ecuaciones diferenciales de primer orden; II. Ecuaciones diferenciales de orden superior; III. Transformada de Laplace."
+        },
+        {
+          "quarter": 5,
+          "subject": "Controladores Lógicos Programables",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Fundamentos de los Controladores Lógicos Programables (PLC); II. Programación de los PLC; III. Aplicaciones PLCs en procesos industriales."
+        },
+        {
+          "quarter": 5,
+          "subject": "Procesos de Manufactura",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Introducción a la manufactura convencional; II. Procesos de manufactura convencional; III. Operaciones de ensamble."
+        },
+        {
+          "quarter": 5,
+          "subject": "Implementación de Sistemas Automáticos",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Fundamentos de la automatización; II. Redes industriales; III. Sistemas automatizados en red."
+        },
+        {
+          "quarter": 5,
+          "subject": "Proyecto Integrador II",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Introducción al desarrollo de proyectos de investigación y planteamiento del problema; II. Diseño y Metodología del proyecto de investigación; III. Recopilación, análisis e interpretación de datos; IV. Elaboración de informe final, presentación y divulgación."
+        },
+        {
+          "quarter": 7,
+          "subject": "Inglés VI",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Expresando Opiniones, Ideas y Sentimientos; II. Siguiendo Instrucciones; III. Expresando Actividades Actuales y del Pasado."
+        },
+        {
+          "quarter": 7,
+          "subject": "Habilidades Gerenciales",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Proceso administrativo y la planeación estratégica; II. Fundamentos de la negociación; III. Toma de decisiones en la administración estratégica."
+        },
+        {
+          "quarter": 7,
+          "subject": "Modelado y Simulación de Sistemas",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Modelado y representación de sistemas con función de transferencia; II. Modelado y representación de sistemas con espacio de estados."
+        },
+        {
+          "quarter": 7,
+          "subject": "Cinemática y Dinámica de Robots",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Transformaciones homogéneas; II. Cinemática de manipuladores seriales y paralelos; III. Dinámica del cuerpo rígido; IV. Modelos dinámicos de manipuladores en movimiento."
+        },
+        {
+          "quarter": 7,
+          "subject": "Análisis de Mecanismos",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Cinemática de cuerpo rígido; II. Cinética de cuerpo rígido; III. Fundamentos y análisis de mecanismos; IV. Levas y engranes."
+        },
+        {
+          "quarter": 7,
+          "subject": "Instrumentación Virtual",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "1. Procesamiento de señales; 2. Instrumentos virtuales; 3. Control de instrumentos de medición utilizando redes industriales."
+        },
+        {
+          "quarter": 7,
+          "subject": "Sistemas Embebidos",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "1. Introducción a los sistemas embebidos; 2. Desarrollo de Sistemas embebidos; 3. Control de procesos con sistemas embebidos."
+        },
+        {
+          "quarter": 8,
+          "subject": "Inglés VII",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Deducciones (might, must, could, can't); II. Cláusulas relativas y estructura del párrafo; III. Tiempos perfectos."
+        },
+        {
+          "quarter": 8,
+          "subject": "Diseño Asistido por Computadora",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Introducción al CAD; II. Tolerancias; III. Ensambles avanzados; IV. Operaciones avanzadas de dibujo; V. Planos de canalización (tuberías y cableado) y diagramas eléctricos y electrónicos."
+        },
+        {
+          "quarter": 8,
+          "subject": "Ingeniería de Control",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Estabilidad en los sistemas de control; II. Controladores; III. Métodos de diseño de control PID; IV. Control espacio de estados; V. Introducción a las técnicas de control en sistemas discretos."
+        },
+        {
+          "quarter": 8,
+          "subject": "Programación de Robots Industriales",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Introducción a los robots industriales; II. Programación de robots industriales; III. Tópicos de Control de Robots."
+        },
+        {
+          "quarter": 8,
+          "subject": "Diseño Mecánico",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Tipos de esfuerzos; II. Fundamentos de diseño mecánico y teoría de fallas; III. Elementos mecánicos para transmisión de potencia; IV. Ejes de transmisión, cuñas y cojinetes; V. Acoplamientos y uniones."
+        },
+        {
+          "quarter": 8,
+          "subject": "Sistemas CAM CNC",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Programación en Sistemas de CNC; II. Manufactura Asistida por Computadora (CAM); III. Simulación en CAM y Manufactura en Equipos CNC."
+        },
+        {
+          "quarter": 8,
+          "subject": "Diseño de Sistemas Mecatrónicos",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. El diseño en ingeniería mecatrónica; II. Diseño y simulación de sistemas mecatrónicos; III. Análisis económico del proyecto."
+        },
+        {
+          "quarter": 9,
+          "subject": "Inglés VIII",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Expresando sueños y deseos; II. Describir acciones usando la voz pasiva; III. Hacer énfasis en acciones del pasado."
+        },
+        {
+          "quarter": 9,
+          "subject": "Sistemas Eléctricos Industriales",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Redes de energía eléctrica; II. Tableros eléctricos de control; III. Diseño de tableros de control eléctrico."
+        },
+        {
+          "quarter": 9,
+          "subject": "Control Avanzado",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Sistemas discretos; II. Técnicas de control en sistemas discretos; III. Control Difuso; IV. Redes neuronales."
+        },
+        {
+          "quarter": 9,
+          "subject": "Administración de Mantenimiento",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Fundamentos de la administración del mantenimiento industrial; II. Gestión de la administración del mantenimiento industrial; III. Análisis de fallas."
+        },
+        {
+          "quarter": 9,
+          "subject": "Ingeniería Asistida por Computadora",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Introducción al Método de Elementos Finitos; II. Análisis estructural de esfuerzos y deformaciones utilizando software especializado; III. Optimización del diseño; IV. Implementación CAE."
+        },
+        {
+          "quarter": 9,
+          "subject": "Sistemas de Manufactura Flexible",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Características y aplicaciones de un sistema de manufactura flexible; II. Manejo e integración de robots industriales; III. Simulación, integración y aplicación de sistemas de manufactura flexible."
+        },
+        {
+          "quarter": 9,
+          "subject": "Proyecto Integrador III",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Investigación básica; II. Prueba y validación de concepto; III. Desarrollo tecnológico."
+        }
+      ]
+    },
+    {
+      "file": "04b-syllabi-it-digital-innovation-2024.tex",
+      "expected": 56,
+      "included": 56,
+      "source_sha256": "a87be1d445c06480ecf58f262ac3e37c5f02f9139c95b70dfb43a050c8afa93f",
+      "subjects": [
+        {
+          "quarter": 1,
+          "subject": "Inglés I",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Presentación; II. Actividades."
+        },
+        {
+          "quarter": 1,
+          "subject": "Desarrollo Humano y Valores",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Desarrollo Humano; II. Axiología; III. Derechos Humanos."
+        },
+        {
+          "quarter": 1,
+          "subject": "Fundamentos Matemáticos",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Álgebra; II. Ecuaciones e inecuaciones; III. Solución de ecuaciones con matrices; IV. Trigonometría y geometría analítica."
+        },
+        {
+          "quarter": 1,
+          "subject": "Fundamentos de Redes",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Fundamentos de redes y conceptos ethernet; II. Comunicación de redes y direccionamientos IP; III. Comunicación de aplicaciones de red."
+        },
+        {
+          "quarter": 1,
+          "subject": "Física",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Estática; II. Cinemática; III. Dinámica; IV. Electricidad y magnetismo."
+        },
+        {
+          "quarter": 1,
+          "subject": "Fundamentos de Programación",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Algoritmos; II. Estructuras de control; III. Metodologías y herramientas del desarrollo del programa."
+        },
+        {
+          "quarter": 1,
+          "subject": "Comunicación y Habilidades Digitales",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Fundamentos de la Información; II. Comunicación efectiva; III. Herramientas digitales de comunicación; IV. Ética y responsabilidad digital."
+        },
+        {
+          "quarter": 2,
+          "subject": "Inglés II",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. El presente continuo; II. La cantidad."
+        },
+        {
+          "quarter": 2,
+          "subject": "Habilidades Socioemocionales y Manejo de Conflictos",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Estrategias de comunicación asertiva; II. Componentes de la inteligencia emocional; III. Resolución de conflictos."
+        },
+        {
+          "quarter": 2,
+          "subject": "Cálculo Diferencial",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Funciones Matemáticas; II. Límites y Continuidad; III. La derivada; IV. Optimización."
+        },
+        {
+          "quarter": 2,
+          "subject": "Conmutación y Enrutamiento de Redes",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Redes conmutadas y virtuales; II. Redes redundantes, disponibles y confiables; III. Redes inalámbricas, enrutadas y su seguridad."
+        },
+        {
+          "quarter": 2,
+          "subject": "Probabilidad y Estadística",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Estadística Descriptiva; II. Probabilidad; III. Estadística Inferencial."
+        },
+        {
+          "quarter": 2,
+          "subject": "Programación Estructurada",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Introducción a la programación estructurada; II. Estructuras de control; III. Subprogramas y recursividad; IV. Arreglos y archivos."
+        },
+        {
+          "quarter": 2,
+          "subject": "Sistemas Operativos",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Introducción a Sistemas Operativos; II. Instalación de sistemas operativos; III. Comandos básicos de sistemas operativos; IV. Administración básica del sistema operativo; V. Instalación de servicios para aplicaciones web."
+        },
+        {
+          "quarter": 3,
+          "subject": "Inglés III",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Planes y Proyectos; II. Invitaciones y Sugerencias."
+        },
+        {
+          "quarter": 3,
+          "subject": "Desarrollo del Pensamiento y Toma de Decisiones",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Habilidades del pensamiento; II. Pensamiento crítico; III. Creatividad e Innovación."
+        },
+        {
+          "quarter": 3,
+          "subject": "Cálculo Integral",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Integral indefinida; II. Integral definida."
+        },
+        {
+          "quarter": 3,
+          "subject": "Tópicos de Calidad para el Diseño de Software",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Fundamentos del diseño digital orientado a ambientes virtuales; II. Diseño y prototipado; III. Usabilidad y experiencia del usuario; IV. Evaluación y pruebas."
+        },
+        {
+          "quarter": 3,
+          "subject": "Bases de Datos",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "1. Fundamentos de bases de datos; 2. Modelado de base de datos; 3. Construcción de base de datos; 4. Lenguaje estructurado de consulta."
+        },
+        {
+          "quarter": 3,
+          "subject": "Programación Orientada a Objetos",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Modelado; II. Sintaxis y documentación del Lenguaje Orientado a Objetos; III. Gestión de Datos y buenas prácticas de codificación; IV. Entornos de desarrollo y diseño de aplicaciones."
+        },
+        {
+          "quarter": 3,
+          "subject": "Proyecto Integrador I",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Análisis de entorno y conceptualización del proyecto; II. Planificación del proyecto; III. Diseño, aplicación, desarrollo y pruebas del Proyecto; IV. Adaptación y divulgación del proyecto."
+        },
+        {
+          "quarter": 4,
+          "subject": "Inglés IV",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. El pasado; II. Pasado Simple vs. Pasado Continuo."
+        },
+        {
+          "quarter": 4,
+          "subject": "Ética Profesional",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Introducción a la Ética; II. Ética Profesional y Códigos de Ética; III. Bioética."
+        },
+        {
+          "quarter": 4,
+          "subject": "Cálculo de Varias Variables",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Funciones de varias variables; II. Derivadas parciales; III. Integral Múltiple; IV. Funciones vectoriales."
+        },
+        {
+          "quarter": 4,
+          "subject": "Aplicaciones Web",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Introducción al desarrollo web; II. Desarrollo del Front end; III. Desarrollo del Back end; IV. Publicación de aplicaciones web."
+        },
+        {
+          "quarter": 4,
+          "subject": "Estructura de Datos",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Conceptos básicos de estructuras de datos orientadas a objetos; II. Estructuras de datos básicas; III. Estructuras de datos avanzadas."
+        },
+        {
+          "quarter": 4,
+          "subject": "Desarrollo de Aplicaciones Móviles",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Introducción al desarrollo de aplicaciones móviles; II. Diseño de aplicaciones móviles; III. Programación de aplicaciones móviles; IV. Publicación de aplicaciones móviles."
+        },
+        {
+          "quarter": 4,
+          "subject": "Análisis y Diseño de Software",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Ingeniería de software; II. Metodologías y Modelado de Software; III. Diseño de interfaces."
+        },
+        {
+          "quarter": 5,
+          "subject": "Inglés V",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Comparativos y Superlativos; II. Presente perfecto; III. Entorno laboral."
+        },
+        {
+          "quarter": 5,
+          "subject": "Liderazgo de Equipos de Alto Desempeño",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Introducción a las relaciones humanas; II. Liderazgo; III. Equipos de alto desempeño."
+        },
+        {
+          "quarter": 5,
+          "subject": "Ecuaciones Diferenciales",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Ecuaciones diferenciales de primer orden; II. Ecuaciones diferenciales de orden superior; III. Transformada de Laplace."
+        },
+        {
+          "quarter": 5,
+          "subject": "Aplicaciones Web Orientadas a Servicios",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Introducción al desarrollo web orientado a servicios; II. Implementación de interfaces de (APIS); III. Desarrollo de una interfaz de programación de aplicaciones (API); IV. Implementación."
+        },
+        {
+          "quarter": 5,
+          "subject": "Bases de Datos Avanzadas",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Extracción de Datos (DQL); II. Programación Procedimental con SQL; III. Gestión de Bases de Datos."
+        },
+        {
+          "quarter": 5,
+          "subject": "Estándares y Métricas para el Desarrollo de Software",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Calidad de software; II. Técnicas y métodos de prueba de software; III. Documentación de la calidad de software."
+        },
+        {
+          "quarter": 5,
+          "subject": "Proyecto Integrador II",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Introducción al desarrollo de proyectos de investigación y planteamiento del problema; II. Diseño y Metodología del proyecto de investigación; III. Recopilación, análisis e interpretación de datos; IV. Elaboración de informe final, presentación y divulgación."
+        },
+        {
+          "quarter": 7,
+          "subject": "Inglés VI",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Expresando Opiniones, Ideas y Sentimientos; II. Siguiendo Instrucciones; III. Expresando Actividades Actuales y del Pasado."
+        },
+        {
+          "quarter": 7,
+          "subject": "Habilidades Gerenciales",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Proceso administrativo y la planeación estratégica; II. Fundamentos de la negociación; III. Toma de decisiones y manejo de conflictos."
+        },
+        {
+          "quarter": 7,
+          "subject": "Formulación de Proyectos de Tecnología",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "1. Inducción a proyectos de TI; 2. Investigación, desarrollo e innovación; 3. Planificación del proyecto; 4. Factibilidad del proyecto."
+        },
+        {
+          "quarter": 7,
+          "subject": "Fundamentos de Inteligencia Artificial",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Introducción a la Inteligencia Artificial; II. Algoritmos de búsqueda ciega, heurística y algoritmos evolutivos; III. Introducción al aprendizaje automático y profundo."
+        },
+        {
+          "quarter": 7,
+          "subject": "Ética y Legislación en Tecnologías de la Información",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Fundamentos de la ética en las TIC; II. Datos personales y derecho de la propiedad; III. Delitos informáticos; IV. Aplicaciones de la ética y la legislación en las TIC."
+        },
+        {
+          "quarter": 7,
+          "subject": "Optativa I: Modelación de Datos en la Nube",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Bases de datos relacionales en la nube; II. Bases de datos no relacionales en la nube; III. Integración de aplicaciones y bases de datos."
+        },
+        {
+          "quarter": 7,
+          "subject": "Seguridad Informática",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Introducción a la ciberseguridad y dispositivos finales; II. Gestión de amenazas cibernéticas; III. Hacking ético y vulnerabilidades; IV. Herramientas de análisis y reporteo."
+        },
+        {
+          "quarter": 8,
+          "subject": "Inglés VII",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Deducciones (might, must, could, can't); II. Cláusulas relativas y estructura del párrafo; III. Tiempos perfectos."
+        },
+        {
+          "quarter": 8,
+          "subject": "Electrónica Digital",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Fundamentos de sistemas digitales; II. Compuertas lógicas y álgebra booleana; III. Circuitos combinacionales; IV. Circuitos secuenciales; V. Microcontroladores."
+        },
+        {
+          "quarter": 8,
+          "subject": "Gestión de Proyectos de Tecnología",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "1. Gestión de etapas del proyecto; 2. Ejecución del proyecto; 3. Gestión de cambios."
+        },
+        {
+          "quarter": 8,
+          "subject": "Programación para Inteligencia Artificial",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Lenguajes de programación para IA; II. Aprendizaje supervisado; III. Aprendizaje no supervisado; IV. Aprendizaje profundo."
+        },
+        {
+          "quarter": 8,
+          "subject": "Administración de Servidores",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Lenguajes de programación para IA; II. Aprendizaje supervisado; III. Aprendizaje no supervisado; IV. Aprendizaje profundo."
+        },
+        {
+          "quarter": 8,
+          "subject": "Optativa II: Programación Móvil Avanzada",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Técnicas avanzadas del desarrollo móvil; II. Programación concurrente y gestión de recursos; III. Aplicaciones móviles especializadas."
+        },
+        {
+          "quarter": 8,
+          "subject": "Informática Forense",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Fundamentos y procesos de cómputo forense; II. Técnicas y herramientas para el análisis forense; III. Casos de uso."
+        },
+        {
+          "quarter": 9,
+          "subject": "Inglés VIII",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Expresando sueños y deseos; II. Describir acciones usando la voz pasiva; III. Hacer énfasis en acciones del pasado."
+        },
+        {
+          "quarter": 9,
+          "subject": "Internet de las Cosas",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Electrónica para IoT; II. Fundamentos de IoT; III. Cómputo para IoT; IV. Visualización de datos y gestión de dispositivos IoT."
+        },
+        {
+          "quarter": 9,
+          "subject": "Evaluación de Proyectos de Tecnología",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "1. Evaluación del proyecto; 2. Cierre ejecutivo del proyecto; 3. Técnicas para la evaluación del proyecto."
+        },
+        {
+          "quarter": 9,
+          "subject": "Ciencia de Datos",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Introducción a la ciencia de datos; II. Análisis exploratorio de los datos utilizando técnicas estadísticas; III. Aprendizaje automático en datos; IV. Aprendizaje profundo en datos."
+        },
+        {
+          "quarter": 9,
+          "subject": "Tecnologías Disruptivas",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Introducción Tecnologías Disruptivas; II. Metodologías para la Identificación y Evaluación de Tecnologías Disruptivas; III. Implementación de Tecnologías Disruptivas; IV. Ética y Responsabilidad en el Uso de Tecnologías Disruptivas."
+        },
+        {
+          "quarter": 9,
+          "subject": "Optativa III: Frameworks para el Desarrollo",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Introducción al desarrollo multiplataforma; II. Desarrollo multiplataforma; III. Despliegue de aplicaciones multiplataforma."
+        },
+        {
+          "quarter": 9,
+          "subject": "Proyecto Integrador III",
+          "provider": "04b-syllabi-it-digital-innovation-2024.tex",
+          "units": "I. Investigación básica; II. Prueba y validación de concepto; III. Desarrollo tecnológico."
+        }
+      ]
+    },
+    {
+      "file": "04c-syllabi-advanced-manufacturing-2024.tex",
+      "expected": 56,
+      "included": 56,
+      "source_sha256": "23ea5c35914215e42d583febf1351ca310d9ee1b3274d4639b9570e2664714f6",
+      "subjects": [
+        {
+          "quarter": 1,
+          "subject": "Inglés I",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Presentación; II. Actividades."
+        },
+        {
+          "quarter": 1,
+          "subject": "Desarrollo Humano y Valores",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Desarrollo Humano; II. Axiología; III. Derechos Humanos."
+        },
+        {
+          "quarter": 1,
+          "subject": "Fundamentos Matemáticos",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Álgebra; II. Ecuaciones e inecuaciones; III. Solución de ecuaciones con matrices; IV. Trigonometría y geometría analítica."
+        },
+        {
+          "quarter": 1,
+          "subject": "Seguridad, Higiene y Medio Ambiente",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Introducción a la Higiene y Seguridad; II. Seguridad y Salud en el Trabajo; III. Control ambiental."
+        },
+        {
+          "quarter": 1,
+          "subject": "Química Básica",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Principios básicos de Química; II. Nomenclatura de compuestos químicos y estequiometría; III. Soluciones y cinética química."
+        },
+        {
+          "quarter": 1,
+          "subject": "Metrología",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Conceptos Generales de metrología; II. Medición e instrumentación; III. Clasificación y caracterización de la metrología."
+        },
+        {
+          "quarter": 1,
+          "subject": "Comunicación y Habilidades Digitales",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Fundamentos de la Información; II. Comunicación efectiva; III. Herramientas digitales de comunicación; IV. Ética y responsabilidad digital."
+        },
+        {
+          "quarter": 2,
+          "subject": "Inglés II",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. El presente continuo; II. La cantidad."
+        },
+        {
+          "quarter": 2,
+          "subject": "Habilidades Socioemocionales y Manejo de Conflictos",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Estrategias de comunicación asertiva; II. Componentes de la inteligencia emocional; III. Resolución de conflictos."
+        },
+        {
+          "quarter": 2,
+          "subject": "Cálculo Diferencial",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Funciones Matemáticas; II. Límites y Continuidad; III. La derivada; IV. Optimización."
+        },
+        {
+          "quarter": 2,
+          "subject": "Física",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Estática; II. Cinemática; III. Dinámica; IV. Electricidad y magnetismo."
+        },
+        {
+          "quarter": 2,
+          "subject": "Estudio del Trabajo",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Generalidades de estudio del trabajo y diagramas de proceso; II. Análisis de operaciones; III. Estudio de movimientos; IV. Estudio de tiempos con cronómetro; V. Análisis y valuación de puestos."
+        },
+        {
+          "quarter": 2,
+          "subject": "Costos de Producción",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Introducción a la contabilidad; II. Contabilidad de costos; III. Desempeño del proceso productivo con."
+        },
+        {
+          "quarter": 2,
+          "subject": "Probabilidad y Estadística",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Estadística Descriptiva; II. Probabilidad; III. Estadística Inferencial."
+        },
+        {
+          "quarter": 3,
+          "subject": "Inglés III",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Planes y Proyectos; II. Invitaciones y Sugerencias."
+        },
+        {
+          "quarter": 3,
+          "subject": "Desarrollo del Pensamiento y Toma de Decisiones",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Habilidades del pensamiento; II. Pensamiento crítico; III. Creatividad e Innovación."
+        },
+        {
+          "quarter": 3,
+          "subject": "Cálculo Integral",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Integral indefinida; II. Integral definida."
+        },
+        {
+          "quarter": 3,
+          "subject": "Dibujo Industrial",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Fundamentos del dibujo técnico; II. Fundamentos de CAD; III. Desarrollo de Planos de Producción; IV. Levantamiento de Planos Lay-out."
+        },
+        {
+          "quarter": 3,
+          "subject": "Procesos de Fabricación",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Teoría de Sistemas; II. Procesos de Manufactura; III. Procesos físicos y Químicos; IV. Pruebas Destructivas; V. Pruebas no Destructivas."
+        },
+        {
+          "quarter": 3,
+          "subject": "Control de Calidad",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Las siete herramientas básicas para el control de la calidad en los procesos; II. Gráficos de Control, análisis de la capacidad y habilidad del proceso; III. Introducción a la administración de la manufactura esbelta."
+        },
+        {
+          "quarter": 3,
+          "subject": "Proyecto Integrador I",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Análisis de entorno y conceptualización del proyecto; II. Planificación del proyecto; III. Diseño, aplicación, desarrollo y pruebas del Proyecto; IV. Adaptación y divulgación del proyecto."
+        },
+        {
+          "quarter": 4,
+          "subject": "Inglés IV",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. El pasado; II. Pasado Simple vs. Pasado Continuo."
+        },
+        {
+          "quarter": 4,
+          "subject": "Ética Profesional",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Introducción a la Ética; II. Ética Profesional y Códigos de Ética; III. Bioética."
+        },
+        {
+          "quarter": 4,
+          "subject": "Cálculo de Varias Variables",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Funciones de varias variables; II. Derivadas parciales; III. Integral Múltiple; IV. Funciones vectoriales."
+        },
+        {
+          "quarter": 4,
+          "subject": "Dibujo para Ingeniería",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Fundamentos de dibujo en ingeniería; II. Dibujo en 2D y 3D Asistido por Computadora; III. Ensambles 3D y elaboración de planos."
+        },
+        {
+          "quarter": 4,
+          "subject": "Procesos de Fabricación (Maquinaria y Herramientas)",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Operaciones de desbaste; II. Métodos de producción masiva; III. Diseño de procesos."
+        },
+        {
+          "quarter": 4,
+          "subject": "Mantenimiento Industrial",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. La Función del Mantenimiento; II. Mantenimiento Productivo Total (TPM: Total Productive Maintenance); III. Planes y Programas de Mantenimiento Industrial."
+        },
+        {
+          "quarter": 4,
+          "subject": "Fundamentos de Mecánica",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Estática; II. Mecánica de Fluidos."
+        },
+        {
+          "quarter": 5,
+          "subject": "Inglés V",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Comparativos y Superlativos; II. Presente perfecto; III. Entorno laboral."
+        },
+        {
+          "quarter": 5,
+          "subject": "Liderazgo de Equipos de Alto Desempeño",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Introducción a las relaciones humanas; II. Liderazgo; III. Equipos de alto desempeño."
+        },
+        {
+          "quarter": 5,
+          "subject": "Ecuaciones Diferenciales",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Ecuaciones diferenciales de primer orden; II. Ecuaciones diferenciales de orden superior; III. Transformada de Laplace."
+        },
+        {
+          "quarter": 5,
+          "subject": "Manufactura Asistida por Computadora",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Introducción a la Manufactura Asistida por Computadora; II. Programación de Control Numérico Computarizado (CNC); III. Manufactura Automática."
+        },
+        {
+          "quarter": 5,
+          "subject": "Dimensiones y Tolerancias Geométricas",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Fundamentos de GD\\&T; II. Tolerancias dimensionales; III. Tolerancias geométricas."
+        },
+        {
+          "quarter": 5,
+          "subject": "Electricidad y Electrónica Industrial",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Fundamentos de electricidad; II. Circuitos resistivos, inductivos y capacitivos; III. Fundamentos de electrónica analógica y potencia; IV. Maquinas eléctricas."
+        },
+        {
+          "quarter": 5,
+          "subject": "Proyecto Integrador II",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Introducción al desarrollo de proyectos de investigación y planteamiento del problema; II. Diseño y Metodología del proyecto de investigación; III. Recopilación, análisis e interpretación de datos; IV. Elaboración de informe final, presentación y divulgación."
+        },
+        {
+          "quarter": 7,
+          "subject": "Inglés VI",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Expresando Opiniones, Ideas y Sentimientos; II. Siguiendo Instrucciones; III. Expresando Actividades Actuales y del Pasado."
+        },
+        {
+          "quarter": 7,
+          "subject": "Habilidades Gerenciales",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Proceso administrativo y la planeación estratégica; II. Fundamentos de la negociación; III. Toma de decisiones y manejo de conflictos."
+        },
+        {
+          "quarter": 7,
+          "subject": "Sistemas de Producción (MRP y ERP)",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Planeación agregada; II. Plan maestro de producción (MPS); III. Administración de la capacidad; IV. Programación de las actividades de producción; V. Balanceo de líneas de ensamble."
+        },
+        {
+          "quarter": 7,
+          "subject": "Mecánica de Materiales",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Carga Axial, esfuerzo y deformaciones; II. Torsión; III. Flexión pura y deflexión de vigas; IV. Esfuerzos Combinados."
+        },
+        {
+          "quarter": 7,
+          "subject": "Sistemas Neumáticos e Hidráulicos",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Principios de mecánica de fluidos; II. Neumática; III. Electro neumática; IV. Hidráulica y Electrohidráulica."
+        },
+        {
+          "quarter": 7,
+          "subject": "Lógica Digital para la Manufactura",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Sistemas digitales combinacionales; II. Sistemas digitales secuenciales; III. Programación de tarjetas de desarrollo e introducción al IoT."
+        },
+        {
+          "quarter": 7,
+          "subject": "Ingeniería de Plástico",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Introducción a los polímeros; II. Aditivos y adhesivos poliméricos; III. Procesos de conformado de los plásticos."
+        },
+        {
+          "quarter": 8,
+          "subject": "Inglés VII",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Deducciones (might, must, could, can't); II. Cláusulas relativas y estructura del párrafo; III. Tiempos perfectos."
+        },
+        {
+          "quarter": 8,
+          "subject": "Sistemas Avanzados de la Calidad",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Sistemas de Gestión De La Calidad; II. Técnicas de Solución de Problemas; III. Metodología APQP, PPAC y Plan de Control (CP)."
+        },
+        {
+          "quarter": 8,
+          "subject": "Administración Financiera",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Introducción a la Administración Financiera; II. Análisis de los Estados Financieros; III. Medición del Riesgo y el Valor Temporal."
+        },
+        {
+          "quarter": 8,
+          "subject": "Diseño del Producto",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Teorías de Falla Mecánica del Producto; II. Diseño de Elementos Mecánicos."
+        },
+        {
+          "quarter": 8,
+          "subject": "Manufactura Aditiva",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Introducción y Diseño para la Manufactura Aditiva (MA); II. Tecnologías y Materiales para Manufactura Aditiva; III. Herramientas de Diseño y Fabricación en Manufactura Aditiva."
+        },
+        {
+          "quarter": 8,
+          "subject": "PLC y Redes Industriales",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Conceptos de Automatización y Control; II. Controladores lógicos programables (PLC); III. Redes Industriales; IV. Sistemas de supervisión de control y adquisición de datos (SCADA)."
+        },
+        {
+          "quarter": 8,
+          "subject": "Investigación de Operaciones",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Introducción a la Investigación de Operaciones; II. Programación Lineal; III. Teoría de Colas; IV. Decisión de Operaciones."
+        },
+        {
+          "quarter": 9,
+          "subject": "Inglés VIII",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Deducciones (might, must, could, can't); II. Describir acciones usando la voz pasiva; III. Hacer énfasis en acciones del pasado."
+        },
+        {
+          "quarter": 9,
+          "subject": "Simulación de Procesos de Manufactura",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Introducción a la Simulación de Procesos; II. Modelado y Análisis de Simulación; III. Aplicaciones Avanzadas de Simulación."
+        },
+        {
+          "quarter": 9,
+          "subject": "Lean Six Sigma",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Introducción a Lean Six Sigma y Conceptos; II. Desarrollo de Herramientas y Etapas de Lean Six Sigma; III. Implementar Lean Six Sigma (Proyecto)."
+        },
+        {
+          "quarter": 9,
+          "subject": "Ingeniería Asistida por Computadora",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Introducción al Método del Elemento Finito (MEF); II. Aplicaciones del MEF en Modelos Sólidos; III. Aplicaciones del Método del Elemento Finito en Transferencia de Calor; IV. Aplicaciones del Método del Elemento Finito en Mecánica de Fluidos."
+        },
+        {
+          "quarter": 9,
+          "subject": "Sistemas de Manufactura Flexible",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Introducción a los sistemas de manufactura flexible; II. Programación y operación de brazo robótico industrial; III. Visión artificial en sistemas de manufactura flexible; IV. Simulación, integración y aplicación de sistemas de manufactura flexible."
+        },
+        {
+          "quarter": 9,
+          "subject": "Innovaciones de Manufactura",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Gestión de la Vida del Producto e Industria 4.0; II. Tecnología Láser, Recubrimientos; III. Tecnologías de Materiales Avanzados y Soldadura."
+        },
+        {
+          "quarter": 9,
+          "subject": "Proyecto Integrador III",
+          "provider": "04c-syllabi-advanced-manufacturing-2024.tex",
+          "units": "I. Investigación básica; II. Prueba y validación de concepto; III. Desarrollo tecnológico."
+        }
+      ]
+    },
+    {
+      "file": "04d-syllabi-automotive-systems-2024.tex",
+      "expected": 56,
+      "included": 56,
+      "source_sha256": "a3f409f70602f448057f812e5e40bbc37e0f99250c496dbb16ec035da4ff2a89",
+      "subjects": [
+        {
+          "quarter": 1,
+          "subject": "Inglés I",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Presentación; II. Actividades."
+        },
+        {
+          "quarter": 1,
+          "subject": "Desarrollo Humano y Valores",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Desarrollo Humano; II. Axiología; III. Derechos Humanos."
+        },
+        {
+          "quarter": 1,
+          "subject": "Fundamentos Matemáticos",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Álgebra; II. Ecuaciones e inecuaciones; III. Solución de ecuaciones con matrices; IV. Trigonometría y geometría analítica."
+        },
+        {
+          "quarter": 1,
+          "subject": "Metrología",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Introducción a la Metrología; II. Normatividad en Metrología Automotriz; III. Mediciones Dimensionales en Sistemas Automotrices; IV. Mediciones Eléctricas y de Tiempo en la Industria Automotriz."
+        },
+        {
+          "quarter": 1,
+          "subject": "Física",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Estática; II. Cinemática; III. Dinámica; IV. Electricidad y magnetismo."
+        },
+        {
+          "quarter": 1,
+          "subject": "Materiales Automotrices",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Principios básicos de los materiales; II. Propiedades de los materiales automotrices; III. Clasificación y normatividad d ellos materiales automotrices."
+        },
+        {
+          "quarter": 1,
+          "subject": "Comunicación y Habilidades Digitales",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Fundamentos de la Información; II. Comunicación efectiva; III. Herramientas digitales de comunicación; IV. Ética y responsabilidad digital."
+        },
+        {
+          "quarter": 2,
+          "subject": "Inglés II",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. El presente continuo; II. La cantidad."
+        },
+        {
+          "quarter": 2,
+          "subject": "Habilidades Socioemocionales y Manejo de Conflictos",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Estrategias de comunicación asertiva; II. Componentes de la inteligencia emocional; III. Resolución de conflictos."
+        },
+        {
+          "quarter": 2,
+          "subject": "Cálculo Diferencial",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Funciones Matemáticas; II. Límites y Continuidad; III. La derivada; IV. Optimización."
+        },
+        {
+          "quarter": 2,
+          "subject": "Dibujo por Computadora",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Fundamentos de dibujo industrial; II. Dibujo en 2D asistido por computadora; III. Dibujo de piezas en 3D; IV. Ensambles y modelos en 3D; V. Planos de canalización (tuberías y cableado) y diagramas eléctricos."
+        },
+        {
+          "quarter": 2,
+          "subject": "Probabilidad y Estadística",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Estadística Descriptiva; II. Probabilidad; III. Estadística Inferencial."
+        },
+        {
+          "quarter": 2,
+          "subject": "Procesos Industriales Automotrices",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Procesos y su importancia en la manufactura automotriz; II. Procesos deformado y conformado utilizados en la industria automotriz; III. Tipos de unión permanente o temporal son en la manufactura del automóvil; IV. Tipos de acabados y tratamientos térmicos."
+        },
+        {
+          "quarter": 2,
+          "subject": "Electricidad Automotriz",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Principios básicos de Electricidad; II. Sistema de carga y arranque; III. Sistema de luces; IV. Tablero, arnés y caja de fusibles; V. Sistemas de encendido."
+        },
+        {
+          "quarter": 3,
+          "subject": "Inglés III",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Planes y Proyectos; II. Invitaciones y Sugerencias."
+        },
+        {
+          "quarter": 3,
+          "subject": "Desarrollo del Pensamiento y Toma de Decisiones",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Habilidades del pensamiento; II. Pensamiento crítico; III. Creatividad e Innovación."
+        },
+        {
+          "quarter": 3,
+          "subject": "Cálculo Integral",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Integral indefinida; II. Integral definida."
+        },
+        {
+          "quarter": 3,
+          "subject": "Termodinámica Automotriz",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Principios de la Termodinámica; II. Propiedades y Estado Termodinámico; III. Leyes y Sistemas de la Termodinámica; IV. Procesos Termodinámicos y transferencia de calor."
+        },
+        {
+          "quarter": 3,
+          "subject": "Máquinas Eléctricas Automotrices",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Principio de funcionamiento de las máquinas eléctricas; II. Máquinas eléctricas estáticas; III. Máquinas eléctricas rotativas de corriente directa; IV. Máquinas eléctricas rotativas síncronas y asíncronas."
+        },
+        {
+          "quarter": 3,
+          "subject": "Control y Aseguramiento de la Calidad",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Filosofía de la Calidad; II. Círculo de calidad; III. Control estadístico del proceso."
+        },
+        {
+          "quarter": 3,
+          "subject": "Proyecto Integrador I",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Análisis de entorno y conceptualización del proyecto; II. Planificación del proyecto; III. Diseño, aplicación, desarrollo y pruebas del Proyecto; IV. Adaptación y divulgación del proyecto."
+        },
+        {
+          "quarter": 4,
+          "subject": "Inglés IV",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. El pasado; II. Pasado Simple vs. Pasado Continuo."
+        },
+        {
+          "quarter": 4,
+          "subject": "Ética Profesional",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Introducción a la Ética; II. Ética Profesional y Códigos de Ética; III. Bioética."
+        },
+        {
+          "quarter": 4,
+          "subject": "Cálculo de Varias Variables",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Funciones de varias variables; II. Derivadas parciales; III. Integral Múltiple; IV. Funciones vectoriales."
+        },
+        {
+          "quarter": 4,
+          "subject": "Electrónica Automotriz",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Sensores y Actuadores Automotrices; II. Sistemas de Control Electrónico; III. Diagnóstico Automotriz; IV. Nuevas Tecnologías en Sistemas Automotrices."
+        },
+        {
+          "quarter": 4,
+          "subject": "Mecánica de Materiales",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Esfuerzos y deformación; II. Torsión; III. Flexión pura."
+        },
+        {
+          "quarter": 4,
+          "subject": "Sistemas Hidráulicos y Neumáticos",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "1. Hidráulica y neumática; 2. Instrumentación y control."
+        },
+        {
+          "quarter": 4,
+          "subject": "Seis Sigma",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Introducción a seis sigma y sus herramientas; II. Metodología DMAIC, fase Definir y Medir; III. Metodología DMAIC, fase Analizar y Mejorar; IV. Metodología DMAIC, fase Controlar."
+        },
+        {
+          "quarter": 5,
+          "subject": "Inglés V",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Comparativos y Superlativos; II. Presente perfecto; III. Entorno laboral."
+        },
+        {
+          "quarter": 5,
+          "subject": "Liderazgo de Equipos de Alto Desempeño",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Introducción a las relaciones humanas; II. Liderazgo; III. Equipos de alto desempeño."
+        },
+        {
+          "quarter": 5,
+          "subject": "Ecuaciones Diferenciales",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Ecuaciones diferenciales de primer orden; II. Ecuaciones diferenciales de orden superior; III. Transformada de Laplace."
+        },
+        {
+          "quarter": 5,
+          "subject": "Sistemas Mecánicos Automotrices",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Introducción a sistemas mecánicos; II. Sistema de Suspensión y Dirección; III. Sistema de Transmisión; IV. Sistema de Frenos."
+        },
+        {
+          "quarter": 5,
+          "subject": "Automoción",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "1. Introducción a los motores en automoción; 2. Ciclos de combustión interna; 3. Características físicas y operativas de los motores de combustión interna; 4. Sistemas auxiliares."
+        },
+        {
+          "quarter": 5,
+          "subject": "Autotrónica",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Introducción al diagnóstico automotriz, equipos y herramientas; II. Sensores y actuadores automotrices; III. Scanner y osciloscopio automotrices."
+        },
+        {
+          "quarter": 5,
+          "subject": "Proyecto Integrador II",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Introducción al desarrollo de proyectos de investigación y planteamiento del problema; II. Diseño y Metodología del proyecto de investigación; III. Recopilación, análisis e interpretación de datos; IV. Elaboración de informe final, presentación y divulgación."
+        },
+        {
+          "quarter": 7,
+          "subject": "Inglés VI",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Expresando Opiniones, Ideas y Sentimientos; II. Siguiendo Instrucciones; III. Expresando Actividades Actuales y del Pasado."
+        },
+        {
+          "quarter": 7,
+          "subject": "Habilidades Gerenciales",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Proceso administrativo y la planeación estratégica; II. Fundamentos de la negociación; III. Toma de decisiones y manejo de conflictos."
+        },
+        {
+          "quarter": 7,
+          "subject": "Sistemas Embebidos",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Introducción a los Sistemas Embebidos; II. Software Embebido; III. Comunicación de un Sistema Embebido; IV. Sistemas Embebidos con FPGA."
+        },
+        {
+          "quarter": 7,
+          "subject": "Tecnología del Plástico",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Introducción a la Ciencia e Ingeniería de los Polímeros; II. Procesos de Transformación; III. Selección de Materiales Polimérico; IV. Procesos de manufactura de plásticos."
+        },
+        {
+          "quarter": 7,
+          "subject": "Manufactura Esbelta",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Introducción a la manufactura esbelta; II. Herramientas para el análisis de la manufactura esbelta; III. Diseño de la manufactura esbelta."
+        },
+        {
+          "quarter": 7,
+          "subject": "Manufactura CAE",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Análisis por elementos finitos; II. Análisis estático de componentes y ensambles mediante el uso de software CAE; III. Optimización orientada al diseño; IV. Aplicación de herramientas CAD- CAE."
+        },
+        {
+          "quarter": 7,
+          "subject": "Control de la Producción",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Introducción; II. Procesos; III. Administración del trabajo; IV. Análisis de la capacidad en las operaciones de producción Inventarios."
+        },
+        {
+          "quarter": 8,
+          "subject": "Inglés VII",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Deducciones (might, must, could, can't); II. Cláusulas relativas y estructura del párrafo; III. Tiempos perfectos."
+        },
+        {
+          "quarter": 8,
+          "subject": "Cómputo Automotriz",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Estándares de AUTOSAR; II. Componentes de la computadora automotriz; III. Desarrollo de software para sistemas embebidos; IV. Verificación y pruebas de los buses de comunicación."
+        },
+        {
+          "quarter": 8,
+          "subject": "Administración y Evaluación de Proyectos",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Fundamentos de Administración; II. Estudios de mercado; III. Estudio Técnico; IV. Estudio Económico."
+        },
+        {
+          "quarter": 8,
+          "subject": "Marketing y Costos",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Fundamentos de marketing y costos; II. Estrategias de marketing en la industria automotriz; III. Análisis de costos en la industria automotriz. IV - Marketing digital y tecnología en la industria automotriz."
+        },
+        {
+          "quarter": 8,
+          "subject": "Innovación Tecnológica",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Metales, polímeros y uniones; II. Maquinado de nuevos materiales; III. Prototipado."
+        },
+        {
+          "quarter": 8,
+          "subject": "Redes Industriales",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Introducción a los Controladores Lógicos; II. Estructura del controlador lógico; III. Fundamentos de programación IV- Introducción a las Redes Industriales; V. Redes industriales y buses de campo."
+        },
+        {
+          "quarter": 8,
+          "subject": "Vibraciones Mecánicas",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Vibración libre; II. Vibración forzada; III. Modelado de elementos sujetos a vibraciones; IV. Análisis de vibraciones y Tecnologías de diagnóstico."
+        },
+        {
+          "quarter": 9,
+          "subject": "Inglés VIII",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Expresando sueños y deseos; II. Describir acciones usando la voz pasiva; III. Hacer énfasis en acciones del pasado."
+        },
+        {
+          "quarter": 9,
+          "subject": "Sistemas Inteligentes",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Fundamentos de Sistemas Inteligentes en Vehículos Automotrices; II. Conducción Autónoma y Asistida; III. Aplicaciones Avanzadas de Sistemas Inteligentes en Vehículos."
+        },
+        {
+          "quarter": 9,
+          "subject": "Motores Automotrices Alternativos",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Fundamentos generales de motores automotrices alternativos Motores Eléctricos; II. Motores de combustible alternativo; III. Motores Híbridos."
+        },
+        {
+          "quarter": 9,
+          "subject": "Diseño Automotriz",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Metodología de Diseño en Ingeniería; II. Sistema de dirección; III. Sistema de frenado; IV. Tren Motriz; V. Sistema de Suspensión."
+        },
+        {
+          "quarter": 9,
+          "subject": "Manufactura Avanzada",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Introducción a la Manufactura Avanzada; II. Programación de CNC; III. Maquinado en Torno y 3 Ejes."
+        },
+        {
+          "quarter": 9,
+          "subject": "Análisis Multifísico",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Introducción al análisis multifísico; II. Mallado y condiciones de frontera; III. Análisis estructural y Térmico; IV. Análisis de vibraciones; V. Interacción multifísica."
+        },
+        {
+          "quarter": 9,
+          "subject": "Proyecto Integrador III",
+          "provider": "04d-syllabi-automotive-systems-2024.tex",
+          "units": "I. Investigación básica; II. Prueba y validación de concepto; III. Desarrollo tecnológico."
+        }
+      ]
+    },
+    {
+      "file": "04e-syllabi-administration-2024.tex",
+      "expected": 56,
+      "included": 56,
+      "source_sha256": "ce52b63b82c8f82b0aed5fd3e33c5091e7da9a2daec51e73b58a5e691204ad1e",
+      "subjects": [
+        {
+          "quarter": 1,
+          "subject": "Inglés I",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Presentación; II. Actividades."
+        },
+        {
+          "quarter": 1,
+          "subject": "Desarrollo Humano y Valores",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Desarrollo Humano; II. Axiología; III. Derechos Humanos."
+        },
+        {
+          "quarter": 1,
+          "subject": "Fundamentos Matemáticos",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Fundamentos Matemáticos; II. Razones, proporciones y porcentajes; III. Álgebra Básica; IV. Operaciones Matriciales."
+        },
+        {
+          "quarter": 1,
+          "subject": "Contabilidad I",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Introducción a la Contabilidad; II. Registro contable; III. Estados Financieros."
+        },
+        {
+          "quarter": 1,
+          "subject": "Fundamentos de Administración",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Conceptos básicos de administración; II. La empresa; III. Proceso administrativo."
+        },
+        {
+          "quarter": 1,
+          "subject": "Marco Legal de las Organizaciones",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Introducción al estudio del derecho; II. Derecho privado; III. Fundamentos de derecho laboral."
+        },
+        {
+          "quarter": 1,
+          "subject": "Comunicación y Habilidades Digitales",
+          "provider": "04a-syllabi-mechatronics-engineering-2024.tex",
+          "units": "I. Fundamentos de la Información; II. Comunicación efectiva; III. Herramientas digitales de comunicación; IV. Ética y responsabilidad digital."
+        },
+        {
+          "quarter": 2,
+          "subject": "Inglés II",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. El presente Continuo; II. La Cantidad."
+        },
+        {
+          "quarter": 2,
+          "subject": "Habilidades Socioemocionales y Manejo de Conflictos",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Estrategias de comunicación asertiva; II. Componentes de la inteligencia emocional; III. Resolución de conflictos."
+        },
+        {
+          "quarter": 2,
+          "subject": "Probabilidad y Estadística",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Estadística Descriptiva; II. Probabilidad; III. Estadística Inferencial."
+        },
+        {
+          "quarter": 2,
+          "subject": "Contabilidad II",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Contabilidad electrónica; II. Métodos de valuación y registro de inventarios; III. Métodos de depreciación y amortización; IV. Costos de producción."
+        },
+        {
+          "quarter": 2,
+          "subject": "Planeación Estratégica",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Introducción a la planeación estratégica; II. Análisis estratégico del ambiente interno y externo de la organización; III. Formulación de estrategias; IV. Implementación y evaluación de estrategias."
+        },
+        {
+          "quarter": 2,
+          "subject": "Microeconomía",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Introducción al estudio de la economía; II. Teoría del consumidor; III. Teoría de la producción."
+        },
+        {
+          "quarter": 2,
+          "subject": "Derecho Corporativo",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Aspectos Mercantiles; II. Aspectos Fiscales; III. Apertura de Nuevos Negocios."
+        },
+        {
+          "quarter": 3,
+          "subject": "Inglés III",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Planes y Proyectos; II. Invitaciones y Sugerencias."
+        },
+        {
+          "quarter": 3,
+          "subject": "Desarrollo del Pensamiento y Toma de Decisiones",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Habilidades del pensamiento; II. Pensamiento crítico; III. Creatividad e Innovación."
+        },
+        {
+          "quarter": 3,
+          "subject": "Fundamentos de Mercadotecnia",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Contexto y Principios Básicos de la Mercadotecnia; II. Estrategias de Marketing Mix y Marketing Digital; III. Investigación de Mercados y Comportamiento del Consumidor."
+        },
+        {
+          "quarter": 3,
+          "subject": "Análisis Financiero",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Introducción a las Finanzas; II. Planeación Financiera; III. Análisis Financiero."
+        },
+        {
+          "quarter": 3,
+          "subject": "Fundamentos de Calidad",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Introducción a la calidad; II. Calidad en las organizaciones; III. Herramientas básicas de calidad; IV. Sistema de Gestión de Calidad."
+        },
+        {
+          "quarter": 3,
+          "subject": "Macroeconomía",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Teoría Macroeconómica; II. Ciclos económicos; III. Teoría Monetaria."
+        },
+        {
+          "quarter": 3,
+          "subject": "Proyecto Integrador I",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Análisis de entorno y conceptualización del proyecto; II. Planificación del proyecto; III. Diseño, aplicación, desarrollo y pruebas del Proyecto; IV. Adaptación y divulgación del proyecto."
+        },
+        {
+          "quarter": 4,
+          "subject": "Inglés IV",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. El pasado; II. Pasado Simple vs. Pasado Continuo."
+        },
+        {
+          "quarter": 4,
+          "subject": "Ética Profesional",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Introducción a la Ética; II. Ética Profesional y Códigos de Ética; III. Bioética."
+        },
+        {
+          "quarter": 4,
+          "subject": "Innovación y Emprendimiento",
+          "provider": "inferred-units.json",
+          "units": "I. Oportunidades de negocio: necesidades del entorno, problemas del cliente y propuesta de valor; II. Creatividad e innovación: generación de ideas, selección de alternativas y diseño centrado en el usuario; III. Modelo de negocio: segmentos, canales, recursos, actividades y fuentes de ingreso; IV. Desarrollo del emprendimiento: validación de la propuesta, prototipo, equipo y plan de implementación.",
+          "source_type": "synthetic_demo"
+        },
+        {
+          "quarter": 4,
+          "subject": "Estudio de Mercado",
+          "provider": "inferred-units.json",
+          "units": "I. Delimitación del mercado: producto o servicio, clientes, segmentación y mercado objetivo; II. Investigación de mercados: fuentes primarias y secundarias, diseño de instrumentos, muestreo y tratamiento ético de datos; III. Análisis comercial: demanda, oferta, competencia, precios y canales de distribución; IV. Resultados del estudio: estimación de ventas, estrategia comercial y conclusiones de viabilidad.",
+          "source_type": "synthetic_demo"
+        },
+        {
+          "quarter": 4,
+          "subject": "Administración de Proyectos I",
+          "provider": "inferred-units.json",
+          "units": "I. Inicio del proyecto: necesidad, objetivos, interesados y acta de constitución; II. Alcance: requisitos, entregables y estructura de desglose del trabajo; III. Planeación: actividades, dependencias, cronograma, recursos y presupuesto; IV. Preparación de la ejecución: riesgos, comunicaciones, responsabilidades y línea base del proyecto.",
+          "source_type": "synthetic_demo"
+        },
+        {
+          "quarter": 4,
+          "subject": "Fundamentos de Sistemas de Producción",
+          "provider": "inferred-units.json",
+          "units": "I. Sistemas productivos: entradas, procesos, salidas, productividad y tipos de producción; II. Diseño del proceso: diagramas de flujo, distribución de planta, capacidad y balance de operaciones; III. Planeación y control: pronósticos, programación, inventarios y requerimientos de materiales; IV. Mejora de operaciones: calidad, desperdicios, seguridad, mantenimiento y evaluación del desempeño.",
+          "source_type": "synthetic_demo"
+        },
+        {
+          "quarter": 4,
+          "subject": "Estudio Técnico y Organizacional",
+          "provider": "inferred-units.json",
+          "units": "I. Dimensión y localización: demanda, capacidad, disponibilidad de recursos y selección del sitio; II. Ingeniería del proyecto: proceso, tecnología, equipo, instalaciones y distribución; III. Organización: estructura, puestos, funciones, coordinación y necesidades de personal; IV. Integración técnica: requerimientos de operación, gestión de permisos, costos de instalación y factibilidad organizacional.",
+          "source_type": "synthetic_demo"
+        },
+        {
+          "quarter": 5,
+          "subject": "Inglés V",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Comparativos y Superlativos; II. Presente perfecto; III. Entorno laboral."
+        },
+        {
+          "quarter": 5,
+          "subject": "Liderazgo de Equipos de Alto Desempeño",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Introducción a las relaciones humanas; II. Liderazgo; III. Equipos de alto desempeño."
+        },
+        {
+          "quarter": 5,
+          "subject": "Diagnóstico Local y Regional",
+          "provider": "inferred-units.json",
+          "units": "I. Caracterización del territorio: población, actividades económicas, infraestructura y recursos; II. Investigación del entorno: fuentes estadísticas, indicadores, actores y técnicas de levantamiento de información; III. Análisis del desarrollo: cadenas productivas, brechas, problemas y oportunidades; IV. Priorización: diagnóstico estratégico, criterios de selección y propuestas de proyectos con impacto local y regional.",
+          "source_type": "synthetic_demo"
+        },
+        {
+          "quarter": 5,
+          "subject": "Estudio Financiero",
+          "provider": "inferred-units.json",
+          "units": "I. Inversión del proyecto: activos, gastos de instalación y capital de trabajo; II. Operación financiera: ingresos, costos, gastos y punto de equilibrio; III. Financiamiento: fuentes de recursos, estructura de capital y servicio de deuda; IV. Proyecciones: presupuestos, estados financieros y flujos de efectivo para la evaluación del proyecto.",
+          "source_type": "synthetic_demo"
+        },
+        {
+          "quarter": 5,
+          "subject": "Administración de Proyectos II",
+          "provider": "inferred-units.json",
+          "units": "I. Ejecución: coordinación del equipo, asignación de actividades y gestión de recursos; II. Seguimiento y control: avances, costos, indicadores, riesgos y cambios al alcance; III. Aseguramiento: calidad de entregables, adquisiciones y comunicación con interesados; IV. Cierre: aceptación, documentación, lecciones aprendidas y evaluación de resultados.",
+          "source_type": "synthetic_demo"
+        },
+        {
+          "quarter": 5,
+          "subject": "Evaluación Financiera de Proyectos",
+          "provider": "inferred-units.json",
+          "units": "I. Bases de evaluación: valor del dinero en el tiempo, tasas y costo de capital; II. Flujos relevantes: inversión inicial, operación, capital de trabajo y valor residual; III. Criterios de decisión: valor presente neto, tasa interna de retorno, relación beneficio-costo y recuperación de la inversión; IV. Riesgo y sensibilidad: escenarios, variación de supuestos, comparación de alternativas y dictamen financiero.",
+          "source_type": "synthetic_demo"
+        },
+        {
+          "quarter": 5,
+          "subject": "Proyecto Integrador II",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Introducción al desarrollo de proyectos de investigación y planteamiento del problema; II. Diseño y Metodología del proyecto de investigación; III. Recopilación, análisis e interpretación de datos; IV. Elaboración de informe final, presentación y divulgación."
+        },
+        {
+          "quarter": 7,
+          "subject": "Inglés VI",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Expresando Opiniones, Ideas y Sentimientos; II. Siguiendo Instrucciones; III. Expresando Actividades Actuales y del Pasado."
+        },
+        {
+          "quarter": 7,
+          "subject": "Habilidades Gerenciales",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Proceso administrativo y la planeación estratégica; II. Fundamentos de la negociación; III. Toma de decisiones y manejo de conflictos."
+        },
+        {
+          "quarter": 7,
+          "subject": "Mercadotecnia Estratégica",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Tópicos de la mercadotecnia estratégica; II. Análisis y diagnóstico del mercado; III. Diseño de estrategias, programas y plan de mercadotecnia; IV. Comercio electrónico y mercadotecnia digital."
+        },
+        {
+          "quarter": 7,
+          "subject": "Tecnologías Aplicadas a los Negocios",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Modelos de Gestión de Negocios; II. Tecnologías de la Información en las Organizaciones; III. Evaluación y Gestión de Proyectos."
+        },
+        {
+          "quarter": 7,
+          "subject": "Proyectos de Innovación Sostenibles",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Introducción a la gestión de proyectos de innovación sostenibles; II. Prospección de proyectos de innovación sostenibles; III. Análisis de factibilidad del proyecto de innovación sostenible; IV. Evaluación del proyecto de innovación sostenible."
+        },
+        {
+          "quarter": 7,
+          "subject": "Gestión del Talento Humano",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Administración de Personal; II. Reclutamiento, Selección y Contratación de Personal; III. Desarrollo de capital humano; IV. Clima laboral."
+        },
+        {
+          "quarter": 7,
+          "subject": "Administración de la Producción",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Administración de la Producción; II. Administración de procesos y productos; III. Localización y Distribución de Instalaciones; IV. Sostenibilidad de la Producción."
+        },
+        {
+          "quarter": 8,
+          "subject": "Inglés VII",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Deducciones (might, must, could, can't); II. Cláusulas relativas y estructura del párrafo; III. Tiempos perfectos."
+        },
+        {
+          "quarter": 8,
+          "subject": "Dirección Estratégica",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Introducción a la Dirección estratégica; II. Proceso Estratégico; III. Formulación de Estrategias; IV. Implementación de Estrategias."
+        },
+        {
+          "quarter": 8,
+          "subject": "Investigación de Operaciones",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Introducción a la Investigación de Operaciones; II. Programación lineal; III. Métodos de asignación y transporte; IV. Optimización de redes."
+        },
+        {
+          "quarter": 8,
+          "subject": "Sistemas de la Información Aplicados en la Organización",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Introducción a los sistemas de información en la administración; II. Uso de las TICS en las funciones de comercialización y gestión de una empresa; III. Aplicación de las TICS para la toma de decisiones; IV. Legislación en el uso de las TICS."
+        },
+        {
+          "quarter": 8,
+          "subject": "Modelos de Negocios",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Introducción a los modelos de negocios; II. Diseño de los modelos de negocios; III. Evaluación de los modelos de negocios."
+        },
+        {
+          "quarter": 8,
+          "subject": "Evaluación en el Desempeño del Capital Humano",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Generalidades de la evaluación de desempeño del personal; II. Métodos de la Evaluación del Desempeño; III. Diseño e Implementación de un sistema de evaluación del desempeño."
+        },
+        {
+          "quarter": 8,
+          "subject": "Administración y Gestión de la Calidad",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Introducción a la administración de la calidad y mejora continua; II. Herramientas y técnicas de control de calidad; III. Sistemas de Gestión de la Calidad; IV. Proceso de Auditoría."
+        },
+        {
+          "quarter": 9,
+          "subject": "Inglés VIII",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Expresando sueños y deseos; II. Describir acciones usando la voz pasiva; III. Hacer énfasis en acciones del pasado."
+        },
+        {
+          "quarter": 9,
+          "subject": "Comercio y Logística Internacional",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Comercio Internacional; II. Marco Legal; III. Despacho Aduanero; IV. Logística Internacional."
+        },
+        {
+          "quarter": 9,
+          "subject": "Consultoría Empresarial",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Introducción a la consultoría empresarial; II. Proceso de la consultoría; III. Formulación de propuestas para la toma de decisiones."
+        },
+        {
+          "quarter": 9,
+          "subject": "Gestión de la Propiedad Intelectual",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Fundamentos de la Propiedad Intelectual; II. Protección de la Propiedad Intelectual en el Entorno Empresarial; III. Estrategias para la gestión de la propiedad intelectual."
+        },
+        {
+          "quarter": 9,
+          "subject": "Desarrollo en Proyectos de Emprendimiento Social",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Características generales del emprendimiento social y proyectos de inversión social; II. Ecosistema, creatividad e innovación del emprendimiento social; III. Metodologías para desarrollar modelos de inversión social; IV. Integración de un proyecto de inversión social."
+        },
+        {
+          "quarter": 9,
+          "subject": "Finanzas Corporativas",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Estadística aplicada al rendimiento; II. Dirección financiera; III. Estudio del valor económico agregado y riesgo."
+        },
+        {
+          "quarter": 9,
+          "subject": "Proyecto Integrador III",
+          "provider": "04e-syllabi-administration-2024.tex",
+          "units": "I. Principios de innovación aplicada; II. Diseño y Desarrollo de Soluciones Innovadoras; III. Evaluación de proyectos aplicados."
+        }
+      ]
+    },
+    {
+      "file": "04f-syllabi-international-trade-customs-2024.tex",
+      "expected": 60,
+      "included": 60,
+      "source_sha256": "fc541a9cf3a435350b501ef45e81c2146f55e8f6287a17f9f11e0dcd5b77d60c",
+      "subjects": [
+        {
+          "quarter": 0,
+          "subject": "Introducción a la Lengua Inglesa",
+          "provider": "inferred-units.json",
+          "units": "I. Comunicación inicial: sonidos, alfabeto, saludos, presentaciones y datos personales; II. Estructuras básicas: pronombres, verbo to be, artículos, sustantivos y preguntas sencillas; III. Vida cotidiana: números, fechas, horarios, familia, lugares y rutinas en presente simple; IV. Comprensión y expresión: instrucciones de aula, lectura de textos breves, escucha guiada y escritura de mensajes; V. Integración comunicativa: intercambios orales y vocabulario académico inicial para continuar con Inglés I.",
+          "source_type": "synthetic_demo"
+        },
+        {
+          "quarter": 0,
+          "subject": "Desarrollo de Competencias Globales",
+          "provider": "inferred-units.json",
+          "units": "I. Entorno global: interdependencia, ciudadanía y cambios económicos y tecnológicos; II. Interculturalidad: diversidad, identidad, respeto y comprensión de perspectivas; III. Comunicación y colaboración: escucha, trabajo en equipo y resolución de conflictos en contextos multiculturales; IV. Pensamiento crítico: análisis de información, problemas globales y toma de decisiones responsable; V. Proyección internacional: adaptación, aprendizaje autónomo y participación en proyectos vinculados al comercio.",
+          "source_type": "synthetic_demo"
+        },
+        {
+          "quarter": 0,
+          "subject": "Desarrollo Sostenible",
+          "provider": "inferred-units.json",
+          "units": "I. Fundamentos: dimensiones ambiental, social y económica y límites de los recursos; II. Desafíos: cambio climático, biodiversidad, desigualdad y consumo responsable; III. Gestión sostenible: agua, energía, residuos y economía circular; IV. Organizaciones y comercio: cadenas de suministro, responsabilidad social e impactos ambientales; V. Proyectos e indicadores: identificación de problemas, objetivos de sostenibilidad, acciones y seguimiento de resultados.",
+          "source_type": "synthetic_demo"
+        },
+        {
+          "quarter": 0,
+          "subject": "Tutorías BIS",
+          "provider": "inferred-units.json",
+          "units": "I. Integración universitaria: organización del programa, servicios, convivencia y trayectoria del cuatrimestre 0; II. Aprendizaje autónomo: hábitos de estudio, organización del tiempo y metas académicas; III. Estrategias para aprender inglés: práctica constante, recursos y seguimiento del progreso; IV. Bienestar y acompañamiento: adaptación, comunicación, detección de dificultades y canalización a servicios; V. Proyecto personal: intereses, competencias, compromiso académico y preparación para el primer cuatrimestre.",
+          "source_type": "synthetic_demo"
+        },
+        {
+          "quarter": 1,
+          "subject": "Inglés I",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Presentación; II. Actividades."
+        },
+        {
+          "quarter": 1,
+          "subject": "Desarrollo Humano y Valores",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Desarrollo Humano; II. Axiología; III. Derechos Humanos."
+        },
+        {
+          "quarter": 1,
+          "subject": "Fundamentos Matemáticos",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Álgebra; II. Ecuaciones e inecuaciones; III. Solución de ecuaciones con matrices; IV. Trigonometría y geometría analítica."
+        },
+        {
+          "quarter": 1,
+          "subject": "Introducción a Negocios Internacionales",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Introducción al Comercio Internacional; II. Objetos del Comercio Internacional; III. Aspectos Generales para la Negociación."
+        },
+        {
+          "quarter": 1,
+          "subject": "Introducción a la Logística",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Principios De Logística; II. Introducción A Los Medios Y Modos De Transporte; III. Sistemas De Inventario."
+        },
+        {
+          "quarter": 1,
+          "subject": "Introducción a la Normatividad del Comercio Internacional",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Introducción al Estudio del Derecho en el Comercio Internacional; II. Régimen Jurídico Internacional del Comercio Exterior; III. Régimen Jurídico Interno del Comercio Exterior."
+        },
+        {
+          "quarter": 1,
+          "subject": "Comunicación y Habilidades Digitales",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Fundamentos de la Información; II. Comunicación efectiva; III. Herramientas digitales de comunicación; IV. Ética y responsabilidad digital."
+        },
+        {
+          "quarter": 2,
+          "subject": "Inglés II",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. El presente continuo; II. La cantidad."
+        },
+        {
+          "quarter": 2,
+          "subject": "Habilidades Socioemocionales y Manejo de Conflictos",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Estrategias de comunicación asertiva; II. Componentes de la inteligencia emocional; III. Resolución de conflictos."
+        },
+        {
+          "quarter": 2,
+          "subject": "Probabilidad y Estadística",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Estadística Descriptiva; II. Probabilidad; III. Estadística Inferencial."
+        },
+        {
+          "quarter": 2,
+          "subject": "Mercadotecnia",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Introducción a la mercadotecnia; II. Comportamiento del consumidor y el ciclo de vida de los productos; III. Segmentación e investigación de mercados; IV. Mercadotecnia internacional."
+        },
+        {
+          "quarter": 2,
+          "subject": "Introducción a la Economía",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Antecedentes Históricos de la Economía; II. Microeconomía; III. Macroeconomía; IV. Economía Internacional."
+        },
+        {
+          "quarter": 2,
+          "subject": "Introducción al Sistema Armonizado y Merceología",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Fundamentos y antecedentes del Sistema Armonizado; II. Merceología y criterios de agrupamiento de la mercancía; III. Ley de los Impuestos Generales de Importación y Exportación (LIGIE) y las Reglas Generales del Sistema Armonizado."
+        },
+        {
+          "quarter": 2,
+          "subject": "Fundamentos de Administración",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Generalidades de la Administración; II. Proceso Administrativo; III. La Empresa."
+        },
+        {
+          "quarter": 3,
+          "subject": "Inglés III",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Planes y Proyectos; II. Invitaciones y Sugerencias."
+        },
+        {
+          "quarter": 3,
+          "subject": "Desarrollo del Pensamiento y Toma de Decisiones",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Habilidades del pensamiento; II. Pensamiento crítico; III. Creatividad e Innovación."
+        },
+        {
+          "quarter": 3,
+          "subject": "Contabilidad",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Marco legal de la Contabilidad; II. Registro de Operaciones y tratamiento de IVA; III. Inventarios y presupuestos IV- Elaboración y Análisis de Estados financieros."
+        },
+        {
+          "quarter": 3,
+          "subject": "Legislación Aplicada a los Negocios",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Conceptos Básicos; II. Contratación Internacional; III. Participantes en el Comercio Internacional."
+        },
+        {
+          "quarter": 3,
+          "subject": "Geografía Económica Internacional",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Consideraciones teórico - conceptuales; II. Análisis Geoeconómico de México; III. Análisis Geoeconómico mundial; IV. Procesos y tendencias de interacción económica regional."
+        },
+        {
+          "quarter": 3,
+          "subject": "Clasificación Arancelaria I",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Clasificación arancelaria secciones I-II; II. Clasificación arancelaria secciones III-IV; III. Clasificación arancelaria secciones V-VII."
+        },
+        {
+          "quarter": 3,
+          "subject": "Proyecto Integrador I",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. 1.- Análisis de entorno y conceptualización del proyecto; II. 2.- Planificación del proyecto; III. 3.- Diseño, aplicación, desarrollo y pruebas del Proyecto; IV. 4.- Adaptación y divulgación del proyecto."
+        },
+        {
+          "quarter": 4,
+          "subject": "Inglés IV",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. El pasado; II. Pasado Simple vs. Pasado Continuo."
+        },
+        {
+          "quarter": 4,
+          "subject": "Ética Profesional",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Introducción a la Ética; II. Ética Profesional y Códigos de Ética; III. Bioética."
+        },
+        {
+          "quarter": 4,
+          "subject": "Introducción a Pedimentos",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Conceptos Básicos del Pedimento; II. Contribuciones al Comercio Exterior; III. Procedimientos y Documentación de Pedimentos; IV. Aspectos Prácticos y Aplicación de Pedimentos."
+        },
+        {
+          "quarter": 4,
+          "subject": "Financiamiento y Formas de Pago Internacional",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Análisis de los INCONTERMS; II. Formas de pagos aplicables en las transacciones; III. Apoyos de financiamiento público y privado al comercio internacional."
+        },
+        {
+          "quarter": 4,
+          "subject": "Tecnologías Aplicadas al Proceso de Importación y Exportación",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Internet de las cosas en el proceso de importación y exportación; II. Herramientas del proceso de despacho; III. Sistemas de almacenamiento de información."
+        },
+        {
+          "quarter": 4,
+          "subject": "Clasificación Arancelaria II",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Clasificación arancelaria; II. Clasificación arancelaria; III. Clasificación arancelaria secciones XIII-XV."
+        },
+        {
+          "quarter": 4,
+          "subject": "Infracciones y Sanciones",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Infracciones y Sanciones; II. Facultades de comprobación por la Autoridad Aduanera; III. Procedimiento Administrativo en Materia Aduanera (PAMA) y Procedimiento Administrativo de Contribuciones Omitidas (PACO)."
+        },
+        {
+          "quarter": 5,
+          "subject": "Inglés V",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Comparativos y Superlativos; II. Presente perfecto; III. Entorno laboral."
+        },
+        {
+          "quarter": 5,
+          "subject": "Liderazgo de Equipos de Alto Desempeño",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Introducción a las relaciones humanas; II. Liderazgo; III. Equipos de alto desempeño."
+        },
+        {
+          "quarter": 5,
+          "subject": "Medios de Defensa",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. El proceso jurisdiccional; II. Etapas procesales; III. El Recurso de Revocación; IV. Juicio Contencioso Administrativo."
+        },
+        {
+          "quarter": 5,
+          "subject": "Programas de Fomento a la Exportación",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Programas de fomento a las exportaciones; II. Fomento de la Industria Manufacturera, Maquiladora y de servicios de exportación (IMMEX) y Permisos de regla octava; III. Desafíos y oportunidades en la exportación Mexicana."
+        },
+        {
+          "quarter": 5,
+          "subject": "Introducción a Procedimientos y Trámites Aduanales",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Procesos y funciones de la aduana en México; II. Declaraciones, Permisos, autorizaciones, avisos y certificados en operaciones de comercio exterior y la VUCEM; III. Procedimiento aduanero para importar y exportar mercancías."
+        },
+        {
+          "quarter": 5,
+          "subject": "Clasificación Arancelaria III",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Clasificación arancelaria secciones XVI-XVII; II. Clasificación arancelaria secciones XVIII-XIX; III. Clasificación arancelaria secciones XX-XXII."
+        },
+        {
+          "quarter": 5,
+          "subject": "Proyecto Integrador II",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Introducción al desarrollo de proyectos de investigación y planteamiento del problema; II. Diseño y Metodología del proyecto de investigación; III. Recopilación, análisis e interpretación de datos; IV. Elaboración de informe final, presentación y divulgación."
+        },
+        {
+          "quarter": 7,
+          "subject": "Inglés VI",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Expresando Opiniones, Ideas y Sentimientos; II. Siguiendo Instrucciones; III. Expresando Actividades Actuales y del Pasado."
+        },
+        {
+          "quarter": 7,
+          "subject": "Habilidades Gerenciales",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Proceso administrativo y la planeación estratégica; II. Fundamentos de la negociación; III. Toma de decisiones y manejo de conflictos."
+        },
+        {
+          "quarter": 7,
+          "subject": "Derecho Internacional",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Antecedentes y evolución del Derecho Internacional; II. El Derecho Internacional de la paz; III. Las relaciones pacíficas internacionales."
+        },
+        {
+          "quarter": 7,
+          "subject": "Comercio Sostenible",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Generalidades del comercio sostenible; II. Normatividad ambiental; III. Comercio y sostenibilidad."
+        },
+        {
+          "quarter": 7,
+          "subject": "Investigación de Operaciones",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Introducción a la investigación de operaciones y formulación de modelos; II. Aplicación de programación lineal y No lineal; III. Modelos de transporte y asignación."
+        },
+        {
+          "quarter": 7,
+          "subject": "Logística Internacional",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Canales de distribución Internacionales y Operaciones de carga y cubicaje; II. Sistemas de Inventarios; III. Sistemas de transporte; IV. Tendencias de la Logística."
+        },
+        {
+          "quarter": 7,
+          "subject": "Envase y Embalaje",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Principios básicos del envase y embalaje; II. Disposiciones generales y marco legal del envase y embalaje; III. Nuevas tendencias y análisis de riesgos del envase y embalaje."
+        },
+        {
+          "quarter": 8,
+          "subject": "Inglés VII",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Deducciones (might, must, could, can't); II. Cláusulas relativas y estructura del párrafo; III. Tiempos perfectos."
+        },
+        {
+          "quarter": 8,
+          "subject": "Pedimentos y Legislación Aduanera I",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Introducción a la legislación aduanera; II. Ley Aduanera, disposiciones generales y control de aduana en el despacho; III. Ley Aduanera, contribuciones, cuotas compensatorias y demás regulaciones y/o restricciones no arancelarias al comercio exterior; IV. Regímenes aduaneros y fiscalización en franja y región fronteriza."
+        },
+        {
+          "quarter": 8,
+          "subject": "Tratados y Acuerdos Comerciales Internacionales",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "II. Tratados Comerciales Internacionales y Tratados Celebrados por México; II. Reglas de orden y negociación de tratados; III. Otras regiones y organismos internacionales para los Negocios."
+        },
+        {
+          "quarter": 8,
+          "subject": "Multiculturalidad y Protocolo de Negocios",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Técnicas y estrategias de Negocios; II. Comunicación en los negocios; III. Importancia de la Multiculturalidad en las Negociaciones; IV. Protocolos Internacionales de Negociación."
+        },
+        {
+          "quarter": 8,
+          "subject": "Evaluación de Proyectos",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Generalidades de los proyectos de inversión; II. Indicadores de viabilidad financiera para la evaluación de los proyectos de inversión; III. La administración, identificación y evaluación de los riesgos en proyectos de inversión."
+        },
+        {
+          "quarter": 8,
+          "subject": "Ecosistemas Digitales Comerciales",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Generalidades de los ecosistemas digitales comerciales; II. Ecosistemas digitales; III. Tecnologías clave de los ecosistemas digitales."
+        },
+        {
+          "quarter": 8,
+          "subject": "Organismos de Apoyo al Comercio Exterior",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Interpretación de Regulaciones Comerciales; II. Gestión Aduanera y Documentación Reglamentaria; III. Planificación Estratégica de Negocios Internacionales."
+        },
+        {
+          "quarter": 9,
+          "subject": "Inglés VIII",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Expresando sueños y deseos; II. Describir acciones usando la voz pasiva; III. Hacer énfasis en acciones del pasado."
+        },
+        {
+          "quarter": 9,
+          "subject": "Pedimentos y Legislación Aduanera II",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Facultades del ejecutivo y demás autoridades fiscales; II. Agentes aduanales, agencias aduanales, dictaminadores e infracciones y sanciones; III. Regulaciones y restricciones no arancelarias; IV. Programas al comercio exterior."
+        },
+        {
+          "quarter": 9,
+          "subject": "Plan de Negocios de Exportación",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Análisis de la empresa y producto; II. Selección del mercado meta internacional; III. Estudio Financiero; IV. Integración del plan de negocios de exportación."
+        },
+        {
+          "quarter": 9,
+          "subject": "Estrategias de Negociación Internacional",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Generalidades en los Procedimientos de Negociación Internacional; II. Técnicas y Tácticas en la Negociación Internacional; III. Estrategias para los Procesos de Negociación Intercultural."
+        },
+        {
+          "quarter": 9,
+          "subject": "Procedimientos y Trámites Aduanales",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Compras internacionales; II. Declaraciones, permisos, certificaciones y avisos de las operaciones de comercio internacional; III. Proceso del despacho aduanero de importación de mercancías."
+        },
+        {
+          "quarter": 9,
+          "subject": "Desarrollo Emprendedor y Consultoría",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Consultoría; II. Proyecto emprendedor; III. Marco jurídico y sostenibilidad."
+        },
+        {
+          "quarter": 9,
+          "subject": "Proyecto Integrador III",
+          "provider": "04f-syllabi-international-trade-customs-2024.tex",
+          "units": "I. Principios de innovación aplicada; II. Diseño y Desarrollo de Soluciones Innovadoras; III. Evaluación de proyectos aplicados."
+        }
+      ]
+    }
+  ]
+}

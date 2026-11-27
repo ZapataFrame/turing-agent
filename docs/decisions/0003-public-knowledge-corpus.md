@@ -2,6 +2,8 @@
 
 Estado: decisión aceptada por instrucción explícita del usuario el 2026-11-18; implementación e ingesta pendientes. Sustituye la decisión 0001 respecto del corpus que se construirá. La documentación se entrega mediante PR; no implica que el cambio ya esté integrado en main. La excepción posterior acotada a fechas se documenta en la decisión 0004.
 
+> Actualización del 2026-11-27: la [decisión 0015](0015-prototype-document-corpus.md) sustituye la exigencia exclusivamente pública para el corpus del prototipo. Este documento conserva el acuerdo histórico y los criterios aplicables a información presentada como institucionalmente real.
+
 ## Contexto y decisión
 
 El usuario indicó que el conocimiento ya no será inventado y autorizó investigar https://www.upvictoria.edu.mx/, https://siisu.upvictoria.edu.mx/, https://eclass.upvictoria.edu.mx/ y otros documentos que revelen información pública. La base real de fuentes públicas está decidida. El usuario ya respondió el cuestionario: véanse [alcance y operación](../architecture/m1-scope-and-offline.md) y [decisión 0004](0004-m1-scope-and-tentative-dates.md), que registra la elección confirmada el 2026-11-20 de estimaciones históricas no confirmadas, con rangos concretos todavía por elaborar. No convierte esas fechas en información oficial ni amplía la excepción a otros hechos.
