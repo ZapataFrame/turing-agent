@@ -1,5 +1,7 @@
 # M1 — Alcance acordado y requisito offline
 
+> Alcance documental actualizado el 2026-11-27 por la [decisión 0015](../decisions/0015-prototype-document-corpus.md): M1 admite contenido público, aportado y elaborado para el prototipo. Las restricciones exclusivamente públicas descritas a continuación documentan el acuerdo anterior; los requisitos de privacidad y operación offline se conservan.
+
 Fecha inicial: 2026-11-18; aclaraciones del 2026-11-20 registradas. Estado: alcance inicial y requisito offline acordados, con correo público, matrículas excluida y estimaciones históricas permitidas. No existe implementación o validación del producto. Referencias: [cuestionario respondido](m1-scope-questionnaire.md), [política pública 0003](../decisions/0003-public-knowledge-corpus.md) y [excepción acotada 0004](../decisions/0004-m1-scope-and-tentative-dates.md).
 
 ## Audiencia y alcance por etapas

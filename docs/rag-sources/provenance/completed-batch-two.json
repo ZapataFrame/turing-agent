@@ -1,0 +1,105 @@
+{
+  "collection": "completed-batch-two",
+  "purpose": "Copias para pruebas privadas del prototipo, sin validez institucional.",
+  "source_type": "synthetic_demo",
+  "active_catalog": false,
+  "references_scope": "Las referencias documentales describen el material base y no respaldan los campos generados.",
+  "generated_people": "Los cuatro nombres añadidos al núcleo académico del doctorado son personajes sintéticos; no se les asignan correos ni identidades reales.",
+  "contact_handling": "No se inventó correo personal para el docente de Administración: se usa el canal ya documentado de la Dirección, identificado como tal.",
+  "bis_configuration": "Solo Comercio Internacional y Aduanas es BIS.",
+  "documents": [
+    {
+      "file": "03a-program-mechatronics-engineering.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/03a-program-mechatronics-engineering.tex",
+      "base_sha256": "d2a1a453dcf1a4abb96bdf77ba6bac9d75d4d514e39d658174d4f1368dcca14b",
+      "generated_sections": [
+        "Atención académica y asesorías"
+      ],
+      "public_verification": false
+    },
+    {
+      "file": "03b-program-it-digital-innovation.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/03b-program-it-digital-innovation.tex",
+      "base_sha256": "8c9eea84d2ea66b875a91d3ddcb93f60dc64667c430d094a623547075de69002",
+      "generated_sections": [
+        "Campo laboral y puestos de desempeño"
+      ],
+      "public_verification": false
+    },
+    {
+      "file": "03c-program-advanced-manufacturing.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/03c-program-advanced-manufacturing.tex",
+      "base_sha256": "60bd9ec100860a41d52587c416d98aa6bd6926ebdf44dbb261a0888ae265d3cd",
+      "generated_sections": [
+        "Organización de la formación presencial"
+      ],
+      "public_verification": false
+    },
+    {
+      "file": "03d-program-automotive-systems.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/03d-program-automotive-systems.tex",
+      "base_sha256": "4e92d94dba9c9a968f7eb8a96ca67aeebfd2a286086a770a861707b7d60c9522",
+      "generated_sections": [
+        "Entrevista de ingreso"
+      ],
+      "public_verification": false
+    },
+    {
+      "file": "03e-program-administration.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/03e-program-administration.tex",
+      "base_sha256": "4d57cc3e805e31ef43bcf5d1244d98737801814ee7cf9934d2a951bc7f6e16d8",
+      "generated_sections": [
+        "Denominación del programa y atención docente"
+      ],
+      "public_verification": false
+    },
+    {
+      "file": "03f-program-international-trade-customs.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/03f-program-international-trade-customs.tex",
+      "base_sha256": "eaeb61efa2dd6e74382c85b8f3b700fe8b74526138edb5edd5504087fe321a32",
+      "generated_sections": [
+        "Organización de la modalidad BIS"
+      ],
+      "public_verification": false
+    },
+    {
+      "file": "03g-program-master-engineering.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/03g-program-master-engineering.tex",
+      "base_sha256": "637614adf5c23a17b3cd069e4fa8611562826ae68024a1eefd5a698f07606cfd",
+      "generated_sections": [
+        "Plan de estudios y oferta de optativas 2026--2027",
+        "Campo laboral",
+        "Reconocimiento y apoyos",
+        "Ingreso septiembre de 2027"
+      ],
+      "public_verification": false
+    },
+    {
+      "file": "03h-program-doctorate-advanced-sciences.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/03h-program-doctorate-advanced-sciences.tex",
+      "base_sha256": "e314228cfa5c286659bf44af7ce658b27f7cf7e6a4e22ce5dcab0bee10389152",
+      "generated_sections": [
+        "Duración, dedicación y estructura curricular",
+        "Campo laboral",
+        "Núcleo académico básico y líneas de dirección"
+      ],
+      "public_verification": false
+    }
+  ]
+}

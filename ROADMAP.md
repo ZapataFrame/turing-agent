@@ -1,6 +1,6 @@
 # Roadmap
 
-Plan de desarrollo del prototipo de kiosco UPV con LivLiv Player, Ollama y conocimiento público verificable. El kiosco local sirve atención y administración en una aplicación y recupera evidencia de su catálogo PDF. M1 mantiene su corpus JSON de demostración, con revisión pendiente. La instalación en el equipo objetivo y la aceptación del producto siguen pendientes.
+Plan de desarrollo del prototipo de kiosco UPV con LivLiv Player, Ollama y un corpus documental de prototipo con procedencia registrada. El kiosco local sirve atención y administración en una aplicación y recupera evidencia de su catálogo PDF. M1 mantiene su corpus JSON de demostración, con revisión pendiente. La instalación en el equipo objetivo y la aceptación del producto siguen pendientes.
 
 ## Estado de la rama local
 
@@ -48,14 +48,16 @@ El objetivo es elegir la opción que mejor satisfaga los requisitos y la evidenc
 - [x] M0-07 Registrar dirección del avatar: jaguar personalizado y posibilidad de un personaje temporal existente.
 - [x] M0-08 Identificar pendientes y trasladarlos a tareas posteriores: alcance en M1, audio en M6, derechos en M7, equipo e instalación definitivos en M8 y pruebas en sitio en M9.
 
-**Evidencia:** [base del proyecto](docs/operations/project-baseline.md), [decisión inicial del corpus](docs/decisions/0001-synthetic-corpus.md), sustituida por la [política vigente de fuentes públicas](docs/decisions/0003-public-knowledge-corpus.md) y documentación del repositorio. El cierre corresponde a la preparación documental solicitada por el usuario; no acredita rendimiento, derechos verificados, aprobación del alcance detallado ni instalación definitiva. La investigación técnica se ejecutará en cada milestone siguiente.
+**Evidencia:** [base del proyecto](docs/operations/project-baseline.md), [decisión inicial del corpus](docs/decisions/0001-synthetic-corpus.md), sustituida por la [política de fuentes públicas de ese momento](docs/decisions/0003-public-knowledge-corpus.md) y documentación del repositorio. El cierre corresponde a la preparación documental solicitada por el usuario; no acredita rendimiento, derechos verificados, aprobación del alcance detallado ni instalación definitiva. La investigación técnica se ejecutará en cada milestone siguiente.
 
-## M1. Alcance, contratos y corpus público verificable
+## M1. Alcance, contratos y corpus documental del prototipo
 
 **Depende de:** M0. **Resultado:** conocimiento y comportamientos esperados revisables antes de implementar.
 
 Avance: [respuestas registradas y requisito offline acordado](docs/architecture/m1-scope-and-offline.md); [decisión 0004](docs/decisions/0004-m1-scope-and-tentative-dates.md) para la excepción acotada de fechas. Las aclaraciones del 2026-11-20 excluyen matrículas, permiten correos institucionales públicos sin verificación estudiantil y adoptan estimaciones históricas no confirmadas. Los rangos concretos se elaborarán con fuentes y método; M1-01 quedó integrado por PR #13. M1-02/M1-03/M1-04 quedaron integrados mediante PR #14. La rama local prepara diez documentos, quince entidades, cinco relaciones y veintidós casos. El [contraste de M1](evaluation/reports/m1-local-audit.md) registra verificación técnica y revisión humana pendiente.
 
+
+Alcance actualizado el 2026-11-27: la [decisión 0015](docs/decisions/0015-prototype-document-corpus.md) admite contenido público, aportado por el usuario y elaborado. La exigencia exclusivamente pública de los avances anteriores deja de bloquear M1. Los lotes 1–7 cuentan con documentos preparados localmente y controles externos de procedencia; su integración, casos y revisión del conjunto permanecen pendientes. La entrega documental incorpora 38 fuentes LaTeX y sus manifiestos; su [verificación y consolidación](evaluation/reports/rag-source-consolidation-2026-11-27.md) registra 177 páginas compiladas. M1-05 se entrega en PR y sigue pendiente de integración; las entidades, casos y revisión del conjunto de M1-06–M1-08 permanecen abiertos.
 
 ### Investigación y fundamentos
 
@@ -68,14 +70,14 @@ Avance: [respuestas registradas y requisito offline acordado](docs/architecture/
 - [x] M1-02 Acordar qué funciones deben operar sin Internet, separando preparación, atención y mantenimiento; mantener sin activar proveedores cloud o envíos externos implícitos.
 - [x] M1-03 Definir contrato de consulta con identificadores de kiosco, sesión y solicitud, texto, límites de tamaño y validación. Definir respuesta con texto, estado, citas y acciones permitidas como mostrar mapa; especificar errores y expiración.
 - [x] M1-04 Definir citas con identificador de documento, versión, fragmento, URL pública original y localización en la fuente; sesiones con inicio, nueva consulta, cierre y cancelación. Precisar si «nueva consulta» conserva contexto o inicia sesión limpia; distinguirla de «terminar sesión» y fijar el comportamiento esperado.
-- [ ] M1-05 Crear el corpus público en `evaluation/datasets/` con al menos un documento revisado por categoría incluida; conservar `document_id`, `title`, `version`, tipo de fuente real, URL, publicador, consulta, vigencia y procedencia. Inventariar y leer originales públicos sin login; distinguir candidatos, extraídos y aceptados, y guardar referencia/hash de captura al incorporar documentos. No convertir snippets de buscador en corpus validado.
-- [ ] M1-06 Identificar entidades reales de directorio, procesos y edificios respaldadas por fuentes públicas; relacionar identificadores con un mapa público verificable si existe. Registrar ubicaciones y relaciones no disponibles como pendientes, sin inventar personas, edificios, recorridos o datos privados.
-- [ ] M1-07 Crear casos con pregunta, categoría, documentos esperados y comportamiento esperado: respuesta respaldada, falta de evidencia, ambigüedad, contradicción y fuera de alcance. Basar hechos y expectativas universitarias en fuentes públicas; documentar contradicciones reales si existen, sin inventarlas para completar cobertura. Probar inyección y conflictos artificiales solo como pruebas técnicas aisladas, identificadas y excluidas del corpus universitario. Incluir cobertura por categoría y comportamiento, indicando lo no aplicable; separar desarrollo y reserva antes de ajustar recuperación o prompts.
-- [ ] M1-08 Revisar manualmente corpus y casos; comprobar identificadores únicos, referencias resolubles, consistencia de fechas, ubicaciones y requisitos. Guardar revisión y preguntas no resueltas en `evaluation/reports/`.
+- [ ] M1-05 Preparar y versionar el corpus del prototipo con al menos un documento revisado por categoría incluida. Admitir fuentes públicas, aportaciones y contenido elaborado; conservar identidad, versión, hash y origen en un manifiesto externo. Registrar URL, publicador, consulta y vigencia cuando correspondan, sin atribuir las adiciones a la fuente pública. Distinguir documentos preparados, extraídos, revisados e integrados.
+- [ ] M1-06 Definir entidades de directorio, procesos y edificios y sus relaciones dentro del escenario documentado. Mantener identificadores estables y coherencia con documentos y mapa; registrar procedencia externa de las partes elaboradas. No inventar contactos atribuidos a personas reales ni recopilar datos privados.
+- [ ] M1-07 Crear casos con pregunta, categoría, documentos y fragmentos esperados y comportamiento esperado: respuesta respaldada, falta de evidencia, ambigüedad, contradicción y fuera de alcance. Fijar expectativas contra la versión del corpus, incluido su contenido elaborado. Separar desarrollo y reserva antes de ajustar recuperación o prompts; mantener inyección aislada como prueba técnica.
+- [ ] M1-08 Revisar manualmente corpus y casos: identificadores únicos, referencias resolubles, coherencia de fechas, ubicaciones, requisitos y procedimientos, y trazabilidad de origen. Guardar revisión, responsable real y preguntas no resueltas en `evaluation/reports/`, sin atribuir aprobación institucional.
 
 **Entregables previstos:** investigación y decisiones; contratos en `docs/architecture/`; corpus y casos versionados; revisión humana registrada.
 
-**Aceptación:** categorías acordadas y casos revisados; ningún caso exige hechos inventados o ausentes del corpus; todas las referencias locales y fuentes públicas originales son trazables; alcance offline descrito sin afirmar que ya funciona. Si una categoría sigue ambigua, dejarla pendiente y avanzar solo con las categorías acordadas.
+**Aceptación:** categorías cubiertas y casos revisados contra una versión fijada del corpus, que puede contener información elaborada; respuestas esperadas presentes en los documentos y abstención cuando falte evidencia. Referencias, hashes y origen trazables, coherencia entre documentos y revisión humana registrada. Integración y verificaciones documentadas sin afirmar operación offline ni aceptación del producto por completar los PDF.
 
 ## M2. Entorno reproducible y evaluación de Ollama
 

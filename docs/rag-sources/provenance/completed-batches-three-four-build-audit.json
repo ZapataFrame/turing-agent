@@ -1,0 +1,98 @@
+[
+  {
+    "file": "07-contact-directory.pdf",
+    "pages": 4,
+    "page_labels": 4,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "c6d0b7f5ebec222ca48b3f0028c54310fa6f0ae84be8b07f1c4c3cb85cabc241"
+  },
+  {
+    "file": "08-academic-procedures.pdf",
+    "pages": 5,
+    "page_labels": 5,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "6652ad9f101421a2e1114e2f3b89e5451e6dea8f80a682a96009275a0fb6d64f"
+  },
+  {
+    "file": "09-student-id-card.pdf",
+    "pages": 2,
+    "page_labels": 2,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "b82153490681dc0faeeae0af504ce53422007b966fa77228ca0b96a1ac6345eb"
+  },
+  {
+    "file": "10-school-transport-access.pdf",
+    "pages": 2,
+    "page_labels": 2,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "a9f5f2ab5c08ed6d8fcb2069e6518560d373f415d56c24648af1486f070ad33a"
+  },
+  {
+    "file": "11-school-transport-routes-and-schedules.pdf",
+    "pages": 3,
+    "page_labels": 3,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "b4c90d40e3102f19d69678372df1eb8ecfe77fc23fb9d2566ffe762d676ca3ac"
+  },
+  {
+    "file": "12-scholarships-and-financial-aid.pdf",
+    "pages": 3,
+    "page_labels": 3,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "4ecf7ff9c42c09c8369fe0dcc6ebfc5deb8fd94f134f094a9df81d9a28bae25d"
+  },
+  {
+    "file": "14-internships-and-professional-practice.pdf",
+    "pages": 3,
+    "page_labels": 3,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "f747da6e6862c95136994e1ec3bb991ef382fca41d5f45929a096fc352600e44"
+  },
+  {
+    "file": "15-graduation-and-degree-process.pdf",
+    "pages": 3,
+    "page_labels": 3,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "2cbd96fedbcc154e470c6aa5b591e0beb36d1ce2b6ff1e85ebf186f3b1e473a6"
+  },
+  {
+    "file": "16-siisu-and-eclass-platforms.pdf",
+    "pages": 3,
+    "page_labels": 3,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "0f9b58137b5eb84dec39050c692950fc0b214138c803e071eb017cc35ad29d1b"
+  },
+  {
+    "file": "17-campus-services-and-student-health.pdf",
+    "pages": 3,
+    "page_labels": 3,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "2032f6501d90fddc8f3d84eac99893c6dcf327b07b8dc5833b6140e2ae79917a"
+  },
+  {
+    "file": "19-student-activities-and-opportunities.pdf",
+    "pages": 4,
+    "page_labels": 4,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "4d360c3625f6668d5dbf6b41fa7449ecf094ff172700f51119b7504f4e4906e1"
+  },
+  {
+    "file": "18-campus-location-and-orientation.pdf",
+    "pages": 3,
+    "page_labels": 3,
+    "open_sans": true,
+    "overfull_gt_10pt": [],
+    "sha256": "dac790bd6da1af0dfc445b20005c5274400c1e5c35aa6bf56ad90e7117fea8b3"
+  }
+]

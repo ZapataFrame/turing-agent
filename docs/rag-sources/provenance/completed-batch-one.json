@@ -1,0 +1,74 @@
+{
+  "collection": "completed-batch-one",
+  "purpose": "Material sintético para pruebas privadas del prototipo; no representa políticas oficiales ni fechas confirmadas de la UPV.",
+  "source_type": "synthetic_demo",
+  "active_catalog": false,
+  "requested_bis_configuration": "Solo Comercio Internacional y Aduanas es BIS; demás carreras tradicionales, presenciales, turno matutino.",
+  "references_scope": "Las referencias de los PDF corresponden al material base; no respaldan los campos añadidos.",
+  "documents": [
+    {
+      "file": "01-admission-and-new-entry.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/01-admission-and-new-entry.tex",
+      "generated_sections": [
+        "Integración del expediente de pre-inscripción",
+        "Ingreso septiembre--diciembre de 2027"
+      ],
+      "base_sha256": "231098a8d26baed3baf751ef3dffe8c575148b7c77103c03012738125a60b03c",
+      "public_verification": false
+    },
+    {
+      "file": "02-enrollment-and-reenrollment.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/02-enrollment-and-reenrollment.tex",
+      "generated_sections": [
+        "Atención de incidencias de reinscripción",
+        "Reinscripción enero--abril de 2027"
+      ],
+      "base_sha256": "79d5938bf08a934bf672b265682dfebe69e1f3804137fd42cf0c5adbdc12d3a5",
+      "public_verification": false
+    },
+    {
+      "file": "05-academic-calendar-2026-2027.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/05-academic-calendar-2026-2027.tex",
+      "generated_sections": [
+        "Fechas límite de trámites por cuatrimestre",
+        "Fechas de nuevo ingreso de 2027"
+      ],
+      "base_sha256": "f78c9c3168cf6b4d33ab3d5ecd286b02d3c1ab15c46595050d8724c6038ab123",
+      "public_verification": false
+    },
+    {
+      "file": "06-tuition-fees-and-payments.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/06-tuition-fees-and-payments.tex",
+      "generated_sections": [
+        "Pago de locker y recargos de biblioteca",
+        "Aclaraciones y devoluciones"
+      ],
+      "base_sha256": "c0f4f53d7cfb95c8ccfe30cd7a910163ddeec3209ae3435b82dcb75a458c69c1",
+      "public_verification": false
+    },
+    {
+      "file": "13-student-regulations-and-academic-rules.tex",
+      "source_type": "synthetic_demo",
+      "active_catalog": false,
+      "base_source": "docs/rag-sources/13-student-regulations-and-academic-rules.tex",
+      "generated_sections": [
+        "Recuperación y acreditación de asignaturas",
+        "Plazo máximo de estudios",
+        "Baja temporal, baja definitiva y revisión de calificaciones",
+        "Baja temporal",
+        "Baja definitiva",
+        "Revisión de calificaciones"
+      ],
+      "base_sha256": "5be0f9ede71def04f440c2ae3f5dbb36527d50c3614f89e8b0bf53c80fdfadf5",
+      "public_verification": false
+    }
+  ]
+}

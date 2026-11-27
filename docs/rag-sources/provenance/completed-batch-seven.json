@@ -1,0 +1,23 @@
+{
+  "collection": "completed-batch-seven",
+  "source_type": "synthetic_demo",
+  "active_catalog": false,
+  "purpose": "Copia para pruebas privadas; sin etiqueta visible, procedencia registrada externamente.",
+  "base_source": "docs/rag-sources/20-institutional-identity-and-governance.tex",
+  "base_sha256": "a8d5a4d32d4c386bc1c6fa53b46d81bb4e118e87f2e80267235572d9f7672e1c",
+  "preserved": [
+    "Misión",
+    "Visión",
+    "Política de calidad",
+    "Valores",
+    "Objetivos de calidad"
+  ],
+  "added_sections": [
+    "Cómo presentar consultas y solicitudes de atención",
+    "Solicitudes de información pública",
+    "Consultas sobre privacidad y datos personales",
+    "Quejas de servicio, ética y uso de recursos"
+  ],
+  "references_scope": "Los enlaces y contactos proceden del documento base; las explicaciones de canalización son redacción añadida para el escenario, no procedimientos legales validados. No se inventan plazos legales ni nuevas direcciones de contacto.",
+  "public_verification_of_additions": false
+}
