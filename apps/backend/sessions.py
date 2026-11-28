@@ -186,8 +186,8 @@ class Sessions:
             work.response = response
             session.latest_completed = work.request_id
             question = payload["text"]
-            if response["status"] == "answered":
-                question = resolve_followup(question, session.history) or question
+            # Store the user's resolved topic even after a non-answer, not an inferred fact.
+            question = resolve_followup(question, session.history) or question
             session.history.append({"question": question, "answer": response["text"],
                                     "status": response["status"]})
             del session.history[:-2]

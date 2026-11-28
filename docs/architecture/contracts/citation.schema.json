@@ -21,7 +21,8 @@
     "source_type": {
       "enum": [
         "official_public",
-        "estimate"
+        "estimate",
+        "synthetic_demo"
       ]
     },
     "title": {
@@ -114,7 +115,10 @@
       "if": {
         "properties": {
           "source_type": {
-            "const": "official_public"
+            "enum": [
+              "official_public",
+              "synthetic_demo"
+            ]
           }
         }
       },

@@ -294,7 +294,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
             else:
                 status, text, citations = await conversation.answer(value["text"], history)
         except OllamaUnavailable as exc:
-            raise KioskError("service_unavailable", "Esta consulta requiere el modelo local. Prueba una consulta rápida.", 503,
+            raise KioskError("service_unavailable", "Esta consulta requiere el modelo local. Espera a que esté disponible e inténtalo de nuevo.", 503,
                              retryable=True) from exc
         except OllamaTimeout as exc:
             raise KioskError("request_timeout", "La consulta tardó demasiado. Intenta con una pregunta más específica.",

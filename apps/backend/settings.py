@@ -17,7 +17,7 @@ class Config:
     ollama_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "phi4-mini:latest"
     ollama_digest: str | None = "78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753"
-    idle_timeout_seconds: int = 120
+    idle_timeout_seconds: int = 300
     request_timeout_seconds: int = 60
     top_k: int = 2
     pdf_rag_root: str | None = None

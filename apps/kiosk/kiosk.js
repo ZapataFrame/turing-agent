@@ -7,7 +7,7 @@ const ui = Object.fromEntries(
    "status", "retry", "reset", "idle", "extend", "avatar", "credit",
    "preview-notice", "personalize", "character-dialog", "close-characters",
    "avatar-grid", "avatar-feedback", "intro-status", "assistant-jump",
-   "assistant-phase", "question-bubble", "question-echo", "conversation-history"]
+   "assistant-phase", "question-bubble", "question-echo", "conversation-history", "welcome-introduction"]
     .map((id) => [id, byId(id)])
 );
 const avatar = new Avatar(ui.avatar, ui.credit);
@@ -142,6 +142,16 @@ function clearQuery() {
   status("", "info", ui["intro-status"]);
 }
 
+function introductionText() {
+  const id = activeAvatar || initialAvatar()?.id;
+  return state.health?.avatars?.find((item) => item.id === id)?.introduction_text
+    || state.health?.introduction_text || "Hola. Soy el asistente del kiosco de la UPV.";
+}
+
+function updateWelcome() {
+  ui["welcome-introduction"].textContent = introductionText();
+}
+
 function resetView({ restoreAvatar = true } = {}) {
   clearQuery();
   avatarCatalogUnlocked = false;
@@ -159,6 +169,7 @@ function resetView({ restoreAvatar = true } = {}) {
   } else if (restoreAvatar && primary) {
     selectAvatarVoice(primary.id);
   }
+  updateWelcome();
 }
 
 function setExpiry(value) {
@@ -190,6 +201,7 @@ async function health({ retryAvatar = false } = {}) {
   try {
     state.health = await (await api("/api/health")).json();
     ui["preview-notice"].hidden = !state.health.preview_corpus;
+    updateWelcome();
     const avatars = state.health.avatars || [];
     renderAvatarCatalog(avatars);
     selectAvatarVoice(activeAvatar);
@@ -197,7 +209,7 @@ async function health({ retryAvatar = false } = {}) {
     if (primary && (!avatar.player?.model || retryAvatar)) void showAvatar(primary.id);
     if (!state.session && !state.work) {
       status(!state.health.evidence_ready ? "El catálogo de documentos aún no está listo."
-        : !state.health.ollama_ready ? "El modelo local no está disponible. Prueba las consultas rápidas." : "", "warning");
+        : !state.health.ollama_ready ? "El modelo local no está disponible. Espera a que se restablezca el servicio." : "", "warning");
     }
     ui.retry.hidden = state.health.evidence_ready && state.health.ollama_ready;
   } catch {
@@ -254,6 +266,7 @@ async function showAvatar(id, file = null) {
     if (!file) selectAvatarVoice(id);
   }
   updateAvatarSelection();
+  updateWelcome();
   ui["avatar-feedback"].textContent = model
     ? (file ? "Personaje importado durante esta sesión." : "")
     : "No se pudo cargar ese personaje.";
@@ -392,7 +405,13 @@ function render(heading, text, citations = []) {
   }
   ui.sources.hidden = !ui.citations.childElementCount;
   ui.sources.open = false;
-  ui["answer-heading"].focus();
+  ui["answer-heading"].focus({ preventScroll: true });
+  requestAnimationFrame(() => {
+    const thread = ui.answer.closest(".chat-thread");
+    if (!thread || ui.answer.hidden) return;
+    const top = thread.scrollTop + ui.answer.getBoundingClientRect().top - thread.getBoundingClientRect().top - 12;
+    thread.scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  });
 }
 
 async function showCampus(button) {
@@ -425,6 +444,7 @@ async function ask(event) {
   const autoSpeech = Boolean(state.health?.voices?.length);
   const preparedAudio = autoSpeech ? sound().catch(() => null) : null;
   if (!(await ensureSession())) return;
+  ui.question.value = "";
   let evidencePending = false;
   state.last = null;
   archiveTurn();
@@ -444,7 +464,6 @@ async function ask(event) {
     const result = await response.json();
     if (!holds(work) || Object.keys(work.data).some((key) => result[key] !== work.data[key])) return;
     refreshExpiry(response);
-    ui.question.value = "";
     state.last = work.data;
     render(headings[result.status], result.text, result.citations);
     if (state.health?.voices?.length) {
@@ -582,7 +601,6 @@ ui.send.addEventListener("click", (event) => {
 });
 ui.new.addEventListener("click", () => command("new_query"));
 ui.end.addEventListener("click", () => command("end_session"));
-ui.campus.addEventListener("click", () => showCampus(ui.campus));
 ui.retry.addEventListener("click", () => health({ retryAvatar: true }));
 ui.personalize.addEventListener("click", () => ui["character-dialog"].showModal());
 ui["close-characters"].addEventListener("click", () => ui["character-dialog"].close());
@@ -611,8 +629,7 @@ ui["avatar-grid"].addEventListener("click", async (event) => {
     if (activeAvatar !== id || !state.session || state.work
         || Object.keys(session).some((key) => state.session[key] !== session[key])) return;
     clearQuery();
-    const introduction = state.health.avatars?.find((item) => item.id === activeAvatar)?.introduction_text
-      || state.health.introduction_text || "Hola. Soy el asistente del kiosco de la UPV.";
+    const introduction = introductionText();
     render("Presentación", introduction);
     ui["character-dialog"].close();
   } finally {

@@ -46,6 +46,25 @@ def selected(item, include):
     return bool(include.search(text)) and not PERSONAL.search(text)
 
 
+def parse_ids(value):
+    try:
+        ids = [int(part) for part in value.split(",")]
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("IDs enteros separados por comas") from exc
+    if not ids or any(key <= 0 for key in ids) or len(ids) != len(set(ids)):
+        raise argparse.ArgumentTypeError("IDs positivos y sin duplicados")
+    return set(ids)
+
+
+def restrict_ids(items, ids):
+    if ids is None:
+        return items
+    missing = ids - {item["id"] for item in items}
+    if missing:
+        raise ValueError(f"IDs ausentes del inventario: {sorted(missing)}")
+    return [item for item in items if item["id"] in ids]
+
+
 class RedirectPolicy(HTTPRedirectHandler):
     def __init__(self, client):
         self.client = client
@@ -231,6 +250,7 @@ def main():
     parser.add_argument("--timeout", type=float, default=30)
     parser.add_argument("--reuse-catalog", action="store_true", help="Reutiliza el inventario previo; no lo actualiza")
     parser.add_argument("--catalog-only", action="store_true")
+    parser.add_argument("--ids", type=parse_ids, help="Limita la descarga a IDs del inventario, separados por comas; conserva los filtros")
     args = parser.parse_args()
     if args.max_pdfs < 1 or args.max_mb < 1 or args.delay < 0.5 or args.timeout <= 0:
         parser.error("Límites positivos; --delay debe ser al menos 0.5 segundos")
@@ -242,7 +262,7 @@ def main():
         result = {"catalog_records": len(items), "selection_pattern": args.include,
                   "at": datetime.now(timezone.utc).isoformat()}
         if not args.catalog_only:
-            result.update(collect(client, args.output, items, include, args.max_pdfs, args.max_mb * 1024 * 1024))
+            result.update(collect(client, args.output, restrict_ids(items, args.ids), include, args.max_pdfs, args.max_mb * 1024 * 1024))
         write_json(args.output / "last-run.json", result)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 2 if result.get("errors") else 0

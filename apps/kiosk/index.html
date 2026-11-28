@@ -21,7 +21,7 @@
         <h1 id="chat-title">¿En qué te puedo orientar?</h1>
       </header>
       <div class="chat-thread" role="region" aria-label="Conversación">
-      <div class="chat-welcome"><span class="welcome-mark" aria-hidden="true">✦</span><p>¡Hola! ¿Qué te gustaría conocer?<small>Escribe tu pregunta o elige un tema para comenzar.</small></p></div>
+      <div class="chat-welcome"><span class="welcome-mark" aria-hidden="true">✦</span><p><span id="welcome-introduction">Hola. Soy el asistente del kiosco de la UPV.</span><small>Escribe tu pregunta o elige un tema para comenzar.</small></p></div>
       <div id="conversation-history"></div>
       <div id="question-bubble" class="question-bubble" hidden><span>Tú</span><p id="question-echo"></p></div>
       <section id="answer" class="answer" aria-labelledby="answer-heading" hidden>
@@ -38,11 +38,11 @@
         <h2 id="suggestions-heading">Consultas rápidas</h2>
         <div class="suggestions">
           <button type="button" data-question="¿Qué carreras aparecen en la oferta educativa de la UPV?"><span class="suggestion-icon" aria-hidden="true">↗</span>¿Qué carreras ofrece la UPV?</button>
-          <button type="button" data-question="¿Dónde se publica el proceso de admisión?"><span class="suggestion-icon" aria-hidden="true">↗</span>¿Dónde consulto el proceso de admisión?</button>
+          <button type="button" data-question="¿Cuál es el proceso de admisión para nuevo ingreso?"><span class="suggestion-icon" aria-hidden="true">↗</span>¿Cómo es el proceso de admisión?</button>
           <button type="button" data-question="Menciona 3 profesores de la UPV"><span class="suggestion-icon" aria-hidden="true">↗</span>¿Quiénes son algunos profesores de la UPV?</button>
           <button type="button" data-question="¿Para qué sirve Eclass?"><span class="suggestion-icon" aria-hidden="true">↗</span>¿Para qué sirve Eclass?</button>
-          <button type="button" data-question="¿Qué se puede consultar en la página pública de SIISU?"><span class="suggestion-icon" aria-hidden="true">↗</span>¿Qué puedo consultar en SIISU?</button>
-          <button id="campus" type="button"><span class="suggestion-icon" aria-hidden="true">↗</span>¿Dónde está la UPV?</button>
+          <button type="button" data-question="¿Qué puedo consultar en SIISU?"><span class="suggestion-icon" aria-hidden="true">↗</span>¿Qué puedo consultar en SIISU?</button>
+          <button id="campus" type="button" data-question="¿Dónde se encuentra la UPV?"><span class="suggestion-icon" aria-hidden="true">↗</span>¿Dónde está la UPV?</button>
         </div>
       </section>
       </div>

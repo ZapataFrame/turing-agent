@@ -1,0 +1,244 @@
+{
+  "date_local": "2026-11-23",
+  "hardware": {
+    "cpu": "Intel Core i5-12450H",
+    "logical_cpus": 12,
+    "ram": "31 GiB reported (~32 GB nominal)",
+    "gpu": "RTX 3050 Laptop",
+    "vram_mib": 4096,
+    "driver": "615.78.08"
+  },
+  "chunks": 36,
+  "positive_cases": 12,
+  "control_cases": 4,
+  "warm_repetitions": 3,
+  "models": [
+    {
+      "model": "qwen3-embedding:0.6b-q8_0",
+      "digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+      "download_bytes": 639150858,
+      "quantization": "Q8_0",
+      "dimension": 1024,
+      "recipe": "qwen-instruct",
+      "common_sha256": "47383fbbb5c871c38676298a574cb38f5694f6cb8db6d3b116fdbc791ea56382",
+      "raw_result_sha256": "e642f86ecc11957a05a91476aa10969c6c7d7a3e851dd50f4154adf5cec84c24",
+      "recorded_at": "2026-11-24T05:49:42.833063+00:00",
+      "runtime": {
+        "ollama": {
+          "version": "0.34.4"
+        },
+        "platform": "Linux-7.2.9-2-cachyos-x86_64-with-glibc2.44",
+        "python": "3.14.8",
+        "sqlite": "3.53.4"
+      },
+      "license_in_ollama_manifest": false,
+      "cold_query_ms": 22388.44768600029,
+      "document_embedding_ms": 2339.824190001309,
+      "resident_after_warm": [
+        {
+          "name": "qwen3-embedding:0.6b-q8_0",
+          "size": 2127382445,
+          "size_vram": 2127382445,
+          "context_length": 2048
+        }
+      ],
+      "summary": {
+        "embedding_warm": {
+          "count": 48,
+          "p50_ms": 16.158,
+          "p95_ms": 20.48
+        },
+        "modes": {
+          "hybrid": {
+            "control_observations": 12,
+            "control_observations_with_candidates": 9,
+            "page_hit_at_1": 0.6666666666666666,
+            "page_hit_at_3": 0.9166666666666666,
+            "page_hit_at_5": 1.0,
+            "page_mrr_at_5": 0.7944444444444444,
+            "positive_observations": 36,
+            "quote_hit_at_1": 0.5833333333333334,
+            "quote_hit_at_3": 0.9166666666666666,
+            "quote_hit_at_5": 1.0,
+            "quote_mrr_at_5": 0.7388888888888889
+          },
+          "lexical": {
+            "control_observations": 12,
+            "control_observations_with_candidates": 6,
+            "page_hit_at_1": 0.6666666666666666,
+            "page_hit_at_3": 0.8333333333333334,
+            "page_hit_at_5": 0.9166666666666666,
+            "page_mrr_at_5": 0.7708333333333334,
+            "positive_observations": 36,
+            "quote_hit_at_1": 0.5833333333333334,
+            "quote_hit_at_3": 0.8333333333333334,
+            "quote_hit_at_5": 0.9166666666666666,
+            "quote_mrr_at_5": 0.7152777777777778
+          },
+          "vector": {
+            "control_observations": 12,
+            "control_observations_with_candidates": 9,
+            "page_hit_at_1": 0.5,
+            "page_hit_at_3": 0.6666666666666666,
+            "page_hit_at_5": 1.0,
+            "page_mrr_at_5": 0.6583333333333333,
+            "positive_observations": 36,
+            "quote_hit_at_1": 0.4166666666666667,
+            "quote_hit_at_3": 0.6666666666666666,
+            "quote_hit_at_5": 1.0,
+            "quote_mrr_at_5": 0.6166666666666667
+          }
+        },
+        "retrieval_total_warm": {
+          "count": 48,
+          "p50_ms": 16.494,
+          "p95_ms": 21.555
+        },
+        "search_warm": {
+          "count": 48,
+          "p50_ms": 0.382,
+          "p95_ms": 0.721
+        }
+      },
+      "max_embedding_warm_ms": 4039.6829859996615,
+      "embedding_by_pass": {
+        "1": {
+          "count": 16,
+          "p50_ms": 16.068,
+          "p95_ms": 4039.683
+        },
+        "2": {
+          "count": 16,
+          "p50_ms": 16.863,
+          "p95_ms": 18.59
+        },
+        "3": {
+          "count": 16,
+          "p50_ms": 15.879,
+          "p95_ms": 18.009
+        }
+      },
+      "hybrid_rankings_consistent_across_passes": true,
+      "hybrid_missing_quote_cases": []
+    },
+    {
+      "model": "bge-m3:567m-fp16",
+      "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+      "download_bytes": 1157672605,
+      "quantization": "F16",
+      "dimension": 1024,
+      "recipe": "plain",
+      "common_sha256": "47383fbbb5c871c38676298a574cb38f5694f6cb8db6d3b116fdbc791ea56382",
+      "raw_result_sha256": "eaf9b98204b9bcdbd32d75d0d6d740125ab79b5f8237d4daae3e3394ccdeb213",
+      "recorded_at": "2026-11-24T05:50:33.466765+00:00",
+      "runtime": {
+        "ollama": {
+          "version": "0.34.4"
+        },
+        "platform": "Linux-7.2.9-2-cachyos-x86_64-with-glibc2.44",
+        "python": "3.14.8",
+        "sqlite": "3.53.4"
+      },
+      "license_in_ollama_manifest": true,
+      "cold_query_ms": 15861.908104000122,
+      "document_embedding_ms": 10162.683398999434,
+      "resident_after_warm": [
+        {
+          "name": "bge-m3:567m-fp16",
+          "size": 664000265,
+          "size_vram": 664000265,
+          "context_length": 2048
+        }
+      ],
+      "summary": {
+        "embedding_warm": {
+          "count": 48,
+          "p50_ms": 11.015,
+          "p95_ms": 1793.585
+        },
+        "modes": {
+          "hybrid": {
+            "control_observations": 12,
+            "control_observations_with_candidates": 9,
+            "page_hit_at_1": 0.75,
+            "page_hit_at_3": 0.9166666666666666,
+            "page_hit_at_5": 0.9166666666666666,
+            "page_mrr_at_5": 0.8333333333333334,
+            "positive_observations": 36,
+            "quote_hit_at_1": 0.6666666666666666,
+            "quote_hit_at_3": 0.8333333333333334,
+            "quote_hit_at_5": 0.9166666666666666,
+            "quote_mrr_at_5": 0.7708333333333334
+          },
+          "lexical": {
+            "control_observations": 12,
+            "control_observations_with_candidates": 6,
+            "page_hit_at_1": 0.6666666666666666,
+            "page_hit_at_3": 0.8333333333333334,
+            "page_hit_at_5": 0.9166666666666666,
+            "page_mrr_at_5": 0.7708333333333334,
+            "positive_observations": 36,
+            "quote_hit_at_1": 0.5833333333333334,
+            "quote_hit_at_3": 0.8333333333333334,
+            "quote_hit_at_5": 0.9166666666666666,
+            "quote_mrr_at_5": 0.7152777777777778
+          },
+          "vector": {
+            "control_observations": 12,
+            "control_observations_with_candidates": 9,
+            "page_hit_at_1": 0.5,
+            "page_hit_at_3": 0.75,
+            "page_hit_at_5": 0.9166666666666666,
+            "page_mrr_at_5": 0.6527777777777778,
+            "positive_observations": 36,
+            "quote_hit_at_1": 0.4166666666666667,
+            "quote_hit_at_3": 0.5833333333333334,
+            "quote_hit_at_5": 0.8333333333333334,
+            "quote_mrr_at_5": 0.5486111111111112
+          }
+        },
+        "retrieval_total_warm": {
+          "count": 48,
+          "p50_ms": 11.507,
+          "p95_ms": 1793.992
+        },
+        "search_warm": {
+          "count": 48,
+          "p50_ms": 0.42,
+          "p95_ms": 0.758
+        }
+      },
+      "max_embedding_warm_ms": 4865.638738999678,
+      "embedding_by_pass": {
+        "1": {
+          "count": 16,
+          "p50_ms": 10.964,
+          "p95_ms": 4865.639
+        },
+        "2": {
+          "count": 16,
+          "p50_ms": 11.434,
+          "p95_ms": 13.137
+        },
+        "3": {
+          "count": 16,
+          "p50_ms": 10.784,
+          "p95_ms": 11.895
+        }
+      },
+      "hybrid_rankings_consistent_across_passes": true,
+      "hybrid_missing_quote_cases": [
+        "P08"
+      ]
+    }
+  ],
+  "limits": [
+    "Only four PDFs and development cases, not independent reserve.",
+    "Poppler word windows, not production Docling extraction or end-to-end RAG.",
+    "Quote containment is an automatic proxy, not human semantic completeness.",
+    "One cold query per model; operating-system caches were not cleared.",
+    "Memory values are Ollama residency reports, not measured peaks.",
+    "Controls report retrieved candidates, not generator abstention.",
+    "Case order and model order fixed; no confidence intervals."
+  ]
+}

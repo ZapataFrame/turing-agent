@@ -43,6 +43,12 @@ python scripts/collect_public_pdfs.py --reuse-catalog --max-pdfs 300
 python scripts/collect_public_pdfs.py --reuse-catalog --include 'mapa|curricul|reglamento'
 ```
 
+Para una selección explícita, `--ids 45347,42883,40798,39771` limita la descarga
+a esos IDs del inventario. Mantiene el filtro `--include` y las exclusiones personales;
+rechaza IDs ausentes en lugar de descargar una selección parcial. El [piloto de
+PDFs](../../evaluation/datasets/pdf-pilot/README.md) registra un conjunto pequeño
+con preguntas y evidencia antes de comparar embeddings.
+
 Al repetir, comprueba el hash de los archivos locales y omite los ya descargados;
 los faltantes o alterados se vuelven a descargar. Si dos URLs devuelven el mismo
 contenido, conserva ambas procedencias y una sola copia física. No ejecutar dos

@@ -181,3 +181,9 @@ el dato y su advertencia de vigencia aparecen primero; después, el tono dominan
 y la invitación a continuar. Ante falta de evidencia no promete resolver sin
 fuentes. La ficción de negocios, riqueza y dispositivos nunca entra al corpus
 ni produce citas institucionales. No cambia los controles del visitante.
+
+### Envío, lectura e inactividad
+
+Desde el 28 de noviembre de 2026, el campo de escritura se vacía al enviar una consulta aceptada por la sesión, mientras el mensaje permanece en su burbuja. Al mostrar una respuesta se desplaza el panel de conversación hasta su inicio, sin mover el foco a otro control ni desplazar toda la página; la animación respeta la preferencia de reducir movimiento. La inactividad predeterminada es de 300 segundos (cinco minutos), configurable con `UPV_KIOSK_IDLE_TIMEOUT_SECONDS` o `idle_timeout_seconds`.
+
+El saludo inicial visible usa el mismo `introduction_text` que la presentación hablada del personaje. Al terminar la sesión o vencer la inactividad se actualiza para el personaje restaurado; al iniciar una consulta nueva conserva el del personaje seleccionado. Este cambio de texto no reproduce audio automáticamente ni crea una sesión.
