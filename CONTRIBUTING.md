@@ -141,8 +141,40 @@ En entornos donde la caché global sea de solo lectura, anteponer
 `UV_CACHE_DIR=runtime/cache/uv` a los comandos `uv`. La prueba no acredita
 contenido, vigencia ni aceptación de los documentos descargados.
 
+### Piloto previo a la comparación de embeddings
+
+Selección, fuentes y límites en el [piloto de PDFs](evaluation/datasets/pdf-pilot/README.md).
+Con Python y Poppler preparados, sin dependencias Python nuevas:
+
+```bash
+python -m unittest tests.unit.test_pdf_pilot tests.unit.test_public_pdf_collection
+python scripts/prepare_pdf_pilot.py --output runtime/pdf-selection/frozen
+```
+
+La preparación exige los originales seleccionados con sus hashes exactos; no descarga,
+aprueba ni activa contenido. Si ya existe la instantánea, usar otro destino. Los casos
+son de desarrollo; el ensayo piloto posterior se describe a continuación y la reserva independiente sigue pendiente.
+
+### Comparador experimental de embeddings
+
+El [protocolo](docs/research/m3-embedding-pilot.md) y el [resultado piloto](evaluation/reports/embedding-pilot-2026-11-23.md) distinguen este ensayo de la ingesta Docling del producto. Con los modelos instalados y Ollama en loopback:
+
+```bash
+python -m evaluation.compare_pilot_embeddings prepare --snapshot runtime/pdf-selection/frozen --output runtime/embedding-pilot/common.json
+python -m evaluation.compare_pilot_embeddings run --input runtime/embedding-pilot/common.json --output runtime/embedding-pilot/qwen3.json --model qwen3-embedding:0.6b-q8_0 --repetitions 3
+python -m evaluation.compare_pilot_embeddings run --input runtime/embedding-pilot/common.json --output runtime/embedding-pilot/bge-m3.json --model bge-m3:567m-fp16 --repetitions 3
+python -m unittest tests.unit.test_embedding_pilot tests.unit.test_pdf_pilot tests.unit.test_public_pdf_collection
+```
+
+Los comandos no descargan pesos automáticamente, rechazan salidas existentes y generan vectores por modelo separados. Usar otros destinos para repetir. Requieren solo la biblioteca estándar con FTS5; no cambian los runtimes fijados del producto. Las métricas cuentan citas completas, separan tiempos y no evalúan al generador ni su abstención.
+
 Las personalidades se comprueban con las suites unitarias, de integración y el
 recorrido del kiosco anteriores. El caso técnico de cuatro personajes verifica
 citas intactas, presentaciones habladas e IDs de galería válidos. Véase el
 [informe de personalidades](evaluation/reports/character-personalities-2026-11-26.md)
 para resultados, límites y la corrección de las pruebas del acceso administrativo.
+
+
+### Evaluación del corpus completado
+
+La [guía de entrega para embeddings y conversación](docs/operations/embedding-conversation-handoff.md) reúne la preparación del catálogo aislado, los seguimientos #20/#21/#24 y los criterios de entrega. Las pruebas unitarias y de integración anteriores incluyen los planificadores y la procedencia del prototipo. Los informes de campos explícitos y las consultas de desarrollo no sustituyen una comparación del generador o una reserva independiente.

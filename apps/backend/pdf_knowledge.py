@@ -6,6 +6,8 @@ import re
 from datetime import datetime
 from urllib.parse import urlsplit
 
+from .academic_queries import programme, intent, plain
+from .query_plan import select_explicit_rows, plan_question, conditional_procedure
 from ingestion.index import tokens
 from ingestion.pdf_rag_ingest import OllamaEmbedder
 from ingestion.pdf_rag_store import Store
@@ -95,6 +97,7 @@ class PdfKnowledge:
     def __init__(self, root, ollama_url):
         self.store = Store(root, profile="operational")
         self.ollama_url = ollama_url
+        self._passages_cache = None
 
     def ready(self):
         return self.store.active_model() is not None
@@ -103,6 +106,40 @@ class PdfKnowledge:
         return await asyncio.to_thread(self._retrieve, question, limit, years, needs_current)
 
     def _retrieve(self, question, limit, years, needs_current):
+        name, kind = programme(question), intent(question)
+        if name and kind:
+            def selected(metadata):
+                title = metadata.get("title", "")
+                if programme(title) != name:
+                    return False
+                plan = "plan de estudios" in plain(title)
+                return (not plan and "programas de asignatura" not in plain(title)) if kind == "duration" else plan
+            result = self.store.document_passages(selected, tuple(sorted(years)) or None, needs_current)
+            return [as_evidence(hit) for hit in result["hits"]], result["generation"]
+        plan = plan_question(question)
+        if plan.facet:
+            generation = self.store.current_generation()
+            if self._passages_cache is None or self._passages_cache["generation"] != generation:
+                self._passages_cache = self.store.document_passages(lambda metadata: True)
+            hits = self._passages_cache["hits"]
+            # Filter with the same source period rules as ordinary retrieval.
+            from ingestion.pdf_rag_store import _period_ok
+            hits = [h for h in hits if _period_ok(h["metadata"], tuple(sorted(years)) or None, needs_current)]
+            choices = conditional_procedure(hits,question)
+            if choices:
+                # This message asks for the missing user context; it asserts no university facts.
+                return [("clarify-procedure", {"clarification_choices":choices})], self._passages_cache["generation"]
+            selection = select_explicit_rows(hits,question)
+            if selection is not None:
+                selected, selected_plan = selection
+                if selected_plan.facet == 'need_narrow':
+                    return [("clarify-size", {"clarification_message":"La lista es extensa. ¿Qué trámite o etapa necesitas para mostrar la información completa?"})], self._passages_cache["generation"]
+                if selected_plan.facet == 'ambiguous_price':
+                    return [("clarify-price", {"clarification_message":"Encontré importes distintos. ¿Qué convocatoria, modalidad o nivel necesitas consultar?"})], self._passages_cache["generation"]
+                return [(fragment, document | {"content":body, "explicit_facet":plan.facet})
+                        for hit,body in selected for fragment,document in [as_evidence(hit)]], self._passages_cache["generation"]
+        if needs_current and not self.store.document_passages(lambda metadata: True, current=True)["hits"]:
+            return [], self.store.current_generation()
         keywords = _question_keywords(question)
         filters = {"limit": min(limit, 5), "period": tuple(sorted(years)) or None, "current": needs_current}
         if not keywords:
@@ -198,7 +235,7 @@ def as_evidence(hit):
         "version": hit["sha256"],
         "title": hit["title"],
         "publisher": metadata["publisher"],
-        "source_type": "official_public",
+        "source_type": metadata["source_type"],
         "source_url": urlsplit(hit["source_url"])._replace(fragment=f"page={hit['page_start']}").geturl(),
         "retrieved_at": datetime.fromisoformat(metadata["retrieved_at"]).isoformat(),
         "published_at": metadata.get("published_at") or None,

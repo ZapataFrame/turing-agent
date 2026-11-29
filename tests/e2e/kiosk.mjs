@@ -75,8 +75,16 @@ try {
     }
   }
   await question.fill("¿Qué contiene el catálogo?");
+  const submitted = page.waitForRequest(request => request.url().endsWith("/api/query"));
   await page.locator("#send").click();
+  await submitted;
+  assert.equal(await question.inputValue(), "", "El campo se vacía al enviar la consulta");
   await page.locator("#answer-text").getByText(/contiene una ficha de prueba/).waitFor();
+  await page.waitForFunction(() => {
+    const answer = document.querySelector("#answer").getBoundingClientRect();
+    const thread = document.querySelector(".chat-thread").getBoundingClientRect();
+    return answer.top >= thread.top - 1 && answer.top < thread.bottom;
+  });
   await page.getByRole("button", { name: "Detener", exact: true }).waitFor();
   await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
   await page.getByRole("button", { name: "Detener", exact: true }).click();
@@ -124,6 +132,16 @@ try {
     await page.screenshot({ path: "runtime/browser/character-new-conversation.png" });
   }
   await page.getByRole("button", { name: "Terminar sesión" }).click();
+  await page.waitForFunction(() => {
+    const selected = document.querySelector('[data-avatar-id][aria-pressed="true"]');
+    return !selected || document.querySelector('#welcome-introduction').textContent.length > 0;
+  });
+  const defaultAvatar = info.avatars?.find(item => item.id === (info.featured_avatar_ids?.[0] || info.avatars?.[0]?.id));
+  if (defaultAvatar) {
+    await page.waitForFunction(expected => document.querySelector('#welcome-introduction').textContent === expected,
+      defaultAvatar.introduction_text);
+  }
+
   assert.equal(await page.locator("#conversation-history").textContent(), "");
   assert.equal(await page.locator("#question-echo").textContent(), "");
   assert.equal(await dialog.isVisible(), false);

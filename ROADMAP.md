@@ -6,12 +6,34 @@ Plan de desarrollo del prototipo de kiosco UPV con LivLiv Player, Ollama y un co
 
 - M1: [corpus y contraste](evaluation/reports/m1-local-audit.md) con decisiones humanas pendientes y estimación de inscripción en borrador.
 - M2–M4: [runtime local](docs/operations/local-kiosk.md), [catálogo PDF híbrido](docs/architecture/unified-knowledge-workflow.md) y [conversación con sesiones](docs/research/m4-text-conversation.md) implementados. El [ensayo de ingesta y recuperación](evaluation/reports/local-pdf-rag-execution.md) registra sus resultados y límites.
-- M5–M7: interfaz local, ubicación general con fuente, voz neuronal opcional, control de volumen y LivLiv 0.5.1 con selección e importación local de personajes. La ubicación interior y el jaguar quedan pendientes.
+- M5–M7: interfaz local, ubicación general con fuente, voz neuronal opcional, control de volumen y LivLiv 0.5.1 con selección e importación local de personajes. El jaguar y las voces por personaje están implementados; la orientación interior del campus sigue pendiente.
 - M8–M9: supervisor local y [validación técnica local](evaluation/reports/kiosk-local-validation.md). Instalación y evaluación humana en Windows objetivo pendientes.
 
 La recolección de PDFs cuenta con un [descargador local](docs/operations/public-pdf-collection.md) que conserva el inventario y las capturas fuera del corpus activo. Descargar no acredita revisión, vigencia ni cierre de M1.
 
 Incremento local del 2026-11-26: [cuatro personalidades de presentación](evaluation/reports/character-personalities-2026-11-26.md) implementadas con saludos y acompañamiento propios; conservan evidencia y citas. Validación técnica con motores simulados y navegador; aceptación humana de estilo y voz pendiente.
+
+## Estado funcional actualizado — 28 de noviembre de 2026
+
+Las casillas marcadas reflejan implementación disponible y entrega documental; no cierran por sí solas la aceptación del milestone ni acreditan operación en el equipo Windows definitivo.
+
+| Área | Implementado | Pendiente funcional |
+| --- | --- | --- |
+| Corpus | 38 LaTeX integrados por PR #23 y 38 PDF activos en el catálogo local; siete PDF antiguos retirados | Mantener coherencia de entidades y versiones; revisión y casos de M1-06–M1-08 |
+| Recuperación | Ingesta Docling, índice híbrido, citas, publicación y retirada | Duración, materias por cuatrimestre y estadías ya leen filas por carrera y admiten abreviaturas; ampliar cobertura de otras consultas y diagnosticar indisponibilidad de embeddings |
+| Conversación | Sesiones, historial acotado, cancelación, validación de citas y abstención | Mejorar cobertura de preguntas con el corpus completo |
+| Consultas rápidas | Envían preguntas al mismo flujo RAG de los PDF activos, incluida ubicación | Comprobar su comportamiento con el corpus y el modelo local; sin respuestas web prefijadas |
+| Presentación | Entrada escrita, TTS, personajes y jaguares, voces asociadas y recuperación de controles | Orientación interior con edificios, destinos y ubicación del kiosco |
+| Operación | Lanzador manual, supervisor, administración e inactividad | Instalación permanente, inicio automático y navegador en modo kiosco en el equipo definitivo |
+| Entrega | Fuentes documentales en main | Publicar los ajustes locales de ingesta del prototipo, consultas rápidas y experimentos de PDF/embeddings |
+
+La entrada por micrófono continúa fuera del alcance desde la decisión 0014. Las tareas históricas de STT no representan funciones pendientes del producto actual. Los ensayos, revisiones y aceptación se conservan pendientes donde corresponde.
+
+Corrección local del 28 de noviembre de 2026: [recuperación académica y seguimientos](evaluation/reports/academic-retrieval-2026-11-28.md) implementada y comprobada por API con el corpus activo. Los casos de las capturas ya tienen respuesta con citas; su publicación y la aceptación general siguen pendientes.
+
+Corrección general local del 28 de noviembre de 2026: [planificador y lectura de campos](docs/decisions/0016-query-planning-and-explicit-fields.md), con [repetición de consultas coloquiales](evaluation/reports/general-retrieval-fix-2026-11-28.md). Se recuperan datos explícitos, listas completas y contexto de oficinas/carreras; se mantienen pendientes la evaluación reservada y el diagnóstico del recorrido general de embeddings/modelo.
+
+Seguimiento de evaluación del incremento: Eder (`@KirbyStone69`) asignado a [embeddings #20](https://github.com/ZapataFrame/turing-agent/issues/20), [recuperación #21](https://github.com/ZapataFrame/turing-agent/issues/21) y [conversación/sesiones #24](https://github.com/ZapataFrame/turing-agent/issues/24), con [guía de reproducción](docs/operations/embedding-conversation-handoff.md). El [milestone M4](https://github.com/ZapataFrame/turing-agent/milestone/3) conserva pendientes la evaluación y aceptación. Asignar tareas no acredita que estén realizadas.
 
 ## Cómo usar este plan
 
@@ -57,7 +79,9 @@ El objetivo es elegir la opción que mejor satisfaga los requisitos y la evidenc
 Avance: [respuestas registradas y requisito offline acordado](docs/architecture/m1-scope-and-offline.md); [decisión 0004](docs/decisions/0004-m1-scope-and-tentative-dates.md) para la excepción acotada de fechas. Las aclaraciones del 2026-11-20 excluyen matrículas, permiten correos institucionales públicos sin verificación estudiantil y adoptan estimaciones históricas no confirmadas. Los rangos concretos se elaborarán con fuentes y método; M1-01 quedó integrado por PR #13. M1-02/M1-03/M1-04 quedaron integrados mediante PR #14. La rama local prepara diez documentos, quince entidades, cinco relaciones y veintidós casos. El [contraste de M1](evaluation/reports/m1-local-audit.md) registra verificación técnica y revisión humana pendiente.
 
 
-Alcance actualizado el 2026-11-27: la [decisión 0015](docs/decisions/0015-prototype-document-corpus.md) admite contenido público, aportado por el usuario y elaborado. La exigencia exclusivamente pública de los avances anteriores deja de bloquear M1. Los lotes 1–7 cuentan con documentos preparados localmente y controles externos de procedencia; su integración, casos y revisión del conjunto permanecen pendientes. La entrega documental incorpora 38 fuentes LaTeX y sus manifiestos; su [verificación y consolidación](evaluation/reports/rag-source-consolidation-2026-11-27.md) registra 177 páginas compiladas. M1-05 se entrega en PR y sigue pendiente de integración; las entidades, casos y revisión del conjunto de M1-06–M1-08 permanecen abiertos.
+Alcance actualizado el 2026-11-27: la [decisión 0015](docs/decisions/0015-prototype-document-corpus.md) admite contenido público, aportado por el usuario y elaborado. La exigencia exclusivamente pública de los avances anteriores deja de bloquear M1. Los lotes 1–7 cuentan con documentos preparados localmente y controles externos de procedencia; la entrega de fuentes ya está integrada; los casos y la revisión del conjunto permanecen pendientes. La entrega documental incorpora 38 fuentes LaTeX y sus manifiestos; su [verificación y consolidación](evaluation/reports/rag-source-consolidation-2026-11-27.md) registra 177 páginas compiladas. M1-05 quedó integrado mediante PR #23 (issue #7 cerrado); las entidades, casos y revisión del conjunto de M1-06–M1-08 permanecen abiertos.
+
+Incremento local del 2026-11-23, aún sin integrar: [piloto de selección de PDFs](evaluation/datasets/pdf-pilot/README.md) para M1-05/M1-07. Se preparan cuatro originales y dieciséis casos de desarrollo/control antes de comparar embeddings, con tres documentos pendientes por OCR/estructura visual y un horario excluido. No sustituye revisión humana ni cierra M1; la comparación M3-R2/M3-06 no se ejecutó en este incremento.
 
 ### Investigación y fundamentos
 
@@ -70,7 +94,7 @@ Alcance actualizado el 2026-11-27: la [decisión 0015](docs/decisions/0015-proto
 - [x] M1-02 Acordar qué funciones deben operar sin Internet, separando preparación, atención y mantenimiento; mantener sin activar proveedores cloud o envíos externos implícitos.
 - [x] M1-03 Definir contrato de consulta con identificadores de kiosco, sesión y solicitud, texto, límites de tamaño y validación. Definir respuesta con texto, estado, citas y acciones permitidas como mostrar mapa; especificar errores y expiración.
 - [x] M1-04 Definir citas con identificador de documento, versión, fragmento, URL pública original y localización en la fuente; sesiones con inicio, nueva consulta, cierre y cancelación. Precisar si «nueva consulta» conserva contexto o inicia sesión limpia; distinguirla de «terminar sesión» y fijar el comportamiento esperado.
-- [ ] M1-05 Preparar y versionar el corpus del prototipo con al menos un documento revisado por categoría incluida. Admitir fuentes públicas, aportaciones y contenido elaborado; conservar identidad, versión, hash y origen en un manifiesto externo. Registrar URL, publicador, consulta y vigencia cuando correspondan, sin atribuir las adiciones a la fuente pública. Distinguir documentos preparados, extraídos, revisados e integrados.
+- [x] M1-05 Preparar y versionar el corpus del prototipo con al menos un documento revisado por categoría incluida. Admitir fuentes públicas, aportaciones y contenido elaborado; conservar identidad, versión, hash y origen en un manifiesto externo. Registrar URL, publicador, consulta y vigencia cuando correspondan, sin atribuir las adiciones a la fuente pública. Distinguir documentos preparados, extraídos, revisados e integrados.
 - [ ] M1-06 Definir entidades de directorio, procesos y edificios y sus relaciones dentro del escenario documentado. Mantener identificadores estables y coherencia con documentos y mapa; registrar procedencia externa de las partes elaboradas. No inventar contactos atribuidos a personas reales ni recopilar datos privados.
 - [ ] M1-07 Crear casos con pregunta, categoría, documentos y fragmentos esperados y comportamiento esperado: respuesta respaldada, falta de evidencia, ambigüedad, contradicción y fuera de alcance. Fijar expectativas contra la versión del corpus, incluido su contenido elaborado. Separar desarrollo y reserva antes de ajustar recuperación o prompts; mantener inyección aislada como prueba técnica.
 - [ ] M1-08 Revisar manualmente corpus y casos: identificadores únicos, referencias resolubles, coherencia de fechas, ubicaciones, requisitos y procedimientos, y trazabilidad de origen. Guardar revisión, responsable real y preguntas no resueltas en `evaluation/reports/`, sin atribuir aprobación institucional.
@@ -95,8 +119,8 @@ Alcance actualizado el 2026-11-27: la [decisión 0015](docs/decisions/0015-proto
 - [ ] M2-03 Documentar instalación de Ollama, versión y descarga de cada modelo candidato; registrar identificador exacto o digest, cuantización, licencia y ubicación del almacenamiento.
 - [ ] M2-04 Ejecutar un ensayo aislado con evidencia fija y casos M1; medir tiempo de carga, primer token, duración total y memoria para cada configuración. Registrar repeticiones, arranque frío y caliente y errores sin extrapolar al kiosco completo.
 - [ ] M2-05 Elegir modelo inicial y parámetros de generación según fidelidad, español y recursos; registrar alternativas descartadas, incertidumbres y presupuesto provisional para voz/avatar.
-- [ ] M2-06 Crear esqueleto de backend e interfaz con comprobación de salud; interfaz conectada solo al backend y Ollama en una dirección local sin exposición pública directa.
-- [ ] M2-07 Implementar adaptador de Ollama con límite de espera, errores de servicio no disponible y mecanismo de cancelación; probarlo de forma aislada antes de integrarlo en M4.
+- [x] M2-06 Crear esqueleto de backend e interfaz con comprobación de salud; interfaz conectada solo al backend y Ollama en una dirección local sin exposición pública directa.
+- [x] M2-07 Implementar adaptador de Ollama con límite de espera, errores de servicio no disponible y mecanismo de cancelación; probarlo de forma aislada antes de integrarlo en M4.
 - [ ] M2-08 Comprobar desde un entorno limpio los comandos de instalación, configuración y arranque; documentar en CONTRIBUTING.md los que se hayan ejecutado y los prerrequisitos externos.
 
 **Entregables previstos:** investigación, decisiones del stack y modelo, manifiestos, lockfiles, adaptador, informe de comparación y comandos verificados.
@@ -105,6 +129,8 @@ Alcance actualizado el 2026-11-27: la [decisión 0015](docs/decisions/0015-proto
 
 ## M3. Ingesta e índice de recuperación
 
+
+Seguimiento creado: [milestone M3](https://github.com/ZapataFrame/turing-agent/milestone/2), [investigación de embeddings #20](https://github.com/ZapataFrame/turing-agent/issues/20) y [evaluación #21](https://github.com/ZapataFrame/turing-agent/issues/21). Incremento local sin integrar: [comparación Qwen3/BGE-M3](evaluation/reports/embedding-pilot-2026-11-23.md) sobre cuatro PDFs y 36 fragmentos Poppler, con tres pasadas. Es evidencia experimental de desarrollo; no acredita comparación del catálogo completo, extracción Docling, reserva independiente ni aceptación de M3. Las tareas conservan sus pendientes.
 
 **Depende de:** M1 y M2. **Resultado:** recuperación reproducible y trazable de evidencia.
 
@@ -115,11 +141,11 @@ Alcance actualizado el 2026-11-27: la [decisión 0015](docs/decisions/0015-proto
 
 ### Tareas
 
-- [ ] M3-01 Implementar lector del formato M1 que valide metadatos, tipos e identificadores; rechazar entradas inválidas con diagnóstico que señale archivo y campo.
-- [ ] M3-02 Normalizar y fragmentar conservando documento, versión y ubicación de origen; generar identificadores estables de fragmento y probar su trazabilidad.
-- [ ] M3-03 Construir el índice en `runtime/` mediante un comando separado del servicio de conversación; registrar versión de corpus, hashes, embeddings, parámetros y formato del índice.
+- [x] M3-01 Implementar lector del formato M1 que valide metadatos, tipos e identificadores; rechazar entradas inválidas con diagnóstico que señale archivo y campo.
+- [x] M3-02 Normalizar y fragmentar conservando documento, versión y ubicación de origen; generar identificadores estables de fragmento y probar su trazabilidad.
+- [x] M3-03 Construir el índice en `runtime/` mediante un comando separado del servicio de conversación; registrar versión de corpus, hashes, embeddings, parámetros y formato del índice.
 - [ ] M3-04 Implementar reconstrucción completa y detectar incompatibilidades entre índice, corpus y modelo; comprobar que documentos eliminados o sustituidos no siguen apareciendo tras reindexar.
-- [ ] M3-05 Implementar recuperación con top-k y parámetros configurables que devuelva fragmentos y metadatos suficientes para validar citas.
+- [x] M3-05 Implementar recuperación con top-k y parámetros configurables que devuelva fragmentos y metadatos suficientes para validar citas.
 - [ ] M3-06 Comparar las variantes de recuperación sobre los mismos casos M1; registrar cobertura de documentos esperados, resultados irrelevantes, latencia y recursos. Seleccionar la opción con evidencia, aunque resulte ser la más simple.
 - [ ] M3-07 Añadir casos para corpus vacío, documento corrupto, duplicados, pregunta sin coincidencia y texto con instrucciones incrustadas; mantener todo contenido recuperado como datos.
 - [ ] M3-08 Documentar comandos exactos de ingesta, reconstrucción y evaluación y guardar un informe con versiones y límites; probar reconstrucción desde cero.
@@ -139,12 +165,12 @@ Alcance actualizado el 2026-11-27: la [decisión 0015](docs/decisions/0015-proto
 
 ### Tareas
 
-- [ ] M4-01 Implementar contratos M1 en la API y validar tamaño, tipos, estados e identificadores; rechazar consultas de sesiones cerradas o solicitudes inválidas.
-- [ ] M4-02 Construir flujo consulta → recuperación → contexto con evidencia → Ollama → validación; separar instrucciones del sistema de documentos y limitar historial/contexto según el modelo.
-- [ ] M4-03 Versionar prompts para respuesta respaldada, aclaración, abstención y contradicción; incluir información del kiosco como evidencia validada cuando corresponda.
-- [ ] M4-04 Validar estructura de respuesta y referencias en backend: cada cita debe corresponder a un fragmento recuperado y versión válida; ante salida inválida aplicar una política documentada de reintento acotado o error controlado.
-- [ ] M4-05 Implementar una sesión activa por kiosco, nueva consulta y cierre según M1; asociar todo trabajo a sesión y solicitud e invalidar resultados tardíos tras su cancelación o reemplazo.
-- [ ] M4-06 Integrar en una interfaz mínima entrada de texto, estado de espera, respuesta, citas, nueva consulta y detener generación; permitir reintentar tras timeout o caída del modelo.
+- [x] M4-01 Implementar contratos M1 en la API y validar tamaño, tipos, estados e identificadores; rechazar consultas de sesiones cerradas o solicitudes inválidas.
+- [x] M4-02 Construir flujo consulta → recuperación → contexto con evidencia → Ollama → validación; separar instrucciones del sistema de documentos y limitar historial/contexto según el modelo.
+- [x] M4-03 Versionar prompts para respuesta respaldada, aclaración, abstención y contradicción; incluir información del kiosco como evidencia validada cuando corresponda.
+- [x] M4-04 Validar estructura de respuesta y referencias en backend: cada cita debe corresponder a un fragmento recuperado y versión válida; ante salida inválida aplicar una política documentada de reintento acotado o error controlado.
+- [x] M4-05 Implementar una sesión activa por kiosco, nueva consulta y cierre según M1; asociar todo trabajo a sesión y solicitud e invalidar resultados tardíos tras su cancelación o reemplazo.
+- [x] M4-06 Integrar en una interfaz mínima entrada de texto, estado de espera, respuesta, citas, nueva consulta y detener generación; permitir reintentar tras timeout o caída del modelo.
 - [ ] M4-07 Ejecutar casos M1 para fidelidad, abstención, ambigüedad, contradicción y resistencia a instrucciones en documentos; revisar manualmente si las afirmaciones están respaldadas, además de validar los identificadores.
 - [ ] M4-08 Probar cerrar sesión durante generación, dos solicitudes consecutivas y llegada tardía de una respuesta; comprobar que la sesión siguiente no recibe contexto ni resultados anteriores y que no se persisten conversaciones por defecto.
 
@@ -163,12 +189,12 @@ Alcance actualizado el 2026-11-27: la [decisión 0015](docs/decisions/0015-proto
 
 ### Tareas
 
-- [ ] M5-01 Especificar pantallas y estados: inicio, consulta, espera, respuesta, aclaración, falta de evidencia, error y mapa. Escribir los textos de controles y avisos sobre fuentes, fechas y límites de la información pública.
+- [x] M5-01 Especificar pantallas y estados: inicio, consulta, espera, respuesta, aclaración, falta de evidencia, error y mapa. Escribir los textos de controles y avisos sobre fuentes, fechas y límites de la información pública.
 - [ ] M5-02 Obtener un plano público verificable y versionarlo con edificios/puntos cuyos identificadores coincidan con el corpus; registrar procedencia y condiciones de sus recursos. Si falta plano público, limitar la presentación a ubicaciones respaldadas según el alcance acordado, sin fabricarlo.
 - [ ] M5-03 Definir configuración de kiosco con identificador, edificio, punto de mapa y versión; validarla en backend y mostrar ubicación desconocida cuando falte o sea inconsistente.
 - [ ] M5-04 Implementar acción tipada de mostrar mapa o señalar destino, validada por backend contra lugares permitidos; impedir que una salida del modelo ejecute instrucciones, HTML o destinos arbitrarios.
 - [ ] M5-05 Integrar mapa con respuestas «¿dónde estoy?», «¿en qué edificio estamos?» y búsqueda de destinos; mostrar referencias y no generar recorridos sin datos que los respalden.
-- [ ] M5-06 Completar navegación por teclado, foco visible, controles legibles y acceso a texto cuando el avatar falle; revisar contraste y desbordamientos en la resolución objetivo.
+- [x] M5-06 Completar navegación por teclado, foco visible, controles legibles y acceso a texto cuando el avatar falle; revisar contraste y desbordamientos en la resolución objetivo.
 - [ ] M5-07 Probar lugar inexistente, nombre ambiguo, mapa no disponible, configuración incompleta y cambio de mapa; asegurar mensajes recuperables y vuelta a consulta sin perder controles.
 
 **Entregables previstos:** investigación, especificación de pantallas, interfaz, mapa autorizado, configuración de ubicación y evidencias visuales.
@@ -193,8 +219,8 @@ Aclaración de alcance del usuario el 2026-11-26: no se contempla la opción Hab
 - [ ] M6-02 Ejecutar comparativa preliminar en el equipo disponible con audífonos; registrar modelo/voz, versiones, licencia, tiempos, errores y consumo. Seleccionar STT/TTS iniciales y fijar sus configuraciones.
 - [ ] M6-03 Implementar selección y permiso de micrófono, captura acotada, indicador visible de escucha y fin de captura según el modo elegido; manejar silencio y permiso denegado.
 - [ ] M6-04 Integrar STT con transcripción visible y posibilidad de corregir o enviar texto; no enviar una transcripción vacía como consulta al RAG.
-- [ ] M6-05 Integrar TTS y reproducción en una cola asociada a sesión/solicitud; conservar respuesta escrita y citas. Evitar que el micrófono vuelva a consultar por el audio del kiosco según la estrategia acordada.
-- [ ] M6-06 Extender detener respuesta y cierre de sesión a captura, STT, generación, TTS, colas y audio; descartar resultados tardíos incluso si un motor no permite detener su cómputo inmediatamente.
+- [x] M6-05 Integrar TTS y reproducción en una cola asociada a sesión/solicitud; conservar respuesta escrita y citas. Evitar que el micrófono vuelva a consultar por el audio del kiosco según la estrategia acordada.
+- [x] M6-06 Extender detener respuesta y cierre de sesión a captura, STT, generación, TTS, colas y audio; descartar resultados tardíos incluso si un motor no permite detener su cómputo inmediatamente.
 - [ ] M6-07 Probar silencio, ruido de prueba, micrófono desconectado, permiso denegado, TTS caído y altavoces no disponibles; permitir continuar por texto con controles utilizables.
 - [ ] M6-08 Medir por etapas transcripción, recuperación, generación, síntesis, primera respuesta audible y duración total en configuración conjunta; revisar RAM/VRAM y dejar la prueba acústica definitiva para M9.
 
@@ -215,9 +241,9 @@ Aclaración de alcance del usuario el 2026-11-26: no se contempla la opción Hab
 
 - [ ] M7-01 Elegir personaje inicial y registrar derechos de uso/modificación, autoría, atribuciones y restricciones; si el jaguar requiere más trabajo, utilizar un temporal autorizado con la sustitución documentada.
 - [ ] M7-02 Fijar versión de LivLiv y documentar instalación, recursos y dependencias externas; comprobar carga local y registrar cualquier requisito de red que afecte a M1.
-- [ ] M7-03 Implementar adaptador LivLiv separado de conversación y recuperación; mapear los estados de espera, escucha, procesamiento, habla y error a capacidades realmente disponibles.
-- [ ] M7-04 Sincronizar habla con el audio de M6 y restablecer estado al terminar; vincular eventos a sesión/solicitud y detener animación y audio al cancelar o cerrar.
-- [ ] M7-05 Mostrar texto y controles si LivLiv no carga, pierde conexión o falla durante una respuesta; permitir recuperación sin reiniciar la sesión del visitante.
+- [x] M7-03 Implementar adaptador LivLiv separado de conversación y recuperación; mapear los estados de espera, escucha, procesamiento, habla y error a capacidades realmente disponibles.
+- [x] M7-04 Sincronizar habla con el audio de M6 y restablecer estado al terminar; vincular eventos a sesión/solicitud y detener animación y audio al cancelar o cerrar.
+- [x] M7-05 Mostrar texto y controles si LivLiv no carga, pierde conexión o falla durante una respuesta; permitir recuperación sin reiniciar la sesión del visitante.
 - [ ] M7-06 Ejecutar consulta completa con avatar, STT, TTS y Ollama; medir recursos conjuntos y desfase observado. Probar interrupción durante el habla y recarga del reproductor.
 - [ ] M7-07 Documentar contrato del adaptador y procedimiento para sustituir el temporal por el jaguar; mantener pendiente la aceptación visual del diseño personalizado si todavía no existe.
 
@@ -238,11 +264,11 @@ Aclaración de alcance del usuario el 2026-11-26: no se contempla la opción Hab
 
 - [ ] M8-01 Confirmar PC definitiva, resolución, montaje, altura, distancia de uso y controles; elegir micrófono y altavoces y registrar diferencias frente al equipo candidato y los audífonos.
 - [ ] M8-02 Configurar ubicación física del kiosco y mapa correspondiente; distinguir configuración de instalación, información pública recuperable y entornos de evaluación sin inventar hechos universitarios.
-- [ ] M8-03 Implementar reinicio por inactividad configurable con aviso y extensión cuando corresponda; al cerrar limpiar historial, texto, mapa temporal y colas de audio, invalidando el trabajo previo.
-- [ ] M8-04 Configurar arranque ordenado de inferencia, backend e interfaz, estado de salud y reinicio ante caída; mostrar al visitante un estado recuperable si un servicio aún no está listo.
-- [ ] M8-05 Separar funciones de visitante y administración; restringir servicios de inferencia al acceso local necesario y validar que el frontend solo use el backend.
-- [ ] M8-06 Documentar qué datos existen en memoria, archivos y logs, sus plazos y limpieza; desactivar persistencia de audio/conversaciones por defecto y excluir contenido sensible de diagnósticos.
-- [ ] M8-07 Preparar procedimiento de instalación, actualización y reversión con versiones y configuración; separar preparación de modelos/recursos del arranque cotidiano.
+- [x] M8-03 Implementar reinicio por inactividad configurable con aviso y extensión cuando corresponda; al cerrar limpiar historial, texto, mapa temporal y colas de audio, invalidando el trabajo previo.
+- [x] M8-04 Configurar arranque ordenado de inferencia, backend e interfaz, estado de salud y reinicio ante caída; mostrar al visitante un estado recuperable si un servicio aún no está listo.
+- [x] M8-05 Separar funciones de visitante y administración; restringir servicios de inferencia al acceso local necesario y validar que el frontend solo use el backend.
+- [x] M8-06 Documentar qué datos existen en memoria, archivos y logs, sus plazos y limpieza; desactivar persistencia de audio/conversaciones por defecto y excluir contenido sensible de diagnósticos.
+- [x] M8-07 Preparar procedimiento de instalación, actualización y reversión con versiones y configuración; separar preparación de modelos/recursos del arranque cotidiano.
 - [ ] M8-08 Probar reinicio del equipo, caída individual de servicios, falta de modelo/índice y cierre durante respuesta; comprobar recuperación o diagnóstico claro sin recuperar conversaciones de visitantes anteriores.
 
 **Entregables previstos:** investigación, configuración de instalación, scripts en `deploy/` o `scripts/`, procedimientos en `docs/operations/` y registro del equipo definitivo.

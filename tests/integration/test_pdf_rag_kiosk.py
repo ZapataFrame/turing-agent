@@ -101,37 +101,15 @@ class PdfRagKioskTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((status, result["status"]), (200, "no_evidence"))
         self.assertEqual(self.model.calls, [])
 
-    async def test_public_questions_use_cited_web_evidence_without_model(self):
-        for question, excerpt, source in (
-            ("Informacion de las carreras de la UPV", "Ingeniería", "/oferta-educativa/"),
-            ("¿Qué carreras aparecen en la oferta educativa de la UPV?", "Manufactura Avanzada", "/oferta-educativa/"),
-            ("¿Dónde se publica el proceso de admisión?", "Aspirantes", "/aspirantes/"),
-            ("¿Para qué sirve Eclass?", "buscar cursos", "eclass.upvictoria.edu.mx/"),
-            ("¿Qué se puede consultar en la página pública de SIISU?", "enlace de ayuda", "siisu.upvictoria.edu.mx/"),
-        ):
-            with self.subTest(question=question):
-                status, result = await self.ask(await self.payload(question))
-                self.assertEqual((status, result["status"]), (200, "answered"))
-                self.assertIn(excerpt, result["text"])
-                self.assertIn(source, result["citations"][0]["source_url"])
-        status, faculty = await self.ask(await self.payload("Menciona 3 profesores de la UPV"))
-        self.assertEqual((status, faculty["status"]), (200, "answered"))
-        for name in ("Jesús García Amado", "Arturo Enrique Perales Meléndez y Riestra",
-                     "Federico Gabriel García Franco"):
-            self.assertIn(name, faculty["text"])
-        self.assertEqual(len(faculty["citations"]), 2)
-        self.assertEqual(faculty["citations"][1]["validity"], "historical")
-        response = await self.client.get("/api/campus")
-        self.assertEqual(response.status, 200)
-        self.assertIn("Nuevas Tecnologías", (await response.json())["address"])
-        self.assertEqual(self.model.calls, [])
-
-    async def test_public_references_do_not_answer_qualified_or_future_queries(self):
-        for question in ("¿Qué carreras están abiertas hoy?", "¿Dónde se publica la convocatoria de 2099?",
-                         "¿Qué profesores están actualmente en la UPV?", "¿Qué carreras ofrecen becas?"):
+    async def test_quick_questions_without_pdf_evidence_do_not_use_web_fallback(self):
+        for question in ("¿Qué carreras aparecen en la oferta educativa de la UPV?",
+                         "¿Dónde se publica el proceso de admisión?", "¿Para qué sirve Eclass?",
+                         "¿Qué puedo consultar en SIISU?", "Menciona 3 profesores de la UPV"):
             with self.subTest(question=question):
                 status, result = await self.ask(await self.payload(question))
                 self.assertEqual((status, result["status"]), (200, "no_evidence"))
+                self.assertEqual(result["citations"], [])
+        self.assertEqual(self.model.calls, [])
 
     def publish_pages(self, name, title, chunks, sections=None):
         pdf = self.store.root / f"{name}.pdf"
@@ -194,20 +172,23 @@ class PdfRagKioskTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((status, clarification["status"], clarification["citations"]),
                          (200, "needs_clarification", []))
 
-    async def test_combines_web_navigation_with_pdf_date_and_marks_partial_coverage(self):
+    async def test_combines_pdf_navigation_with_date_and_marks_partial_coverage(self):
+        self.publish_pages("navigation", "Registro en SIISU", [
+            "Registro: el registro de aspirantes de admisión se realiza en SIISU.",
+        ])
         self.publish_pages("calendar", "Convocatoria de ingreso 2026", [
             "Calendario de admisión. Solicitud de examen de admisión del 16 de febrero al 29 de mayo de 2026.",
         ])
         status, result = await self.ask(await self.payload(
-            "¿Dónde me registro y cuándo cierra el registro de admisión de 2026?",
+            "¿Dónde me registro para admisión y cuándo cierra el registro de admisión de 2026?",
         ))
         self.assertEqual((status, result["status"]), (200, "answered"))
         self.assertIn("29 de mayo", result["text"])
         self.assertIn("SIISU", result["text"])
         self.assertEqual([citation["source_url"] for citation in result["citations"]],
-                         ["https://www.upvictoria.edu.mx/aspirantes/", "https://example.invalid/calendar.pdf#page=1"])
+                         ["https://example.invalid/navigation.pdf#page=1", "https://example.invalid/calendar.pdf#page=1"])
         status, partial = await self.ask(await self.payload(
-            "¿Dónde me registro y cuándo cierra el registro de admisión de 2099?",
+            "¿Dónde me registro para admisión y cuándo cierra el registro de admisión de 2099?",
         ))
         self.assertEqual((status, partial["status"], len(partial["citations"])), (200, "answered", 1))
         self.assertIn("Falta evidencia para responder la segunda pregunta", partial["text"])

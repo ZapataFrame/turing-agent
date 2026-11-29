@@ -3,6 +3,8 @@
 import re
 import unicodedata
 
+from .academic_queries import programme, intent, expand_programme_abbreviations
+from .query_plan import normalize_question, plan_question
 from ingestion.index import tokens
 
 YEAR = re.compile(r"\b20\d{2}\b")
@@ -59,6 +61,8 @@ def _previous_question(history):
 
 def _topic(previous, terms):
     words = set(tokens(previous))
+    if {"servicios", "escolares"} <= words:
+        return "de Servicios Escolares"
     if words & ADMISSION:
         if words & REGISTRATION and not terms & {"examen", "resultados", "inscripcion"}:
             return "del registro de aspirantes de admisión"
@@ -76,10 +80,37 @@ def _topic(previous, terms):
 
 def resolve_followup(text, history):
     """Return the effective query, or None when an elliptical turn lacks a topic."""
+    text = expand_programme_abbreviations(normalize_question(text))
     text = re.sub(r"^\s*(?:hola|buenos d[ií]as|buenas tardes|buenas noches)\s*[,]\s*", "",
                   text, flags=re.IGNORECASE)
     plain = normalized(text).strip(" ¿?¡!.\n\t")
     terms = set(tokens(text))
+    previous_turn = next((turn for turn in reversed(history) if not conversation_reply(turn["question"])), None)
+    if previous_turn and plan_question(previous_turn["question"]).topic == "becas":
+        stage_words = {"nuevo","ingreso","reinscripcion","estudiante","soy","continuidad","tsu","licenciatura","primera","vez"}
+        if terms and terms <= stage_words:
+            return "como solicito una beca para " + text
+    # Preserve an explicitly named programme even when no answer was found.
+    # Only use the immediately preceding topical turn; never guess a programme.
+    if intent(text) and not programme(text) and not terms & {"curso", "taller", "beca", "credencial", "maestria", "doctorado", "posgrado", "servicio", "social"}:
+        previous_turn = next((turn for turn in reversed(history) if not conversation_reply(turn["question"])), None)
+        name = programme(previous_turn["question"]) if previous_turn else None
+        elliptical = {"cuanto","cuantos","dura","duran","duracion","tiempo","carrera","cuatrimestre","cuatrimestres",
+                      "materias","asignaturas","lleva","llevo","tiene","primer","primero","segundo","tercer","tercero",
+                      "cuarto","quinto","sexto","septimo","octavo","noveno","decimo","estadia","estadias","hace",
+                      "hago","hacemos","realiza","realizo","realizan","cuando","periodo","total","seria","son"}
+        if name and not {word for word in terms if not word.isdecimal()} - elliptical:
+            return text.rstrip(' ?¿') + ' en ' + name + '?'
+        if terms & {"cuatrimestre", "cuatrimestres", "materias", "asignaturas", "estadia"}:
+            return None
+    if re.search(r'^(?:y\s+)?(?:a que hora|en que horario)', plain):
+        last = next((turn for turn in reversed(history) if not conversation_reply(turn["question"])), None)
+        previous_topic = plan_question(last["question"]).topic if last else ""
+        if previous_topic in {"servicios escolares","biblioteca","idiomas","enfermeria","psicopedagogia"} and not plan_question(text).topic:
+            return text.rstrip(' ?¿') + ' de ' + previous_topic + '?'
+        # An unqualified follow-up must not turn into a search across all offices.
+        if not substantive_location(text):
+            return None
     previous = _previous_question(history)
     year_only = YEAR_ONLY.fullmatch(plain)
     if year_only:
@@ -101,3 +132,7 @@ def resolve_followup(text, history):
     } else ""
     bare = re.sub(r"^y\s+", "", text.strip(" ¿?"), flags=re.IGNORECASE)
     return f"¿{bare} {topic}{suffix}?"
+
+
+def substantive_location(text):
+    return bool(set(tokens(text)) & {"biblioteca", "finanzas", "cafeteria", "enfermeria", "servicios", "idiomas"})

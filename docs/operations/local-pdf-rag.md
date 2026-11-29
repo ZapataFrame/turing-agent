@@ -60,7 +60,7 @@ Puedes cambiar el tema desde la ficha. Cambiar el periodo vuelve a procesar el P
 
 Consulta `http://127.0.0.1:8765/api/health` para comprobar la disponibilidad de evidencia y Ollama. Si una consulta falla, busca primero la fuente en **Administración → Documentos → Disponibles**. Abre el original y compáralo con los fragmentos de la ficha para distinguir falta de cobertura y errores de extracción. Prueba una pregunta respaldada, una sobre otra convocatoria y otra que requiera información vigente. Abre la cita para comprobar el pasaje y el ciclo.
 
-Las consultas generales de los accesos rápidos usan [referencias oficiales versionadas](../../config/kiosk-references.json). Para verificar un PDF nuevo, pregunta por un dato que aparezca en ese documento. Si el origen es una convocatoria con plazo vencido, registra el periodo y la vigencia histórica. Si la universidad aloja un PDF emitido por otra institución, registra la entidad que lo publicó y comprueba a qué institución aplica.
+Los accesos rápidos consultan los PDF activos igual que las preguntas escritas. Para verificar un PDF nuevo, pregunta por un dato presente en él y abre la cita. No existe respaldo alternativo en textos web prefijados cuando falta evidencia. Si una fuente corresponde a otro periodo o institución, registra ese alcance y conserva su procedencia real.
 
 Para proteger datos y permitir recuperación, guarda el catálogo y sus originales juntos. El método `Store.backup()` crea una copia en un destino nuevo y verifica relaciones y hashes. La restauración técnica se prueba abriendo el destino como el mismo tipo de catálogo. Los archivos bajo `runtime/` se mantienen fuera de Git.
 
@@ -71,3 +71,25 @@ uv run --locked --offline python -m evaluation.run_pdf_rag --root runtime/rag-ex
 ```
 
 La evaluación compara si el PDF y página esperados aparecen entre los candidatos híbridos y léxicos. La lectura de cada pasaje y el ensayo de respuesta son necesarios para acreditar evidencia completa y abstención. Los originales, resultados detallados, base de datos y descargas se conservan localmente.
+
+## Corpus completado del prototipo
+
+La decisión 0015 admite contenido mixto. Para los 38 PDF compilados, preparar e importar su procedencia desde la raíz:
+
+```bash
+python scripts/prepare_prototype_manifest.py
+uv run --locked --offline python -m ingestion.pdf_rag_ingest --profile operational import-manifest runtime/rag-pdfs/prototype-manifest.jsonl --report runtime/prototype-import-report.json
+```
+
+El manifiesto vincula el hash del PDF con identidad, versión y hash del LaTeX, usa `synthetic_demo` y requiere el alcance explícito `0015-prototype-document-corpus`. Sus URLs apuntan a las fuentes del repositorio; el publicador es el equipo del prototipo. No se atribuyen las adiciones a una publicación oficial. Una carga local sin manifiesto sigue deshabilitada. Reiniciar el kiosco después de actualizar el código para que el trabajador use la nueva validación. La publicación solo ocurre al completar extracción y embeddings; revisar errores en Lotes antes de retirar las versiones anteriores desde el portal.
+
+
+Actualización del 28 de noviembre de 2026: los seis accesos de consultas rápidas envían preguntas al flujo de conversación y recuperación de los PDF activos. No devuelven el texto de `config/kiosk-references.json`. La ubicación general conserva el endpoint auxiliar de mapa, pero el botón consulta el corpus. La respuesta requiere evidencia recuperada y, cuando no existe extracción directa, el modelo local; una pregunta sin evidencia no usa el texto web como respaldo alternativo. Las citas preservan `synthetic_demo` para los documentos elaborados.
+
+
+Las consultas académicas de duración, materias por cuatrimestre y periodos de estadía leen directamente los campos y filas de la carrera identificada en los PDF activos. Admiten nombres completos y abreviaturas como ITI/ITIID, IM, IMA/ITM, ISA y LCIA. Un seguimiento puede conservar una carrera explícita aunque la respuesta anterior haya fallado; sin carrera inequívoca se pide aclaración. Esta lectura mantiene citas de página y no sustituye las fuentes por respuestas fijas. Véase el [informe de corrección](../../evaluation/reports/academic-retrieval-2026-11-28.md).
+
+Las equivalencias de carreras se aplican antes de resolver el contexto y de buscar cualquier pregunta, incluidas consultas de profesores, requisitos, contactos y becas. IM, ITI/ITIID/TI, IMA/ITM, ISA y LCIA se expanden a su nombre completo como palabras independientes. `LA` se admite en contexto explícito, por ejemplo «requisitos de LA», conservando el artículo «la». Se conserva también el pronombre de «para ti». La expansión no proporciona respuestas ni habilita documentos retirados: la evidencia sigue dependiendo del corpus activo.
+
+
+El [planificador de preguntas y lector de campos explícitos](../decisions/0016-query-planning-and-explicit-fields.md) clasifica el dato pedido, evita encabezados vacíos y agrupa filas de la misma fuente. Su caché se invalida con la generación del catálogo; retirar un documento retira también sus valores. Las aclaraciones de procedimientos se construyen con los casos publicados, y los seguimientos conservan oficina o carrera cuando el usuario no cambia de tema. Las respuestas extractivas no necesitan generación del LLM; el resto de consultas conserva el recorrido híbrido. El [informe de corrección](../../evaluation/reports/general-retrieval-fix-2026-11-28.md) recoge comprobaciones y límites.

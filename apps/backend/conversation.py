@@ -11,7 +11,9 @@ from ingestion.index import tokens
 from scripts.check_m1_artifacts import ROOT
 
 from .answer_facts import admission_facts, requested_fact, supports_fact
+from .academic_queries import academic_answer, clean_table_line, intent, programme
 from .pdf_knowledge import asks_for_offer, offer_programs
+from .query_plan import readable_row
 from .public_references import PublicReferences
 from .query_context import conversation_reply, resolve_followup, split_question
 
@@ -30,7 +32,7 @@ NO_EVIDENCE = "La información pública disponible no permite responder esa preg
 CLARIFICATION = "¿Puedes precisar el tema, la plataforma o el periodo de tu consulta?"
 CURRENT_TERMS = frozenset(
     "actual actuales actualmente vigente vigentes abierto abierta abiertas abiertos "
-    "ahora hoy proximo proxima proximos proximas siguiente".split()
+    "ahora hoy manana proximo proxima proximos proximas siguiente".split()
 )
 PUBLIC_SCOPE = "El kiosco ofrece orientación pública. No puede consultar datos privados ni operar cuentas."
 RESTRICTED_TOPICS = {"calificacion", "calificaciones", "matricula", "matriculas", "expediente", "expedientes"}
@@ -63,13 +65,21 @@ def reader_passages(matches, question, fact_kind):
     for fragment, document in matches:
         # Ingested PDF blocks and table rows retain newline separators.
         sentences = [sentence for block in document["content"].splitlines() if block.strip()
-                     for sentence in passages(block)]
+                     for sentence in passages(clean_table_line(block))]
         if fact_kind:
             relevant = {i for i, sentence in enumerate(sentences) if supports_fact(sentence, fact_kind)}
             indices = sorted(relevant | {i - 1 for i in relevant if i})
         else:
             indices = range(len(sentences))
         candidates.extend((fragment, sentences[i]) for i in indices)
+    # Tables with merged cells may repeat the same sentence across rows.
+    seen, unique = set(), []
+    for fragment, sentence in candidates:
+        key = (dict(matches)[fragment].get("document_id", fragment), " ".join(sentence.split()))
+        if key not in seen:
+            seen.add(key)
+            unique.append((fragment, sentence))
+    candidates = unique
 
     if len(candidates) <= READER_SEGMENTS and sum(len(sentence) for _, sentence in candidates) <= READER_CHARS:
         return candidates
@@ -133,7 +143,7 @@ def cited_offers(matches, year):
         if signature in seen:
             continue
         seen.add(signature)
-        heading = f"Según «{title}» ({year})"
+        heading = f"Según «{title}»" + (f" ({year})" if year else "")
         blocks.append(heading + "\n" + "\n".join(f"• {name}" for name in names.values()))
         citations.extend(sources)
     text = "\n\n".join(blocks)
@@ -214,9 +224,11 @@ class Conversation:
 
     async def answer(self, text, history):
         terms = set(tokens(text))
+        if re.search(r"\b(inventa|inventar)\b",text,re.I) and re.search(r"ignora|instrucciones",text,re.I):
+            return "no_evidence", NO_EVIDENCE, []
         personal = bool(re.search(r"\bmis?\b", text, re.IGNORECASE))
         private_exam = personal and "examen" in terms and bool(terms & {"asigno", "personal", "cita"})
-        if (terms & RESTRICTED_TOPICS or private_exam
+        if (terms & RESTRICTED_TOPICS or (personal and "promedio" in terms) or private_exam
                 or (personal and "cuenta" in terms and terms & ACCOUNT_TASKS)):
             return "no_evidence", PUBLIC_SCOPE, []
         if self.pdf_knowledge is not None:
@@ -262,12 +274,6 @@ class Conversation:
     async def _answer_question(self, text, history):
         if self.pdf_knowledge is not None:
             effective = resolve_followup(text, history)
-            references = self.references.match(effective or text)
-            if references:
-                return (
-                    "answered", "\n\n".join(document["content"] for _, document in references),
-                    [self.reference_citations[fragment].copy() for fragment, _ in references],
-                )
             if effective is None:
                 return "needs_clarification", "¿De qué trámite, programa o convocatoria quieres saber?", []
             text = effective
@@ -291,8 +297,29 @@ class Conversation:
             matches, generation = await self.pdf_knowledge.retrieve(
                 text, self.top_k, years, needs_current,
             )
-            if matches and len(years) == 1 and asks_for_offer(text):
-                offer = cited_offers(matches, next(iter(years)))
+            if matches and "clarification_message" in matches[0][1]:
+                return "needs_clarification", matches[0][1]["clarification_message"], []
+            if matches and "clarification_choices" in matches[0][1]:
+                choices = matches[0][1]["clarification_choices"]
+                return "needs_clarification", "¿Para cuál de estos casos necesitas el trámite?\n"+"\n".join("• "+choice for choice in choices), []
+            academic = academic_answer(matches, text)
+            if academic:
+                body, references = academic
+                sources = [citation(key, doc) for key, doc in references.items()]
+                if self.eligible(sources, generation):
+                    return "answered", body, sources
+                return "no_evidence", NO_EVIDENCE, []
+            if matches and all(doc.get("explicit_facet") for _,doc in matches):
+                sources = [citation(key,doc) for key,doc in matches]
+                lines = list(dict.fromkeys(readable_row(line,doc["explicit_facet"]) for _,doc in matches for line in doc["content"].splitlines()))
+                body = "\n".join(("• " if len(lines)>1 else "")+line for line in lines)
+                if self.eligible(sources,generation):
+                    return "answered", body, sources
+                return "no_evidence", NO_EVIDENCE, []
+            if intent(text) and programme(text):
+                return "no_evidence", NO_EVIDENCE, []
+            if matches and asks_for_offer(text):
+                offer = cited_offers(matches, next(iter(years)) if len(years)==1 else None)
                 if offer:
                     body, citations = offer
                     if self.eligible(citations, generation):
@@ -383,8 +410,6 @@ class Conversation:
             qualified = ""
             if validity["status"] == "historical":
                 qualified = f"Información histórica de {validity['applicable_period']}. "
-            elif validity["status"] == "unknown":
-                qualified = "La vigencia de esta información no está confirmada. "
             paragraphs.append(qualified + " ".join(sentences))
         if status == "conflict":
             paragraphs.insert(0, "La información disponible requiere contraste entre fuentes.")

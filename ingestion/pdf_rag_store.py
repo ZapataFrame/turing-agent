@@ -118,8 +118,20 @@ def _validate_review_metadata(metadata):
         raise ValueError("Falta verificar título, entidad publicadora o URL pública")
     if len(metadata["title"]) > 300 or len(metadata["publisher"]) > 200 or len(metadata["source_url"]) > 2048:
         raise ValueError("El título, la entidad o la URL supera el límite de las citas")
-    if metadata.get("source_type") != "official_public":
-        raise ValueError("La versión necesita una fuente pública oficial verificada")
+    if metadata.get("source_type") == "synthetic_demo":
+        records = metadata.get("manifest_provenance")
+        if not isinstance(records, list) or not any(
+            isinstance(record, dict)
+            and record.get("source_type") == "synthetic_demo"
+            and record.get("prototype_scope") == "0015-prototype-document-corpus"
+            and record.get("sha256") == metadata.get("sha256")
+            and all(isinstance(record.get(key), str) and record[key].strip()
+                    for key in ("document_id", "version", "source_sha256"))
+            for record in records
+        ):
+            raise ValueError("El prototipo requiere un manifiesto explícito vinculado al hash del PDF")
+    elif metadata.get("source_type") != "official_public":
+        raise ValueError("La versión necesita una fuente pública oficial o un manifiesto del prototipo")
     try:
         retrieved = datetime.fromisoformat(metadata["retrieved_at"])
         if retrieved.utcoffset() is None:
@@ -668,6 +680,20 @@ class Store:
             snapshot = _row(db, "SELECT id,version_ids FROM generations ORDER BY id DESC LIMIT 1")
             return ((generation is None or generation == snapshot["id"]) and
                     set(version_ids).issubset(json.loads(snapshot["version_ids"])))
+
+    def document_passages(self, predicate, period=None, current=False):
+        """Read ordered passages of explicitly selected active documents in one snapshot."""
+        with self._connect("read") as db:
+            generation = _row(db, "SELECT id FROM generations ORDER BY id DESC LIMIT 1")["id"]
+            hits = []
+            for version in self._versions(db):
+                metadata = json.loads(version["metadata"])
+                if not _period_ok(metadata, period, current) or not predicate(metadata):
+                    continue
+                version = dict(version) | {"metadata": metadata}
+                for chunk in db.execute("SELECT * FROM chunks WHERE version_id=? ORDER BY ordinal", (version["id"],)):
+                    hits.append(self._hit(dict(chunk), version))
+            return {"generation": generation, "hits": hits}
 
     def search(self, question, vector=None, model=None, limit=5, period=None, current=False, mode="hybrid",
                *, keywords=None, passage_priority=None, neighbor_filter=None, one_per_version=False):
