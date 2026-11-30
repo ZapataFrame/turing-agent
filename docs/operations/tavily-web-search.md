@@ -34,6 +34,8 @@ Tras reiniciar, prueba «Hola» y un dato presente en tus PDF: no deben llamar a
 
 Detener y Nueva consulta cancelan el trabajo pendiente. Las referencias se invalidan al cambiar o cerrar sesión y no se importan al catálogo. Este modo envía la consulta pública al proveedor y requiere internet. No envía audios, historiales completos ni documentos locales.
 
+Para probar actualidad, escribe «¿Qué pasó el día de ayer en Ciudad Victoria?». El kiosco resuelve el día con el calendario de Monterrey. Comprueba primero si los pasajes locales contienen la fecha completa y el lugar; una guía que solo menciona Ciudad Victoria no impide la búsqueda web. Tavily busca noticias para el día indicado y lee las páginas seleccionadas. Si estas no respaldan fecha y lugar, informa falta de fuentes verificables. Habilitar internet conserva el presupuesto local de hasta 35 s. Este comportamiento no convierte errores de Ollama o del índice en disparadores de búsqueda.
+
 ## Fallos previstos
 
 - **No está disponible ahora:** clave ausente/inválida, conexión, cuota o respuesta no válida. Sin cuerpos de error del proveedor ni reintentos automáticos.

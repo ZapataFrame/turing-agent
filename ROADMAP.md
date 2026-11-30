@@ -37,7 +37,7 @@ Seguimiento de evaluación del incremento: Eder (`@KirbyStone69`) asignado a [em
 
 ## Búsqueda web de respaldo — Tavily implementado localmente
 
-La solicitud del 2026-11-30 queda documentada en [WEB-FALLBACK-01](docs/specifications/web-search-fallback.md) y su [investigación](docs/research/web-search-fallback.md). El usuario eligió Tavily: Search y Extract respaldan faltas de cobertura PDF con citas, privacidad y cancelación, sin modificar el corpus ni trasladar la inferencia. La [decisión 0018](docs/decisions/0018-tavily-web-fallback.md), la [guía](docs/operations/tavily-web-search.md) y el [informe](evaluation/reports/tavily-web-fallback-2026-11-30.md) distinguen implementación y pruebas simuladas. Credencial, ensayo real, fases detalladas de interfaz y aceptación siguen pendientes; viene deshabilitado.
+La solicitud del 2026-11-30 queda documentada en [WEB-FALLBACK-01](docs/specifications/web-search-fallback.md) y su [investigación](docs/research/web-search-fallback.md). El usuario eligió Tavily: Search y Extract respaldan faltas de cobertura PDF con citas, privacidad y cancelación, sin modificar el corpus ni trasladar la inferencia. La [decisión 0018](docs/decisions/0018-tavily-web-fallback.md), la [guía](docs/operations/tavily-web-search.md) y el [informe](evaluation/reports/tavily-web-fallback-2026-11-30.md) distinguen implementación y pruebas simuladas. La credencial está configurada solo en el entorno local y un ensayo real acotado confirmó Search/Extract; noticias sin fecha y lugar respaldados se descartan. Cobertura real más amplia, fases detalladas de interfaz y aceptación siguen pendientes; viene deshabilitado por defecto.
 
 ## Cómo usar este plan
 

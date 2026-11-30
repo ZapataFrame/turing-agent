@@ -20,6 +20,7 @@ from .public_references import PublicReferences
 from .query_context import conversation_reply, resolve_followup, split_question
 from .ollama import OllamaTimeout, OllamaUnavailable
 from .web_search import UnsafeSearch, WebSearchUnavailable
+from .news_queries import dated_news_request
 
 OUTPUT_SCHEMA = {
     "type": "object",
@@ -296,7 +297,7 @@ class Conversation:
         if self.pdf_knowledge is not None:
             parts = split_question(text)
             if len(parts) == 2:
-                budget = (20 if self.web_search is not None and self.web_search.enabled else SELECTION_BUDGET_SECONDS) if selection_budget is None else selection_budget
+                budget = SELECTION_BUDGET_SECONDS if selection_budget is None else selection_budget
                 return await self._answer_pair(parts, history, selection_budget=budget)
             if len(parts) > 2:
                 return "needs_clarification", "Haz una o dos preguntas a la vez para que pueda verificar sus fuentes.", []
@@ -370,6 +371,14 @@ class Conversation:
             if matches and "clarification_choices" in matches[0][1]:
                 choices = matches[0][1]["clarification_choices"]
                 return "needs_clarification", "¿Para cuál de estos casos necesitas el trámite?\n"+"\n".join("• "+choice for choice in choices), []
+            news = dated_news_request(text)
+            if news:
+                # A shared city name or generic word is not coverage of an event
+                # on the requested calendar day. Check before asking Ollama.
+                matches = [(key, doc) for key, doc in matches if news.supports(doc["content"])]
+                if not matches:
+                    return await self._missing_local(text, "missing_news_day_and_place")
+                text = news.query
             academic = academic_answer(matches, text)
             if academic:
                 body, references = academic
@@ -448,8 +457,10 @@ class Conversation:
         if not matches:
             return "no_evidence", "No encontré una fuente pública que permita confirmar ese dato.", []
         self.web_search.remember([citation(key, doc) for key, doc in matches])
+        news = dated_news_request(text)
+        reader_text = news.query if news else text
         try:
-            return await self._read_matches(matches, text, set(re.findall(r"\b20\d{2}\b", text)),
+            return await self._read_matches(matches, reader_text, set(re.findall(r"\b20\d{2}\b", reader_text)),
                                             selection_budget=max(.05, min(15, deadline - asyncio.get_running_loop().time() - 2)))
         except (OllamaTimeout, OllamaUnavailable, InvalidAnswer):
             return "no_evidence", "Encontré fuentes, pero no pude completar una respuesta verificada ahora.", []
@@ -477,7 +488,7 @@ class Conversation:
                  "question": text}, ensure_ascii=False)},
         ]
         try:
-            budget = (20 if self.web_search is not None and self.web_search.enabled else SELECTION_BUDGET_SECONDS) if selection_budget is None else selection_budget
+            budget = SELECTION_BUDGET_SECONDS if selection_budget is None else selection_budget
             timeout = getattr(self.model, "timeout", None)
             if isinstance(timeout, (float, int)):
                 budget = min(budget, max(1, timeout - 12))

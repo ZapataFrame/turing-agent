@@ -5,13 +5,14 @@ import ipaddress
 import json
 import re
 import socket
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from urllib.parse import urlsplit, urlunsplit
 
 import aiohttp
 
 from .query_context import normalized
+from .news_queries import dated_news_request
 
 API_ORIGIN = 'https://api.tavily.com'
 MAX_RESPONSE_BYTES = 1024 * 1024
@@ -129,19 +130,27 @@ class TavilySearch:
 
     async def retrieve(self, question):
         query, institutional = public_query(question)
+        news = dated_news_request(question)
+        if news:
+            # Validate the visitor's original text before adding trusted dates;
+            # an ISO calendar date must not be mistaken for a phone number.
+            query = news.query + (' Universidad Politécnica de Victoria Tamaulipas México' if institutional else '')
         if not self.configured:
             raise WebSearchUnavailable('unconfigured')
         try:
             async with asyncio.timeout(17):
-                return await self._retrieve(query, institutional)
+                return await self._retrieve(query, institutional, news=news)
         except (TimeoutError, OSError) as exc:
             raise WebSearchUnavailable('connection') from exc
 
-    async def _retrieve(self, query, institutional):
+    async def _retrieve(self, query, institutional, *, news=None):
         payload = {'query': query, 'search_depth': 'basic', 'max_results': 6,
                    'include_answer': False, 'include_raw_content': False, 'include_images': False}
         if institutional:
             payload['include_domains'] = list(INSTITUTION_DOMAINS)
+        if news:
+            payload.update(topic='news', start_date=news.day.isoformat(),
+                           end_date=(news.day + timedelta(days=1)).isoformat())
         result = await self._post('/search', payload, 8)
         candidates = {}
         if not isinstance(result.get('results'), list):
@@ -189,6 +198,8 @@ class TavilySearch:
                 continue
             if years and not years <= set(re.findall(r'\b20\d{2}\b', content)):
                 continue
+            if news and not news.supports(content):
+                continue
             host = urlsplit(url).hostname
             identifier = sha256(url.encode()).hexdigest()[:16]
             digest = sha256(content.encode()).hexdigest()
@@ -205,6 +216,8 @@ class TavilySearch:
             if not selected:
                 continue
             text = '\n'.join(line for _, line in sorted(selected))
+            if news and not news.supports(text):
+                continue
             title = candidates[url].get('title')
             matches.append(('fragment-online-' + identifier + '-' + digest[:16], {
                 'document_id': 'web-source-' + identifier, 'version': digest,

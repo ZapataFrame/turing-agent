@@ -2,6 +2,7 @@ import asyncio
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from datetime import date
 from unittest.mock import patch
 
 from aiohttp.test_utils import TestClient, TestServer
@@ -9,7 +10,7 @@ from aiohttp.test_utils import TestClient, TestServer
 from apps.backend.server import Config, create_app
 from ingestion.pdf_rag_store import Store
 from tests.integration.test_kiosk_api import Model
-from tests.unit.test_web_search import BODY, URL, Client, search
+from tests.unit.test_web_search import BODY, URL, Client, search, Response, NEWS_BODY, NEWS_QUESTION, NEWS_URL
 
 
 class WebFallbackApiTests(unittest.IsolatedAsyncioTestCase):
@@ -87,6 +88,31 @@ class WebFallbackApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(any("document_url" in source for source in result["citations"]))
         self.assertTrue(any(source.get("origin") == "web" for source in result["citations"]))
         self.assertEqual(len(self.adapter.client.calls), 2)
+
+    async def test_generic_city_pdf_does_not_cover_yesterdays_news(self):
+        pdf = self.store.root.parent / "city.pdf"
+        pdf.write_bytes(b"%PDF-1.7\nCity fixture")
+        self.store.add_pdf(self.store.create_batch(), pdf, {
+            "title": "Ubicación del campus", "publisher": "Fixture técnica",
+            "source_type": "official_public", "source_url": "https://example.org/city.pdf",
+            "retrieved_at": "2026-11-30T12:00:00Z", "validity": "unknown",
+        })
+        job = self.store.claim()
+        body = "La universidad está en Ciudad Victoria y atiende cada día."
+        self.store.finish(job["id"], [{"page_start": 1, "page_end": 1, "section": "Ubicación",
+            "text": body, "search_text": body, "vector": [1, 0]}],
+            {"name": "fixture", "digest": "1" * 64, "dimension": 2}, page_count=1,
+            extraction={"status": "success", "missing_pages": []}, auto_publish=True)
+        self.adapter.client = Client(search=Response({"results": [{"url": NEWS_URL, "title": "Noticias"}]}),
+                                    extract=Response({"results": [{"url": NEWS_URL, "raw_content": NEWS_BODY}]}))
+        generation = self.store.current_generation()
+        with patch("apps.backend.news_queries.local_today", return_value=date(2026, 11, 30)):
+            status, result = await self.ask(NEWS_QUESTION)
+        self.assertEqual((status, result["status"]), (200, "answered"), result)
+        self.assertIn(NEWS_BODY, result["text"])
+        self.assertEqual(result["citations"][0]["origin"], "web")
+        self.assertEqual(len(self.adapter.client.calls), 2)
+        self.assertEqual(self.store.current_generation(), generation)
 
     async def test_reset_cancels_extraction_and_prevents_late_sources(self):
         started, cancelled = asyncio.Event(), asyncio.Event()

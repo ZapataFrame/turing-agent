@@ -47,3 +47,7 @@ La [documentación de herramientas de Ollama](https://docs.ollama.com/capabiliti
 - Se necesitan presupuestos compartidos de tiempo y solicitudes; no sumar un ciclo web ilimitado a los límites actuales de generación.
 
 Las pruebas simuladas comprueban integración y fallos, no calidad de búsqueda ni rendimiento del proveedor. Las credenciales, revisión operativa de condiciones y prueba real permanecen pendientes de activación.
+
+## Noticias con fecha relativa (2026-11-30)
+
+La reproducción aportada por el usuario mostró que una coincidencia léxica genérica con Ciudad Victoria podía llevar un PDF irrelevante al selector local e impedir la búsqueda. Se comprueban fecha completa y lugar antes de interpretar noticias fechadas. El calendario es `America/Monterrey`; la consulta externa contiene la fecha explícita. Search usa `topic: news`, `start_date` y `end_date`, documentados por [Tavily Search](https://docs.tavily.com/documentation/api-reference/endpoint/search). La ventana de publicación reduce candidatos, pero solo el contenido leído respalda la respuesta. Las pruebas conservan prioridad para noticias locales pertinentes y no convierten fallos técnicos en falta de cobertura.
