@@ -1,8 +1,10 @@
 """Produce controlled text and citations from model-selected evidence segments."""
 
+import asyncio
 import json
 import re
 from collections import Counter
+from contextvars import ContextVar
 from datetime import UTC, datetime
 
 from jsonschema import Draft202012Validator
@@ -16,6 +18,8 @@ from .pdf_knowledge import asks_for_offer, offer_programs
 from .query_plan import readable_row
 from .public_references import PublicReferences
 from .query_context import conversation_reply, resolve_followup, split_question
+from .ollama import OllamaTimeout, OllamaUnavailable
+from .web_search import UnsafeSearch, WebSearchUnavailable
 
 OUTPUT_SCHEMA = {
     "type": "object",
@@ -43,6 +47,8 @@ ADMISSION_STAGES = {"admision", "convocatoria", "registro", "solicitud", "inscri
 DURATION_TERMS = {"dura", "duracion", "durara", "duran"}
 READER_CHARS = 2200
 READER_SEGMENTS = 12
+SELECTION_BUDGET_SECONDS = 35
+WEB_DEADLINE = ContextVar("web_deadline", default=None)
 EXPLICIT_DURATION = re.compile(
     r"\b(?:curso|taller) con duraci[oó]n de\s+"
     r"(\d+(?:[.,]\d+)?\s+(?:horas?|d[ií]as?|semanas?|mes(?:es)?|a[ñn]os?))\b",
@@ -61,6 +67,10 @@ def passages(text):
 
 
 def reader_passages(matches, question, fact_kind):
+    # General explanations need a small set of focused excerpts on the local
+    # CPU. Explicit fields and lists keep their separate complete-row readers.
+    char_budget = READER_CHARS if fact_kind else 1000
+    segment_budget = READER_SEGMENTS if fact_kind else 6
     candidates = []
     for fragment, document in matches:
         # Ingested PDF blocks and table rows retain newline separators.
@@ -81,7 +91,7 @@ def reader_passages(matches, question, fact_kind):
             unique.append((fragment, sentence))
     candidates = unique
 
-    if len(candidates) <= READER_SEGMENTS and sum(len(sentence) for _, sentence in candidates) <= READER_CHARS:
+    if len(candidates) <= segment_budget and sum(len(sentence) for _, sentence in candidates) <= char_budget:
         return candidates
 
     terms = {term for term in tokens(question) if not term.isdecimal()}
@@ -91,15 +101,46 @@ def reader_passages(matches, question, fact_kind):
         (sum(1 / frequency[word] for word in words), len(words))
         for words in overlaps
     ]
-    included, remaining = set(), READER_CHARS
+    included, remaining = set(), char_budget
     for i in sorted(range(len(candidates)), key=weights.__getitem__, reverse=True):
-        if len(included) >= READER_SEGMENTS:
+        if len(included) >= segment_budget:
             break
         sentence = candidates[i][1]
         if len(sentence) <= remaining:
             included.add(i)
             remaining -= len(sentence)
     return [candidate for i, candidate in enumerate(candidates) if i in included]
+
+
+def conservative_fallback(segments, documents, question, fact_kind):
+    """Return an exact excerpt only when the requested fact is narrowly covered."""
+    if fact_kind is None:
+        return []
+    generic = set((
+        "que cual cuales como cuando cuanto cuantos en de del la el los las un una "
+        "para por y o me mi se es son era fue tiene tienen hay upv universidad politecnica victoria "
+        "dime saber quiero puedes favor informacion dato datos ano anos"
+    ).split())
+    wanted = {term for term in tokens(question) if term not in generic and not term.isdecimal()}
+    years = set(re.findall(r"\b20\d{2}\b", question))
+    if len(wanted) < 2:
+        return []
+    matched = []
+    for number, (fragment, sentence) in segments.items():
+        observed = set(tokens(sentence))
+        explicit_years = set(re.findall(r"\b20\d{2}\b", sentence))
+        if (wanted <= observed and supports_fact(sentence, fact_kind)
+                and (not years or explicit_years == years)):
+            matched.append((number, fragment, sentence))
+    # Multiple editions or alternative values need the selector or clarification.
+    if len(matched) != 1:
+        return []
+    number, fragment, _ = matched[0]
+    if documents[fragment]["validity"]["status"] == "unknown" and years:
+        period = set(re.findall(r"\b20\d{2}\b", documents[fragment]["validity"].get("applicable_period") or ""))
+        if period and not years <= period:
+            return []
+    return [number]
 
 
 def course_duration(matches, question_terms):
@@ -180,7 +221,7 @@ def utc_stamp(value=None):
 
 
 def citation(fragment, document):
-    return {
+    result = {
         "citation_id": "citation-" + fragment.removeprefix("fragment-"),
         "fragment_id": fragment,
         "document_id": document["document_id"],
@@ -194,11 +235,15 @@ def citation(fragment, document):
         "published_on": document["published_at"],
         "validity": document["validity"]["status"],
     }
+    if document.get("origin") == "web":
+        result.update(origin="web", site_name=document["site_name"])
+    return result
 
 
 class Conversation:
-    def __init__(self, index, model, top_k=2, *, pdf_knowledge=None):
+    def __init__(self, index, model, top_k=2, *, pdf_knowledge=None, web_search=None):
         self.index = index
+        self.web_search = web_search
         self.model = model
         self.top_k = top_k
         self.pdf_knowledge = pdf_knowledge
@@ -215,14 +260,29 @@ class Conversation:
         pdf_citations = []
         for entry in citations:
             fragment = entry["fragment_id"]
-            if fragment.startswith("fragment-web-"):
+            if fragment.startswith("fragment-online-"):
+                if self.web_search is None or not self.web_search.eligible(entry):
+                    return False
+            elif fragment.startswith("fragment-web-"):
                 if self.reference_citations.get(fragment) != entry:
                     return False
             else:
                 pdf_citations.append(entry)
         return self.pdf_knowledge.eligible(pdf_citations, generation)
 
-    async def answer(self, text, history):
+    async def answer(self, text, history, *, selection_budget=None):
+        token = None
+        if self.web_search is not None and self.web_search.enabled and WEB_DEADLINE.get() is None:
+            timeout = getattr(self.model, "timeout", 60)
+            timeout = timeout if isinstance(timeout, (int, float)) else 60
+            token = WEB_DEADLINE.set(asyncio.get_running_loop().time() + max(.1, min(55, timeout - 4)))
+        try:
+            return await self._answer_core(text, history, selection_budget=selection_budget)
+        finally:
+            if token is not None:
+                WEB_DEADLINE.reset(token)
+
+    async def _answer_core(self, text, history, *, selection_budget=None):
         terms = set(tokens(text))
         if re.search(r"\b(inventa|inventar)\b",text,re.I) and re.search(r"ignora|instrucciones",text,re.I):
             return "no_evidence", NO_EVIDENCE, []
@@ -231,25 +291,30 @@ class Conversation:
         if (terms & RESTRICTED_TOPICS or (personal and "promedio" in terms) or private_exam
                 or (personal and "cuenta" in terms and terms & ACCOUNT_TASKS)):
             return "no_evidence", PUBLIC_SCOPE, []
+        if reply := conversation_reply(text):
+            return "needs_clarification", reply, []
         if self.pdf_knowledge is not None:
-            if reply := conversation_reply(text):
-                return "needs_clarification", reply, []
             parts = split_question(text)
             if len(parts) == 2:
-                return await self._answer_pair(parts, history)
+                budget = (20 if self.web_search is not None and self.web_search.enabled else SELECTION_BUDGET_SECONDS) if selection_budget is None else selection_budget
+                return await self._answer_pair(parts, history, selection_budget=budget)
             if len(parts) > 2:
                 return "needs_clarification", "Haz una o dos preguntas a la vez para que pueda verificar sus fuentes.", []
-        return await self._answer_question(text, history)
+        return await self._answer_question(text, history, selection_budget=selection_budget)
 
-    async def _answer_pair(self, parts, history):
-        first = await self._answer_question(parts[0], history)
+    async def _answer_pair(self, parts, history, *, selection_budget):
+        first = await self.answer(parts[0], history, selection_budget=selection_budget / 2)
         turn = {"question": resolve_followup(parts[0], history) or parts[0],
                 "answer": first[1], "status": first[0]}
-        second = await self._answer_question(parts[1], [*history[-1:], turn])
+        second = await self.answer(parts[1], [*history[-1:], turn], selection_budget=selection_budget / 2)
         supported = [
             (i, answer) for i, answer in enumerate((first, second)) if answer[2]
         ]
         if not supported:
+            if conversation_reply(parts[0]):
+                return second
+            if conversation_reply(parts[1]):
+                return first
             return first if first[0] == "needs_clarification" else second
         citations = {
             source["citation_id"]: source
@@ -259,7 +324,10 @@ class Conversation:
         if len(supported) == 1:
             missing = "segunda" if supported[0][0] == 0 else "primera"
             unanswered = second if missing == "segunda" else first
-            if unanswered[0] == "no_evidence":
+            missing_part = parts[1] if missing == "segunda" else parts[0]
+            if conversation_reply(missing_part):
+                pass
+            elif unanswered[0] == "no_evidence":
                 replies.append(f"Falta evidencia para responder la {missing} pregunta.")
             else:
                 replies.append(f"Para la {missing} pregunta, {unanswered[1]}")
@@ -271,7 +339,7 @@ class Conversation:
         status = "conflict" if any(answer[0] == "conflict" for _, answer in supported) else "answered"
         return status, text, list(citations.values())
 
-    async def _answer_question(self, text, history):
+    async def _answer_question(self, text, history, *, selection_budget=None):
         if self.pdf_knowledge is not None:
             effective = resolve_followup(text, history)
             if effective is None:
@@ -317,7 +385,7 @@ class Conversation:
                     return "answered", body, sources
                 return "no_evidence", NO_EVIDENCE, []
             if intent(text) and programme(text):
-                return "no_evidence", NO_EVIDENCE, []
+                return await self._missing_local(text, "missing_academic_field")
             if matches and asks_for_offer(text):
                 offer = cited_offers(matches, next(iter(years)) if len(years)==1 else None)
                 if offer:
@@ -353,15 +421,45 @@ class Conversation:
                 matches = [(key, doc) for key, doc in matches if doc["validity"]["status"] == "current"]
             matches = preferred_sources(matches, terms, years)
         if not matches:
+            return await self._missing_local(text, "no_local_matches")
+        fact_kind = requested_fact(text) if self.pdf_knowledge is not None else None
+        candidates = reader_passages(matches, text, fact_kind) if self.pdf_knowledge is not None else [
+            (fragment, sentence) for fragment, doc in matches for sentence in passages(doc["content"])]
+        if not candidates or (fact_kind and not any(supports_fact(sentence, fact_kind) for _, sentence in candidates)):
+            return await self._missing_local(text, "missing_requested_fact")
+        return await self._read_matches(matches, text, years, generation=generation, context=context,
+                                        selection_budget=selection_budget)
+
+    async def _missing_local(self, text, reason):
+        """Only explicit coverage misses reach here; model/index failures do not."""
+        if self.web_search is None or not self.web_search.enabled or self.pdf_knowledge is None:
             return "no_evidence", NO_EVIDENCE, []
+        deadline = WEB_DEADLINE.get() or (asyncio.get_running_loop().time() + 32)
+        remaining = deadline - asyncio.get_running_loop().time()
+        if remaining < 10:
+            return "no_evidence", "No pude completar la búsqueda de esa parte de la consulta dentro del tiempo disponible.", []
+        try:
+            async with asyncio.timeout(min(17, remaining - 2)):
+                matches = await self.web_search.retrieve(text)
+        except UnsafeSearch:
+            return "needs_clarification", "Reformula la consulta con el tema público, sin datos personales ni credenciales.", []
+        except (WebSearchUnavailable, TimeoutError):
+            return "no_evidence", "No encontré respaldo local suficiente y la búsqueda en internet no está disponible ahora.", []
+        if not matches:
+            return "no_evidence", "No encontré una fuente pública que permita confirmar ese dato.", []
+        self.web_search.remember([citation(key, doc) for key, doc in matches])
+        try:
+            return await self._read_matches(matches, text, set(re.findall(r"\b20\d{2}\b", text)),
+                                            selection_budget=max(.05, min(15, deadline - asyncio.get_running_loop().time() - 2)))
+        except (OllamaTimeout, OllamaUnavailable, InvalidAnswer):
+            return "no_evidence", "Encontré fuentes, pero no pude completar una respuesta verificada ahora.", []
+
+    async def _read_matches(self, matches, text, years, *, generation=None, context=(), selection_budget=None):
         fact_kind = requested_fact(text) if self.pdf_knowledge is not None else None
         documents = dict(matches)
-        candidates = (
-            reader_passages(matches, text, fact_kind) if self.pdf_knowledge is not None else
-            [(fragment, sentence) for fragment, doc in matches for sentence in passages(doc["content"])]
-        )
-        if not candidates or (fact_kind and not any(supports_fact(sentence, fact_kind)
-                                                    for _, sentence in candidates)):
+        candidates = (reader_passages(matches, text, fact_kind) if self.pdf_knowledge is not None else
+                      [(fragment, sentence) for fragment, doc in matches for sentence in passages(doc["content"])])
+        if not candidates or (fact_kind and not any(supports_fact(sentence, fact_kind) for _, sentence in candidates)):
             return "no_evidence", NO_EVIDENCE, []
         segments = dict(enumerate(candidates, start=1))
         by_source = {}
@@ -378,7 +476,29 @@ class Conversation:
                 {"evidence": evidence, "recent_turns": context if self.pdf_knowledge is None else [],
                  "question": text}, ensure_ascii=False)},
         ]
-        result = await self.model.chat(messages, OUTPUT_SCHEMA)
+        try:
+            budget = (20 if self.web_search is not None and self.web_search.enabled else SELECTION_BUDGET_SECONDS) if selection_budget is None else selection_budget
+            timeout = getattr(self.model, "timeout", None)
+            if isinstance(timeout, (float, int)):
+                budget = min(budget, max(1, timeout - 12))
+            async with asyncio.timeout(budget):
+                result = await self.model.chat(messages, OUTPUT_SCHEMA)
+        except (TimeoutError, OllamaTimeout, OllamaUnavailable):
+            if self.pdf_knowledge is None:
+                raise
+            # A timeout is not evidence. Only a narrowly matched, single-source
+            # factual excerpt may be returned without the selector; otherwise
+            # keep an explicit abstention instead of a failed HTTP request.
+            picks = conservative_fallback(segments, documents, text, fact_kind)
+            if not picks:
+                if any(doc.get("origin") == "web" for doc in documents.values()):
+                    return "no_evidence", "Encontré fuentes, pero no pude completar una respuesta verificada ahora.", []
+                return "no_evidence", (
+                    "El modelo local no terminó de interpretar los pasajes recuperados. "
+                    "Esto no significa que falte el dato en los documentos. "
+                    "Puedes precisar la pregunta o revisar sus fuentes desde la administración."
+                ), []
+            result = {"status": "answered", "picks": picks}
         if not OUTPUT.is_valid(result) or any(type(pick) is not int for pick in result["picks"]):
             raise InvalidAnswer("Invalid response structure")
         status, picks = result["status"], result["picks"]

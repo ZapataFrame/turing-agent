@@ -65,6 +65,7 @@ class Session:
 
 class Sessions:
     def __init__(self, kiosk_id, idle_timeout, request_timeout):
+        self.on_invalidate = None
         self.kiosk_id = kiosk_id
         self.idle_timeout = idle_timeout
         self.request_timeout = request_timeout
@@ -117,6 +118,8 @@ class Sessions:
             self.reset()
 
     def invalidate(self, session):
+        if self.on_invalidate is not None:
+            self.on_invalidate()
         self.epoch += 1
         session.epoch = self.epoch
         work, session.active = session.active, None

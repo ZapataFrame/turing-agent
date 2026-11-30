@@ -94,6 +94,8 @@ El primer comando informa el estado sin modificarlo. El segundo devuelve error s
 
 ## Pruebas del prototipo
 
+Para el respaldo Tavily: `UV_CACHE_DIR=runtime/cache/uv uv run --locked --offline python -m unittest tests.unit.test_web_search tests.integration.test_web_fallback`. Usa proveedor simulado y puertos locales; no consume créditos. La [guía de operación](docs/operations/tavily-web-search.md) separa este ensayo de la validación con cuenta real.
+
 Desde la raíz con uv 0.13.6 y CPython 3.14.9:
 
 ```bash
@@ -111,7 +113,7 @@ KIOSK_CHROMIUM=/ruta/a/chromium node tests/e2e/kiosk.mjs
 KIOSK_CHROMIUM=/ruta/a/chromium node tests/e2e/knowledge_admin.mjs
 ```
 
-La prueba del kiosco usa un puerto local efímero, evidencia técnica aislada, generación y síntesis simuladas, sin permisos de micrófono. Preparar el reproductor y Sena según la [guía local](docs/operations/local-kiosk.md) y definir `KIOSK_EXPECT_AVATAR=1` para exigir carga real del personaje. Los pantallazos quedan en `runtime/browser/`. La prueba del portal usa un catálogo temporal y el puerto 18767. Si está ocupado, establece `KIOSK_ADMIN_TEST_PORT`.
+La prueba del kiosco usa un puerto local efímero, evidencia técnica aislada, generación y síntesis simuladas, sin permisos de micrófono. Preparar el reproductor y los personajes propios Jaguar chibi y Jaguar UPV según la [guía local](docs/operations/local-kiosk.md) y definir `KIOSK_EXPECT_AVATAR=1` para exigir carga real del personaje. La prueba usa `assets/presentation/avatars/jaguar-chibi.livliv` y `jaguar-upv.livliv`, sin depender de las muestras de `runtime/avatars/`. Los pantallazos quedan en `runtime/browser/`. La prueba del portal usa un catálogo temporal y el puerto 18767. Si está ocupado, establece `KIOSK_ADMIN_TEST_PORT`.
 
 El ensayo textual con Ollama local y el modelo preparado se ejecuta con `uv run --locked --offline python -m evaluation.run_text_cases`. `--partition reserved` se usa tras congelar prompt y recuperación. El programa informa estado, referencias y texto para revisar fidelidad. Las etiquetas de estado y citas por sí solas no acreditan todos los hechos esperados. Los casos usan artefactos pendientes sin producir un índice operativo.
 

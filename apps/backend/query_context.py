@@ -40,9 +40,40 @@ def normalized(text):
                    if not unicodedata.combining(char))
 
 
+def social_kind(text):
+    """Classify complete social turns, never a greeting followed by a factual query."""
+    words = " ".join(re.findall(r"[^\W_]+", normalized(text)))
+    greeting = r"(?:buenos dias|buenas tardes|buenas noches|que onda|hola|hey|buenas|saludos)"
+    stripped = re.sub(rf"^{greeting}\s+(?:y\s+)?", "", words)
+    identity = {"como te llamas", "cual es tu nombre", "quien eres", "dime tu nombre",
+                "me dices tu nombre", "como te puedo llamar"}
+    if words in identity or stripped in identity:
+        return "identity"
+    if stripped in {"que puedes hacer", "en que me puedes ayudar", "como me puedes ayudar"}:
+        return "capabilities"
+    if stripped in {"como estas", "que tal", "que tal estas", "como te va", "todo bien"}:
+        return "check_in"
+    if re.fullmatch(greeting + r"(?: (?:a todos|desde la upv|desde upv|desde la universidad|de nuevo|"
+                    r"amigo|amiga|amigos|amigas|asistente|jaguar chibi|jaguar upv|mika turing|panterita))?", words):
+        return "greeting"
+    if words in {"gracias", "muchas gracias", "gracias me salvaste", "muchas gracias me salvaste"}:
+        return "thanks"
+    if words in {"adios", "hasta luego", "nos vemos", "hasta pronto"}:
+        return "goodbye"
+    return None
+
+
 def conversation_reply(text):
     words = " ".join(re.findall(r"[^\W_]+", normalized(text)))
-    return SMALL_TALK.get(words, SMALL_TALK.get(words.removeprefix("hola ")))
+    replies = {
+        "identity": "Soy el asistente virtual de la UPV. ¿En qué puedo ayudarte?",
+        "capabilities": SMALL_TALK["que puedes hacer"],
+        "check_in": "¡Todo listo para conversar! ¿Cómo te va a ti?",
+        "greeting": SMALL_TALK["hola"],
+        "thanks": SMALL_TALK["gracias"],
+        "goodbye": SMALL_TALK["adios"],
+    }
+    return replies.get(social_kind(text)) or SMALL_TALK.get(words)
 
 
 def split_question(text):

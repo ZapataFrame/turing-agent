@@ -1,0 +1,41 @@
+# Tavily: integración local y pruebas simuladas
+
+Fecha: 2026-11-30. Implementación por solicitud del usuario, preparada para revisión en una rama de publicación. El proveedor elegido se registra en la [decisión 0018](../../docs/decisions/0018-tavily-web-fallback.md).
+
+## Resultado
+
+El perfil PDF consulta su catálogo y solo ante ausencia explícita de cobertura llama a Tavily Search y Extract. Ollama lee la evidencia y el compositor conserva los hechos y referencias. Las citas web llevan origen, dominio, URL, hash de contenido y consulta; no se incorporan al corpus. Una pregunta doble conserva fuentes locales y web. Saludos, datos privados, aclaraciones, conflictos detectados y fallos del modelo/índice no activan búsquedas por sí solos.
+
+La clave se carga desde `.env`/entorno, separada de la configuración serializada del supervisor. La salud informa habilitación y presencia de clave para el perfil PDF, sin exponerla ni fingir una autenticación. La interfaz anuncia la posibilidad de buscar antes del envío y muestra fuentes diferenciadas. El servicio local fue reiniciado con el código nuevo; la configuración Tavily queda preparada y deshabilitada, con clave vacía.
+
+## Evidencia ejecutada
+
+Entorno de desarrollo Linux, CPython 3.14 y dependencias del lockfile. No se añadieron dependencias. Los servidores HTTP de prueba y Chromium se ejecutaron en un entorno con puertos locales permitidos. Un primer intento de la suite unitaria dentro del sandbox quedó esperando una notificación de `asyncio.to_thread`: se detuvo y se repitió fuera de esa restricción. No se atribuye esa espera a Tavily ni al producto.
+
+| Comando desde la raíz | Resultado |
+| --- | --- |
+| `UV_CACHE_DIR=runtime/cache/uv uv run --locked --offline python -m unittest discover -s tests/unit` | 161 pruebas; OK, una omitida. |
+| `UV_CACHE_DIR=runtime/cache/uv uv run --locked --offline python -m unittest discover -s tests/integration` | 34 pruebas; OK. |
+| `UV_CACHE_DIR=runtime/cache/uv uv run --locked --offline python scripts/check_m1_artifacts.py` | 10 esquemas, 33 casos de contratos, 10 documentos, 15 entidades, 5 relaciones y 22 casos comprobados. Sin capturas ni aprobación humana del corpus M1. |
+| `KIOSK_CHROMIUM=/usr/bin/brave KIOSK_EXPECT_AVATAR=1 node tests/e2e/kiosk.mjs` | OK en 1920 × 1080 y 390 × 844. Incluye aviso, fuentes web simuladas, dominio, fecha y destino externo; sin solicitudes externas del navegador. |
+| `KIOSK_CHROMIUM=/usr/bin/brave node tests/e2e/knowledge_admin.mjs` | OK: identidad, filtros, carga, eliminación, duplicados y móvil. |
+| `git -c filter.lfs.process= -c filter.lfs.required=false diff --check` | Sin errores de espacios. Los filtros LFS se omiten solo para esta lectura porque `.git/lfs/tmp` es de solo lectura en el sandbox. |
+
+Pruebas específicas: `tests/unit/test_web_search.py`, `tests/unit/test_kiosk_settings.py` y `tests/integration/test_web_fallback.py`. Cubren endpoints fijos y autenticación, desactivación y clave ausente, privacidad antes de emitir HTTP, dominios UPV, URLs privadas/credenciales/puertos, DNS mixto público/privado, dos fuentes, rechazo de snippets y URLs sustituidas, otro año, contenido excesivo, cuota, redirección API, JSON inválido, elegibilidad de citas, prioridad local, fallo de índice/modelo, consulta mixta y cancelación.
+
+Las capturas `runtime/browser/web-sources-mobile.png` y `web-sources-desktop.png` se inspeccionaron visualmente: enlace, metadatos y aviso legibles, sin desbordamiento horizontal. Son evidencia de presentación con datos simulados; se toman después del caso de fallo deliberado del avatar y no acreditan render del personaje en esas dos capturas. El recorrido previo exige carga real de los paquetes propios.
+
+## Pendientes y límites
+
+- No había `TAVILY_API_KEY` al verificar el entorno; no se emitieron búsquedas reales ni se consumieron créditos. Falta configurar cuenta/clave, revisar condiciones y comprobar búsqueda, extracción, cuotas y relevancia con fuentes reales.
+- Límites y estado de interfaz del MVP están en la decisión 0018. No se acreditan todos los casos WEB-01–WEB-24 con datos reales, paginación PDF externa, estados de fase detallados ni extractos expandibles.
+- El filtro privado es conservador; no se presenta como anonimización universal. La extracción es gestionada por Tavily: el kiosco no controla sus redirecciones internas ni acredita vigencia por la fecha de consulta.
+- Falta validación Windows, equipo definitivo, revisión humana y aceptación. Las pruebas técnicas no cierran milestones ni acreditan integración remota.
+
+Activación y diagnóstico en la [guía Tavily](../../docs/operations/tavily-web-search.md).
+
+## Preparación para publicación
+
+El 2026-11-30 se configuró la credencial aportada por el usuario únicamente en `.env`, se habilitó el respaldo web y se protegió el archivo con permisos 600. `.env` está excluido de Git. La carga de configuración reconoce el perfil PDF y el proveedor habilitado con clave presente; no se verificaron autenticación ni créditos mediante llamadas reales. El estado sin clave descrito arriba corresponde al ensayo inicial.
+
+Antes de publicar se repitieron las 161 pruebas unitarias (una omitida), las 34 de integración, el comprobador M1 y ambos recorridos de navegador: todos finalizaron correctamente. `git diff --cached --check` no encontró errores y `git lfs fsck` verificó los objetos locales. Estos resultados no acreditan aceptación humana ni instalación definitiva.

@@ -22,9 +22,11 @@ Copia [`.env.example`](.env.example) a `.env` para personalizar el puerto, el ca
 cp .env.example .env
 ```
 
-Las variables exportadas prevalecen sobre `.env`. Los valores vacíos conservan los ajustes de `runtime/kiosk.json` o los valores predeterminados. Si pasas `--config RUTA`, el JSON indicado define los ajustes del kiosco. Las galerías se configuran en [`config/kiosk.example.json`](config/kiosk.example.json).
+Las variables exportadas prevalecen sobre `.env`. Los valores vacíos conservan los ajustes de `runtime/kiosk.json` o los valores predeterminados. Si pasas `--config RUTA`, el JSON indicado define los ajustes del kiosco. El [perfil de personajes y voces](config/characters-voices.windows.example.json) configura la galería propia.
 
 Define `UPV_RAG_ADMIN_PASSWORD` con al menos 12 caracteres en tu `.env` local para habilitar la administración. Si prefieres guardar la contraseña en `runtime/admin-password`, deja ese valor vacío y ejecuta `./start-kiosk.sh --set-admin-password`. En Linux protege el archivo con `chmod 600 .env` si guardas la contraseña ahí.
+
+Para buscar en internet cuando falte evidencia en el catálogo PDF, configura `UPV_WEB_SEARCH_ENABLED=true` y `TAVILY_API_KEY` en `.env` y reinicia. Tavily localiza y lee páginas; Ollama sigue interpretando localmente y las respuestas incluyen fuentes web. Viene deshabilitado, requiere conexión y créditos. Consulta la [guía de Tavily](docs/operations/tavily-web-search.md).
 
 ## Preparación en un equipo nuevo
 
@@ -39,7 +41,9 @@ ollama pull qwen3-embedding:0.6b-q8_0
 
 Completa los [recursos de Docling, tokenizador y OCR](docs/operations/local-pdf-rag.md#1-preparar-el-equipo) y la [preparación de voces Piper y avatares LivLiv](docs/operations/local-kiosk.md#galería-y-selector-de-voz). Si ya tienes la galería en `runtime/kiosk-preview.json`, el arranque toma de ahí la presentación y usa el catálogo operativo. Para personalizar todo, usa `runtime/kiosk.json` o `--config RUTA`.
 
-El [perfil de personajes y voces](assets/presentation/README.md) incluye nueve personajes propios y 20 modelos Piper mediante Git LFS. Instala Git LFS y ejecuta `git lfs pull --include="assets/presentation/**"` para recuperar sus binarios; el ejemplo de configuración conserva las cuatro asociaciones de personaje y voz y el catálogo completo.
+El [perfil de personajes y voces](assets/presentation/README.md) incluye nueve personajes propios y 20 modelos Piper mediante Git LFS. Instala Git LFS y ejecuta `git lfs pull --include="assets/presentation/**"` para recuperar sus binarios. El perfil inicia con Jaguar chibi y ofrece ocho alternativas; conserva las cuatro asociaciones de personaje y voz. Los archivos LivLiv usan nombres legibles como `jaguar-chibi.livliv`, `jaguar-upv.livliv` y `mika-turing.livliv`.
+
+Para una instalación nueva, copia `config/characters-voices.windows.example.json` a `runtime/kiosk.json` y adapta `piper_python` a tu sistema: `tools/neural-voice/.venv/bin/python` en Linux. Si ya tienes configuración propia, traslada únicamente los campos de presentación para conservar tu catálogo PDF y modelo de respuesta. Los ocho personajes de muestra de LivLiv son opcionales y no forman parte de este perfil ni de su arranque diario.
 
 ## Agregar conocimiento y probarlo
 

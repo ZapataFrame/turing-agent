@@ -135,7 +135,7 @@ input[type="checkbox"] { width: 1.13rem; height: 1.13rem; margin: 0; accent-colo
   font-size: .76rem; line-height: 1.2; overflow-wrap: anywhere;
 }
 .avatar-card img, .avatar-placeholder {
-  width: 100%; height: auto; aspect-ratio: 1.45; object-fit: cover; object-position: center 38%;
+  width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 38%;
   display: grid; place-items: center;
   background: var(--upv-soft-lavender); border-radius: .43rem;
 }
@@ -269,6 +269,7 @@ textarea { min-width: 0; min-height: 5.5rem; max-height: 10rem; resize: vertical
 #close-characters { border-radius: 50%; }
 #character-dialog .avatar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
 #character-dialog .avatar-card { padding: .5rem; font-size: .9rem; }
+#character-dialog .avatar-card img { min-width: 0; image-rendering: auto; object-position: center top; }
 #character-dialog .avatar-card[aria-pressed="true"] { border: 2px solid var(--upv-primary); background: var(--upv-lavender); }
 
 .sources summary { cursor: pointer; color: var(--upv-primary); font-size: .8rem; font-weight: 700; width: fit-content; min-height: 2.75rem; display: flex; align-items: center; gap: .5rem; }

@@ -93,6 +93,44 @@ class PdfRagKioskTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((status, result["status"]), (200, "no_evidence"))
         self.assertEqual(result["citations"], [])
 
+    async def test_citation_opens_only_published_local_pdf(self):
+        url = f"/api/documents/{self.version}/original.pdf"
+        response = await self.client.get(url)
+        self.assertEqual(response.status, 404)
+        self.approve()
+        status, result = await self.ask(await self.payload())
+        self.assertEqual(status, 200)
+        source = result["citations"][0]
+        self.assertEqual(source["document_url"], url + "#page=2")
+        self.assertEqual(source["source_url"], "https://example.invalid/fixture.pdf#page=2")
+        response = await self.client.get(url)
+        self.assertEqual(response.status, 200)
+        self.assertEqual(response.content_type, "application/pdf")
+        self.assertEqual(await response.read(), b"%PDF-1.7\nSynthetic storage fixture")
+        self.assertTrue(response.headers["Content-Disposition"].startswith("inline;"))
+        self.retire()
+        response = await self.client.get(url)
+        self.assertEqual(response.status, 404)
+        response = await self.client.get("/api/documents/999999/original.pdf")
+        self.assertEqual(response.status, 404)
+
+    async def test_social_turn_without_catalog_does_not_call_model(self):
+        config = Config()
+        app = create_app(config, index_path=self.store.root / "missing-index.json", model=self.model)
+        async with TestClient(TestServer(app)) as client:
+            base = {"schema_version": "1.0.0", "kiosk_id": config.kiosk_id}
+            response = await client.post("/api/sessions", json=base)
+            session = await response.json()
+            base |= {key: session[key] for key in ("session_id", "generation_epoch")}
+            for number, question in enumerate(("Hola", "Saludos desde la UPV", "¿Cómo te llamas?")):
+                response = await client.post("/api/query", json=base | {"request_id": f"social-{number}", "text": question})
+                self.assertEqual(response.status, 200)
+                result = await response.json()
+                self.assertEqual(result["citations"], [])
+                if number == 2:
+                    self.assertIn("Asistente UPV", result["text"])
+            self.assertEqual(self.model.calls, [])
+
     async def test_filters_before_selection(self):
         self.approve()
         for question in ("¿Qué cartuchos enumera para 2025?", "¿Qué cartuchos enumera hoy?",

@@ -5,7 +5,7 @@ const ui = Object.fromEntries(
   ["session-tools", "new", "end", "campus", "answer", "answer-heading", "answer-text",
    "answer-actions", "sources", "citations", "query-form", "question", "send",
    "status", "retry", "reset", "idle", "extend", "avatar", "credit",
-   "preview-notice", "personalize", "character-dialog", "close-characters",
+   "preview-notice", "web-notice", "personalize", "character-dialog", "close-characters",
    "avatar-grid", "avatar-feedback", "intro-status", "assistant-jump",
    "assistant-phase", "question-bubble", "question-echo", "conversation-history", "welcome-introduction"]
     .map((id) => [id, byId(id)])
@@ -201,6 +201,7 @@ async function health({ retryAvatar = false } = {}) {
   try {
     state.health = await (await api("/api/health")).json();
     ui["preview-notice"].hidden = !state.health.preview_corpus;
+    ui["web-notice"].hidden = !state.health.web_search_configured;
     updateWelcome();
     const avatars = state.health.avatars || [];
     renderAvatarCatalog(avatars);
@@ -230,9 +231,10 @@ function renderAvatarCatalog(choices) {
     if (thumbnail) {
       preview.src = thumbnail;
       preview.loading = "lazy";
+      preview.decoding = "async";
       preview.alt = "";
-      preview.width = 128;
-      preview.height = 96;
+      preview.width = 768;
+      preview.height = 576;
     } else {
       preview.className = "avatar-placeholder";
       preview.textContent = name.slice(0, 1);
@@ -375,10 +377,13 @@ async function command(name, focus = ui.question) {
   }
 }
 
-function link(label, url) {
+function link(label, url, { document: localDocument = false } = {}) {
   let parsed;
-  try { parsed = new URL(url); } catch { return null; }
-  if (parsed.protocol !== "https:" || parsed.username || parsed.password) return null;
+  try { parsed = new URL(url, location.origin); } catch { return null; }
+  const localPdf = localDocument && parsed.origin === location.origin
+    && /^\/api\/documents\/[1-9]\d*\/original\.pdf$/.test(parsed.pathname)
+    && /^#page=[1-9]\d*$/.test(parsed.hash) && !parsed.search;
+  if ((!localPdf && parsed.protocol !== "https:") || parsed.username || parsed.password) return null;
   const anchor = document.createElement("a");
   anchor.textContent = label;
   anchor.href = parsed.href;
@@ -394,12 +399,17 @@ function render(heading, text, citations = []) {
   ui["answer-actions"].replaceChildren();
   ui.citations.replaceChildren();
   for (const source of citations) {
-    const reference = link(source.title, source.source_url);
+    const reference = link(source.title, source.document_url || source.source_url,
+                           { document: Boolean(source.document_url) });
     if (!reference) continue;
     const item = document.createElement("li");
     const metadata = document.createElement("span");
     metadata.className = "source-meta";
-    metadata.textContent = [source.publisher, sourceValidity[source.validity], source.source_location].filter(Boolean).join(" · ");
+    const origin = source.origin === "web" ? "Fuente web · " + source.site_name : "Documento local";
+    const consulted = source.origin === "web" && !Number.isNaN(Date.parse(source.consulted_at))
+      ? "Consultada: " + new Date(source.consulted_at).toLocaleString("es-MX") : null;
+    metadata.textContent = [origin, source.origin === "web" ? null : source.publisher,
+      sourceValidity[source.validity], source.source_location, consulted].filter(Boolean).join(" · ");
     item.append(reference, metadata);
     ui.citations.append(item);
   }
@@ -454,10 +464,11 @@ async function ask(event) {
   ui["question-bubble"].scrollIntoView({ block: "nearest" });
   const work = begin("query", { ...token(), request_id: crypto.randomUUID() });
   work.sent = true;
-  status("Consultando fuentes públicas…");
+  status(state.health?.web_search_configured
+    ? "Consultando información local y, si hace falta, fuentes web…" : "Preparando una respuesta…");
   assistantPhase("processing");
   const slow = setTimeout(() => {
-    if (holds(work)) status("La consulta sigue en curso. Puedes detenerla e intentar una más específica.");
+    if (holds(work)) status("Sigo revisando la información. Puedes detener la consulta cuando quieras.");
   }, 8000);
   try {
     const response = await api("/api/query", { json: { ...work.data, text, ...(activeAvatar ? { avatar_id: activeAvatar } : {}) }, signal: work.abort.signal });

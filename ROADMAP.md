@@ -35,6 +35,10 @@ Corrección general local del 28 de noviembre de 2026: [planificador y lectura d
 
 Seguimiento de evaluación del incremento: Eder (`@KirbyStone69`) asignado a [embeddings #20](https://github.com/ZapataFrame/turing-agent/issues/20), [recuperación #21](https://github.com/ZapataFrame/turing-agent/issues/21) y [conversación/sesiones #24](https://github.com/ZapataFrame/turing-agent/issues/24), con [guía de reproducción](docs/operations/embedding-conversation-handoff.md). El [milestone M4](https://github.com/ZapataFrame/turing-agent/milestone/3) conserva pendientes la evaluación y aceptación. Asignar tareas no acredita que estén realizadas.
 
+## Búsqueda web de respaldo — Tavily implementado localmente
+
+La solicitud del 2026-11-30 queda documentada en [WEB-FALLBACK-01](docs/specifications/web-search-fallback.md) y su [investigación](docs/research/web-search-fallback.md). El usuario eligió Tavily: Search y Extract respaldan faltas de cobertura PDF con citas, privacidad y cancelación, sin modificar el corpus ni trasladar la inferencia. La [decisión 0018](docs/decisions/0018-tavily-web-fallback.md), la [guía](docs/operations/tavily-web-search.md) y el [informe](evaluation/reports/tavily-web-fallback-2026-11-30.md) distinguen implementación y pruebas simuladas. Credencial, ensayo real, fases detalladas de interfaz y aceptación siguen pendientes; viene deshabilitado.
+
 ## Cómo usar este plan
 
 - Cada tarea tiene un identificador estable para relacionar implementación, decisiones y pruebas. Los milestones se cierran cuando sus tareas obligatorias y criterios de aceptación tienen evidencia.

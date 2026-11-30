@@ -31,6 +31,10 @@ try {
   });
   await page.goto(origin);
   const info = await (await page.request.get(origin + "/api/health")).json();
+  if (process.env.KIOSK_EXPECT_AVATAR === "1") {
+    assert.equal(info.avatar_ready, true, "Prepare the project avatars and LivLiv player before requiring real rendering");
+    assert.deepEqual(info.avatars.map(({name}) => name), ["Jaguar chibi", "Jaguar UPV"]);
+  }
   await page.getByRole("heading", { name: "¿En qué te puedo orientar?" }).waitFor();
   assert.match(await page.title(), /Universidad Politécnica de Victoria/);
   assert.equal(await page.locator(".masthead").count(), 0);
@@ -183,6 +187,39 @@ try {
       await page.locator("#answer-text").getByText(/contiene una ficha de prueba/).waitFor();
     }
   }
+  // Exercise the connected-mode presentation with simulated health/citation data.
+  // Provider routing and extraction have separate HTTP integration tests.
+  await page.getByRole("button", { name: "Terminar sesión" }).click();
+  await page.route("**/api/health", async route => {
+    const response = await route.fetch();
+    const health = await response.json();
+    await route.fulfill({ json: { ...health, web_search_enabled: true, web_search_configured: true } });
+  });
+  await page.route("**/api/query", async route => {
+    const response = await route.fetch();
+    const result = await response.json();
+    result.citations = result.citations.map(source => ({
+      ...source, source_type: "public_web", origin: "web", site_name: "example.org",
+      source_url: "https://example.org/consulted", consulted_at: "2026-11-30T16:00:00Z",
+      source_location: "Contenido de la página web", title: "Página consultada de prueba",
+    }));
+    await route.fulfill({ json: result });
+  });
+  await page.reload();
+  await page.locator("#web-notice").waitFor();
+  assert.match(await page.locator("#web-notice").textContent(), /fuentes públicas.*No incluyas datos personales/);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await question.fill("¿Qué contiene el catálogo?");
+  await page.locator("#send").click();
+  await page.locator("#answer-text").getByText(/contiene una ficha de prueba/).waitFor();
+  await page.locator("#sources summary").click();
+  const webLink = page.getByRole("link", { name: "Página consultada de prueba" });
+  assert.equal(await webLink.getAttribute("href"), "https://example.org/consulted");
+  assert.equal(await webLink.getAttribute("target"), "_blank");
+  assert.match(await page.locator("#citations .source-meta").textContent(), /Fuente web · example.org.*Consultada:/);
+  await page.screenshot({ path: "runtime/browser/web-sources-mobile.png" });
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.screenshot({ path: "runtime/browser/web-sources-desktop.png" });
   assert.deepEqual(errors, []);
   assert.deepEqual(exterior, []);
   console.log("Browser checks passed at 1920×1080 and 390×844, including session history and character dialog.");

@@ -14,7 +14,7 @@ DURATION = re.compile(r"\b(?:\d+(?:[.,]\d+)?|un[ao]?|dos|tres|cuatro|cinco|seis|
                       r"\s+(?:horas?|dias?|semanas?|mes(?:es)?|anos?)\b")
 RESULT_DATE = re.compile(rf"\b(?:publicacion de resultados|resultados[^\n]{{0,80}}?\bestaran disponibles)"
                          rf"[^\n]{{0,120}}?\b({DAY_MONTH}(?: de)? 20\d{{2}})\b")
-REGISTRATION_RANGE = re.compile(rf"\b(?:solicitud de examen de admision|registro de aspirantes)"
+REGISTRATION_RANGE = re.compile(rf"\b(?:solicitud de examen de ad(?:-\s*)?mision|registro de aspirantes)"
                                 rf"[^\n]{{0,100}}?\b(\d{{1,2}})(?: de ({MONTH}))?\s+"
                                 rf"(?:al|hasta(?: el)?)\s+({DAY_MONTH})(?: de)? (20\d{{2}})\b")
 EXAM_PRICE = re.compile(r"\bexamen de admision\b[^\n;]{0,85}?("
