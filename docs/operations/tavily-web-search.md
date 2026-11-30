@@ -34,7 +34,7 @@ Tras reiniciar, prueba «Hola» y un dato presente en tus PDF: no deben llamar a
 
 Detener y Nueva consulta cancelan el trabajo pendiente. Las referencias se invalidan al cambiar o cerrar sesión y no se importan al catálogo. Este modo envía la consulta pública al proveedor y requiere internet. No envía audios, historiales completos ni documentos locales.
 
-Para probar actualidad, escribe «¿Qué pasó el día de ayer en Ciudad Victoria?». El kiosco resuelve el día con el calendario de Monterrey. Comprueba primero si los pasajes locales contienen la fecha completa y el lugar; una guía que solo menciona Ciudad Victoria no impide la búsqueda web. Tavily busca noticias para el día indicado y lee las páginas seleccionadas. Si estas no respaldan fecha y lugar, informa falta de fuentes verificables. Habilitar internet conserva el presupuesto local de hasta 35 s. Este comportamiento no convierte errores de Ollama o del índice en disparadores de búsqueda.
+Para probar actualidad, escribe «¿Qué pasó el día de ayer en Ciudad Victoria?». El kiosco resuelve el día con el calendario de Monterrey. Comprueba primero si los pasajes locales contienen la fecha completa y el lugar; una guía que solo menciona Ciudad Victoria no impide la búsqueda web. Tavily busca noticias para el día indicado y lee las páginas seleccionadas. Si estas no respaldan fecha y lugar, informa falta de fuentes verificables. El procesamiento no tiene plazo local por defecto; puede cancelarse manualmente. Este comportamiento no convierte errores de Ollama o del índice en disparadores de búsqueda.
 
 ## Fallos previstos
 
@@ -44,3 +44,7 @@ Para probar actualidad, escribe «¿Qué pasó el día de ayer en Ciudad Victori
 - **Encontré fuentes, pero no pude completar una respuesta verificada:** no terminó la lectura dentro del plazo; no acredita ausencia de documentos.
 
 La lectura se delega a Tavily. El kiosco no ejecuta scripts ni descarga URLs arbitrarias. Se limita a HTTPS, DNS público, URLs seleccionadas y respuestas de API de hasta 1 MiB. No acredita páginas PDF concretas ni garantiza vigencia. La [decisión 0018](../decisions/0018-tavily-web-fallback.md) registra los límites.
+
+## Consultas sin plazo de procesamiento
+
+Por instrucción del usuario, el kiosco usa `UPV_KIOSK_REQUEST_TIMEOUT_SECONDS=0`: Ollama, selección, composición y Tavily esperan hasta terminar, recibir un error o ser cancelados. Los tiempos de los ensayos anteriores son históricos. La decisión [0019](../decisions/0019-unlimited-query-processing.md) sustituye esos límites. Detener, Nueva consulta y Terminar sesión siguen disponibles. La inactividad vuelve a contar al finalizar el procesamiento.

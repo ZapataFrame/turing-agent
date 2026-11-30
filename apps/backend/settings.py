@@ -18,7 +18,7 @@ class Config:
     ollama_model: str = "phi4-mini:latest"
     ollama_digest: str | None = "78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753"
     idle_timeout_seconds: int = 300
-    request_timeout_seconds: int = 60
+    request_timeout_seconds: int = 0
     top_k: int = 2
     pdf_rag_root: str | None = None
     web_search_enabled: bool = False
@@ -94,7 +94,7 @@ class Config:
                 raise ValueError("avatar_personalities must reference configured avatars and known profiles")
         ranges = {
             "listen_port": (1, 65535), "idle_timeout_seconds": (15, 3600),
-            "request_timeout_seconds": (15, 180), "top_k": (1, 8),
+            "request_timeout_seconds": (0, 180), "top_k": (1, 8),
         }
         for key, limits in ranges.items():
             value = getattr(self, key)

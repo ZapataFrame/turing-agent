@@ -4,7 +4,6 @@ import asyncio
 import json
 import re
 from collections import Counter
-from contextvars import ContextVar
 from datetime import UTC, datetime
 
 from jsonschema import Draft202012Validator
@@ -48,8 +47,7 @@ ADMISSION_STAGES = {"admision", "convocatoria", "registro", "solicitud", "inscri
 DURATION_TERMS = {"dura", "duracion", "durara", "duran"}
 READER_CHARS = 2200
 READER_SEGMENTS = 12
-SELECTION_BUDGET_SECONDS = 35
-WEB_DEADLINE = ContextVar("web_deadline", default=None)
+SELECTION_BUDGET_SECONDS = None
 EXPLICIT_DURATION = re.compile(
     r"\b(?:curso|taller) con duraci[oó]n de\s+"
     r"(\d+(?:[.,]\d+)?\s+(?:horas?|d[ií]as?|semanas?|mes(?:es)?|a[ñn]os?))\b",
@@ -272,16 +270,7 @@ class Conversation:
         return self.pdf_knowledge.eligible(pdf_citations, generation)
 
     async def answer(self, text, history, *, selection_budget=None):
-        token = None
-        if self.web_search is not None and self.web_search.enabled and WEB_DEADLINE.get() is None:
-            timeout = getattr(self.model, "timeout", 60)
-            timeout = timeout if isinstance(timeout, (int, float)) else 60
-            token = WEB_DEADLINE.set(asyncio.get_running_loop().time() + max(.1, min(55, timeout - 4)))
-        try:
-            return await self._answer_core(text, history, selection_budget=selection_budget)
-        finally:
-            if token is not None:
-                WEB_DEADLINE.reset(token)
+        return await self._answer_core(text, history, selection_budget=selection_budget)
 
     async def _answer_core(self, text, history, *, selection_budget=None):
         terms = set(tokens(text))
@@ -304,10 +293,10 @@ class Conversation:
         return await self._answer_question(text, history, selection_budget=selection_budget)
 
     async def _answer_pair(self, parts, history, *, selection_budget):
-        first = await self.answer(parts[0], history, selection_budget=selection_budget / 2)
+        first = await self.answer(parts[0], history, selection_budget=selection_budget / 2 if selection_budget is not None else None)
         turn = {"question": resolve_followup(parts[0], history) or parts[0],
                 "answer": first[1], "status": first[0]}
-        second = await self.answer(parts[1], [*history[-1:], turn], selection_budget=selection_budget / 2)
+        second = await self.answer(parts[1], [*history[-1:], turn], selection_budget=selection_budget / 2 if selection_budget is not None else None)
         supported = [
             (i, answer) for i, answer in enumerate((first, second)) if answer[2]
         ]
@@ -443,13 +432,8 @@ class Conversation:
         """Only explicit coverage misses reach here; model/index failures do not."""
         if self.web_search is None or not self.web_search.enabled or self.pdf_knowledge is None:
             return "no_evidence", NO_EVIDENCE, []
-        deadline = WEB_DEADLINE.get() or (asyncio.get_running_loop().time() + 32)
-        remaining = deadline - asyncio.get_running_loop().time()
-        if remaining < 10:
-            return "no_evidence", "No pude completar la búsqueda de esa parte de la consulta dentro del tiempo disponible.", []
         try:
-            async with asyncio.timeout(min(17, remaining - 2)):
-                matches = await self.web_search.retrieve(text)
+            matches = await self.web_search.retrieve(text)
         except UnsafeSearch:
             return "needs_clarification", "Reformula la consulta con el tema público, sin datos personales ni credenciales.", []
         except (WebSearchUnavailable, TimeoutError):
@@ -461,7 +445,7 @@ class Conversation:
         reader_text = news.query if news else text
         try:
             return await self._read_matches(matches, reader_text, set(re.findall(r"\b20\d{2}\b", reader_text)),
-                                            selection_budget=max(.05, min(15, deadline - asyncio.get_running_loop().time() - 2)))
+                                            selection_budget=None)
         except (OllamaTimeout, OllamaUnavailable, InvalidAnswer):
             return "no_evidence", "Encontré fuentes, pero no pude completar una respuesta verificada ahora.", []
 
@@ -489,9 +473,6 @@ class Conversation:
         ]
         try:
             budget = SELECTION_BUDGET_SECONDS if selection_budget is None else selection_budget
-            timeout = getattr(self.model, "timeout", None)
-            if isinstance(timeout, (float, int)):
-                budget = min(budget, max(1, timeout - 12))
             async with asyncio.timeout(budget):
                 result = await self.model.chat(messages, OUTPUT_SCHEMA)
         except (TimeoutError, OllamaTimeout, OllamaUnavailable):

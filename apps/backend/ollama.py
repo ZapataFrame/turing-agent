@@ -52,7 +52,9 @@ def _validate_model(model: str) -> str:
     return model
 
 
-def _validate_timeout(timeout: float) -> float:
+def _validate_timeout(timeout: float | None) -> float | None:
+    if timeout is None or (type(timeout) in (int, float) and timeout == 0):
+        return None
     if isinstance(timeout, bool) or not isinstance(timeout, (int, float)):
         raise ValueError("timeout must be a finite positive number")
     timeout_value = float(timeout)
@@ -169,7 +171,7 @@ class Ollama:
         client: aiohttp.ClientSession,
         base_url: str,
         model: str,
-        timeout: float,
+        timeout: float | None,
         model_digest: str | None = None,
     ) -> None:
         if not isinstance(client, aiohttp.ClientSession):
@@ -199,7 +201,7 @@ class Ollama:
         return self._model
 
     @property
-    def timeout(self) -> float:
+    def timeout(self) -> float | None:
         return self._timeout
 
     async def chat(
@@ -268,7 +270,7 @@ class Ollama:
         return _validate_structured_payload(parsed_content, validated_schema)
 
     async def compose(self, messages: list[dict[str, Any]], output_schema: dict[str, Any]) -> dict[str, Any]:
-        """Choose a short presentation plan; caller controls the tighter deadline."""
+        """Choose a short presentation plan without imposing a separate deadline."""
         return await self.chat(messages, output_schema, _num_predict=48)
 
     async def health(self) -> bool:

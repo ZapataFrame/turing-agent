@@ -47,6 +47,7 @@ class Work:
     task: asyncio.Task | None = None
     response: dict | None = None
     media_timer: asyncio.TimerHandle | None = None
+    awaiting_playback: bool = False
 
 
 @dataclass
@@ -68,7 +69,7 @@ class Sessions:
         self.on_invalidate = None
         self.kiosk_id = kiosk_id
         self.idle_timeout = idle_timeout
-        self.request_timeout = request_timeout
+        self.request_timeout = request_timeout or None
         self.epoch = 0
         self.session = None
         self.last_expired = None
@@ -105,6 +106,8 @@ class Sessions:
     def on_expiry(self, session):
         if self.session is not session:
             return
+        if self.request_timeout is None and session.active:
+            return
         self.expire_if_due()
         if self.session is session:
             loop = asyncio.get_running_loop()
@@ -113,6 +116,8 @@ class Sessions:
 
     def expire_if_due(self):
         session = self.session
+        if session and self.request_timeout is None and session.active:
+            return
         if session and asyncio.get_running_loop().time() >= session.expiry:
             self.last_expired = session.id
             self.reset()
@@ -203,6 +208,8 @@ class Sessions:
         finally:
             if session.active is work:
                 session.active = None
+                if self.session is session:
+                    self.touch(session)
 
     def start_media(self, value, operation, *, speech=False, announcement=None):
         session = self.require(value)
@@ -218,7 +225,8 @@ class Sessions:
         self.touch(session)
         work = Work(request_id, key_for(value))
         session.active = work
-        deadline = asyncio.get_running_loop().time() + self.request_timeout
+        deadline = (asyncio.get_running_loop().time() + self.request_timeout
+                    if self.request_timeout is not None else None)
 
         async def produce():
             try:
@@ -228,8 +236,10 @@ class Sessions:
                 if session.active is not work:
                     raise KioskError(*CANCELLED)
                 if speech:
-                    work.media_timer = asyncio.get_running_loop().call_at(
-                        deadline, self.release_media, session, work)
+                    work.awaiting_playback = True
+                    if deadline is not None:
+                        work.media_timer = asyncio.get_running_loop().call_at(
+                            deadline, self.release_media, session, work)
                 return result
             except asyncio.CancelledError as exc:
                 raise KioskError(*CANCELLED) from exc
@@ -237,7 +247,7 @@ class Sessions:
                 raise KioskError("request_timeout", "La operación de voz tardó demasiado.",
                                  504, retryable=True) from exc
             finally:
-                if work.media_timer is None:
+                if work.media_timer is None and not work.awaiting_playback:
                     self.release_media(session, work)
 
         work.task = asyncio.create_task(produce())
@@ -249,11 +259,13 @@ class Sessions:
             if work.media_timer:
                 work.media_timer.cancel()
             session.active = None
+            if self.session is session:
+                self.touch(session)
 
     def finish_speech(self, value):
         session = self.require(value)
         current = session.active
-        if current and current.request_id == value["request_id"] and current.media_timer:
+        if current and current.request_id == value["request_id"] and current.awaiting_playback:
             self.release_media(session, current)
 
     def command(self, payload):

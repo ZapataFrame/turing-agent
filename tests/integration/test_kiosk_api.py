@@ -227,7 +227,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(speech.status, 200)
             self.assertEqual(await speech.read(), b"technical-wave")
             self.assertEqual(voice.spoken, reply["text"])
-            self.assertGreater(int(speech.headers["X-Kiosk-Speech-Remaining-Ms"]), 0)
+            self.assertEqual(int(speech.headers["X-Kiosk-Speech-Remaining-Ms"]), -1)
             second = key | {"request_id": "next", "text": "catálogo"}
             blocked = await client.post("/api/query", json=second)
             self.assertEqual((await blocked.json())["code"], "request_in_progress")
@@ -415,3 +415,29 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(sessions.session)
         with self.assertRaisesRegex(KioskError, "venció"):
             sessions.require(query)
+
+    async def test_unlimited_query_pauses_idle_expiry_and_remains_cancellable(self):
+        sessions = Sessions("fixture", 0.025, 0)
+        metadata = sessions.create()
+        release = asyncio.Event()
+
+        async def waiting(_payload, _history):
+            await release.wait()
+            return {"text": "Respuesta técnica", "status": "answered"}
+
+        query = metadata | {"text": "technical", "request_id": "unlimited"}
+        work = sessions.submit(query, waiting)
+        await asyncio.sleep(.06)
+        self.assertIs(sessions.require(query), sessions.session)
+        self.assertFalse(work.done())
+        release.set()
+        self.assertEqual((await work)["text"], "Respuesta técnica")
+        self.assertGreater(sessions.session.expiry, asyncio.get_running_loop().time())
+        release.clear()
+        next_query = query | {"request_id": "cancelled"}
+        work = sessions.submit(next_query, waiting)
+        sessions.command(metadata | {"command_id": "stop", "command": "stop_response",
+                                     "request_id": "cancelled"})
+        with self.assertRaises((KioskError, asyncio.CancelledError)):
+            await work
+        sessions.close()

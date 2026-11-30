@@ -283,7 +283,6 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         return web.Response(status=204)
 
     async def execute(value, history):
-        started = asyncio.get_running_loop().time()
         profile = personality(value.get("avatar_id", "default"))
         name = avatars.get(value.get("avatar_id", "default"), {}).get("name", "Asistente UPV")
         social = social_reply(profile, value["text"], history, name=name)
@@ -314,9 +313,8 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
                 actions = [{"action_id": "campus-location", "type": "display_location", "target_id": CAMPUS_ID,
                             "citation_ids": [source_id], "requires_network": False}]
         if social is None:
-            remaining = config.request_timeout_seconds - (asyncio.get_running_loop().time() - started) - 2
             text = await compose_answer(profile, status, text, value["text"], history, model=model,
-                                        budget_seconds=max(.05, min(12, remaining)))
+                                        budget_seconds=None)
         for source in citations:
             match = re.fullmatch(r"fragment-pdf-([1-9][0-9]*)-[0-9]+", source["fragment_id"])
             page = re.search(r"página ([1-9][0-9]*)", source["source_location"])
@@ -406,8 +404,8 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         verify_sources()
         session = sessions.require(value)
         lease = session.active.media_timer if session.active else None
-        remaining = (lease.when() - asyncio.get_running_loop().time()) if lease else 0
-        headers = expiry_headers(value) | {"X-Kiosk-Speech-Remaining-Ms": str(max(0, int(1000 * remaining)))}
+        remaining_ms = max(0, int(1000 * (lease.when() - asyncio.get_running_loop().time()))) if lease else -1
+        headers = expiry_headers(value) | {"X-Kiosk-Speech-Remaining-Ms": str(remaining_ms)}
         return web.Response(body=audio, content_type="audio/wav", headers=headers)
 
     async def speak(request):

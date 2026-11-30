@@ -176,7 +176,7 @@ function setExpiry(value) {
   clearTimeout(noticeTimer);
   clearTimeout(expiryTimer);
   ui.idle.hidden = true;
-  if (!value) return;
+  if (!value || state.work) return;
   const remaining = Date.parse(value) - Date.now();
   noticeTimer = setTimeout(() => { ui.idle.hidden = !state.session; }, Math.max(0, remaining - 15000));
   expiryTimer = setTimeout(() => {
@@ -321,6 +321,7 @@ function cancelLocal() {
   state.work = null;
   work?.abort.abort();
   work?.dispose?.();
+  if (state.session) setExpiry(new Date(Date.now() + state.session.idle_timeout_seconds * 1000).toISOString());
   assistantPhase("ready");
   controls();
   return work;
@@ -549,7 +550,8 @@ async function speak({ intro = false, sample = false, preparedAudio = null, afte
       json: { ...work.data, voice_id: voiceId, ...(activeAvatar ? { avatar_id: activeAvatar } : {}) }, signal: work.abort.signal
     });
     work.audioReady = true;
-    const endAt = performance.now() + Number(response.headers.get("X-Kiosk-Speech-Remaining-Ms")) - 200;
+    const leaseMs = Number(response.headers.get("X-Kiosk-Speech-Remaining-Ms"));
+    const endAt = leaseMs < 0 ? Infinity : performance.now() + leaseMs - 200;
     const buffer = await context.decodeAudioData(await response.arrayBuffer());
     if (!holds(work)) return;
     refreshExpiry(response);

@@ -32,3 +32,5 @@ La interfaz anuncia el posible uso de internet antes del envío, conserva Detene
 - [Tavily Search](https://docs.tavily.com/documentation/api-reference/endpoint/search).
 - [Tavily Extract](https://docs.tavily.com/documentation/api-reference/endpoint/extract).
 - [Operación](../operations/tavily-web-search.md) e [informe técnico](../../evaluation/reports/tavily-web-fallback-2026-11-30.md).
+
+Actualización: la [decisión 0019](0019-unlimited-query-processing.md), solicitada por el usuario el 2026-11-30, retira los tiempos máximos de procesamiento descritos aquí. Los resultados medidos se conservan como evidencia histórica.

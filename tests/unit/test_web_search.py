@@ -121,11 +121,13 @@ class WebSearchTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(request["headers"], {"Authorization": "Bearer technical-secret"})
             self.assertFalse(request["allow_redirects"])
             self.assertIsNone(request["proxy"])
+            self.assertIsNone(request["timeout"].total)
         payload = client.calls[0][1]["json"]
         self.assertIn("Universidad Politécnica de Victoria", payload["query"])
         self.assertIn("upvictoria.edu.mx", payload["include_domains"])
         self.assertFalse(payload["include_answer"])
         self.assertEqual(client.calls[1][1]["json"]["urls"], [URL])
+        self.assertNotIn("timeout", client.calls[1][1]["json"])
         fragment, document = matches[0]
         self.assertEqual(document["content"], BODY)
         self.assertEqual(document["origin"], "web")

@@ -69,8 +69,7 @@ def public_url(value):
 async def public_destination(value):
     value = public_url(value)
     p = urlsplit(value)
-    async with asyncio.timeout(2):
-        addresses = await asyncio.get_running_loop().getaddrinfo(p.hostname, p.port or 443, type=socket.SOCK_STREAM)
+    addresses = await asyncio.get_running_loop().getaddrinfo(p.hostname, p.port or 443, type=socket.SOCK_STREAM)
     if not addresses or any(not ipaddress.ip_address(row[4][0]).is_global for row in addresses):
         raise UnsafeSearch('Private destination')
     return value
@@ -107,11 +106,11 @@ class TavilySearch:
     def eligible(self, item):
         return self._citations.get(item['fragment_id']) == item
 
-    async def _post(self, endpoint, payload, timeout):
+    async def _post(self, endpoint, payload):
         try:
             async with self.client.post(API_ORIGIN + endpoint, json=payload,
                     headers={'Authorization': 'Bearer ' + self._api_key},
-                    allow_redirects=False, proxy=None, timeout=aiohttp.ClientTimeout(total=timeout)) as response:
+                    allow_redirects=False, proxy=None, timeout=aiohttp.ClientTimeout(total=None)) as response:
                 if response.status == 429:
                     raise WebSearchUnavailable('quota')
                 if response.status != 200:
@@ -138,8 +137,7 @@ class TavilySearch:
         if not self.configured:
             raise WebSearchUnavailable('unconfigured')
         try:
-            async with asyncio.timeout(17):
-                return await self._retrieve(query, institutional, news=news)
+            return await self._retrieve(query, institutional, news=news)
         except (TimeoutError, OSError) as exc:
             raise WebSearchUnavailable('connection') from exc
 
@@ -151,7 +149,7 @@ class TavilySearch:
         if news:
             payload.update(topic='news', start_date=news.day.isoformat(),
                            end_date=(news.day + timedelta(days=1)).isoformat())
-        result = await self._post('/search', payload, 8)
+        result = await self._post('/search', payload)
         candidates = {}
         if not isinstance(result.get('results'), list):
             raise WebSearchUnavailable('invalid')
@@ -177,7 +175,7 @@ class TavilySearch:
         if not urls:
             return []
         extracted = await self._post('/extract', {'urls': urls, 'extract_depth': 'basic',
-                    'include_images': False, 'format': 'text', 'timeout': 5}, 6)
+                    'include_images': False, 'format': 'text'})
         now = datetime.now(UTC).isoformat()
         years = set(re.findall(r'\b20\d{2}\b', query))
         matches = []

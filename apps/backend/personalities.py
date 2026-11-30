@@ -177,12 +177,12 @@ def _presentation_options(profile, history):
             ["", "¿Qué parte te gustaría conocer mejor?", "Podemos revisar el siguiente paso cuando quieras."])
 
 
-async def compose_answer(profile, status, text, question="", history=(), *, model=None, budget_seconds=12):
+async def compose_answer(profile, status, text, question="", history=(), *, model=None, budget_seconds=None):
     """Compose a narrative around immutable verified fact blocks.
 
     The LLM chooses a closed presentation plan. It cannot supply new factual
     prose, omit a condition, alter a number or fabricate a citation. Unavailable
-    models and slow composition fall back to an immediate local presentation.
+    models fall back to a local presentation; manual cancellation propagates.
     """
     if profile is PERSONALITIES["curious"] and any(phrase in normalized(question) for phrase in (
         "estoy harto", "estoy harta", "llevo horas", "no avanzo", "no entiendo",
@@ -214,7 +214,7 @@ async def compose_answer(profile, status, text, question="", history=(), *, mode
     compose = getattr(type(model), "compose", None)
     if compose is not None and cached is None:
         try:
-            async with asyncio.timeout(max(.05, min(float(budget_seconds), 12))):
+            async with asyncio.timeout(budget_seconds):
                 proposed = await model.compose([
                     {"role": "system", "content": (
                         "Elige plan JSON: opening=0 sobrio,1 cercano,2 paso a paso; "

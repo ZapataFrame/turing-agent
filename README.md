@@ -22,6 +22,8 @@ Copia [`.env.example`](.env.example) a `.env` para personalizar el puerto, el ca
 cp .env.example .env
 ```
 
+`UPV_KIOSK_REQUEST_TIMEOUT_SECONDS=0` permite procesar consultas sin un tiempo máximo; es el valor predeterminado. Puedes cancelarlas con **Detener**, **Nueva consulta** o **Terminar sesión**.
+
 Las variables exportadas prevalecen sobre `.env`. Los valores vacíos conservan los ajustes de `runtime/kiosk.json` o los valores predeterminados. Si pasas `--config RUTA`, el JSON indicado define los ajustes del kiosco. El [perfil de personajes y voces](config/characters-voices.windows.example.json) configura la galería propia.
 
 Define `UPV_RAG_ADMIN_PASSWORD` con al menos 12 caracteres en tu `.env` local para habilitar la administración. Si prefieres guardar la contraseña en `runtime/admin-password`, deja ese valor vacío y ejecuta `./start-kiosk.sh --set-admin-password`. En Linux protege el archivo con `chmod 600 .env` si guardas la contraseña ahí.
