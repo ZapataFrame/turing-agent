@@ -48,7 +48,6 @@
       </div>
       <form id="query-form" autocomplete="off">
         <label for="question" id="question-label">Tu pregunta</label>
-        <p id="web-notice" class="help" hidden>Si falta información local, consultaré fuentes públicas en internet. No incluyas datos personales.</p>
         <div class="composer">
           <textarea id="question" rows="3" maxlength="2000" placeholder="Escribe aquí tu pregunta…" required></textarea>
           <div class="composer-actions controls">
@@ -66,6 +65,8 @@
 
     <aside class="presentation panel" aria-labelledby="presentation-title">
       <h2 id="presentation-title" class="visually-hidden" tabindex="-1">Asistente virtual</h2>
+      <div class="presentation-tools">
+        <button id="personalize" class="personalize-button" type="button" aria-haspopup="dialog" hidden>Personalizar asistente</button>
       <div class="status-stack" aria-label="Estado del asistente">
         <p id="assistant-phase" data-phase="ready" role="status">Listo</p>
         <p id="status" class="notice feedback" role="status"></p>
@@ -80,10 +81,10 @@
       </aside>
       </div>
 
+      </div>
       <div id="avatar" class="avatar" hidden>
         <canvas id="character" aria-label="Personaje del kiosco"></canvas>
       </div>
-      <button id="personalize" class="personalize-button" type="button" aria-haspopup="dialog" hidden>Personalizar asistente</button>
       <dialog id="character-dialog" aria-labelledby="avatar-title">
         <header class="dialog-heading"><h2 id="avatar-title">Elige un personaje</h2><button id="close-characters" type="button" aria-label="Cerrar personajes">✕</button></header>
         <div id="avatar-grid" class="avatar-grid" role="group" aria-labelledby="avatar-title"></div>

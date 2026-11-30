@@ -74,8 +74,14 @@ try {
       assert.equal((await introRequest).postDataJSON().voice_id, next.voice_id || "default");
       assert.equal(await page.locator("#answer-text").textContent(), next.introduction_text);
       assert.equal(await dialog.isVisible(), false);
+      const speakingStage = await page.locator("#avatar").boundingBox();
+      const speakingCanvas = await page.locator("#character").boundingBox();
       await page.getByRole("button", { name: "Detener", exact: true }).click();
       await introStatus.getByText("Presentación detenida.").waitFor();
+      assert.deepEqual(await page.locator("#avatar").boundingBox(), speakingStage,
+        "Los avisos al volver a reposo no deben redimensionar el escenario");
+      assert.deepEqual(await page.locator("#character").boundingBox(), speakingCanvas,
+        "El canvas debe conservar el mismo encuadre al hablar y al detenerse");
     }
   }
   await question.fill("¿Qué contiene el catálogo?");
@@ -116,6 +122,12 @@ try {
   assert.equal(await page.getByRole("button", { name: "Escuchar respuesta", exact: true }).count(), 1);
   await page.locator("[data-speak]").click();
   await page.getByRole("button", { name: "Detener", exact: true }).waitFor();
+  await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
+  const replayStage = await page.locator("#avatar").boundingBox();
+  await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "ready");
+  assert.deepEqual(await page.locator("#avatar").boundingBox(), replayStage,
+    "El final natural del audio debe conservar el tamaño del personaje");
+  await page.locator("[data-speak]").click();
   await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
   if (info.avatars.length > 1) {
     await page.getByRole("button", { name: "Detener", exact: true }).click();
@@ -172,6 +184,15 @@ try {
   await assistantJump.click();
   assert.equal(await page.locator("#presentation-title").evaluate(el => el === document.activeElement), true);
   if (info.avatar_ready) {
+    await question.fill("¿Qué contiene el catálogo?");
+    await page.locator("#send").click();
+    await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
+    const mobileStage = await page.locator("#avatar").boundingBox();
+    await page.getByRole("button", { name: "Detener", exact: true }).click();
+    await mainStatus.getByText("Lectura detenida.").waitFor();
+    assert.deepEqual(await page.locator("#avatar").boundingBox(), mobileStage,
+      "En móvil, los mensajes tampoco deben redimensionar al personaje");
+    await page.getByRole("button", { name: "Terminar sesión" }).click();
     await customize.click();
     await dialog.waitFor();
     await page.screenshot({ path: "runtime/browser/characters-modal.png" });
@@ -206,8 +227,7 @@ try {
     await route.fulfill({ json: result });
   });
   await page.reload();
-  await page.locator("#web-notice").waitFor();
-  assert.match(await page.locator("#web-notice").textContent(), /fuentes públicas.*No incluyas datos personales/);
+  assert.equal(await page.locator("#web-notice").count(), 0);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await question.fill("¿Qué contiene el catálogo?");
   await page.locator("#send").click();

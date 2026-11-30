@@ -29,3 +29,9 @@ El kiosco y la administración comparten tipografía, logotipo, ancho base, colo
 
 - La cabecera usa el logotipo publicado por la UPV, texto institucional y navegación compacta. La carga usa una acción principal morada, superficies claras con bordes finos y un resumen que se apila en pantallas pequeñas. [Logotipo publicado por la UPV](https://www.upvictoria.edu.mx/wp-content/uploads/2018/09/LOGO-UPV-MODIFICADO-3-1.png) · [Referencia visual de Airbnb](https://getdesign.md/airbnb/design-md)
 - El catálogo presenta el estado por documento y reserva el avance de ingesta para el lote. La carga inicia con el selector de PDF y muestra el tamaño de cada archivo. Tema y periodo se abren bajo demanda.
+
+## Encuadre del asistente (2026-11-30)
+
+El personaje ocupa el escenario hasta su borde inferior. En escritorio el panel se estira hasta la base de la ventana; en móvil conserva su escenario debajo de la conversación. La cámara alinea el borde inferior del dibujo y se recalcula al cambiar de personaje o tamaño, con una ampliación moderada. Personalizar asistente se agrupa con el estado en una franja superior y conserva el diálogo y retorno del foco. El aviso sobre búsqueda web se retira por solicitud del usuario; las fuentes web conservan sus citas.
+
+La franja superior conserva una altura fija de 44 px. Los avisos se despliegan sobre el escenario sin participar en el cálculo de su altura: los estados de voz y sus mensajes no cambian las dimensiones del canvas ni el encuadre del personaje.

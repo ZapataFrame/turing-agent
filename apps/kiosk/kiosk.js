@@ -5,7 +5,7 @@ const ui = Object.fromEntries(
   ["session-tools", "new", "end", "campus", "answer", "answer-heading", "answer-text",
    "answer-actions", "sources", "citations", "query-form", "question", "send",
    "status", "retry", "reset", "idle", "extend", "avatar", "credit",
-   "preview-notice", "web-notice", "personalize", "character-dialog", "close-characters",
+   "preview-notice", "personalize", "character-dialog", "close-characters",
    "avatar-grid", "avatar-feedback", "intro-status", "assistant-jump",
    "assistant-phase", "question-bubble", "question-echo", "conversation-history", "welcome-introduction"]
     .map((id) => [id, byId(id)])
@@ -201,7 +201,6 @@ async function health({ retryAvatar = false } = {}) {
   try {
     state.health = await (await api("/api/health")).json();
     ui["preview-notice"].hidden = !state.health.preview_corpus;
-    ui["web-notice"].hidden = !state.health.web_search_configured;
     updateWelcome();
     const avatars = state.health.avatars || [];
     renderAvatarCatalog(avatars);

@@ -8,6 +8,8 @@ export class Avatar {
     this.headOnly = false;
     this.reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     this.trackingPointer = false;
+    this.resizeObserver = new ResizeObserver(() => this.frame(this.headOnly));
+    this.resizeObserver.observe(this.container);
     this.container.addEventListener("pointerdown", () => {
       if (!this.player || this.reducedMotion.matches) return;
       this.trackingPointer = true;
@@ -61,7 +63,20 @@ export class Avatar {
 
   frame(headOnly) {
     this.headOnly = headOnly;
-    if (this.player) this.player.view.head = headOnly;
+    if (!this.player) return;
+    this.player.view.head = headOnly;
+    const size = this.player.model?.size;
+    const { width, height } = this.container.getBoundingClientRect();
+    if (headOnly || !size || !width || !height) {
+      this.player.view.zoom = 1;
+      this.player.view.y = 0;
+      return;
+    }
+    // LivLiv centers the drawing by default. Align its lower edge with the
+    // stage instead, including after a resize or a change of character.
+    const scale = Math.min(width / size[0], height / size[1]);
+    this.player.view.zoom = 1.04;
+    this.player.view.y = (size[1] * scale * 1.04 / height - 1) / 2 - .015;
   }
 
   level(value) {
