@@ -41,7 +41,7 @@ class PersonalityTests(unittest.TestCase):
         self.assertIn("nya~", second)
         self.assertIsNone(social_reply(profile, "Gracias, ¿cuándo abre admisión?", []))
         self.assertIsNone(social_reply(profile, "¿Cuánto cuesta la inscripción?", []))
-        self.assertIsNone(social_reply(profile_for("Jaguar chibi"), "Gracias", []))
+        self.assertIn("Con gusto", social_reply(profile_for("Jaguar chibi"), "Gracias", []))
 
     def test_royal_profile_encourages_without_intercepting_factual_questions(self):
         profile = profile_for("Mika Turing")

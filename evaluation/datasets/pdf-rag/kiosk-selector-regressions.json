@@ -1,0 +1,13 @@
+[
+  {
+    "id": "historical-registered-office",
+    "turns": [
+      {
+        "question": "¿En qué ciudad estaba el domicilio social de la UPV según el Estatuto Orgánico de 2013?",
+        "status": "answered",
+        "facts": ["domicilio social en Victoria, Tamaulipas"],
+        "references": [["cxxxviii-25-260213F-ANEXO-POLIT%C3%89CNICA.pdf#page=3"]]
+      }
+    ]
+  }
+]

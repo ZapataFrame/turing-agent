@@ -1,4 +1,4 @@
-"""Quick questions must use active PDF evidence, including empty catalogues."""
+"""Quick questions other than the general campus location require active PDF evidence."""
 import unittest
 from unittest.mock import AsyncMock, Mock
 from apps.backend.conversation import Conversation
@@ -7,7 +7,7 @@ QUESTIONS = [
     '¿Qué carreras aparecen en la oferta educativa de la UPV?',
     '¿Cuál es el proceso de admisión para nuevo ingreso?',
     'Menciona 3 profesores de la UPV', '¿Para qué sirve Eclass?',
-    '¿Qué puedo consultar en SIISU?', '¿Dónde se encuentra la UPV?',
+    '¿Qué puedo consultar en SIISU?',
 ]
 
 

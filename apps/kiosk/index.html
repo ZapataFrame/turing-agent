@@ -25,7 +25,22 @@
       <div id="conversation-history"></div>
       <div id="question-bubble" class="question-bubble" hidden><span>Tú</span><p id="question-echo"></p></div>
       <section id="answer" class="answer" aria-labelledby="answer-heading" hidden>
-        <h2 id="answer-heading" tabindex="-1"></h2>
+        <div class="answer-header">
+          <h2 id="answer-heading" tabindex="-1"></h2>
+          <div class="copy-control">
+            <button id="copy-answer" type="button" command="--copy-answer" commandfor="answer-text"
+                    aria-label="Copiar respuesta" title="Copiar respuesta">
+              <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="8" y="8" width="12" height="12" rx="2"></rect>
+                <path d="M16 5V4H6a2 2 0 0 0-2 2v10h1"></path>
+              </svg>
+              <svg class="copied-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m5 12 4 4L19 6"></path>
+              </svg>
+            </button>
+            <span id="copy-status" class="copy-status" role="status"></span>
+          </div>
+        </div>
         <p id="answer-text" class="response"></p>
         <nav id="answer-actions" class="controls" aria-label="Acciones de la respuesta"></nav>
         <details id="sources" class="sources" hidden>
@@ -65,6 +80,8 @@
 
     <aside class="presentation panel" aria-labelledby="presentation-title">
       <h2 id="presentation-title" class="visually-hidden" tabindex="-1">Asistente virtual</h2>
+      <div class="presentation-tools">
+        <button id="personalize" class="personalize-button" type="button" aria-haspopup="dialog" hidden>Personalizar asistente</button>
       <div class="status-stack" aria-label="Estado del asistente">
         <p id="assistant-phase" data-phase="ready" role="status">Listo</p>
         <p id="status" class="notice feedback" role="status"></p>
@@ -79,10 +96,10 @@
       </aside>
       </div>
 
+      </div>
       <div id="avatar" class="avatar" hidden>
         <canvas id="character" aria-label="Personaje del kiosco"></canvas>
       </div>
-      <button id="personalize" class="personalize-button" type="button" aria-haspopup="dialog" hidden>Personalizar asistente</button>
       <dialog id="character-dialog" aria-labelledby="avatar-title">
         <header class="dialog-heading"><h2 id="avatar-title">Elige un personaje</h2><button id="close-characters" type="button" aria-label="Cerrar personajes">✕</button></header>
         <div id="avatar-grid" class="avatar-grid" role="group" aria-labelledby="avatar-title"></div>

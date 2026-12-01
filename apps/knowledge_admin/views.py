@@ -301,11 +301,11 @@ def metadata_form(version, csrf):
 def page_nav(version_id, tab, current, last):
     prev = f'<a class="button" href="?tab={tab}&amp;page={current - 1}">Página anterior</a>' if current > 1 else ""
     following = f'<a class="button" href="?tab={tab}&amp;page={current + 1}">Página siguiente</a>' if current < last else ""
-    return f"""<div class="pagination page-tools">{prev}
-    <form method="get" action="/admin/versions/{version_id}">{hidden('tab', tab)}
+    return f"""<nav class="pagination page-tools" aria-label="Páginas del documento"><div class="page-sequence">{prev}
+    <form method="get" action="/admin/versions/{version_id}" aria-label="Ir a una página">{hidden('tab', tab)}
     <label>Página <input name="page" type="number" min="1" max="{last}" value="{current}" required></label>
-    <button>Ir</button></form>{following}
-    <a href="/admin/versions/{version_id}/original">Descargar PDF original</a></div>"""
+    <button>Ir</button></form>{following}</div>
+    <a class="button page-original" href="/admin/versions/{version_id}/original">Descargar PDF original</a></nav>"""
 
 
 def passages(version, tab, page):

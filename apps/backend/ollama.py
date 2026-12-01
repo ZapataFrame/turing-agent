@@ -52,7 +52,9 @@ def _validate_model(model: str) -> str:
     return model
 
 
-def _validate_timeout(timeout: float) -> float:
+def _validate_timeout(timeout: float | None) -> float | None:
+    if timeout is None or (type(timeout) in (int, float) and timeout == 0):
+        return None
     if isinstance(timeout, bool) or not isinstance(timeout, (int, float)):
         raise ValueError("timeout must be a finite positive number")
     timeout_value = float(timeout)
@@ -169,7 +171,7 @@ class Ollama:
         client: aiohttp.ClientSession,
         base_url: str,
         model: str,
-        timeout: float,
+        timeout: float | None,
         model_digest: str | None = None,
     ) -> None:
         if not isinstance(client, aiohttp.ClientSession):
@@ -186,6 +188,9 @@ class Ollama:
         ):
             raise ValueError("model_digest must be a lowercase SHA-256 digest")
         self._model_digest = model_digest
+        # Presentation plans contain only enum values and indices, never facts,
+        # visitor text, audio or a conversation history.
+        self.presentation_plans: dict[tuple[str, str, str], dict[str, Any]] = {}
 
     @property
     def base_url(self) -> str:
@@ -196,13 +201,14 @@ class Ollama:
         return self._model
 
     @property
-    def timeout(self) -> float:
+    def timeout(self) -> float | None:
         return self._timeout
 
     async def chat(
         self,
         messages: list[dict[str, Any]],
         output_schema: dict[str, Any],
+        *, _num_predict: int = 128,
     ) -> dict[str, Any]:
         """Send a non-streaming structured chat request to the local Ollama instance."""
         sanitized_messages = _validate_messages(messages)
@@ -214,7 +220,8 @@ class Ollama:
             "messages": sanitized_messages,
             "stream": False,
             "format": validated_schema,
-            "options": {"temperature": 0, "num_ctx": 4096, "num_predict": 128},
+            "options": {"temperature": 0, "num_ctx": 4096, "num_predict": _num_predict},
+            "keep_alive": "10m",
         }
         request_timeout = aiohttp.ClientTimeout(total=self._timeout)
 
@@ -261,6 +268,10 @@ class Ollama:
             raise OllamaInvalidOutput("Ollama message content is not valid JSON") from exc
 
         return _validate_structured_payload(parsed_content, validated_schema)
+
+    async def compose(self, messages: list[dict[str, Any]], output_schema: dict[str, Any]) -> dict[str, Any]:
+        """Choose a short presentation plan without imposing a separate deadline."""
+        return await self.chat(messages, output_schema, _num_predict=48)
 
     async def health(self) -> bool:
         """Return True if local Ollama responds on loopback and lists the configured model."""

@@ -21,7 +21,7 @@ El perfil valida los documentos, el catálogo y las decisiones registradas. Prep
 ## Voz y avatar opcionales
 
 - Voz de salida: prepara Piper y Daniela con los comandos de abajo. Para el respaldo, instala eSpeak NG 1.52.0 y establece `"tts_command": "espeak-ng"` (o su ruta de instalación) y `"tts_voice": "es-419"`.
-- Avatar: instala el reproductor con `npm ci --prefix assets/avatars --omit=optional --ignore-scripts --no-audit --no-fund` durante preparación. Obtén [Sena v0.5.1](https://github.com/livliv-dev/player/releases/download/v0.5.1/k01.livliv), comprueba el SHA-256 de [atribuciones](../../assets/avatars/README.md), deja el paquete en `runtime/avatars/k01.livliv` y establece `"avatar_file": "runtime/avatars/k01.livliv"`. Reinicia. Al fallar WebGL o el recurso, la interfaz conserva texto y voz disponibles.
+- Avatar: instala el reproductor con `npm ci --prefix assets/avatars --omit=optional --ignore-scripts --no-audit --no-fund` durante preparación y recupera los [nueve personajes propios mediante Git LFS](../../assets/presentation/README.md). El principal usa `"avatar_file": "assets/presentation/avatars/jaguar-chibi.livliv"` y `"avatar_name": "Jaguar chibi"`. Reinicia. Al fallar WebGL o el recurso, la interfaz conserva texto y voz disponibles.
 
 ### Piper y Daniela
 
@@ -40,21 +40,21 @@ Configura `piper_python` con `tools/neural-voice/.venv/bin/python` en Linux o `t
 
 ### Galería y selector de voz
 
-Para preparar por primera vez la presentación operativa, copia `config/kiosk.example.json` a `runtime/kiosk.json` si todavía no tienes un archivo de configuración propio. Desde la raíz:
+Para preparar por primera vez la presentación operativa, copia `config/characters-voices.windows.example.json` a `runtime/kiosk.json` si todavía no tienes un archivo de configuración propio. En Linux cambia `piper_python` a `tools/neural-voice/.venv/bin/python`. Desde la raíz:
 
 ```bash
 uv sync --project tools/neural-voice --locked
 npm ci --prefix assets/avatars --omit=optional --ignore-scripts --no-audit --no-fund
-uv run --locked --offline python scripts/prepare_presentation.py --config runtime/kiosk.json
+git lfs pull --include="assets/presentation/**"
 ```
 
-La preparación obtiene los ocho paquetes LivLiv 0.5.1 y tres modelos Piper de una revisión fija. Verifica SHA-256 antes de actualizar la configuración y reutiliza los archivos locales con hash correcto. Reiniciar el proceso para cargar la galería. El backend sirve las miniaturas extraídas de cada paquete. Las fuentes y condiciones se mantienen en [atribuciones de LivLiv](../../assets/avatars/README.md) y en el [ensayo de voces](../research/m6-voice.md#catálogo-de-voces).
+El perfil contiene nueve personajes propios, con Jaguar chibi como principal y ocho alternativas, y 21 opciones de voz. Los archivos se leen de `assets/presentation/`, con nombres como `jaguar-chibi.livliv`, `jaguar-upv.livliv`, `mika-turing.livliv` y `panther-cub.livliv`. Reinicia el proceso para cargar la galería. El backend sirve las miniaturas extraídas de cada paquete. Las fuentes y condiciones se mantienen en [la guía de recursos](../../assets/presentation/README.md) y en el [ensayo de voces](../research/m6-voice.md#catálogo-de-voces).
 
 Abre **Personalizar asistente** para elegir un personaje en una ventana modal. Puedes cerrarla con el botón de cierre o Escape; el foco regresa al botón de apertura. El visitante no puede cambiar voces, volumen, encuadre ni importar archivos. **Nueva consulta** conserva el personaje; terminar o expirar la sesión restaura el inicial. El operador configura los personajes mediante `avatar_choices` (`name`, `file`, `attribution`) y las voces mediante `voice_choices` (`name`, `model`, `speaker` opcional).
 
 El campo `avatar_voices` del JSON local asocia identificadores de personajes con identificadores de voces; por ejemplo, `{"default": "default", "mika": "cortana"}`. Ambos identificadores deben existir en los catálogos correspondientes; `default` representa el personaje o voz principal. Al cargar correctamente un personaje se selecciona su voz si está disponible. La voz no se elige desde la interfaz: un personaje sin asociación usa la voz principal. Al terminar o expirar la sesión se restaura también la voz asignada al personaje principal.
 
-Las variables de `.env` prevalecen sobre los campos del JSON cuando no se usa `--config`. En particular, `UPV_VOICE_NAME` puede ocultar el nombre de una voz guardada. Conserva copias de los perfiles propios antes de ejecutar `prepare_presentation.py`, que reemplaza la galería y las voces del perfil indicado. El [ajuste local del 2026-11-26](../../evaluation/reports/character-voice-repair-2026-11-26.md) documenta la recuperación de las cuatro asociaciones personalizadas, incluida la cuarta del commit `acac5cd`.
+Las variables de `.env` prevalecen sobre los campos del JSON cuando no se usa `--config`. En particular, `UPV_VOICE_NAME` puede ocultar el nombre de una voz guardada. Conserva copias de los perfiles propios antes de cambiarlos. El [ajuste local del 2026-11-26](../../evaluation/reports/character-voice-repair-2026-11-26.md) documenta la recuperación de las cuatro asociaciones personalizadas, incluida la cuarta del commit `acac5cd`.
 
 La galería admite hasta 24 alternativas y hasta 32 voces.
 
@@ -62,7 +62,7 @@ La galería admite hasta 24 alternativas y hasta 32 voces.
 
 #### Perfil de personajes y voces del 2026-11-23
 
-[characters-voices.windows.example.json](../../config/characters-voices.windows.example.json) conserva el catálogo de 17 personajes y 21 opciones de voz de la instalación Windows, con estas asociaciones:
+[characters-voices.windows.example.json](../../config/characters-voices.windows.example.json) conserva un catálogo de nueve personajes propios y 21 opciones de voz, con estas asociaciones:
 
 | Personaje visible al iniciar | Voz local |
 | --- | --- |
@@ -71,15 +71,24 @@ La galería admite hasta 24 alternativas y hasta 32 voces.
 | Mika Turing | Cortana · México |
 | Panterita | Sharvard · España · femenina (hablante 1) |
 
-La selección del 2026-11-26 conserva el chibi como personaje inicial y añade Jaguar UPV a los visibles. Las voces se sintetizan con Piper, sin modificar el tono. Ambos hablantes Sharvard comparten el mismo modelo; estas cuatro asociaciones requieren tres modelos distintos.
+Jaguar chibi es el personaje principal (`default`) y no se repite entre las ocho alternativas. Los visibles al iniciar son Jaguar chibi, Jaguar UPV, Mika Turing y Panterita. Las alternativas conservan sus identificadores `custom-…`, aunque los archivos tengan nombres legibles. Las voces se sintetizan con Piper, sin modificar el tono. Ambos hablantes Sharvard comparten el mismo modelo; estas cuatro asociaciones requieren tres modelos distintos.
 
 El ejemplo usa las opciones de Ollama del ejemplo general; conserva tu configuración del modelo y del catálogo PDF al trasladar únicamente los campos de presentación. En Linux cambia `piper_python` a `tools/neural-voice/.venv/bin/python`. No sobrescribas una configuración local sin guardar una copia.
 
 Desde el 2026-11-25 los nueve personajes propios y los 20 modelos Piper se incluyen en [assets/presentation/](../../assets/presentation/README.md), con binarios mediante Git LFS. Instala Git LFS y ejecuta `git lfs pull --include="assets/presentation/**"` en esta rama antes de usar el perfil. El [inventario de voces](../../config/piperhub-voices.json) conserva las URLs de origen con revisión fija, destinos y SHA-256; `license_catalog` es solo la etiqueta publicada por PiperHub. Los metadatos de los personajes y los avisos de voces disponibles se conservan junto a los archivos.
 
-Para reconstruir la presentación completa, prepara el reproductor, Piper y los ocho paquetes de muestra con los comandos anteriores, usando una configuración nueva. Estos ocho personajes se descargan del origen oficial y no se redistribuyen en este repositorio. Después aplica los campos de presentación del ejemplo y reinicia el servidor. Los nueve personajes propios y todas las voces se leen directamente de `assets/presentation/`; las instalaciones que ya usan copias en `runtime/` pueden conservar sus rutas locales.
+Para reconstruir la presentación completa, prepara el reproductor, Piper y los binarios Git LFS con los comandos anteriores. Después aplica los campos de presentación del ejemplo y reinicia el servidor. Los nueve personajes propios y todas las voces se leen directamente de `assets/presentation/`; no hace falta conservar los ocho paquetes de muestra en `runtime/avatars/`.
 
-`prepare_presentation.py` instala el catálogo base y reemplaza sus selecciones: ejecútalo antes de aplicar el perfil personalizado. Las condiciones de cada exportación LivLiv y de cada voz se revisan por separado; esta configuración no concede derechos de redistribución o uso institucional. Consulta la [validación local](../../evaluation/reports/local-piperhub-voices-2026-11-23.md) para resultados y límites.
+#### Muestras opcionales de LivLiv
+
+`prepare_presentation.py` permite descargar expresamente los ocho personajes de muestra LivLiv 0.5.1 y tres modelos Piper de una revisión fija. Verifica SHA-256 y reutiliza los archivos locales con hash correcto. Este preparador no se ejecuta durante el arranque diario y reemplaza el catálogo y las voces del perfil indicado; úsalo solo con un archivo separado:
+
+```bash
+cp config/kiosk.example.json runtime/kiosk-samples.json
+uv run --locked --offline python scripts/prepare_presentation.py --config runtime/kiosk-samples.json
+```
+
+Estos ocho personajes se descargan del origen oficial y no se redistribuyen en este repositorio. No se activan al iniciar el perfil propio. Las condiciones de cada exportación LivLiv y de cada voz se revisan por separado; esta configuración no concede derechos de redistribución o uso institucional. Consulta la [validación local](../../evaluation/reports/local-piperhub-voices-2026-11-23.md) para resultados y límites.
 
 Durante la reproducción, **Detener** corta el audio y el icono circular de audio (**Escuchar respuesta** para lectores de pantalla) permite volver a leer la misma respuesta con la voz asignada al personaje.
 
@@ -187,3 +196,11 @@ ni produce citas institucionales. No cambia los controles del visitante.
 Desde el 28 de noviembre de 2026, el campo de escritura se vacía al enviar una consulta aceptada por la sesión, mientras el mensaje permanece en su burbuja. Al mostrar una respuesta se desplaza el panel de conversación hasta su inicio, sin mover el foco a otro control ni desplazar toda la página; la animación respeta la preferencia de reducir movimiento. La inactividad predeterminada es de 300 segundos (cinco minutos), configurable con `UPV_KIOSK_IDLE_TIMEOUT_SECONDS` o `idle_timeout_seconds`.
 
 El saludo inicial visible usa el mismo `introduction_text` que la presentación hablada del personaje. Al terminar la sesión o vencer la inactividad se actualiza para el personaje restaurado; al iniciar una consulta nueva conserva el del personaje seleccionado. Este cambio de texto no reproduce audio automáticamente ni crea una sesión.
+
+### Presentación y conversación del incremento local
+
+Los saludos, las capacidades y el nombre del personaje responden sin consultar documentos. Las preguntas mixtas conservan la recuperación. Las respuestas factuales usan un plan cerrado de presentación de Ollama; los hechos y citas permanecen íntegros. El plan de estilo puede reutilizarse en memoria sin guardar preguntas ni respuestas. Un fallo del motor no se presenta como prueba de ausencia documental.
+
+Las citas abren el PDF local en su página, conservando la URL de procedencia en el registro. Las miniaturas usan la portada de 768 píxeles y encuadre superior. Al pulsar el personaje sigue el puntero dentro del escenario y vuelve al reposo al salir; se respeta movimiento reducido.
+
+Los nueve paquetes propios del perfil del 2026-11-30 tienen nombres legibles y reconstrucciones visuales registradas en `assets/presentation/avatars/visual-edits.json`. Los ocho modelos de muestra se retiraron de `runtime/avatars/`; el catálogo operativo y las asociaciones de voz se conservan.

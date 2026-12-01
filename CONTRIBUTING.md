@@ -94,6 +94,8 @@ El primer comando informa el estado sin modificarlo. El segundo devuelve error s
 
 ## Pruebas del prototipo
 
+Para el respaldo Tavily: `UV_CACHE_DIR=runtime/cache/uv uv run --locked --offline python -m unittest tests.unit.test_web_search tests.integration.test_web_fallback`. Usa proveedor simulado y puertos locales; no consume créditos. La [guía de operación](docs/operations/tavily-web-search.md) separa este ensayo de la validación con cuenta real.
+
 Desde la raíz con uv 0.13.6 y CPython 3.14.9:
 
 ```bash
@@ -111,7 +113,7 @@ KIOSK_CHROMIUM=/ruta/a/chromium node tests/e2e/kiosk.mjs
 KIOSK_CHROMIUM=/ruta/a/chromium node tests/e2e/knowledge_admin.mjs
 ```
 
-La prueba del kiosco usa un puerto local efímero, evidencia técnica aislada, generación y síntesis simuladas, sin permisos de micrófono. Preparar el reproductor y Sena según la [guía local](docs/operations/local-kiosk.md) y definir `KIOSK_EXPECT_AVATAR=1` para exigir carga real del personaje. Los pantallazos quedan en `runtime/browser/`. La prueba del portal usa un catálogo temporal y el puerto 18767. Si está ocupado, establece `KIOSK_ADMIN_TEST_PORT`.
+La prueba del kiosco usa un puerto local efímero, evidencia técnica aislada, generación y síntesis simuladas, sin permisos de micrófono. Preparar el reproductor y los personajes propios Jaguar chibi y Jaguar UPV según la [guía local](docs/operations/local-kiosk.md) y definir `KIOSK_EXPECT_AVATAR=1` para exigir carga real del personaje. La prueba usa `assets/presentation/avatars/jaguar-chibi.livliv` y `jaguar-upv.livliv`, sin depender de las muestras de `runtime/avatars/`. Los pantallazos quedan en `runtime/browser/`. La prueba del portal usa un catálogo temporal y el puerto 18767. Si está ocupado, establece `KIOSK_ADMIN_TEST_PORT`.
 
 El ensayo textual con Ollama local y el modelo preparado se ejecuta con `uv run --locked --offline python -m evaluation.run_text_cases`. `--partition reserved` se usa tras congelar prompt y recuperación. El programa informa estado, referencias y texto para revisar fidelidad. Las etiquetas de estado y citas por sí solas no acreditan todos los hechos esperados. Los casos usan artefactos pendientes sin producir un índice operativo.
 
@@ -122,6 +124,8 @@ uv run --locked --offline python -m evaluation.run_kiosk_conversation --root run
 ```
 
 El ensayo abre un puerto efímero, envía preguntas del conjunto de evaluación y comprueba estado, fragmentos de la respuesta y páginas o URLs esperadas. Usa `--case follow-up` para repetir solo los seguimientos.
+
+Para verificar la regresión del selector de citas de la PR #26, importa en un catálogo de prueba el [Estatuto Orgánico de 2013](https://po.tamaulipas.gob.mx/wp-content/uploads/2013/02/cxxxviii-25-260213F-ANEXO-POLIT%C3%89CNICA.pdf#page=3) con periodo `2013` y vigencia `historical`, y espera a que quede activo. Usa `--cases evaluation/datasets/pdf-rag/kiosk-selector-regressions.json` con el mismo comando y señala el catálogo de prueba mediante `--root`. El caso exige el domicilio social y la cita de la página 3.
 
 El recorrido actual del kiosco usa entrada por texto y salida de voz simulada. Ya no usa `KIOSK_REAL_STT_URL` ni `KIOSK_TEST_AUDIO`; los ensayos históricos de captura no forman parte del alcance vigente. El adaptador STT previo conserva sus pruebas técnicas de backend, separadas de la interfaz.
 

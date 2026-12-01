@@ -7,21 +7,23 @@ import logging
 import re
 from pathlib import Path
 from uuid import uuid4
-from zipfile import BadZipFile, ZipFile
 
 import aiohttp
 from aiohttp import web
 
-from ingestion.index import DEFAULT_INDEX, Index, load_documents, tokens
+from ingestion.index import DEFAULT_INDEX, Index, load_documents
 from scripts.check_m1_artifacts import CONTRACTS, ROOT, errors_for, reject_constant, unique_object
 from scripts.check_m1_artifacts import validators as load_validators
 
-from .personalities import profile_for, present_answer, social_reply
+from .personalities import profile_for, compose_answer, social_reply
 from .conversation import Conversation, InvalidAnswer, InvalidReference, citation, utc_stamp
 from .ollama import Ollama, OllamaInvalidOutput, OllamaTimeout, OllamaUnavailable
-from .settings import Config, admin_password, kiosk_environment, load_config
+from .settings import Config, TAVILY_API_KEY, admin_password, kiosk_environment, load_config
+from .web_search import TavilySearch
 from .sessions import CANCELLED, KioskError, Sessions
-from .voice import Voice, VoiceInvalidInput, VoiceInvalidOutput, VoiceTimeout, VoiceUnavailable
+from .voice import (MAX_TTS_DURATION_SECONDS, MAX_TTS_WAV_BYTES, Voice, VoiceInvalidInput,
+                    VoiceInvalidOutput, VoiceTimeout, VoiceUnavailable, validate_wav)
+from .avatar_assets import avatar_thumbnail
 
 LOG = logging.getLogger(__name__)
 UI = ROOT / "apps/kiosk"
@@ -71,22 +73,8 @@ async def protect(request, handler):
     return response
 
 
-def avatar_thumbnail(path):
-    try:
-        with ZipFile(path) as archive:
-            entry = archive.getinfo("avatar.webp")
-            if entry.file_size > 128 * 1024:
-                return None
-            content = archive.read(entry)
-            if content[:4] == b"RIFF" and content[8:12] == b"WEBP":
-                return content
-    except (OSError, KeyError, BadZipFile, RuntimeError, NotImplementedError):
-        pass
-    return None
-
-
 def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voice=None,
-               preview_corpus=False, admin_password=None):
+               preview_corpus=False, admin_password=None, tavily_api_key=None, web_search=None):
     schemas = load_validators(sorted(CONTRACTS.glob("*.schema.json")))
     sessions = Sessions(config.kiosk_id, config.idle_timeout_seconds, config.request_timeout_seconds)
     app = web.Application(middlewares=[protect], client_max_size=1024 * 1024)
@@ -172,7 +160,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         return (value, voice_id) if select_voice else value
 
     async def resources(_app):
-        nonlocal index, model, conversation, voice, campus, pdf_knowledge
+        nonlocal index, model, conversation, voice, campus, pdf_knowledge, web_search
         if config.pdf_rag_root is not None:
             if preview_corpus or index is not None:
                 raise ValueError("PDF RAG requires a separate operational profile")
@@ -185,6 +173,8 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
             except (ValueError, OSError) as exc:
                 LOG.warning("Evidence unavailable: %s", exc)
         async with aiohttp.ClientSession(trust_env=False, cookie_jar=aiohttp.DummyCookieJar()) as client:
+            web_search = web_search or TavilySearch(client, tavily_api_key, enabled=config.web_search_enabled)
+            sessions.on_invalidate = web_search.clear
             model = model or Ollama(client, config.ollama_url, config.ollama_model,
                                     config.request_timeout_seconds, config.ollama_digest)
             voice = voice or Voice(client, stt_url=config.stt_url, tts_command=config.tts_command,
@@ -198,17 +188,17 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
                     if engine.tts_available:
                         voice_choices[key] = (item["name"], engine)
             if pdf_knowledge is not None:
-                conversation = Conversation(None, model, config.top_k, pdf_knowledge=pdf_knowledge)
-                fragment, document = conversation.references.fragments["campus"]
-                campus = {"target_id": CAMPUS_ID, "address": document["content"],
-                          "external_url": CAMPUS_MAP, "citation": citation(fragment, document)}
+                conversation = Conversation(None, model, config.top_k, pdf_knowledge=pdf_knowledge, web_search=web_search)
             elif index is not None:
                 conversation = Conversation(index, model, config.top_k)
                 for fragment, document in index.fragments.items():
                     if document["document_id"] == CAMPUS_SOURCE and document["version"] == "1.0.0":
-                        campus = {"target_id": CAMPUS_ID, "address": CAMPUS_ADDRESS,
-                                  "external_url": CAMPUS_MAP, "citation": citation(fragment, document)}
+                        conversation.campus_reference = fragment, document | {"content": CAMPUS_ADDRESS}
                         break
+            if conversation is not None and conversation.campus_reference is not None:
+                fragment, document = conversation.campus_reference
+                campus = {"target_id": CAMPUS_ID, "address": document["content"],
+                          "external_url": CAMPUS_MAP, "citation": citation(fragment, document)}
             try:
                 yield
             finally:
@@ -239,6 +229,8 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
             "avatar_ready": bool(catalog), "campus_ready": campus is not None,
             "avatar_attribution": catalog[0]["attribution"] if catalog else None, "avatars": catalog,
             "featured_avatar_ids": config.featured_avatar_ids,
+            "web_search_enabled": config.web_search_enabled,
+            "web_search_configured": pdf_knowledge is not None and web_search.configured,
         })
 
     async def static(request):
@@ -268,6 +260,15 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
             raise web.HTTPNotFound()
         return web.Response(body=content, content_type="image/webp")
 
+    async def document_original(request):
+        if pdf_knowledge is None:
+            raise web.HTTPNotFound()
+        path = await asyncio.to_thread(pdf_knowledge.store.published_original, int(request.match_info["version_id"]))
+        if path is None:
+            raise web.HTTPNotFound()
+        return web.FileResponse(path, headers={"Content-Type": "application/pdf",
+                                              "Content-Disposition": 'inline; filename="document.pdf"'})
+
     async def create(request):
         await payload(request, "session-create")
         return web.json_response(sessions.create(), status=201)
@@ -283,15 +284,16 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         return web.Response(status=204)
 
     async def execute(value, history):
-        if conversation is None:
-            raise KioskError("evidence_unavailable", "La información del kiosco aún no está lista.",
-                             503, retryable=True)
         profile = personality(value.get("avatar_id", "default"))
-        social = social_reply(profile, value["text"], history)
+        name = avatars.get(value.get("avatar_id", "default"), {}).get("name", "Asistente UPV")
+        social = social_reply(profile, value["text"], history, name=name)
         try:
             if social is not None:
                 status, text, citations = "needs_clarification", social, []
             else:
+                if conversation is None:
+                    raise KioskError("evidence_unavailable", "La información del kiosco aún no está lista.",
+                                     503, retryable=True)
                 status, text, citations = await conversation.answer(value["text"], history)
         except OllamaUnavailable as exc:
             raise KioskError("service_unavailable", "Esta consulta requiere el modelo local. Espera a que esté disponible e inténtalo de nuevo.", 503,
@@ -306,13 +308,20 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
             raise KioskError("invalid_output", "No pude validar la respuesta.", 502, retryable=True) from exc
         result = {key: item for key, item in value.items() if key not in {"text", "avatar_id"}}
         actions = []
-        if campus and status == "answered" and set(tokens(value["text"])) & {"mapa", "direccion", "ubicacion"}:
+        if campus and status == "answered":
             source_id = campus["citation"]["citation_id"]
             if any(item["citation_id"] == source_id for item in citations):
                 actions = [{"action_id": "campus-location", "type": "display_location", "target_id": CAMPUS_ID,
                             "citation_ids": [source_id], "requires_network": False}]
         if social is None:
-            text = present_answer(profile, status, text, value["text"], history)
+            text = await compose_answer(profile, status, text, value["text"], history,
+                                        model=None if actions and len(citations) == 1 else model,
+                                        budget_seconds=None)
+        for source in citations:
+            match = re.fullmatch(r"fragment-pdf-([1-9][0-9]*)-[0-9]+", source["fragment_id"])
+            page = re.search(r"página ([1-9][0-9]*)", source["source_location"])
+            if match and page:
+                source["document_url"] = f"/api/documents/{match[1]}/original.pdf#page={page[1]}"
         result.update(status=status, text=text, citations=citations, actions=actions, completed_at=utc_stamp())
         if not schemas["response.schema.json"].is_valid(result):
             raise KioskError("invalid_output", "No pude validar la respuesta.", 502, retryable=True)
@@ -334,7 +343,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
     async def query(request):
         value = await payload(request, "query")
         result = await wait_for_job(sessions.submit(value, execute))
-        if not conversation.eligible(result["citations"]):
+        if result["citations"] and (conversation is None or not conversation.eligible(result["citations"])):
             raise KioskError("evidence_unavailable", "Las fuentes de esta respuesta cambiaron. Inicia una consulta nueva.",
                              503, retryable=True)
         return web.json_response(result, headers=expiry_headers(value))
@@ -390,15 +399,23 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         async def synthesize(text):
             if preview_corpus and announcement is None:
                 text = "Modo de demostración. " + text
-            return await with_voice_errors(engine.synthesize, text)
+            audio = await engine.synthesize(text)
+            try:
+                info = validate_wav(audio, max_bytes=MAX_TTS_WAV_BYTES,
+                                    max_duration_seconds=MAX_TTS_DURATION_SECONDS)
+            except VoiceInvalidInput as exc:
+                raise VoiceInvalidOutput("TTS produced invalid WAV output") from exc
+            return audio, info.duration_seconds
 
-        job = sessions.start_media(value, synthesize, speech=True, announcement=announcement)
+        job = sessions.start_media(value, lambda text: with_voice_errors(synthesize, text),
+                                   speech=True, announcement=announcement)
         audio = await wait_for_job(job)
         verify_sources()
         session = sessions.require(value)
-        lease = session.active.media_timer if session.active else None
-        remaining = (lease.when() - asyncio.get_running_loop().time()) if lease else 0
-        headers = expiry_headers(value) | {"X-Kiosk-Speech-Remaining-Ms": str(max(0, int(1000 * remaining)))}
+        work = session.active
+        lease = work.media_timer if work and work.task is job else None
+        remaining_ms = max(0, int(1000 * (lease.when() - asyncio.get_running_loop().time()))) if lease else 0
+        headers = expiry_headers(value) | {"X-Kiosk-Speech-Remaining-Ms": str(remaining_ms)}
         return web.Response(body=audio, content_type="audio/wav", headers=headers)
 
     async def speak(request):
@@ -439,6 +456,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
     app.add_routes([web.get(path, static) for path in ASSETS])
     app.add_routes([
         web.get("/api/health", health), web.get("/api/campus", campus_info),
+        web.get(r"/api/documents/{version_id:[1-9][0-9]*}/original.pdf", document_original),
         web.get("/avatar-player/{module:.*}", player), web.get("/avatar-model.livliv", avatar),
         web.get("/avatar-model/{avatar_id}.livliv", avatar),
         web.get("/avatar-thumbnail/{avatar_id}.webp", thumbnail),
@@ -466,7 +484,8 @@ def main():
         if args.preview_corpus and config.listen_port == Config().listen_port:
             raise ValueError("La demostración requiere un puerto distinto del kiosco estándar (8765).")
         password = admin_password(runtime, environment) if config.pdf_rag_root and not args.preview_corpus else None
-        web.run_app(create_app(config, preview_corpus=args.preview_corpus, admin_password=password), host="127.0.0.1", port=config.listen_port,
+        web.run_app(create_app(config, preview_corpus=args.preview_corpus, admin_password=password,
+                               tavily_api_key=environment.get(TAVILY_API_KEY)), host="127.0.0.1", port=config.listen_port,
                     access_log=None, handler_cancellation=True)
     except (OSError, ValueError, TypeError) as exc:
         parser.exit(1, f"No se pudo iniciar el kiosco: {exc}\n")

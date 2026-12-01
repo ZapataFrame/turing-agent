@@ -11,91 +11,51 @@
   "stt_url": null,
   "tts_command": null,
   "tts_voice": "es-419",
-  "avatar_file": "runtime/avatars/k01.livliv",
-  "avatar_attribution": "Sena - LivLiv (livliv.ai)",
+  "avatar_file": "assets/presentation/avatars/jaguar-chibi.livliv",
+  "avatar_attribution": "Jaguar chibi - aportado por el usuario; creado con IA en LivLiv (livliv.ai)",
   "piper_python": "tools/neural-voice/.venv/Scripts/python.exe",
   "piper_model": "assets/presentation/voices/piperhub/daniela-spanish-ar-high/voice.onnx",
-  "avatar_name": "Sena",
+  "avatar_name": "Jaguar chibi",
   "avatar_choices": {
-    "custom-1121-7dd842": {
-      "name": "Jaguar chibi",
-      "file": "assets/presentation/avatars/1121-7dd842.livliv",
-      "attribution": "Jaguar chibi - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
-    },
     "custom-1121-af49a8": {
       "name": "Asistente formal",
-      "file": "assets/presentation/avatars/1121-af49a8.livliv",
+      "file": "assets/presentation/avatars/formal-assistant.livliv",
       "attribution": "Asistente formal - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
     },
     "custom-1121-79c065": {
       "name": "Asistente camisa azul",
-      "file": "assets/presentation/avatars/1121-79c065.livliv",
+      "file": "assets/presentation/avatars/blue-shirt-assistant.livliv",
       "attribution": "Asistente camisa azul - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
     },
     "custom-1121-7264d8": {
       "name": "Jaguar UPV",
-      "file": "assets/presentation/avatars/1121-7264d8.livliv",
+      "file": "assets/presentation/avatars/jaguar-upv.livliv",
       "attribution": "Jaguar UPV - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
     },
     "custom-1123-cde1c2": {
       "name": "Mika Turing",
-      "file": "assets/presentation/avatars/1123-cde1c2.livliv",
+      "file": "assets/presentation/avatars/mika-turing.livliv",
       "attribution": "Mika Turing - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
     },
     "custom-1123-87956a": {
       "name": "Asistente juvenil",
-      "file": "assets/presentation/avatars/1123-87956a.livliv",
+      "file": "assets/presentation/avatars/young-assistant.livliv",
       "attribution": "Asistente juvenil - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
     },
     "custom-1123-e7b9f1": {
       "name": "Coronado Cho",
-      "file": "assets/presentation/avatars/1123-e7b9f1.livliv",
+      "file": "assets/presentation/avatars/coronado-cho.livliv",
       "attribution": "Coronado Cho - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
     },
     "custom-1123-334106": {
       "name": "Pantera",
-      "file": "assets/presentation/avatars/1123-334106.livliv",
+      "file": "assets/presentation/avatars/panther.livliv",
       "attribution": "Pantera - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
     },
     "custom-1123-c0bc4c": {
       "name": "Panterita",
-      "file": "assets/presentation/avatars/1123-c0bc4c.livliv",
+      "file": "assets/presentation/avatars/panther-cub.livliv",
       "attribution": "Panterita - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
-    },
-    "char07": {
-      "name": "Sora",
-      "file": "runtime/avatars/char07.livliv",
-      "attribution": "Sora - LivLiv (livliv.ai)"
-    },
-    "f05": {
-      "name": "Tsubaki",
-      "file": "runtime/avatars/f05.livliv",
-      "attribution": "Tsubaki - LivLiv (livliv.ai)"
-    },
-    "char06": {
-      "name": "Aoi",
-      "file": "runtime/avatars/char06.livliv",
-      "attribution": "Aoi - LivLiv (livliv.ai)"
-    },
-    "d01": {
-      "name": "Yui",
-      "file": "runtime/avatars/d01.livliv",
-      "attribution": "Yui - LivLiv (livliv.ai)"
-    },
-    "d02": {
-      "name": "Leo",
-      "file": "runtime/avatars/d02.livliv",
-      "attribution": "Leo - LivLiv (livliv.ai)"
-    },
-    "f06": {
-      "name": "Neve",
-      "file": "runtime/avatars/f06.livliv",
-      "attribution": "Neve - LivLiv (livliv.ai)"
-    },
-    "k02": {
-      "name": "Elio",
-      "file": "runtime/avatars/k02.livliv",
-      "attribution": "Elio - LivLiv (livliv.ai)"
     }
   },
   "voice_name": "Daniela · Argentina",
@@ -184,13 +144,13 @@
     }
   },
   "avatar_voices": {
-    "custom-1121-7dd842": "ph-28ce0e11f80c-0",
     "custom-1123-cde1c2": "ph-d88c9c7bb28a-0",
     "custom-1123-c0bc4c": "ph-2686ad17ed63-1",
-    "custom-1121-7264d8": "ph-2686ad17ed63-0"
+    "custom-1121-7264d8": "ph-2686ad17ed63-0",
+    "default": "ph-28ce0e11f80c-0"
   },
   "featured_avatar_ids": [
-    "custom-1121-7dd842",
+    "default",
     "custom-1121-7264d8",
     "custom-1123-cde1c2",
     "custom-1123-c0bc4c"

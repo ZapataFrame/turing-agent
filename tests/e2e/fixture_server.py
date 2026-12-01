@@ -56,12 +56,13 @@ class Voice:
 
 
 async def main():
-    asset = Path("runtime/avatars/k01.livliv")
+    asset = Path("assets/presentation/avatars/jaguar-chibi.livliv")
     avatar = str(asset) if asset.exists() else None
-    alternate = Path("runtime/avatars/char07.livliv")
-    choices = {"sora": {"name": "Sora", "file": str(alternate), "attribution": "Sora · LivLiv"}}
+    alternate = Path("assets/presentation/avatars/jaguar-upv.livliv")
+    choices = {"custom-1121-7264d8": {"name": "Jaguar UPV", "file": str(alternate),
+                                   "attribution": "Jaguar UPV · LivLiv"}}
     config = Config(avatar_file=avatar, avatar_name="Jaguar chibi",
-                    avatar_personalities={"sora": "curious"} if alternate.is_file() else None,
+                    avatar_personalities={"custom-1121-7264d8": "confident"} if alternate.is_file() else None,
                     avatar_choices=choices if alternate.is_file() else None)
     app = create_app(config, index=Index({DOCUMENT["document_id"]: DOCUMENT}),
                      model=Model(), voice=Voice())

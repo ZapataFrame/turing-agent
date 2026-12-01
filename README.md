@@ -22,9 +22,13 @@ Copia [`.env.example`](.env.example) a `.env` para personalizar el puerto, el ca
 cp .env.example .env
 ```
 
-Las variables exportadas prevalecen sobre `.env`. Los valores vacíos conservan los ajustes de `runtime/kiosk.json` o los valores predeterminados. Si pasas `--config RUTA`, el JSON indicado define los ajustes del kiosco. Las galerías se configuran en [`config/kiosk.example.json`](config/kiosk.example.json).
+`UPV_KIOSK_REQUEST_TIMEOUT_SECONDS=0` permite procesar consultas sin un tiempo máximo; es el valor predeterminado. Puedes cancelarlas con **Detener**, **Nueva consulta** o **Terminar sesión**.
+
+Las variables exportadas prevalecen sobre `.env`. Los valores vacíos conservan los ajustes de `runtime/kiosk.json` o los valores predeterminados. Si pasas `--config RUTA`, el JSON indicado define los ajustes del kiosco. El [perfil de personajes y voces](config/characters-voices.windows.example.json) configura la galería propia.
 
 Define `UPV_RAG_ADMIN_PASSWORD` con al menos 12 caracteres en tu `.env` local para habilitar la administración. Si prefieres guardar la contraseña en `runtime/admin-password`, deja ese valor vacío y ejecuta `./start-kiosk.sh --set-admin-password`. En Linux protege el archivo con `chmod 600 .env` si guardas la contraseña ahí.
+
+Para buscar en internet cuando falte evidencia en el catálogo PDF, configura `UPV_WEB_SEARCH_ENABLED=true` y `TAVILY_API_KEY` en `.env` y reinicia. Tavily localiza y lee páginas; Ollama sigue interpretando localmente y las respuestas incluyen fuentes web. Viene deshabilitado, requiere conexión y créditos. Consulta la [guía de Tavily](docs/operations/tavily-web-search.md).
 
 ## Preparación en un equipo nuevo
 
@@ -39,7 +43,9 @@ ollama pull qwen3-embedding:0.6b-q8_0
 
 Completa los [recursos de Docling, tokenizador y OCR](docs/operations/local-pdf-rag.md#1-preparar-el-equipo) y la [preparación de voces Piper y avatares LivLiv](docs/operations/local-kiosk.md#galería-y-selector-de-voz). Si ya tienes la galería en `runtime/kiosk-preview.json`, el arranque toma de ahí la presentación y usa el catálogo operativo. Para personalizar todo, usa `runtime/kiosk.json` o `--config RUTA`.
 
-El [perfil de personajes y voces](assets/presentation/README.md) incluye nueve personajes propios y 20 modelos Piper mediante Git LFS. Instala Git LFS y ejecuta `git lfs pull --include="assets/presentation/**"` para recuperar sus binarios; el ejemplo de configuración conserva las cuatro asociaciones de personaje y voz y el catálogo completo.
+El [perfil de personajes y voces](assets/presentation/README.md) incluye nueve personajes propios y 20 modelos Piper mediante Git LFS. Instala Git LFS y ejecuta `git lfs pull --include="assets/presentation/**"` para recuperar sus binarios. El perfil inicia con Jaguar chibi y ofrece ocho alternativas; conserva las cuatro asociaciones de personaje y voz. Los archivos LivLiv usan nombres legibles como `jaguar-chibi.livliv`, `jaguar-upv.livliv` y `mika-turing.livliv`.
+
+Para una instalación nueva, copia `config/characters-voices.windows.example.json` a `runtime/kiosk.json` y adapta `piper_python` a tu sistema: `tools/neural-voice/.venv/bin/python` en Linux. Si ya tienes configuración propia, traslada únicamente los campos de presentación para conservar tu catálogo PDF y modelo de respuesta. Los ocho personajes de muestra de LivLiv son opcionales y no forman parte de este perfil ni de su arranque diario.
 
 ## Agregar conocimiento y probarlo
 
@@ -47,7 +53,7 @@ El [perfil de personajes y voces](assets/presentation/README.md) incluye nueve p
 2. Consulta **Lotes** para seguir el avance. Los PDF con procedencia pública registrada pueden quedar **Disponibles** cuando termine la ingesta. Los PDF sin procedencia registrada quedan **Deshabilitados** y conservan su ficha para revisión.
 3. Abre **Documentos** para ver los disponibles, los deshabilitados y los que tienen errores. Desde la ficha puedes consultar el contenido, ajustar tema o periodo y descargar el original.
 
-Las consultas rápidas de carreras, admisión, docentes, Eclass, SIISU y ubicación usan páginas institucionales verificadas. Para probar un PDF recién cargado, pregunta por un dato específico de ese documento y, cuando aplique, indica el año.
+Las consultas rápidas de carreras, admisión, docentes, Eclass y SIISU consultan los PDF activos. La dirección general del campus usa la ficha pública del Sistema de Información Cultural y ofrece un mapa. El icono **Copiar respuesta** guarda en el portapapeles el texto de la última respuesta. Para probar un PDF recién cargado, pregunta por un dato específico de ese documento y, cuando aplique, indica el año.
 
 Para probar una conversación, pregunta «¿Cuándo abre el registro de aspirantes de admisión de 2026?» y después «¿Y cuándo cierra?». El kiosco usa el trámite y el año de la primera pregunta mientras conserves la sesión. **Nueva consulta** abre una sesión con el contexto limpio.
 

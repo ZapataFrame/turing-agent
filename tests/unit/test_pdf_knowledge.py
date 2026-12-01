@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from apps.backend.conversation import READER_CHARS, READER_SEGMENTS, reader_passages
+from apps.backend.answer_facts import admission_facts
 from apps.backend.pdf_knowledge import PdfKnowledge, asks_for_offer, offer_programs
 
 
@@ -67,6 +68,41 @@ class PdfKnowledgeTests(unittest.TestCase):
             matches, _ = self.knowledge._retrieve("Menciona 3 profesores de la UPV", 5, set(), False)
             self.assertEqual(matches, [])
             embedding.assert_not_called()
+
+    def test_institutional_statement_requires_content_not_a_heading_or_anthem(self):
+        self.publish("identity", "Identidad Institucional", [
+            "Misión, Visión y Valores Institucionales\nMisión: Formar especialistas en simulación con responsabilidad social.\nVisión: Ser una institución reconocida por la calidad de sus proyectos.",
+            "Letra institucional publicada por la UPV: Himno de las universidades.",
+        ])
+        self.publish("programme", "Ingeniería Mecatrónica", "Misión: Formar profesionales de Mecatrónica.")
+        with patch("apps.backend.pdf_knowledge.OllamaEmbedder") as embedding:
+            matches, _ = self.knowledge._retrieve("Explícame la misión de la UPV", 5, set(), False)
+            embedding.assert_not_called()
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0][1]["content"], "Misión: Formar especialistas en simulación con responsabilidad social.")
+
+    def test_registration_year_uses_explicit_pdf_row_before_semantic_ranking(self):
+        self.publish("admission", "Convocatorias de admisión", [
+            "Etapa: Solicitud de examen de ad- misión (registro) | Fecha: 4 de marzo al 18 de abril de 2024",
+            "Registro de aspirantes: del 7 de febrero al 20 de mayo de 2025.",
+        ], year="2024 / 2025")
+        question = "¿Cuándo abre el registro de aspirantes de admisión de 2024?"
+        with patch("apps.backend.pdf_knowledge.OllamaEmbedder") as embedding:
+            matches, _ = self.knowledge._retrieve(question, 5, {"2024"}, False)
+            embedding.assert_not_called()
+        self.assertEqual(len(matches), 1)
+        self.assertTrue(matches[0][1]["source_url"].endswith("#page=1"))
+        facts = admission_facts(matches, question, "2024")
+        self.assertIn("4 de marzo al 18 de abril de 2024", next(iter(facts)))
+        closing = admission_facts(matches, "¿Cuándo cierra el registro de admisión de 2024?", "2024")
+        self.assertIn("18 de abril de 2024", next(iter(closing)))
+
+    def test_registration_year_preserves_conflicting_calls(self):
+        self.publish("first", "Admisión 2024", "Registro de aspirantes: del 3 de marzo al 16 de mayo de 2024.", year="2024")
+        self.publish("second", "Otra admisión 2024", "Registro de aspirantes: del 8 de abril al 19 de junio de 2024.", year="2024")
+        question = "¿Cuándo cierra el registro de admisión de 2024?"
+        matches, _ = self.knowledge._retrieve(question, 5, {"2024"}, False)
+        self.assertEqual(len(admission_facts(matches, question, "2024")), 2)
 
     def test_dated_offer_keeps_distinct_calls_and_neighbors(self):
         self.publish("regular", "Convocatoria de ingreso 2026 curso regular", [
