@@ -135,7 +135,7 @@ input[type="checkbox"] { width: 1.13rem; height: 1.13rem; margin: 0; accent-colo
   font-size: .76rem; line-height: 1.2; overflow-wrap: anywhere;
 }
 .avatar-card img, .avatar-placeholder {
-  width: 100%; height: auto; aspect-ratio: 1.45; object-fit: cover; object-position: center 38%;
+  width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 38%;
   display: grid; place-items: center;
   background: var(--upv-soft-lavender); border-radius: .43rem;
 }
@@ -206,6 +206,22 @@ body { background: radial-gradient(ellipse at 22% 48%, #792a85 0, transparent 62
 .question-bubble p { white-space: pre-wrap; }
 .answer { margin: .2rem 0 1rem; }
 .answer h2 { font-size: .8rem; color: var(--upv-primary); }
+.answer-header { display: flex; justify-content: space-between; align-items: center; gap: .4rem; }
+.copy-control { position: relative; flex: none; }
+#copy-answer {
+  display: grid; place-items: center; min-inline-size: 2.75rem; min-block-size: 2.75rem;
+  padding: .45rem; border-color: transparent; border-radius: 50%; background: transparent; color: var(--upv-muted);
+}
+#copy-answer:is(:hover, :focus-visible) { color: var(--upv-primary); background: var(--upv-soft-lavender); }
+#copy-answer svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+#copy-answer .copied-icon, .copy-control:has(.copy-status[data-tone="success"]:not(:empty)) .copy-icon { display: none; }
+.copy-control:has(.copy-status[data-tone="success"]:not(:empty)) #copy-answer .copied-icon { display: block; color: var(--upv-success); }
+.copy-status {
+  position: absolute; inset-inline-end: 100%; top: 50%; transform: translateY(-50%);
+  border-radius: .45rem; font-size: .75rem; color: var(--upv-muted); white-space: nowrap;
+}
+.copy-status:not(:empty) { padding: .3rem .5rem; background: var(--upv-soft-lavender); }
+.copy-status[data-tone="error"] { color: var(--upv-error); }
 .response { font-size: .95rem; line-height: 1.8; }
 .suggested-topics { margin: .8rem 0 1rem; }
 .suggested-topics h2 { font-size: .75rem; color: var(--upv-muted); margin-bottom: .6rem; }
@@ -269,6 +285,7 @@ textarea { min-width: 0; min-height: 5.5rem; max-height: 10rem; resize: vertical
 #close-characters { border-radius: 50%; }
 #character-dialog .avatar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
 #character-dialog .avatar-card { padding: .5rem; font-size: .9rem; }
+#character-dialog .avatar-card img { min-width: 0; image-rendering: auto; object-position: center top; }
 #character-dialog .avatar-card[aria-pressed="true"] { border: 2px solid var(--upv-primary); background: var(--upv-lavender); }
 
 .sources summary { cursor: pointer; color: var(--upv-primary); font-size: .8rem; font-weight: 700; width: fit-content; min-height: 2.75rem; display: flex; align-items: center; gap: .5rem; }
@@ -299,3 +316,22 @@ textarea { min-width: 0; min-height: 5.5rem; max-height: 10rem; resize: vertical
 .audio-replay { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; min-width: 2.75rem; padding: .65rem; border-radius: 50%; background: transparent; border-color: #ded4e3; color: var(--upv-primary); }
 .audio-replay svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
 .audio-replay:disabled { opacity: .45; background: transparent; }
+
+/* El personaje termina en el borde del escenario; los controles viven arriba. */
+.workspace { padding-bottom: 0; }
+.conversation { align-self: start; margin-bottom: 2rem; }
+.presentation { display: flex; flex-direction: column; align-self: stretch; min-height: calc(100svh - 2rem); }
+.presentation-tools { display: flex; flex: none; height: 2.75rem; align-items: flex-start; gap: .75rem; padding-inline: .5rem; position: relative; z-index: 2; }
+.presentation .personalize-button { flex: none; margin: 0; min-height: 2.75rem; }
+.presentation .status-stack { position: static; flex: 1; width: auto; min-width: 0; height: 100%; overflow: visible; margin-left: auto; }
+.presentation .status-stack > * { flex: none; }
+.presentation .avatar { flex: 1; position: relative; min-height: 0; border-radius: 0; }
+.presentation .avatar canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (max-width: 57rem) {
+  .workspace { padding-bottom: 0; }
+  .conversation { margin-bottom: 0; }
+  .presentation { min-height: 0; }
+  .presentation .avatar { flex: none; height: clamp(23rem, 65svh, 36rem); }
+  .presentation-tools { gap: .5rem; padding-inline: 0; }
+  .presentation .personalize-button { font-size: .8rem; padding-inline: .75rem; }
+}

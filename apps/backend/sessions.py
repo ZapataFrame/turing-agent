@@ -28,6 +28,7 @@ REUSE = ("idempotency_conflict", "Ese identificador ya se usó para otra operaci
 BUSY = ("request_in_progress", "Espera la respuesta o detén la consulta actual.", 409)
 MISSING = ("session_not_found", "Inicia una sesión nueva.", 404)
 WINDOW = 32
+PLAYBACK_GRACE_SECONDS = 5
 
 
 def key_for(payload):
@@ -65,9 +66,10 @@ class Session:
 
 class Sessions:
     def __init__(self, kiosk_id, idle_timeout, request_timeout):
+        self.on_invalidate = None
         self.kiosk_id = kiosk_id
         self.idle_timeout = idle_timeout
-        self.request_timeout = request_timeout
+        self.request_timeout = request_timeout or None
         self.epoch = 0
         self.session = None
         self.last_expired = None
@@ -104,6 +106,8 @@ class Sessions:
     def on_expiry(self, session):
         if self.session is not session:
             return
+        if self.request_timeout is None and session.active:
+            return
         self.expire_if_due()
         if self.session is session:
             loop = asyncio.get_running_loop()
@@ -112,11 +116,15 @@ class Sessions:
 
     def expire_if_due(self):
         session = self.session
+        if session and self.request_timeout is None and session.active:
+            return
         if session and asyncio.get_running_loop().time() >= session.expiry:
             self.last_expired = session.id
             self.reset()
 
     def invalidate(self, session):
+        if self.on_invalidate is not None:
+            self.on_invalidate()
         self.epoch += 1
         session.epoch = self.epoch
         work, session.active = session.active, None
@@ -200,8 +208,11 @@ class Sessions:
         finally:
             if session.active is work:
                 session.active = None
+                if self.session is session:
+                    self.touch(session)
 
     def start_media(self, value, operation, *, speech=False, announcement=None):
+        """Run media work. Speech operations return the WAV and its duration in seconds."""
         session = self.require(value)
         if session.active:
             raise KioskError(*BUSY)
@@ -215,7 +226,8 @@ class Sessions:
         self.touch(session)
         work = Work(request_id, key_for(value))
         session.active = work
-        deadline = asyncio.get_running_loop().time() + self.request_timeout
+        deadline = (asyncio.get_running_loop().time() + self.request_timeout
+                    if self.request_timeout is not None else None)
 
         async def produce():
             try:
@@ -225,8 +237,12 @@ class Sessions:
                 if session.active is not work:
                     raise KioskError(*CANCELLED)
                 if speech:
-                    work.media_timer = asyncio.get_running_loop().call_at(
-                        deadline, self.release_media, session, work)
+                    result, duration = result
+                    loop = asyncio.get_running_loop()
+                    playback_deadline = loop.time() + duration + PLAYBACK_GRACE_SECONDS
+                    if deadline is not None:
+                        playback_deadline = min(deadline, playback_deadline)
+                    work.media_timer = loop.call_at(playback_deadline, self.release_media, session, work)
                 return result
             except asyncio.CancelledError as exc:
                 raise KioskError(*CANCELLED) from exc
@@ -246,6 +262,8 @@ class Sessions:
             if work.media_timer:
                 work.media_timer.cancel()
             session.active = None
+            if self.session is session:
+                self.touch(session)
 
     def finish_speech(self, value):
         session = self.require(value)

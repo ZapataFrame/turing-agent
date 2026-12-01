@@ -11,24 +11,24 @@
   "stt_url": null,
   "tts_command": null,
   "tts_voice": "es-419",
-  "avatar_file": "assets/presentation/avatars/1121-7dd842.livliv",
+  "avatar_file": "assets/presentation/avatars/jaguar-chibi.livliv",
   "avatar_name": "Jaguar chibi",
-  "avatar_attribution": "Jaguar chibi · LivLiv (livliv.ai)",
+  "avatar_attribution": "Jaguar chibi - aportado por el usuario; creado con IA en LivLiv (livliv.ai)",
   "avatar_choices": {
     "custom-1121-7264d8": {
       "name": "Jaguar UPV",
-      "file": "assets/presentation/avatars/1121-7264d8.livliv",
-      "attribution": "Jaguar UPV · LivLiv (livliv.ai)"
+      "file": "assets/presentation/avatars/jaguar-upv.livliv",
+      "attribution": "Jaguar UPV - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
     },
     "custom-1123-cde1c2": {
       "name": "Mika Turing",
-      "file": "assets/presentation/avatars/1123-cde1c2.livliv",
-      "attribution": "Mika Turing · LivLiv (livliv.ai)"
+      "file": "assets/presentation/avatars/mika-turing.livliv",
+      "attribution": "Mika Turing - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
     },
     "custom-1123-c0bc4c": {
       "name": "Panterita",
-      "file": "assets/presentation/avatars/1123-c0bc4c.livliv",
-      "attribution": "Panterita · LivLiv (livliv.ai)"
+      "file": "assets/presentation/avatars/panther-cub.livliv",
+      "attribution": "Panterita - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
     }
   },
   "piper_python": "tools/neural-voice/.venv/bin/python",

@@ -537,6 +537,15 @@ class Store:
         return _sha(_json([version["sha256"], version["metadata"], version["model"],
                            version["extraction"], content]).encode())
 
+    def published_original(self, version_id):
+        """Return only a currently active original, without exposing catalog paths."""
+        with self._connect("read") as db:
+            row = db.execute("SELECT sha256 FROM versions WHERE id=? AND state='active'", (version_id,)).fetchone()
+        if row is None:
+            return None
+        path = self._original(row["sha256"]).resolve()
+        return path if path.is_relative_to(self.originals.resolve()) and path.is_file() else None
+
     def detail(self, version_id):
         with self._connect("read") as db:
             version = _row(db, "SELECT v.*,s.key source_key FROM versions v JOIN sources s ON s.id=v.source_id"

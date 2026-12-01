@@ -1,5 +1,6 @@
 import json
 import os
+from dataclasses import asdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -7,10 +8,26 @@ from unittest.mock import patch
 
 from dotenv import dotenv_values
 
-from apps.backend.settings import ADMIN_PASSWORD, ENV_FIELDS, Config, admin_password, kiosk_environment, load_config
+from apps.backend.settings import ADMIN_PASSWORD, TAVILY_API_KEY, ENV_FIELDS, Config, admin_password, kiosk_environment, load_config
 
 
 class KioskSettingsTests(unittest.TestCase):
+    def test_tavily_credentials_are_separate_from_serialized_configuration(self):
+        self.env_file.write_text("UPV_WEB_SEARCH_ENABLED=true\nTAVILY_API_KEY=technical-secret\n")
+        with patch.dict(os.environ, {}, clear=True):
+            environment = kiosk_environment(self.env_file)
+        config = load_config(None, self.runtime, environment)
+        self.assertTrue(config.web_search_enabled)
+        self.assertEqual(environment[TAVILY_API_KEY], "technical-secret")
+        self.assertNotIn("technical-secret", json.dumps(asdict(config)))
+        self.assertNotIn(TAVILY_API_KEY, asdict(config))
+        for value, expected in (("false", False), ("0", False), ("ON", True)):
+            self.assertEqual(load_config(None, self.runtime, {"UPV_WEB_SEARCH_ENABLED": value}).web_search_enabled, expected)
+        with self.assertRaisesRegex(ValueError, "UPV_WEB_SEARCH_ENABLED"):
+            load_config(None, self.runtime, {"UPV_WEB_SEARCH_ENABLED": "maybe"})
+        with self.assertRaisesRegex(ValueError, "boolean"):
+            Config(web_search_enabled="false")
+
     def test_avatar_voice_assignment_survives_preview_loading_and_validates_references(self):
         values = {"avatar_file": "fixture.livliv", "avatar_voices": {"default": "paired"},
                   "piper_python": "python", "piper_model": "primary.onnx",
@@ -33,7 +50,8 @@ class KioskSettingsTests(unittest.TestCase):
     def test_example_declares_only_supported_settings_and_no_password(self):
         example = Path(__file__).resolve().parents[2] / ".env.example"
         environment = dotenv_values(example, interpolate=False)
-        self.assertEqual(set(environment), set(ENV_FIELDS) | {ADMIN_PASSWORD})
+        self.assertEqual(set(environment), set(ENV_FIELDS) | {ADMIN_PASSWORD, TAVILY_API_KEY})
+        self.assertEqual(environment[TAVILY_API_KEY], "")
         self.assertEqual(environment[ADMIN_PASSWORD], "")
         config = load_config(None, self.runtime, environment)
         self.assertEqual((config.listen_port, config.top_k), (8765, 5))

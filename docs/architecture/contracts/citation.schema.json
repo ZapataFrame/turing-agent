@@ -22,7 +22,8 @@
       "enum": [
         "official_public",
         "estimate",
-        "synthetic_demo"
+        "synthetic_demo",
+        "public_web"
       ]
     },
     "title": {
@@ -56,6 +57,11 @@
     },
     "source_url": {
       "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/public_url"
+    },
+    "document_url": {
+      "type": "string",
+      "pattern": "^/api/documents/[1-9][0-9]*/original\\.pdf#page=[1-9][0-9]*$",
+      "maxLength": 160
     },
     "estimate": {
       "type": "object",
@@ -94,6 +100,17 @@
         "period_end"
       ],
       "additionalProperties": false
+    },
+    "origin": {
+      "enum": [
+        "local",
+        "web"
+      ]
+    },
+    "site_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 253
     }
   },
   "required": [
@@ -117,7 +134,8 @@
           "source_type": {
             "enum": [
               "official_public",
-              "synthetic_demo"
+              "synthetic_demo",
+              "public_web"
             ]
           }
         }
@@ -165,6 +183,31 @@
         "not": {
           "required": [
             "source_url"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_type": {
+            "const": "public_web"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "origin",
+          "site_name"
+        ],
+        "properties": {
+          "origin": {
+            "const": "web"
+          }
+        },
+        "not": {
+          "required": [
+            "document_url"
           ]
         }
       }

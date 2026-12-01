@@ -95,8 +95,7 @@ class OllamaValidationTests(unittest.IsolatedAsyncioTestCase):
                 Ollama(session, "http://127.0.0.1:11434", "", 5.0)
             with self.assertRaises(ValueError):
                 Ollama(session, "http://127.0.0.1:11434", "phi4 mini", 5.0)
-            with self.assertRaises(ValueError):
-                Ollama(session, "http://127.0.0.1:11434", "phi4-mini", 0)
+            self.assertIsNone(Ollama(session, "http://127.0.0.1:11434", "phi4-mini", 0).timeout)
             with self.assertRaises(ValueError):
                 Ollama(session, "http://127.0.0.1:11434", "phi4-mini", -1.0)
             with self.assertRaises(ValueError):

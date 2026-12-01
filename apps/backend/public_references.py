@@ -14,6 +14,27 @@ FACULTY_WORDS = {"profesores", "docentes", "maestros"}
 ADMISSION_WORDS = {"admision", "ingreso", "aspirantes", "convocatoria", "proceso"}
 NAVIGATION_WORDS = {"publica", "publican", "pagina", "sitio", "enlace", "veo", "ver", "encuentro", "consulto"}
 REGISTRATION_WORDS = {"registro", "registrarme", "inscribo", "registrar"}
+CAMPUS_WORDS = {"direccion", "ubicacion", "domicilio", "mapa"}
+CAMPUS_VERBS = {"queda", "ubica", "ubicada", "ubicado", "encuentra", "localiza", "llego", "llegar", "voy", "ir"}
+
+
+def is_campus_location(question):
+    """Recognize general campus directions without substituting an office or a historical address."""
+    words = set(tokens(question))
+    names_campus = bool(words & {"upv", "universidad", "politecnica", "campus"})
+    if "victoria" in words and not names_campus:
+        return False
+    topic = words - UPV - QUESTION_WORDS - {
+        "hola", "puedes", "podrias", "puedo", "dame", "dar", "darme", "das",
+        "decir", "decirme", "dices", "indicar", "pasame", "pasa", "favor", "consultar",
+    }
+    if topic - CAMPUS_WORDS - CAMPUS_VERBS - {"campus", "general", "postal", "fisica", "completa"}:
+        return False
+    if topic & CAMPUS_WORDS:
+        return True
+    return bool(names_campus and re.search(
+        r"\b(?:donde|como llegar|como llego|como puedo llegar)\b", normalized(question),
+    ))
 
 
 def reference_keys(terms):

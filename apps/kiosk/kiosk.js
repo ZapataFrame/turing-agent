@@ -3,7 +3,7 @@ import { Avatar } from "/avatar.js";
 const byId = (id) => document.getElementById(id);
 const ui = Object.fromEntries(
   ["session-tools", "new", "end", "campus", "answer", "answer-heading", "answer-text",
-   "answer-actions", "sources", "citations", "query-form", "question", "send",
+   "answer-actions", "copy-answer", "copy-status", "sources", "citations", "query-form", "question", "send",
    "status", "retry", "reset", "idle", "extend", "avatar", "credit",
    "preview-notice", "personalize", "character-dialog", "close-characters",
    "avatar-grid", "avatar-feedback", "intro-status", "assistant-jump",
@@ -111,6 +111,7 @@ function archiveTurn() {
     const copy = original.cloneNode(true);
     // Only the latest answer can be replayed by the backend. Keep historical
     // text and source links, without stale action buttons or duplicate IDs.
+    copy.querySelector(".copy-control")?.remove();
     copy.querySelectorAll("button").forEach((button) => button.remove());
     for (const element of [copy, ...copy.querySelectorAll("*")]) {
       element.removeAttribute("id");
@@ -129,6 +130,7 @@ function clearAnswer() {
   ui.sources.hidden = true;
   ui.sources.open = false;
   ui["answer-text"].textContent = "";
+  status("", "info", ui["copy-status"]);
   ui.citations.replaceChildren();
   ui["answer-actions"].replaceChildren();
 }
@@ -176,7 +178,7 @@ function setExpiry(value) {
   clearTimeout(noticeTimer);
   clearTimeout(expiryTimer);
   ui.idle.hidden = true;
-  if (!value) return;
+  if (!value || state.work) return;
   const remaining = Date.parse(value) - Date.now();
   noticeTimer = setTimeout(() => { ui.idle.hidden = !state.session; }, Math.max(0, remaining - 15000));
   expiryTimer = setTimeout(() => {
@@ -230,9 +232,10 @@ function renderAvatarCatalog(choices) {
     if (thumbnail) {
       preview.src = thumbnail;
       preview.loading = "lazy";
+      preview.decoding = "async";
       preview.alt = "";
-      preview.width = 128;
-      preview.height = 96;
+      preview.width = 768;
+      preview.height = 576;
     } else {
       preview.className = "avatar-placeholder";
       preview.textContent = name.slice(0, 1);
@@ -319,6 +322,7 @@ function cancelLocal() {
   state.work = null;
   work?.abort.abort();
   work?.dispose?.();
+  if (state.session) setExpiry(new Date(Date.now() + state.session.idle_timeout_seconds * 1000).toISOString());
   assistantPhase("ready");
   controls();
   return work;
@@ -375,10 +379,13 @@ async function command(name, focus = ui.question) {
   }
 }
 
-function link(label, url) {
+function link(label, url, { document: localDocument = false } = {}) {
   let parsed;
-  try { parsed = new URL(url); } catch { return null; }
-  if (parsed.protocol !== "https:" || parsed.username || parsed.password) return null;
+  try { parsed = new URL(url, location.origin); } catch { return null; }
+  const localPdf = localDocument && parsed.origin === location.origin
+    && /^\/api\/documents\/[1-9]\d*\/original\.pdf$/.test(parsed.pathname)
+    && /^#page=[1-9]\d*$/.test(parsed.hash) && !parsed.search;
+  if ((!localPdf && parsed.protocol !== "https:") || parsed.username || parsed.password) return null;
   const anchor = document.createElement("a");
   anchor.textContent = label;
   anchor.href = parsed.href;
@@ -394,12 +401,18 @@ function render(heading, text, citations = []) {
   ui["answer-actions"].replaceChildren();
   ui.citations.replaceChildren();
   for (const source of citations) {
-    const reference = link(source.title, source.source_url);
+    const reference = link(source.title, source.document_url || source.source_url,
+                           { document: Boolean(source.document_url) });
     if (!reference) continue;
     const item = document.createElement("li");
     const metadata = document.createElement("span");
     metadata.className = "source-meta";
-    metadata.textContent = [source.publisher, sourceValidity[source.validity], source.source_location].filter(Boolean).join(" · ");
+    const origin = source.origin === "web" ? "Fuente web · " + source.site_name
+      : source.fragment_id.startsWith("fragment-web-") ? "Referencia pública" : "Documento local";
+    const consulted = source.origin === "web" && !Number.isNaN(Date.parse(source.consulted_at))
+      ? "Consultada: " + new Date(source.consulted_at).toLocaleString("es-MX") : null;
+    metadata.textContent = [origin, source.origin === "web" ? null : source.publisher,
+      sourceValidity[source.validity], source.source_location, consulted].filter(Boolean).join(" · ");
     item.append(reference, metadata);
     ui.citations.append(item);
   }
@@ -412,6 +425,30 @@ function render(heading, text, citations = []) {
     const top = thread.scrollTop + ui.answer.getBoundingClientRect().top - thread.getBoundingClientRect().top - 12;
     thread.scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   });
+}
+
+async function copyAnswer() {
+  const answer = ui["answer-text"];
+  const text = answer.innerText.trim();
+  if (!text || ui.answer.hidden) return;
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    copied = true;
+  } catch {
+    // Clipboard access can be blocked by the browser.
+  }
+  if (!ui.answer.hidden && answer.innerText.trim() === text) {
+    status(copied ? "Copiada" : "No se pudo copiar", copied ? "success" : "error", ui["copy-status"], 2200);
+  }
+}
+
+if ("CommandEvent" in window) {
+  ui["answer-text"].addEventListener("command", (event) => {
+    if (event.command === "--copy-answer") void copyAnswer();
+  });
+} else {
+  ui["copy-answer"].addEventListener("click", copyAnswer);
 }
 
 async function showCampus(button) {
@@ -454,10 +491,11 @@ async function ask(event) {
   ui["question-bubble"].scrollIntoView({ block: "nearest" });
   const work = begin("query", { ...token(), request_id: crypto.randomUUID() });
   work.sent = true;
-  status("Consultando fuentes públicas…");
+  status(state.health?.web_search_configured
+    ? "Consultando información local y, si hace falta, fuentes web…" : "Preparando una respuesta…");
   assistantPhase("processing");
   const slow = setTimeout(() => {
-    if (holds(work)) status("La consulta sigue en curso. Puedes detenerla e intentar una más específica.");
+    if (holds(work)) status("Sigo revisando la información. Puedes detener la consulta cuando quieras.");
   }, 8000);
   try {
     const response = await api("/api/query", { json: { ...work.data, text, ...(activeAvatar ? { avatar_id: activeAvatar } : {}) }, signal: work.abort.signal });
@@ -538,7 +576,8 @@ async function speak({ intro = false, sample = false, preparedAudio = null, afte
       json: { ...work.data, voice_id: voiceId, ...(activeAvatar ? { avatar_id: activeAvatar } : {}) }, signal: work.abort.signal
     });
     work.audioReady = true;
-    const endAt = performance.now() + Number(response.headers.get("X-Kiosk-Speech-Remaining-Ms")) - 200;
+    const leaseMs = Number(response.headers.get("X-Kiosk-Speech-Remaining-Ms"));
+    const endAt = leaseMs < 0 ? Infinity : performance.now() + leaseMs - 200;
     const buffer = await context.decodeAudioData(await response.arrayBuffer());
     if (!holds(work)) return;
     refreshExpiry(response);

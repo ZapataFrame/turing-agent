@@ -7,6 +7,7 @@ from datetime import datetime
 from urllib.parse import urlsplit
 
 from .academic_queries import programme, intent, plain
+from .answer_facts import admission_facts, requested_fact
 from .query_plan import select_explicit_rows, plan_question, conditional_procedure
 from ingestion.index import tokens
 from ingestion.pdf_rag_ingest import OllamaEmbedder
@@ -116,6 +117,31 @@ class PdfKnowledge:
                 return (not plan and "programas de asignatura" not in plain(title)) if kind == "duration" else plan
             result = self.store.document_passages(selected, tuple(sorted(years)) or None, needs_current)
             return [as_evidence(hit) for hit in result["hits"]], result["generation"]
+        words = set(tokens(question))
+        statements = words & {"mision", "vision"}
+        if statements and not name and words <= set(
+            "explica explicame dime cual cuales es son la el de del y mision vision institucional "
+            "institucion universidad politecnica victoria upv que tiene su sabes sobre por favor".split()
+        ):
+            result = self.store.document_passages(
+                lambda metadata: "institucional" in tokens(metadata.get("title", "")),
+                tuple(sorted(years)) or None, needs_current)
+            matches = []
+            for hit in result["hits"]:
+                lines = [line.strip(" •–-") for line in hit["text"].splitlines()]
+                body = [line for line in lines if ":" in line and set(tokens(line.split(":", 1)[0])) & statements
+                        and len(line.split(":", 1)[1].strip()) > 20]
+                if body:
+                    fragment, document = as_evidence(hit)
+                    matches.append((fragment, document | {"content": "\n".join(body), "explicit_facet": "institutional_statement"}))
+            return matches, result["generation"]
+        if len(years) == 1 and requested_fact(question) == "date":
+            result = self.store.document_passages(lambda metadata: True, tuple(sorted(years)), needs_current)
+            facts = admission_facts([as_evidence(hit) for hit in result["hits"]], question, next(iter(years)))
+            if facts:
+                # An explicit event year takes precedence over semantic similarity
+                # to another intake in the same multi-year document.
+                return list(dict(facts.values()).items()), result["generation"]
         plan = plan_question(question)
         if plan.facet:
             generation = self.store.current_generation()

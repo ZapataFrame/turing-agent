@@ -18,9 +18,10 @@ class Config:
     ollama_model: str = "phi4-mini:latest"
     ollama_digest: str | None = "78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753"
     idle_timeout_seconds: int = 300
-    request_timeout_seconds: int = 60
+    request_timeout_seconds: int = 0
     top_k: int = 2
     pdf_rag_root: str | None = None
+    web_search_enabled: bool = False
     stt_url: str | None = None
     tts_command: str | None = None
     tts_voice: str = "es-419"
@@ -46,6 +47,8 @@ class Config:
     def __post_init__(self):
         from .voice import validate_kokoro_factor, validate_kokoro_voice
 
+        if type(self.web_search_enabled) is not bool:
+            raise ValueError("web_search_enabled must be a boolean")
         if not isinstance(self.kiosk_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", self.kiosk_id):
             raise ValueError("Invalid kiosk_id")
         if self.avatar_file is not None:
@@ -135,7 +138,7 @@ class Config:
                 raise ValueError("avatar_personalities must reference configured avatars and known profiles")
         ranges = {
             "listen_port": (1, 65535), "idle_timeout_seconds": (15, 3600),
-            "request_timeout_seconds": (15, 180), "top_k": (1, 8),
+            "request_timeout_seconds": (0, 180), "top_k": (1, 8),
         }
         for key, limits in ranges.items():
             value = getattr(self, key)
@@ -151,7 +154,19 @@ class Config:
 
 
 ADMIN_PASSWORD = "UPV_RAG_ADMIN_PASSWORD"
+TAVILY_API_KEY = "TAVILY_API_KEY"
+
+
+def boolean_value(value):
+    if value.casefold() in {"true", "1", "yes", "on"}:
+        return True
+    if value.casefold() in {"false", "0", "no", "off"}:
+        return False
+    raise ValueError("Expected true or false")
+
+
 ENV_FIELDS = {
+    "UPV_WEB_SEARCH_ENABLED": ("web_search_enabled", boolean_value),
     "UPV_KIOSK_ID": ("kiosk_id", str),
     "UPV_KIOSK_PORT": ("listen_port", int),
     "UPV_KIOSK_IDLE_TIMEOUT_SECONDS": ("idle_timeout_seconds", int),
@@ -186,7 +201,7 @@ PRESENTATION = (
 def kiosk_environment(path: Path):
     """Read only supported values, keeping the project file out of os.environ."""
     values = dotenv_values(path, encoding="utf-8-sig", interpolate=False)
-    return {name: os.environ.get(name, values.get(name)) for name in (*ENV_FIELDS, ADMIN_PASSWORD)}
+    return {name: os.environ.get(name, values.get(name)) for name in (*ENV_FIELDS, ADMIN_PASSWORD, TAVILY_API_KEY)}
 
 
 def load_config(explicit: Path | None, runtime: Path, environment, *, preview=False):
@@ -210,6 +225,8 @@ def load_config(explicit: Path | None, runtime: Path, environment, *, preview=Fa
         try:
             values[field] = convert(value)
         except ValueError as exc:
+            if convert is boolean_value:
+                raise ValueError(f"{name} debe ser true o false.") from exc
             raise ValueError(f"{name} debe ser un número entero.") from exc
     return Config(**values)
 

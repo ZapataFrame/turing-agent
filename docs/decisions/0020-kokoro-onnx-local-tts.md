@@ -1,4 +1,4 @@
-# 0017 — Síntesis neuronal local con Kokoro ONNX y perfiles por personaje
+# 0020 — Síntesis neuronal local con Kokoro ONNX y perfiles por personaje
 
 2026-11-30. Se incorpora **Kokoro-82M (`kokoro-onnx` 0.6.1)** como motor TTS neuronal local opcional en un entorno separado y fijado (`tools/kokoro-voice/` con CPython 3.13 y `uv.lock`), manteniendo **Piper** y **eSpeak NG** como rutas de respaldo automático en `apps/backend/voice.py`.
 

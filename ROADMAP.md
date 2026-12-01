@@ -22,7 +22,7 @@ Las casillas marcadas reflejan implementación disponible y entrega documental; 
 | Corpus | 38 LaTeX integrados por PR #23 y 38 PDF activos en el catálogo local; siete PDF antiguos retirados | Mantener coherencia de entidades y versiones; revisión y casos de M1-06–M1-08 |
 | Recuperación | Ingesta Docling, índice híbrido, citas, publicación y retirada | Duración, materias por cuatrimestre y estadías ya leen filas por carrera y admiten abreviaturas; ampliar cobertura de otras consultas y diagnosticar indisponibilidad de embeddings |
 | Conversación | Sesiones, historial acotado, cancelación, validación de citas y abstención | Mejorar cobertura de preguntas con el corpus completo |
-| Consultas rápidas | Envían preguntas al mismo flujo RAG de los PDF activos, incluida ubicación | Comprobar su comportamiento con el corpus y el modelo local; sin respuestas web prefijadas |
+| Consultas rápidas | Comparten el flujo de conversación. La dirección general del campus cita la ficha del SIC; las demás consultan el catálogo PDF | Comprobar su cobertura con el corpus y el modelo local |
 | Presentación | Entrada escrita, TTS, personajes y jaguares, voces asociadas y recuperación de controles | Orientación interior con edificios, destinos y ubicación del kiosco |
 | Operación | Lanzador manual, supervisor, administración e inactividad | Instalación permanente, inicio automático y navegador en modo kiosco en el equipo definitivo |
 | Entrega | Fuentes documentales en main | Publicar los ajustes locales de ingesta del prototipo, consultas rápidas y experimentos de PDF/embeddings |
@@ -34,6 +34,10 @@ Corrección local del 28 de noviembre de 2026: [recuperación académica y segui
 Corrección general local del 28 de noviembre de 2026: [planificador y lectura de campos](docs/decisions/0016-query-planning-and-explicit-fields.md), con [repetición de consultas coloquiales](evaluation/reports/general-retrieval-fix-2026-11-28.md). Se recuperan datos explícitos, listas completas y contexto de oficinas/carreras; se mantienen pendientes la evaluación reservada y el diagnóstico del recorrido general de embeddings/modelo.
 
 Seguimiento de evaluación del incremento: Eder (`@KirbyStone69`) asignado a [embeddings #20](https://github.com/ZapataFrame/turing-agent/issues/20), [recuperación #21](https://github.com/ZapataFrame/turing-agent/issues/21) y [conversación/sesiones #24](https://github.com/ZapataFrame/turing-agent/issues/24), con [guía de reproducción](docs/operations/embedding-conversation-handoff.md). El [milestone M4](https://github.com/ZapataFrame/turing-agent/milestone/3) conserva pendientes la evaluación y aceptación. Asignar tareas no acredita que estén realizadas.
+
+## Búsqueda web de respaldo — Tavily implementado localmente
+
+La solicitud del 2026-11-30 queda documentada en [WEB-FALLBACK-01](docs/specifications/web-search-fallback.md) y su [investigación](docs/research/web-search-fallback.md). El usuario eligió Tavily: Search y Extract respaldan faltas de cobertura PDF con citas, privacidad y cancelación, sin modificar el corpus ni trasladar la inferencia. La [decisión 0018](docs/decisions/0018-tavily-web-fallback.md), la [guía](docs/operations/tavily-web-search.md) y el [informe](evaluation/reports/tavily-web-fallback-2026-11-30.md) distinguen implementación y pruebas simuladas. La credencial está configurada solo en el entorno local y un ensayo real acotado confirmó Search/Extract; noticias sin fecha y lugar respaldados se descartan. Cobertura real más amplia, fases detalladas de interfaz y aceptación siguen pendientes; viene deshabilitado por defecto.
 
 ## Cómo usar este plan
 

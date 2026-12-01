@@ -31,6 +31,10 @@ try {
   });
   await page.goto(origin);
   const info = await (await page.request.get(origin + "/api/health")).json();
+  if (process.env.KIOSK_EXPECT_AVATAR === "1") {
+    assert.equal(info.avatar_ready, true, "Prepare the project avatars and LivLiv player before requiring real rendering");
+    assert.deepEqual(info.avatars.map(({name}) => name), ["Jaguar chibi", "Jaguar UPV"]);
+  }
   await page.getByRole("heading", { name: "¿En qué te puedo orientar?" }).waitFor();
   assert.match(await page.title(), /Universidad Politécnica de Victoria/);
   assert.equal(await page.locator(".masthead").count(), 0);
@@ -43,6 +47,7 @@ try {
   assert.equal(await page.locator("#microphone,#microphone-label,#voice-availability").count(), 0);
   assert.doesNotMatch(info.introduction_text, /botón Hablar/);
   assert.equal(await page.evaluate(async () => (await navigator.permissions.query({ name: "microphone" })).state), "prompt");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
   const question = page.getByRole("textbox", { name: "Tu pregunta" });
   const mainStatus = page.locator("#status");
   const introStatus = page.locator("#intro-status");
@@ -70,8 +75,14 @@ try {
       assert.equal((await introRequest).postDataJSON().voice_id, next.voice_id || "default");
       assert.equal(await page.locator("#answer-text").textContent(), next.introduction_text);
       assert.equal(await dialog.isVisible(), false);
+      const speakingStage = await page.locator("#avatar").boundingBox();
+      const speakingCanvas = await page.locator("#character").boundingBox();
       await page.getByRole("button", { name: "Detener", exact: true }).click();
       await introStatus.getByText("Presentación detenida.").waitFor();
+      assert.deepEqual(await page.locator("#avatar").boundingBox(), speakingStage,
+        "Los avisos al volver a reposo no deben redimensionar el escenario");
+      assert.deepEqual(await page.locator("#character").boundingBox(), speakingCanvas,
+        "El canvas debe conservar el mismo encuadre al hablar y al detenerse");
     }
   }
   await question.fill("¿Qué contiene el catálogo?");
@@ -89,6 +100,18 @@ try {
   await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
   await page.getByRole("button", { name: "Detener", exact: true }).click();
   await mainStatus.getByText("Lectura detenida.").waitFor();
+  const copyAnswer = page.getByRole("button", { name: "Copiar respuesta", exact: true });
+  const copyIcon = copyAnswer.locator(".copy-icon");
+  const copiedIcon = copyAnswer.locator(".copied-icon");
+  assert.equal(await copyIcon.isVisible(), true);
+  await copyAnswer.focus();
+  await copyAnswer.press("Enter");
+  await page.locator("#copy-status").getByText("Copiada", { exact: true }).waitFor();
+  assert.equal(await copiedIcon.isVisible(), true);
+  assert.equal(await copyIcon.isVisible(), false);
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
+    (await page.locator("#answer-text").innerText()).trim());
+  assert.equal(await copyAnswer.evaluate(button => document.activeElement === button), true);
   assert.equal(await page.locator("#sources").evaluate(el => el.open), false);
   assert.equal(await page.locator("#answer .answer-help a").getAttribute("href"), "tel:+528341711100");
   await page.locator("#sources summary").click();
@@ -112,6 +135,12 @@ try {
   assert.equal(await page.getByRole("button", { name: "Escuchar respuesta", exact: true }).count(), 1);
   await page.locator("[data-speak]").click();
   await page.getByRole("button", { name: "Detener", exact: true }).waitFor();
+  await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
+  const replayStage = await page.locator("#avatar").boundingBox();
+  await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "ready");
+  assert.deepEqual(await page.locator("#avatar").boundingBox(), replayStage,
+    "El final natural del audio debe conservar el tamaño del personaje");
+  await page.locator("[data-speak]").click();
   await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
   if (info.avatars.length > 1) {
     await page.getByRole("button", { name: "Detener", exact: true }).click();
@@ -168,6 +197,20 @@ try {
   await assistantJump.click();
   assert.equal(await page.locator("#presentation-title").evaluate(el => el === document.activeElement), true);
   if (info.avatar_ready) {
+    await question.fill("¿Qué contiene el catálogo?");
+    await page.locator("#send").click();
+    await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
+    const mobileStage = await page.locator("#avatar").boundingBox();
+    await page.getByRole("button", { name: "Detener", exact: true }).click();
+    await mainStatus.getByText("Lectura detenida.").waitFor();
+    assert.deepEqual(await page.locator("#avatar").boundingBox(), mobileStage,
+      "En móvil, los mensajes tampoco deben redimensionar al personaje");
+    await copyAnswer.click();
+    await page.locator("#copy-status").getByText("Copiada", { exact: true }).waitFor();
+    assert.equal(await copiedIcon.isVisible(), true);
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
+      (await page.locator("#answer-text").innerText()).trim());
+    await page.getByRole("button", { name: "Terminar sesión" }).click();
     await customize.click();
     await dialog.waitFor();
     await page.screenshot({ path: "runtime/browser/characters-modal.png" });
@@ -183,6 +226,38 @@ try {
       await page.locator("#answer-text").getByText(/contiene una ficha de prueba/).waitFor();
     }
   }
+  // Exercise the connected-mode presentation with simulated health/citation data.
+  // Provider routing and extraction have separate HTTP integration tests.
+  await page.getByRole("button", { name: "Terminar sesión" }).click();
+  await page.route("**/api/health", async route => {
+    const response = await route.fetch();
+    const health = await response.json();
+    await route.fulfill({ json: { ...health, web_search_enabled: true, web_search_configured: true } });
+  });
+  await page.route("**/api/query", async route => {
+    const response = await route.fetch();
+    const result = await response.json();
+    result.citations = result.citations.map(source => ({
+      ...source, source_type: "public_web", origin: "web", site_name: "example.org",
+      source_url: "https://example.org/consulted", consulted_at: "2026-11-30T16:00:00Z",
+      source_location: "Contenido de la página web", title: "Página consultada de prueba",
+    }));
+    await route.fulfill({ json: result });
+  });
+  await page.reload();
+  assert.equal(await page.locator("#web-notice").count(), 0);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await question.fill("¿Qué contiene el catálogo?");
+  await page.locator("#send").click();
+  await page.locator("#answer-text").getByText(/contiene una ficha de prueba/).waitFor();
+  await page.locator("#sources summary").click();
+  const webLink = page.getByRole("link", { name: "Página consultada de prueba" });
+  assert.equal(await webLink.getAttribute("href"), "https://example.org/consulted");
+  assert.equal(await webLink.getAttribute("target"), "_blank");
+  assert.match(await page.locator("#citations .source-meta").textContent(), /Fuente web · example.org.*Consultada:/);
+  await page.screenshot({ path: "runtime/browser/web-sources-mobile.png" });
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.screenshot({ path: "runtime/browser/web-sources-desktop.png" });
   assert.deepEqual(errors, []);
   assert.deepEqual(exterior, []);
   console.log("Browser checks passed at 1920×1080 and 390×844, including session history and character dialog.");
