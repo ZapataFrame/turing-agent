@@ -14,4 +14,4 @@ bash .agents/skills/upv-official-rag-docs/scripts/build_and_verify.sh
 
 Pasa un archivo `.tex` como argumento para compilarlo individualmente. El script guarda los PDF en `runtime/rag-pdfs/` y verifica texto, fuentes y paginación. Para importar, crea el manifiesto con `scripts/prepare_prototype_manifest.py` y usa los [comandos del README](../../README.md#compilar-e-importar-el-corpus). El trabajador publica los documentos elegibles tras extraerlos e indexarlos.
 
-Al editar, conserva las referencias, señala periodos completos, actualiza la versión y el hash en el control y comprueba tablas y páginas con Docling. La [skill del corpus](../../.agents/skills/upv-official-rag-docs/SKILL.md) describe la plantilla. Registra asuntos pendientes en el [control de información faltante](missing-info-tracker.md).
+Al editar, conserva las referencias, señala periodos completos, actualiza la versión y el hash en el control y comprueba tablas y páginas con Docling. La [skill del corpus](../../.agents/skills/upv-official-rag-docs/SKILL.md) describe la plantilla.
