@@ -27,6 +27,13 @@ class Config:
     tts_voice: str = "es-419"
     piper_python: str | None = None
     piper_model: str | None = None
+    kokoro_python: str | None = None
+    kokoro_model: str | None = None
+    kokoro_voices: str | None = None
+    kokoro_voice: str | dict[str, float] | None = None
+    kokoro_speed: float = 1.0
+    kokoro_lang: str = "es-419"
+    kokoro_pitch: float | None = None
     voice_name: str = "Voz principal"
     voice_choices: dict | None = None
     avatar_file: str | None = None
@@ -38,6 +45,8 @@ class Config:
     avatar_personalities: dict | None = None
 
     def __post_init__(self):
+        from .voice import validate_kokoro_factor, validate_kokoro_voice
+
         if type(self.web_search_enabled) is not bool:
             raise ValueError("web_search_enabled must be a boolean")
         if not isinstance(self.kiosk_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", self.kiosk_id):
@@ -55,18 +64,53 @@ class Config:
                 self.validate_avatar(item["name"], item["file"], item["attribution"])
         if not isinstance(self.voice_name, str) or not self.voice_name.strip():
             raise ValueError("voice_name must be a display name")
+        kokoro_fields = (self.kokoro_python, self.kokoro_model, self.kokoro_voices, self.kokoro_voice)
+        has_kokoro = any(value is not None for value in kokoro_fields)
+        if has_kokoro:
+            if not all(value is not None for value in kokoro_fields):
+                raise ValueError("kokoro_python, kokoro_model, kokoro_voices and kokoro_voice must be configured together")
+            if not isinstance(self.kokoro_model, str) or Path(self.kokoro_model).suffix.lower() != ".onnx":
+                raise ValueError("kokoro_model must point to a local .onnx file")
+            if not isinstance(self.kokoro_voices, str) or Path(self.kokoro_voices).suffix.lower() != ".bin":
+                raise ValueError("kokoro_voices must point to a local .bin file")
+            validate_kokoro_voice(self.kokoro_voice)
+        validate_kokoro_factor("kokoro_speed", self.kokoro_speed)
+        if not isinstance(self.kokoro_lang, str) or not re.fullmatch(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?", self.kokoro_lang):
+            raise ValueError("kokoro_lang must be a valid BCP-47 language tag")
+        if self.kokoro_pitch is not None:
+            validate_kokoro_factor("kokoro_pitch", self.kokoro_pitch)
         if self.voice_choices is not None:
             if not isinstance(self.voice_choices, dict) or len(self.voice_choices) > 32:
                 raise ValueError("voice_choices must be a catalog of at most 32 entries")
-            if self.voice_choices and not (self.piper_python and self.piper_model):
-                raise ValueError("voice_choices requires a primary Piper voice")
+            has_piper = bool(self.piper_python and self.piper_model)
+            if self.voice_choices and not (has_piper or has_kokoro):
+                raise ValueError("voice_choices requires a primary Piper or Kokoro voice")
             for key, item in self.voice_choices.items():
                 if not isinstance(key, str) or key == "default" or not re.fullmatch(r"[a-z0-9-]{1,32}", key):
                     raise ValueError("Invalid voice choice ID")
-                if not isinstance(item, dict) or not {"name", "model"} <= item.keys() <= {"name", "model", "speaker"}:
+                if not isinstance(item, dict):
                     raise ValueError("Each voice choice needs a name and model")
-                if not isinstance(item["name"], str) or not item["name"].strip():
-                    raise ValueError("Each voice choice needs a display name")
+                if item.get("engine") == "kokoro":
+                    if not has_kokoro:
+                        raise ValueError("Kokoro voice choices require a primary Kokoro configuration")
+                    if not {"name", "engine", "voice"} <= item.keys() <= {"name", "engine", "voice", "speed", "lang", "pitch"}:
+                        raise ValueError("Each Kokoro voice choice needs name, engine and voice")
+                    if not isinstance(item["name"], str) or not item["name"].strip():
+                        raise ValueError("Each voice choice needs a display name")
+                    validate_kokoro_voice(item["voice"])
+                    if "speed" in item and item["speed"] is not None:
+                        validate_kokoro_factor("speed", item["speed"])
+                    if "lang" in item and (not isinstance(item["lang"], str) or not re.fullmatch(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?", item["lang"])):
+                        raise ValueError("Each Kokoro voice choice lang must be a valid BCP-47 language tag")
+                    if "pitch" in item and item["pitch"] is not None:
+                        validate_kokoro_factor("pitch", item["pitch"])
+                else:
+                    if not self.piper_python:
+                        raise ValueError("Piper voice choices require piper_python")
+                    if not {"name", "model"} <= item.keys() <= {"name", "model", "speaker"}:
+                        raise ValueError("Each voice choice needs a name and model")
+                    if not isinstance(item["name"], str) or not item["name"].strip():
+                        raise ValueError("Each voice choice needs a display name")
         avatars = set(self.avatar_choices or {})
         if self.avatar_file:
             avatars.add("default")
@@ -137,6 +181,10 @@ ENV_FIELDS = {
     "UPV_TTS_VOICE": ("tts_voice", str),
     "UPV_PIPER_PYTHON": ("piper_python", str),
     "UPV_PIPER_MODEL": ("piper_model", str),
+    "UPV_KOKORO_PYTHON": ("kokoro_python", str),
+    "UPV_KOKORO_MODEL": ("kokoro_model", str),
+    "UPV_KOKORO_VOICES": ("kokoro_voices", str),
+    "UPV_KOKORO_VOICE": ("kokoro_voice", str),
     "UPV_VOICE_NAME": ("voice_name", str),
     "UPV_AVATAR_FILE": ("avatar_file", str),
     "UPV_AVATAR_NAME": ("avatar_name", str),
@@ -144,6 +192,7 @@ ENV_FIELDS = {
 }
 PRESENTATION = (
     "stt_url", "tts_command", "tts_voice", "piper_python", "piper_model",
+    "kokoro_python", "kokoro_model", "kokoro_voices", "kokoro_voice", "kokoro_speed", "kokoro_lang", "kokoro_pitch",
     "voice_name", "voice_choices", "avatar_file", "avatar_name", "avatar_choices", "avatar_attribution", "avatar_voices",
     "featured_avatar_ids", "avatar_personalities",
 )

@@ -24,6 +24,7 @@ from .local_http import loopback_origin
 
 LOG = logging.getLogger(__name__)
 PIPER_WORKER = Path(__file__).with_name("piper_worker.py").resolve()
+KOKORO_WORKER = Path(__file__).with_name("kokoro_worker.py").resolve()
 
 ALLOWED_SAMPLE_RATES = (8_000, 48_000)
 ALLOWED_CHANNELS = frozenset({1, 2})
@@ -47,6 +48,7 @@ READ_CHUNK_BYTES = 8_192
 
 _LANGUAGE_RE = re.compile(r"^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$")
 _VOICE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_+.-]{0,63}$")
+_KOKORO_VOICE_RE = re.compile(r"^[a-z]{2}_[a-z0-9_]{1,32}$")
 
 
 class VoiceError(Exception):
@@ -107,6 +109,37 @@ def _validate_tts_voice(voice: str) -> str:
     if not isinstance(voice, str) or not _VOICE_RE.fullmatch(voice):
         raise ValueError("tts_voice must be a safe voice identifier")
     return voice
+
+
+def validate_kokoro_voice(voice: Any) -> str | dict[str, float]:
+    """Validate a Kokoro voice ID or weighted blend mapping."""
+    if isinstance(voice, str):
+        if not _KOKORO_VOICE_RE.fullmatch(voice):
+            raise ValueError("kokoro_voice must be a valid Kokoro voice ID")
+        return voice
+    if isinstance(voice, dict) and 1 <= len(voice) <= 8:
+        cleaned: dict[str, float] = {}
+        for name, weight in voice.items():
+            if not isinstance(name, str) or not _KOKORO_VOICE_RE.fullmatch(name):
+                raise ValueError("kokoro_voice blend keys must be valid Kokoro voice IDs")
+            if isinstance(weight, bool) or not isinstance(weight, (int, float)):
+                raise ValueError("kokoro_voice blend weights must be positive numbers")
+            value = float(weight)
+            if not math.isfinite(value) or value <= 0 or value > 100:
+                raise ValueError("kokoro_voice blend weights must be finite positive numbers")
+            cleaned[name] = value
+        return cleaned
+    raise ValueError("kokoro_voice must be a Kokoro voice ID or a non-empty weight mapping")
+
+
+def validate_kokoro_factor(name: str, value: Any) -> float:
+    """Validate a Kokoro speed or pitch multiplier."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{name} must be a finite number in [0.5, 2.0]")
+    factor = float(value)
+    if not math.isfinite(factor) or not 0.5 <= factor <= 2.0:
+        raise ValueError(f"{name} must be a finite number in [0.5, 2.0]")
+    return factor
 
 
 def _validate_tts_command(command: str) -> str:
@@ -327,7 +360,7 @@ async def _kill_and_wait(proc: asyncio.subprocess.Process) -> None:
 
 
 class Voice:
-    """Opt-in local STT (whisper.cpp loopback HTTP) and TTS (Piper or eSpeak NG subprocess) adapter.
+    """Opt-in local STT (whisper.cpp loopback HTTP) and TTS (Kokoro, Piper or eSpeak NG subprocess) adapter.
 
     Both capabilities are disabled by default until explicitly configured.
     """
@@ -343,6 +376,13 @@ class Voice:
         piper_python: str | None = None,
         piper_model: str | None = None,
         piper_speaker: int | None = None,
+        kokoro_python: str | None = None,
+        kokoro_model: str | None = None,
+        kokoro_voices: str | None = None,
+        kokoro_voice: str | dict[str, float] | None = None,
+        kokoro_speed: float = 1.0,
+        kokoro_lang: str = "es-419",
+        kokoro_pitch: float | None = None,
         timeout: float = 15.0,
         max_wav_bytes: int = MAX_WAV_BYTES,
         max_wav_duration_seconds: float = MAX_WAV_DURATION_SECONDS,
@@ -377,6 +417,29 @@ class Voice:
         ):
             raise ValueError("piper_speaker needs a configured model and an integer ID from 0 to 255")
         self._piper_speaker = piper_speaker
+
+        kokoro_inputs = (kokoro_python, kokoro_model, kokoro_voices, kokoro_voice)
+        if any(value is not None for value in kokoro_inputs):
+            if not all(value is not None for value in kokoro_inputs):
+                raise ValueError("kokoro_python, kokoro_model, kokoro_voices and kokoro_voice must be configured together")
+            self._kokoro_python = _validate_tts_command(kokoro_python)  # type: ignore[arg-type]
+            self._kokoro_model = Path(_validate_tts_command(kokoro_model)).resolve()  # type: ignore[arg-type]
+            self._kokoro_voices = Path(_validate_tts_command(kokoro_voices)).resolve()  # type: ignore[arg-type]
+            if self._kokoro_model.suffix.lower() != ".onnx":
+                raise ValueError("kokoro_model must point to a local .onnx file")
+            if self._kokoro_voices.suffix.lower() != ".bin":
+                raise ValueError("kokoro_voices must point to a local .bin file")
+            self._kokoro_voice: str | dict[str, float] | None = validate_kokoro_voice(kokoro_voice)
+        else:
+            self._kokoro_python = None
+            self._kokoro_model = None
+            self._kokoro_voices = None
+            self._kokoro_voice = None
+        self._kokoro_speed = validate_kokoro_factor("kokoro_speed", kokoro_speed)
+        self._kokoro_lang = _validate_language(kokoro_lang)
+        self._kokoro_pitch = (
+            validate_kokoro_factor("kokoro_pitch", kokoro_pitch) if kokoro_pitch is not None else None
+        )
 
         self._client = client
         self._stt_url = validated_stt_url
@@ -429,6 +492,12 @@ class Voice:
     def stt_available(self) -> bool:
         return self._stt_url is not None and self._client is not None
 
+    def _kokoro_executable(self):
+        if self._kokoro_model and self._kokoro_voices and self._kokoro_voice is not None:
+            if self._kokoro_model.is_file() and self._kokoro_voices.is_file():
+                return _resolve_executable(self._kokoro_python)
+        return None
+
     def _piper_executable(self):
         model = self._piper_model
         if model and model.is_file() and model.with_suffix(".onnx.json").is_file():
@@ -437,6 +506,8 @@ class Voice:
 
     @property
     def tts_engine(self) -> str | None:
+        if self._kokoro_executable():
+            return "kokoro"
         if self._piper_executable():
             return "piper"
         if self._tts_command and _resolve_executable(self._tts_command):
@@ -539,8 +610,30 @@ class Voice:
         if len(cleaned) > self._max_text_chars:
             raise VoiceInvalidInput("TTS input text exceeds maximum allowed length")
 
+        kokoro = self._kokoro_executable()
         piper = self._piper_executable()
         espeak = _resolve_executable(self._tts_command) if self._tts_command else None
+        if kokoro:
+            try:
+                spec: dict[str, Any] = {
+                    "voice": self._kokoro_voice,
+                    "speed": self._kokoro_speed,
+                    "lang": self._kokoro_lang,
+                }
+                if self._kokoro_pitch is not None:
+                    spec["pitch"] = self._kokoro_pitch
+                command = [
+                    kokoro,
+                    str(KOKORO_WORKER),
+                    str(self._kokoro_model),
+                    str(self._kokoro_voices),
+                    json.dumps(spec, separators=(",", ":"), sort_keys=True),
+                ]
+                return await self._run_tts(command, cleaned)
+            except (VoiceUnavailable, VoiceInvalidOutput, VoiceTimeout) as exc:
+                if not piper and not espeak:
+                    raise
+                LOG.warning("Kokoro synthesis failed (%s); falling back", type(exc).__name__)
         if piper:
             try:
                 command = [piper, str(PIPER_WORKER), str(self._piper_model)]

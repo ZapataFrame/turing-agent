@@ -177,14 +177,37 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
             sessions.on_invalidate = web_search.clear
             model = model or Ollama(client, config.ollama_url, config.ollama_model,
                                     config.request_timeout_seconds, config.ollama_digest)
+            voice_timeout = (
+                45.0
+                if config.request_timeout_seconds == 0
+                else max(15.0, min(float(config.request_timeout_seconds), 45.0))
+            )
             voice = voice or Voice(client, stt_url=config.stt_url, tts_command=config.tts_command,
                                    tts_voice=config.tts_voice, piper_python=config.piper_python,
-                                   piper_model=config.piper_model, max_wav_bytes=1024 * 1024,
+                                   piper_model=config.piper_model,
+                                   kokoro_python=config.kokoro_python, kokoro_model=config.kokoro_model,
+                                   kokoro_voices=config.kokoro_voices, kokoro_voice=config.kokoro_voice,
+                                   kokoro_speed=config.kokoro_speed, kokoro_lang=config.kokoro_lang,
+                                   kokoro_pitch=config.kokoro_pitch,
+                                   timeout=voice_timeout,
+                                   max_wav_bytes=1024 * 1024,
                                    max_wav_duration_seconds=30)
             if config.voice_choices:
                 for key, item in config.voice_choices.items():
-                    engine = Voice(piper_python=config.piper_python, piper_model=item["model"],
-                                   piper_speaker=item.get("speaker"))
+                    if item.get("engine") == "kokoro":
+                        engine = Voice(
+                            kokoro_python=config.kokoro_python,
+                            kokoro_model=config.kokoro_model,
+                            kokoro_voices=config.kokoro_voices,
+                            kokoro_voice=item["voice"],
+                            kokoro_speed=item.get("speed", config.kokoro_speed),
+                            kokoro_lang=item.get("lang", config.kokoro_lang),
+                            kokoro_pitch=item.get("pitch"),
+                            timeout=voice_timeout,
+                        )
+                    else:
+                        engine = Voice(piper_python=config.piper_python, piper_model=item["model"],
+                                       piper_speaker=item.get("speaker"))
                     if engine.tts_available:
                         voice_choices[key] = (item["name"], engine)
             if pdf_knowledge is not None:
@@ -217,7 +240,11 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
             voice_status = voice.available | {"stt": False}
         catalog = available_avatars()
         default_engine = getattr(voice, "tts_engine", None)
-        default_label = "eSpeak NG · respaldo" if default_engine == "espeak" and config.piper_model else config.voice_name
+        default_label = (
+            "eSpeak NG · respaldo"
+            if default_engine == "espeak" and (config.kokoro_model or config.piper_model)
+            else config.voice_name
+        )
         voices = [{"id": "default", "name": default_label}] if voice_status["tts"] else []
         voices.extend({"id": key, "name": name} for key, (name, _) in voice_choices.items())
         return web.json_response({
