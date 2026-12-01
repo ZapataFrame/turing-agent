@@ -1,10 +1,44 @@
 # Kiosco UPV
 
-Prototipo local para orientar sobre la Universidad Politécnica de Victoria. El visitante escribe y recibe texto con citas y voz Kokoro ONNX. LivLiv presenta al personaje. El kiosco consulta PDF indexados con Docling, OCR Tesseract en español, SQLite FTS5 y Qwen3 Embedding. Ollama usa Phi-4 Mini para seleccionar evidencia. Tavily es opcional y está deshabilitado de inicio.
+Asistente para orientar sobre la Universidad Politécnica de Victoria. Escribe una pregunta y consulta las fuentes de la respuesta. Jaguar chibi y los demás personajes pueden leerla en voz alta.
+
+[Arranque diario](#arranque-diario) · [Instalación](#instalar-desde-cero) · [Arquitectura](#cómo-funciona) · [Compilar el corpus](#compilar-e-importar-el-corpus)
+
+[![Kiosco UPV con Jaguar chibi y una respuesta sobre Ingeniería Mecatrónica que cita la primera página del PDF](docs/media/kiosk-desktop.png)](docs/media/kiosk-desktop.png)
+
+*Una consulta al corpus del prototipo, con el panel de citas abierto y un enlace a la página del PDF.*
+
+## Arranque diario
+
+```bash
+./start-kiosk.sh
+```
+
+En PowerShell usa el módulo del supervisor.
+
+```powershell
+uv run --locked --offline python -m deploy.run_kiosk
+```
+
+Abre [el kiosco](http://127.0.0.1:8765/) o [el portal de administración](http://127.0.0.1:8765/admin/). Para configurar la contraseña de administración por primera vez, añade `--set-admin-password` al comando o define `UPV_RAG_ADMIN_PASSWORD` en `.env` (12–1024 caracteres). Ctrl+C detiene los procesos iniciados por el supervisor.
+
+El repositorio trae un [perfil común para Linux y Windows](config/kiosk.example.json). Para personalizarlo, copia ese archivo a `runtime/kiosk.json` o pasa `--config RUTA`. Si ya tienes un JSON antiguo, guarda una copia privada y traslada sus ajustes vigentes al ejemplo actual. Puedes arrancar directamente con `--config config/kiosk.example.json`. El [ejemplo de variables](.env.example) documenta las opciones y credenciales.
+
+La sesión vence tras cinco minutos de inactividad por defecto. Las consultas usan `UPV_KIOSK_REQUEST_TIMEOUT_SECONDS=0`, con **Detener**, **Nueva consulta** y **Terminar sesión** disponibles durante el procesamiento. Los PDFs activos se citan con enlaces a página. La orientación general del campus incluye la ficha del SIC y un mapa externo.
+
+## Cómo funciona
+
+El navegador presenta el personaje con LivLiv y reproduce la voz local de Kokoro ONNX. El servidor consulta los PDF activos y verifica las citas antes de responder. Si habilitas Tavily, el kiosco puede consultar páginas públicas cuando la evidencia local es insuficiente.
+
+[![Diagrama de ingesta PDF, consulta local y respuesta con citas y voz. La línea discontinua indica la consulta opcional a Tavily](docs/media/kiosk-architecture.svg)](docs/media/kiosk-architecture.svg)
+
+1. **Preparar el catálogo.** Docling extrae bloques y tablas. Tesseract recupera texto de páginas que lo necesitan. Qwen3 Embedding genera los vectores y SQLite guarda el índice FTS5, los vectores y el catálogo de originales.
+2. **Resolver la pregunta.** El servidor mantiene el contexto de la sesión y busca en los documentos activos. Puede leer campos explícitos o pedir a Phi-4 Mini que seleccione pasajes en Ollama.
+3. **Presentar la respuesta.** El kiosco muestra el texto y las páginas citadas. Kokoro genera audio en memoria y LivLiv anima al personaje. [Flujo técnico y límites](docs/architecture/unified-knowledge-workflow.md)
 
 ## Instalar desde cero
 
-Instala Git con Git LFS, Node.js con npm, uv 0.13.6, Ollama, Poppler (`pdftotext`, `pdftoppm`, `pdfinfo`, `pdffonts`), Tesseract y FFmpeg con el filtro `rubberband`. Para regenerar el corpus, instala XeLaTeX con los paquetes de la plantilla y las fuentes Open Sans y Liberation Mono. La preparación inicial descarga paquetes, caracteres y modelos. [Instalación de uv](https://docs.astral.sh/uv/getting-started/installation/) · [Ollama para Linux](https://docs.ollama.com/linux) · [Ollama para Windows](https://docs.ollama.com/windows) · [Filtro rubberband](https://ffmpeg.org/ffmpeg-filters.html#rubberband)
+Instala Git con Git LFS, Node.js con npm, uv 0.13.6, Ollama, Poppler (`pdftotext`, `pdftoppm`, `pdfinfo`, `pdffonts`), Tesseract y FFmpeg con el filtro `rubberband`. Para regenerar el corpus, instala XeLaTeX con los paquetes de la plantilla y las fuentes Open Sans y Liberation Mono. La preparación inicial descarga paquetes, personajes y modelos. [Instalación de uv](https://docs.astral.sh/uv/getting-started/installation/) · [Ollama para Linux](https://docs.ollama.com/linux) · [Ollama para Windows](https://docs.ollama.com/windows) · [Filtro rubberband](https://ffmpeg.org/ffmpeg-filters.html#rubberband)
 
 En Linux usa el gestor de paquetes de tu distribución para Poppler, Tesseract, FFmpeg y TeX Live. En Windows instala las versiones nativas y añade sus binarios a `PATH`. Desde PowerShell, comprueba las rutas con `Get-Command uv, ollama, npm.cmd, pdftotext, pdftoppm, tesseract, ffmpeg`. La compilación del corpus usa Bash y XeLaTeX. Puedes ejecutarla desde WSL en el mismo checkout, con TeX Live, Poppler y las fuentes instaladas en WSL. La instalación y aceptación en Windows siguen pendientes.
 
@@ -58,23 +92,7 @@ uv run --locked --offline python -m ingestion.pdf_rag_ingest import-manifest run
 
 El manifiesto encola el lote en `runtime/rag-operational/`. El trabajador procesa y publica las versiones elegibles al arrancar. Comprueba **Lotes** y **Documentos** en `/admin/`. Al usar un catálogo personalizado, señala el mismo directorio con `--root RUTA_CATALOGO` antes de `import-manifest`. [Procedencia y edición del corpus](docs/rag-sources/README.md)
 
-## Arranque diario
-
-```bash
-./start-kiosk.sh
-```
-
-En PowerShell usa el módulo del supervisor.
-
-```powershell
-uv run --locked --offline python -m deploy.run_kiosk
-```
-
-Abre [el kiosco](http://127.0.0.1:8765/) o [el portal de administración](http://127.0.0.1:8765/admin/). Para configurar la contraseña de administración por primera vez, añade `--set-admin-password` al comando o define `UPV_RAG_ADMIN_PASSWORD` en `.env` (12–1024 caracteres). Ctrl+C detiene los procesos iniciados por el supervisor.
-
-El repositorio trae un [perfil común para Linux y Windows](config/kiosk.example.json). Para personalizarlo, copia ese archivo a `runtime/kiosk.json` o pasa `--config RUTA`. Si ya tienes un JSON antiguo, guarda una copia privada y traslada sus ajustes vigentes al ejemplo actual. Puedes arrancar directamente con `--config config/kiosk.example.json`. El [ejemplo de variables](.env.example) documenta las opciones y credenciales.
-
-La sesión vence tras cinco minutos de inactividad por defecto. Las consultas usan `UPV_KIOSK_REQUEST_TIMEOUT_SECONDS=0`, con **Detener**, **Nueva consulta** y **Terminar sesión** disponibles durante el procesamiento. Los PDFs activos se citan con enlaces a página. La orientación general del campus incluye la ficha del SIC y un mapa externo.
+## Guías del proyecto
 
 - [Arranque, voz y personajes](docs/operations/local-kiosk.md)
 - [Ingesta PDF, OCR y administración](docs/operations/local-pdf-rag.md)

@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="740" viewBox="0 0 1160 740" role="img" aria-labelledby="title description" xml:lang="es">
+  <title id="title">Arquitectura del kiosco UPV</title>
+  <desc id="description">La ingesta procesa PDFs con Docling y Tesseract y usa Qwen3 para construir el catálogo SQLite. La API consulta el catálogo y Ollama ante una pregunta escrita. Tavily busca y lee páginas públicas solo si falta cobertura y está habilitado. El navegador muestra texto y citas verificadas y reproduce la voz de Kokoro con LivLiv.</desc>
+  <defs>
+    <linearGradient id="header" x2="1" y2="0">
+      <stop stop-color="#320d40"/><stop offset="1" stop-color="#5b1f62"/>
+    </linearGradient>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.75" fill="#b4a5ba" opacity=".33"/>
+    </pattern>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 7 4 1 7" fill="none" stroke="#655071" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="web-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M1 1 7 4 1 7" fill="none" stroke="#995017" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <g id="files"><path d="M6 2h9l4 4v15H6z M14 2v5h5 M9 11h7m-7 4h7M3 6v17h13"/></g>
+    <g id="scan"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5m-1-4h20M8 8h8m-8 8h8"/></g>
+    <g id="database"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></g>
+    <g id="browser"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20m-15 4 3 2-3 2m6 0h4"/></g>
+    <g id="api"><rect x="8" y="8" width="8" height="8" rx="2"/><path d="M12 3v5m0 8v5M3 12h5m8 0h5M9 3h6m-6 18h6M3 9v6m18-6v6"/></g>
+    <g id="model"><rect x="3" y="4" width="6" height="6" rx="1.5"/><rect x="15" y="14" width="6" height="6" rx="1.5"/><path d="M9 7h9v4m-3 6H6v-4m10-4 2 2 2-2M4 15l2-2 2 2"/></g>
+    <g id="shield"><path d="M12 2l8 3v6c0 5-3 8-8 11-5-3-8-6-8-11V5z M8 12l3 3 5-6"/></g>
+    <g id="wave"><path d="M3 11v2m4-5v8m5-13v18m5-14v10m4-6v2"/></g>
+    <g id="avatar"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M6 18c1-5 11-5 12 0"/></g>
+    <g id="globe"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></g>
+  </defs>
+  <style>
+    text {font-family: system-ui, sans-serif}
+    .zone {font-size: 13px; font-weight: 750; letter-spacing: 1.4px; fill: #64426b}
+    .label {font-size: 15px; font-weight: 750; fill: #42214a}
+    .name {font-size: 18px; font-weight: 750; fill: #251630}
+    .body {font-size: 14px; font-weight: 500; fill: #54465e}
+    .edge {font-size: 13px; font-weight: 650; fill: #5c4868}
+    .tile {fill: #fff; stroke: #d9cde0; stroke-width: 1}
+    .wire {fill: none; stroke: #655071; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; marker-end: url(#arrow)}
+    .web {fill: none; stroke: #995017; stroke-width: 1.8; stroke-dasharray: 5 5; stroke-linejoin: round; marker-start: url(#web-arrow); marker-end: url(#web-arrow)}
+    .icon use {fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transform: translate(9px, 9px)}
+    .data {color: #176657} .data rect {fill: #e3f3ee}
+    .app {color: #6b2c79} .app rect {fill: #f1e6f5}
+    .out {color: #3f4f99} .out rect {fill: #eaedfb}
+    .cloud {color: #995017} .cloud rect {fill: #faebd7}
+  </style>
+
+  <rect width="1160" height="740" rx="22" fill="#faf8fc"/>
+  <path d="M22 0h1116a22 22 0 0 1 22 22v87H0V22A22 22 0 0 1 22 0Z" fill="url(#header)"/>
+  <circle cx="1029" cy="-44" r="111" fill="none" stroke="#c395cf" opacity=".24" stroke-width="23"/>
+  <circle cx="1094" cy="41" r="98" fill="none" stroke="#c395cf" opacity=".21" stroke-width="2"/>
+  <text x="43" y="49" fill="#fff" font-size="36" font-weight="750" letter-spacing="-1">Arquitectura del kiosco UPV</text>
+  <text x="45" y="79" fill="#eedaf3" font-size="17">De los documentos a una respuesta con citas y voz</text>
+
+  <rect x="24" y="126" width="861" height="566" rx="17" fill="#f5eff8" stroke="#d9cde0"/>
+  <rect x="25" y="127" width="859" height="564" rx="16" fill="url(#grid)"/>
+  <text class="zone" x="48" y="153">EQUIPO LOCAL · LOOPBACK</text>
+  <text class="label" x="48" y="176">Preparar el catálogo</text>
+  <text class="label" x="48" y="326">Resolver la consulta</text>
+  <text class="label" x="48" y="506">Presentar la respuesta</text>
+
+  <rect x="904" y="336" width="232" height="145" rx="16" fill="#fff7ea" stroke="#c48e5a" stroke-dasharray="5 5"/>
+  <text class="zone" x="921" y="360" style="fill:#854514">INTERNET · OPT-IN</text>
+
+  <g aria-hidden="true">
+    <path class="wire" d="M288 225H331M573 225H616"/>
+    <path class="wire" d="M738 268v23H453v49"/>
+    <text class="edge" x="597" y="284" text-anchor="middle">PDF activos</text>
+    <path class="wire" d="M288 384H331M573 384H616"/>
+    <path class="wire" d="M450 427v52h206v43"/>
+    <text class="edge" x="467" y="470">Campos explícitos · ficha SIC</text>
+    <path class="wire" d="M788 427v95"/>
+    <text class="edge" x="799" y="473">Pasajes</text>
+    <path class="wire" d="M618 566H575M333 566H290"/>
+    <text class="edge" x="311" y="557" text-anchor="middle">WAV</text>
+    <path class="wire" d="M738 609v44H168v-42"/>
+    <text class="edge" x="453" y="644" text-anchor="middle">Texto y citas · mapa cuando aplica</text>
+    <path class="web" d="M575 357h15v-41h323v102h6"/>
+    <text x="758" y="308" text-anchor="middle" font-size="13" font-weight="650" fill="#854514">Solo cuando falta evidencia</text>
+  </g>
+
+  <g transform="translate(48 183)">
+    <rect class="tile" width="240" height="85" rx="12"/>
+    <g class="icon data" transform="translate(13 21)"><rect width="42" height="42" rx="10"/><use href="#files"/></g>
+    <text class="name" x="68" y="27">Fuentes PDF</text>
+    <text class="body" x="68" y="49">Portal /admin/ · LaTeX</text>
+    <text class="body" x="68" y="67">PDF y procedencia</text>
+  </g>
+  <g transform="translate(333 183)">
+    <rect class="tile" width="240" height="85" rx="12"/>
+    <g class="icon data" transform="translate(13 21)"><rect width="42" height="42" rx="10"/><use href="#scan"/></g>
+    <text class="name" x="68" y="27">Ingesta PDF</text>
+    <text class="body" x="68" y="49">Docling · Tesseract spa</text>
+    <text class="body" x="68" y="67">Páginas y vectores</text>
+  </g>
+  <g transform="translate(618 183)">
+    <rect class="tile" width="240" height="85" rx="12"/>
+    <g class="icon data" transform="translate(13 21)"><rect width="42" height="42" rx="10"/><use href="#database"/></g>
+    <text class="name" x="68" y="27">Catálogo SQLite</text>
+    <text class="body" x="68" y="49">FTS5 + vectores</text>
+    <text class="body" x="68" y="67">Originales por SHA-256</text>
+  </g>
+
+  <g transform="translate(48 342)">
+    <rect class="tile" width="240" height="85" rx="12"/>
+    <g class="icon app" transform="translate(13 21)"><rect width="42" height="42" rx="10"/><use href="#browser"/></g>
+    <text class="name" x="68" y="27">Kiosco · /</text>
+    <text class="body" x="68" y="49">Consulta escrita</text>
+    <text class="body" x="68" y="67">Accesos rápidos</text>
+  </g>
+  <g transform="translate(333 342)">
+    <rect class="tile" width="240" height="85" rx="12"/>
+    <g class="icon app" transform="translate(13 21)"><rect width="42" height="42" rx="10"/><use href="#api"/></g>
+    <text class="name" x="68" y="27">API y conversación</text>
+    <text class="body" x="68" y="49">Sesión y cancelación</text>
+    <text class="body" x="68" y="67">Recuperación híbrida</text>
+  </g>
+  <g transform="translate(618 342)">
+    <rect class="tile" width="240" height="85" rx="12"/>
+    <g class="icon app" transform="translate(13 21)"><rect width="42" height="42" rx="10"/><use href="#model"/></g>
+    <text class="name" x="68" y="27">Ollama local</text>
+    <text class="body" x="68" y="49">Qwen3 · embeddings</text>
+    <text class="body" x="68" y="67">Phi-4 Mini · selección</text>
+  </g>
+  <g transform="translate(921 374)">
+    <rect class="tile" width="198" height="88" rx="12" style="stroke:#e7c9a8"/>
+    <g class="icon cloud" transform="translate(12 23)"><rect width="42" height="42" rx="10"/><use href="#globe"/></g>
+    <text class="name" x="66" y="28">Tavily</text>
+    <text class="body" x="66" y="50">Search + Extract</text>
+    <text class="body" x="66" y="68">Páginas públicas</text>
+  </g>
+
+  <g transform="translate(618 524)">
+    <rect class="tile" width="240" height="85" rx="12"/>
+    <g class="icon out" transform="translate(13 21)"><rect width="42" height="42" rx="10"/><use href="#shield"/></g>
+    <text class="name" x="68" y="27">Validación</text>
+    <text class="body" x="68" y="49">Citas y fuentes vigentes</text>
+    <text class="body" x="68" y="67">Abstención sin evidencia</text>
+  </g>
+  <g transform="translate(333 524)">
+    <rect class="tile" width="240" height="85" rx="12"/>
+    <g class="icon out" transform="translate(13 21)"><rect width="42" height="42" rx="10"/><use href="#wave"/></g>
+    <text class="name" x="68" y="27">Kokoro ONNX</text>
+    <text class="body" x="68" y="49">Síntesis local</text>
+    <text class="body" x="68" y="67">Voz por personaje</text>
+  </g>
+  <g transform="translate(48 524)">
+    <rect class="tile" width="240" height="85" rx="12"/>
+    <g class="icon out" transform="translate(13 21)"><rect width="42" height="42" rx="10"/><use href="#avatar"/></g>
+    <text class="name" x="68" y="27">LivLiv · navegador</text>
+    <text class="body" x="68" y="49">Respuesta con fuentes</text>
+    <text class="body" x="68" y="67">Personaje y audio</text>
+  </g>
+
+  <g aria-hidden="true">
+    <path d="M48 714h24" stroke="#655071" stroke-width="2"/>
+    <text class="edge" x="81" y="718">Flujo local</text>
+    <path d="M187 714h24" stroke="#995017" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="220" y="718" font-family="system-ui, sans-serif" font-size="13" font-weight="650" fill="#854514">Consulta externa opcional</text>
+  </g>
+</svg>
