@@ -149,6 +149,24 @@ class PdfRagKioskTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(result["citations"], [])
         self.assertEqual(self.model.calls, [])
 
+    async def test_general_campus_address_uses_cited_reference_without_pdf_evidence(self):
+        for question in ("dirección", "¿Cuál es la dirección de la UPV?",
+                         "¿Dónde se encuentra la UPV?", "¿Cómo llego al campus?"):
+            with self.subTest(question=question):
+                code, result = await self.ask(await self.payload(question))
+                self.assertEqual((code, result["status"]), (200, "answered"))
+                self.assertIn("Nuevas Tecnologías 5902", result["text"])
+                source, = result["citations"]
+                self.assertEqual(source["document_id"], "sic-upv-location-contact")
+                self.assertEqual(result["actions"][0]["citation_ids"], [source["citation_id"]])
+        for question in ("¿Dónde está la biblioteca de la UPV?",
+                         "¿Cuál era la dirección de la UPV en 2013?", "¿Dónde está Victoria?"):
+            with self.subTest(question=question):
+                code, result = await self.ask(await self.payload(question))
+                self.assertEqual((code, result["status"]), (200, "no_evidence"))
+                self.assertEqual(result["citations"], [])
+        self.assertEqual(self.model.calls, [])
+
     def publish_pages(self, name, title, chunks, sections=None):
         pdf = self.store.root / f"{name}.pdf"
         pdf.write_bytes(f"%PDF-1.7\nSynthetic document {name}".encode())

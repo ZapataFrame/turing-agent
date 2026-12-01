@@ -11,7 +11,7 @@ from uuid import uuid4
 import aiohttp
 from aiohttp import web
 
-from ingestion.index import DEFAULT_INDEX, Index, load_documents, tokens
+from ingestion.index import DEFAULT_INDEX, Index, load_documents
 from scripts.check_m1_artifacts import CONTRACTS, ROOT, errors_for, reject_constant, unique_object
 from scripts.check_m1_artifacts import validators as load_validators
 
@@ -21,7 +21,8 @@ from .ollama import Ollama, OllamaInvalidOutput, OllamaTimeout, OllamaUnavailabl
 from .settings import Config, TAVILY_API_KEY, admin_password, kiosk_environment, load_config
 from .web_search import TavilySearch
 from .sessions import CANCELLED, KioskError, Sessions
-from .voice import Voice, VoiceInvalidInput, VoiceInvalidOutput, VoiceTimeout, VoiceUnavailable
+from .voice import (MAX_TTS_DURATION_SECONDS, MAX_TTS_WAV_BYTES, Voice, VoiceInvalidInput,
+                    VoiceInvalidOutput, VoiceTimeout, VoiceUnavailable, validate_wav)
 from .avatar_assets import avatar_thumbnail
 
 LOG = logging.getLogger(__name__)
@@ -188,16 +189,16 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
                         voice_choices[key] = (item["name"], engine)
             if pdf_knowledge is not None:
                 conversation = Conversation(None, model, config.top_k, pdf_knowledge=pdf_knowledge, web_search=web_search)
-                fragment, document = conversation.references.fragments["campus"]
-                campus = {"target_id": CAMPUS_ID, "address": document["content"],
-                          "external_url": CAMPUS_MAP, "citation": citation(fragment, document)}
             elif index is not None:
                 conversation = Conversation(index, model, config.top_k)
                 for fragment, document in index.fragments.items():
                     if document["document_id"] == CAMPUS_SOURCE and document["version"] == "1.0.0":
-                        campus = {"target_id": CAMPUS_ID, "address": CAMPUS_ADDRESS,
-                                  "external_url": CAMPUS_MAP, "citation": citation(fragment, document)}
+                        conversation.campus_reference = fragment, document | {"content": CAMPUS_ADDRESS}
                         break
+            if conversation is not None and conversation.campus_reference is not None:
+                fragment, document = conversation.campus_reference
+                campus = {"target_id": CAMPUS_ID, "address": document["content"],
+                          "external_url": CAMPUS_MAP, "citation": citation(fragment, document)}
             try:
                 yield
             finally:
@@ -307,13 +308,14 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
             raise KioskError("invalid_output", "No pude validar la respuesta.", 502, retryable=True) from exc
         result = {key: item for key, item in value.items() if key not in {"text", "avatar_id"}}
         actions = []
-        if campus and status == "answered" and set(tokens(value["text"])) & {"mapa", "direccion", "ubicacion"}:
+        if campus and status == "answered":
             source_id = campus["citation"]["citation_id"]
             if any(item["citation_id"] == source_id for item in citations):
                 actions = [{"action_id": "campus-location", "type": "display_location", "target_id": CAMPUS_ID,
                             "citation_ids": [source_id], "requires_network": False}]
         if social is None:
-            text = await compose_answer(profile, status, text, value["text"], history, model=model,
+            text = await compose_answer(profile, status, text, value["text"], history,
+                                        model=None if actions and len(citations) == 1 else model,
                                         budget_seconds=None)
         for source in citations:
             match = re.fullmatch(r"fragment-pdf-([1-9][0-9]*)-[0-9]+", source["fragment_id"])
@@ -397,14 +399,22 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         async def synthesize(text):
             if preview_corpus and announcement is None:
                 text = "Modo de demostración. " + text
-            return await with_voice_errors(engine.synthesize, text)
+            audio = await engine.synthesize(text)
+            try:
+                info = validate_wav(audio, max_bytes=MAX_TTS_WAV_BYTES,
+                                    max_duration_seconds=MAX_TTS_DURATION_SECONDS)
+            except VoiceInvalidInput as exc:
+                raise VoiceInvalidOutput("TTS produced invalid WAV output") from exc
+            return audio, info.duration_seconds
 
-        job = sessions.start_media(value, synthesize, speech=True, announcement=announcement)
+        job = sessions.start_media(value, lambda text: with_voice_errors(synthesize, text),
+                                   speech=True, announcement=announcement)
         audio = await wait_for_job(job)
         verify_sources()
         session = sessions.require(value)
-        lease = session.active.media_timer if session.active else None
-        remaining_ms = max(0, int(1000 * (lease.when() - asyncio.get_running_loop().time()))) if lease else -1
+        work = session.active
+        lease = work.media_timer if work and work.task is job else None
+        remaining_ms = max(0, int(1000 * (lease.when() - asyncio.get_running_loop().time()))) if lease else 0
         headers = expiry_headers(value) | {"X-Kiosk-Speech-Remaining-Ms": str(remaining_ms)}
         return web.Response(body=audio, content_type="audio/wav", headers=headers)
 

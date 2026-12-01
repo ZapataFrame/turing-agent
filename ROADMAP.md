@@ -22,7 +22,7 @@ Las casillas marcadas reflejan implementación disponible y entrega documental; 
 | Corpus | 38 LaTeX integrados por PR #23 y 38 PDF activos en el catálogo local; siete PDF antiguos retirados | Mantener coherencia de entidades y versiones; revisión y casos de M1-06–M1-08 |
 | Recuperación | Ingesta Docling, índice híbrido, citas, publicación y retirada | Duración, materias por cuatrimestre y estadías ya leen filas por carrera y admiten abreviaturas; ampliar cobertura de otras consultas y diagnosticar indisponibilidad de embeddings |
 | Conversación | Sesiones, historial acotado, cancelación, validación de citas y abstención | Mejorar cobertura de preguntas con el corpus completo |
-| Consultas rápidas | Envían preguntas al mismo flujo RAG de los PDF activos, incluida ubicación | Comprobar su comportamiento con el corpus y el modelo local; sin respuestas web prefijadas |
+| Consultas rápidas | Comparten el flujo de conversación. La dirección general del campus cita la ficha del SIC; las demás consultan el catálogo PDF | Comprobar su cobertura con el corpus y el modelo local |
 | Presentación | Entrada escrita, TTS, personajes y jaguares, voces asociadas y recuperación de controles | Orientación interior con edificios, destinos y ubicación del kiosco |
 | Operación | Lanzador manual, supervisor, administración e inactividad | Instalación permanente, inicio automático y navegador en modo kiosco en el equipo definitivo |
 | Entrega | Fuentes documentales en main | Publicar los ajustes locales de ingesta del prototipo, consultas rápidas y experimentos de PDF/embeddings |

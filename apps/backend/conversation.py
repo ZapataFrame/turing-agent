@@ -15,7 +15,7 @@ from .answer_facts import admission_facts, requested_fact, supports_fact
 from .academic_queries import academic_answer, clean_table_line, intent, programme
 from .pdf_knowledge import asks_for_offer, offer_programs
 from .query_plan import readable_row
-from .public_references import PublicReferences
+from .public_references import PublicReferences, is_campus_location
 from .query_context import conversation_reply, resolve_followup, split_question
 from .ollama import OllamaTimeout, OllamaUnavailable
 from .web_search import UnsafeSearch, WebSearchUnavailable
@@ -66,10 +66,6 @@ def passages(text):
 
 
 def reader_passages(matches, question, fact_kind):
-    # General explanations need a small set of focused excerpts on the local
-    # CPU. Explicit fields and lists keep their separate complete-row readers.
-    char_budget = READER_CHARS if fact_kind else 1000
-    segment_budget = READER_SEGMENTS if fact_kind else 6
     candidates = []
     for fragment, document in matches:
         # Ingested PDF blocks and table rows retain newline separators.
@@ -90,7 +86,7 @@ def reader_passages(matches, question, fact_kind):
             unique.append((fragment, sentence))
     candidates = unique
 
-    if len(candidates) <= segment_budget and sum(len(sentence) for _, sentence in candidates) <= char_budget:
+    if len(candidates) <= READER_SEGMENTS and sum(len(sentence) for _, sentence in candidates) <= READER_CHARS:
         return candidates
 
     terms = {term for term in tokens(question) if not term.isdecimal()}
@@ -100,9 +96,9 @@ def reader_passages(matches, question, fact_kind):
         (sum(1 / frequency[word] for word in words), len(words))
         for words in overlaps
     ]
-    included, remaining = set(), char_budget
+    included, remaining = set(), READER_CHARS
     for i in sorted(range(len(candidates)), key=weights.__getitem__, reverse=True):
-        if len(included) >= segment_budget:
+        if len(included) >= READER_SEGMENTS:
             break
         sentence = candidates[i][1]
         if len(sentence) <= remaining:
@@ -247,6 +243,7 @@ class Conversation:
         self.top_k = top_k
         self.pdf_knowledge = pdf_knowledge
         self.references = PublicReferences() if pdf_knowledge is not None else None
+        self.campus_reference = self.references.fragments["campus"] if self.references else None
         self.reference_citations = {
             fragment: citation(fragment, doc)
             for fragment, doc in self.references.fragments.values()
@@ -330,6 +327,10 @@ class Conversation:
         return status, text, list(citations.values())
 
     async def _answer_question(self, text, history, *, selection_budget=None):
+        if self.campus_reference and is_campus_location(text):
+            fragment, document = self.campus_reference
+            return ("answered", f"La dirección general de la UPV que publica el SIC es {document['content']}",
+                    [citation(fragment, document)])
         if self.pdf_knowledge is not None:
             effective = resolve_followup(text, history)
             if effective is None:

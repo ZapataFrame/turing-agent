@@ -125,6 +125,8 @@ uv run --locked --offline python -m evaluation.run_kiosk_conversation --root run
 
 El ensayo abre un puerto efímero, envía preguntas del conjunto de evaluación y comprueba estado, fragmentos de la respuesta y páginas o URLs esperadas. Usa `--case follow-up` para repetir solo los seguimientos.
 
+Para verificar la regresión del selector de citas de la PR #26, importa en un catálogo de prueba el [Estatuto Orgánico de 2013](https://po.tamaulipas.gob.mx/wp-content/uploads/2013/02/cxxxviii-25-260213F-ANEXO-POLIT%C3%89CNICA.pdf#page=3) con periodo `2013` y vigencia `historical`, y espera a que quede activo. Usa `--cases evaluation/datasets/pdf-rag/kiosk-selector-regressions.json` con el mismo comando y señala el catálogo de prueba mediante `--root`. El caso exige el domicilio social y la cita de la página 3.
+
 El recorrido actual del kiosco usa entrada por texto y salida de voz simulada. Ya no usa `KIOSK_REAL_STT_URL` ni `KIOSK_TEST_AUDIO`; los ensayos históricos de captura no forman parte del alcance vigente. El adaptador STT previo conserva sus pruebas técnicas de backend, separadas de la interfaz.
 
 

@@ -53,7 +53,7 @@ Para una instalación nueva, copia `config/characters-voices.windows.example.jso
 2. Consulta **Lotes** para seguir el avance. Los PDF con procedencia pública registrada pueden quedar **Disponibles** cuando termine la ingesta. Los PDF sin procedencia registrada quedan **Deshabilitados** y conservan su ficha para revisión.
 3. Abre **Documentos** para ver los disponibles, los deshabilitados y los que tienen errores. Desde la ficha puedes consultar el contenido, ajustar tema o periodo y descargar el original.
 
-Las consultas rápidas de carreras, admisión, docentes, Eclass, SIISU y ubicación usan páginas institucionales verificadas. Para probar un PDF recién cargado, pregunta por un dato específico de ese documento y, cuando aplique, indica el año.
+Las consultas rápidas de carreras, admisión, docentes, Eclass y SIISU consultan los PDF activos. La dirección general del campus usa la ficha pública del Sistema de Información Cultural y ofrece un mapa. El icono **Copiar respuesta** guarda en el portapapeles el texto de la última respuesta. Para probar un PDF recién cargado, pregunta por un dato específico de ese documento y, cuando aplique, indica el año.
 
 Para probar una conversación, pregunta «¿Cuándo abre el registro de aspirantes de admisión de 2026?» y después «¿Y cuándo cierra?». El kiosco usa el trámite y el año de la primera pregunta mientras conserves la sesión. **Nueva consulta** abre una sesión con el contexto limpio.
 

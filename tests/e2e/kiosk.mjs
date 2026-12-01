@@ -47,6 +47,7 @@ try {
   assert.equal(await page.locator("#microphone,#microphone-label,#voice-availability").count(), 0);
   assert.doesNotMatch(info.introduction_text, /botón Hablar/);
   assert.equal(await page.evaluate(async () => (await navigator.permissions.query({ name: "microphone" })).state), "prompt");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
   const question = page.getByRole("textbox", { name: "Tu pregunta" });
   const mainStatus = page.locator("#status");
   const introStatus = page.locator("#intro-status");
@@ -99,6 +100,18 @@ try {
   await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
   await page.getByRole("button", { name: "Detener", exact: true }).click();
   await mainStatus.getByText("Lectura detenida.").waitFor();
+  const copyAnswer = page.getByRole("button", { name: "Copiar respuesta", exact: true });
+  const copyIcon = copyAnswer.locator(".copy-icon");
+  const copiedIcon = copyAnswer.locator(".copied-icon");
+  assert.equal(await copyIcon.isVisible(), true);
+  await copyAnswer.focus();
+  await copyAnswer.press("Enter");
+  await page.locator("#copy-status").getByText("Copiada", { exact: true }).waitFor();
+  assert.equal(await copiedIcon.isVisible(), true);
+  assert.equal(await copyIcon.isVisible(), false);
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
+    (await page.locator("#answer-text").innerText()).trim());
+  assert.equal(await copyAnswer.evaluate(button => document.activeElement === button), true);
   assert.equal(await page.locator("#sources").evaluate(el => el.open), false);
   assert.equal(await page.locator("#answer .answer-help a").getAttribute("href"), "tel:+528341711100");
   await page.locator("#sources summary").click();
@@ -192,6 +205,11 @@ try {
     await mainStatus.getByText("Lectura detenida.").waitFor();
     assert.deepEqual(await page.locator("#avatar").boundingBox(), mobileStage,
       "En móvil, los mensajes tampoco deben redimensionar al personaje");
+    await copyAnswer.click();
+    await page.locator("#copy-status").getByText("Copiada", { exact: true }).waitFor();
+    assert.equal(await copiedIcon.isVisible(), true);
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
+      (await page.locator("#answer-text").innerText()).trim());
     await page.getByRole("button", { name: "Terminar sesión" }).click();
     await customize.click();
     await dialog.waitFor();

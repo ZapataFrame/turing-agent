@@ -28,6 +28,7 @@ REUSE = ("idempotency_conflict", "Ese identificador ya se usó para otra operaci
 BUSY = ("request_in_progress", "Espera la respuesta o detén la consulta actual.", 409)
 MISSING = ("session_not_found", "Inicia una sesión nueva.", 404)
 WINDOW = 32
+PLAYBACK_GRACE_SECONDS = 5
 
 
 def key_for(payload):
@@ -47,7 +48,6 @@ class Work:
     task: asyncio.Task | None = None
     response: dict | None = None
     media_timer: asyncio.TimerHandle | None = None
-    awaiting_playback: bool = False
 
 
 @dataclass
@@ -212,6 +212,7 @@ class Sessions:
                     self.touch(session)
 
     def start_media(self, value, operation, *, speech=False, announcement=None):
+        """Run media work. Speech operations return the WAV and its duration in seconds."""
         session = self.require(value)
         if session.active:
             raise KioskError(*BUSY)
@@ -236,10 +237,12 @@ class Sessions:
                 if session.active is not work:
                     raise KioskError(*CANCELLED)
                 if speech:
-                    work.awaiting_playback = True
+                    result, duration = result
+                    loop = asyncio.get_running_loop()
+                    playback_deadline = loop.time() + duration + PLAYBACK_GRACE_SECONDS
                     if deadline is not None:
-                        work.media_timer = asyncio.get_running_loop().call_at(
-                            deadline, self.release_media, session, work)
+                        playback_deadline = min(deadline, playback_deadline)
+                    work.media_timer = loop.call_at(playback_deadline, self.release_media, session, work)
                 return result
             except asyncio.CancelledError as exc:
                 raise KioskError(*CANCELLED) from exc
@@ -247,7 +250,7 @@ class Sessions:
                 raise KioskError("request_timeout", "La operación de voz tardó demasiado.",
                                  504, retryable=True) from exc
             finally:
-                if work.media_timer is None and not work.awaiting_playback:
+                if work.media_timer is None:
                     self.release_media(session, work)
 
         work.task = asyncio.create_task(produce())
@@ -265,7 +268,7 @@ class Sessions:
     def finish_speech(self, value):
         session = self.require(value)
         current = session.active
-        if current and current.request_id == value["request_id"] and current.awaiting_playback:
+        if current and current.request_id == value["request_id"] and current.media_timer:
             self.release_media(session, current)
 
     def command(self, payload):

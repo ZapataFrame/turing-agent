@@ -3,7 +3,7 @@ import { Avatar } from "/avatar.js";
 const byId = (id) => document.getElementById(id);
 const ui = Object.fromEntries(
   ["session-tools", "new", "end", "campus", "answer", "answer-heading", "answer-text",
-   "answer-actions", "sources", "citations", "query-form", "question", "send",
+   "answer-actions", "copy-answer", "copy-status", "sources", "citations", "query-form", "question", "send",
    "status", "retry", "reset", "idle", "extend", "avatar", "credit",
    "preview-notice", "personalize", "character-dialog", "close-characters",
    "avatar-grid", "avatar-feedback", "intro-status", "assistant-jump",
@@ -111,6 +111,7 @@ function archiveTurn() {
     const copy = original.cloneNode(true);
     // Only the latest answer can be replayed by the backend. Keep historical
     // text and source links, without stale action buttons or duplicate IDs.
+    copy.querySelector(".copy-control")?.remove();
     copy.querySelectorAll("button").forEach((button) => button.remove());
     for (const element of [copy, ...copy.querySelectorAll("*")]) {
       element.removeAttribute("id");
@@ -129,6 +130,7 @@ function clearAnswer() {
   ui.sources.hidden = true;
   ui.sources.open = false;
   ui["answer-text"].textContent = "";
+  status("", "info", ui["copy-status"]);
   ui.citations.replaceChildren();
   ui["answer-actions"].replaceChildren();
 }
@@ -405,7 +407,8 @@ function render(heading, text, citations = []) {
     const item = document.createElement("li");
     const metadata = document.createElement("span");
     metadata.className = "source-meta";
-    const origin = source.origin === "web" ? "Fuente web · " + source.site_name : "Documento local";
+    const origin = source.origin === "web" ? "Fuente web · " + source.site_name
+      : source.fragment_id.startsWith("fragment-web-") ? "Referencia pública" : "Documento local";
     const consulted = source.origin === "web" && !Number.isNaN(Date.parse(source.consulted_at))
       ? "Consultada: " + new Date(source.consulted_at).toLocaleString("es-MX") : null;
     metadata.textContent = [origin, source.origin === "web" ? null : source.publisher,
@@ -422,6 +425,30 @@ function render(heading, text, citations = []) {
     const top = thread.scrollTop + ui.answer.getBoundingClientRect().top - thread.getBoundingClientRect().top - 12;
     thread.scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   });
+}
+
+async function copyAnswer() {
+  const answer = ui["answer-text"];
+  const text = answer.innerText.trim();
+  if (!text || ui.answer.hidden) return;
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    copied = true;
+  } catch {
+    // Clipboard access can be blocked by the browser.
+  }
+  if (!ui.answer.hidden && answer.innerText.trim() === text) {
+    status(copied ? "Copiada" : "No se pudo copiar", copied ? "success" : "error", ui["copy-status"], 2200);
+  }
+}
+
+if ("CommandEvent" in window) {
+  ui["answer-text"].addEventListener("command", (event) => {
+    if (event.command === "--copy-answer") void copyAnswer();
+  });
+} else {
+  ui["copy-answer"].addEventListener("click", copyAnswer);
 }
 
 async function showCampus(button) {

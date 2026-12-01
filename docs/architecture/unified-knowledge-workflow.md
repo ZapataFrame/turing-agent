@@ -24,7 +24,7 @@ La búsqueda híbrida combina coincidencias léxicas y semánticas en los PDF ac
 
 Los datos explícitos se leen del fragmento. Para otras consultas, Ollama selecciona frases numeradas sobre un máximo de 12 segmentos y 2,200 caracteres de texto documental. Para fechas, montos, duraciones y tipos de correo, la respuesta seleccionada debe contener el tipo de dato pedido. La API comprueba las referencias antes de mostrar la respuesta o reproducirla por voz. [Decisión y alternativas](../decisions/0013-conversational-evidence.md)
 
-Las consultas generales y los seis accesos rápidos recorren el mismo catálogo PDF activo que las preguntas escritas. No responden desde los textos de `config/kiosk-references.json`; ese archivo se conserva para la ubicación auxiliar y como antecedente. Al retirar un PDF se retira también su evidencia para esas consultas. La recuperación y la selección de pasajes determinan la respuesta y sus citas.
+Las consultas generales y los accesos rápidos recorren el mismo catálogo PDF activo. Al retirar un PDF se retira también su evidencia para esas consultas. La dirección general del campus es una excepción acotada. Usa la ficha del Sistema de Información Cultural registrada en `config/kiosk-references.json`, con cita y acción de mapa, incluso si faltan PDF pertinentes. Las preguntas sobre oficinas, ubicaciones interiores o fechas históricas mantienen el recorrido por documentos.
 
 Cuando el visitante formula dos preguntas claras, el kiosco puede citar la página de orientación para una y un PDF para la otra. Si solo hay evidencia para una parte, responde esa parte e indica cuál falta.
 
@@ -37,4 +37,4 @@ La integración HTTP cubrió una carga con dos PDF distintos de una misma proced
 En un catálogo temporal aislado se cargó la convocatoria pública de instructores SOLIDWORKS CSWA de mayo de 2026 desde `/admin/`. Docling y Qwen3 Embedding procesaron el PDF y la versión quedó activa. Phi-4 Mini respondió que el taller duraba 40 horas y citó la página 1. Ante una consulta por disponibilidad actual, el kiosco devolvió falta de evidencia vigente.
 
 
-Actualización del 28 de noviembre de 2026: los seis accesos de consultas rápidas envían preguntas al flujo de conversación y recuperación de los PDF activos. No devuelven el texto de `config/kiosk-references.json`. La ubicación general conserva el endpoint auxiliar de mapa, pero el botón consulta el corpus. La respuesta requiere evidencia recuperada y, cuando no existe extracción directa, el modelo local; una pregunta sin evidencia no usa el texto web como respaldo alternativo. Las citas preservan `synthetic_demo` para los documentos elaborados.
+Las citas preservan `synthetic_demo` para los documentos elaborados.

@@ -1,9 +1,11 @@
 import asyncio
+import io
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+import wave
 
 from aiohttp.test_utils import TestClient, TestServer
 
@@ -20,6 +22,14 @@ FIXTURE = {
     "published_at": None, "validity": {"status": "unknown", "applicable_period": None},
     "provenance": {"source_location": "Sección de pruebas."},
 }
+
+
+def technical_wave(sample=0):
+    output = io.BytesIO()
+    with wave.open(output, "wb") as wav:
+        wav.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
+        wav.writeframes(sample.to_bytes(2, "little") * 1600)
+    return output.getvalue()
 
 
 class Model:
@@ -68,7 +78,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         class Voice:
             async def synthesize(self, text):
                 self.spoken = text
-                return b"technical-wave"
+                return technical_wave()
 
         voice = Voice()
         names = ["Jaguar chibi", "Jaguar UPV", "Mika Turing", "Panterita"]
@@ -214,7 +224,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
 
             async def synthesize(self, text):
                 self.spoken = text
-                return b"technical-wave"
+                return technical_wave()
 
         voice = Voice()
         async with TestClient(TestServer(server.create_app(
@@ -225,9 +235,9 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             reply = await (await client.post("/api/query", json=turn | {"text": "catálogo"})).json()
             speech = await client.post("/api/voice/speak", json=turn)
             self.assertEqual(speech.status, 200)
-            self.assertEqual(await speech.read(), b"technical-wave")
+            self.assertEqual(await speech.read(), technical_wave())
             self.assertEqual(voice.spoken, reply["text"])
-            self.assertEqual(int(speech.headers["X-Kiosk-Speech-Remaining-Ms"]), -1)
+            self.assertGreater(int(speech.headers["X-Kiosk-Speech-Remaining-Ms"]), 0)
             second = key | {"request_id": "next", "text": "catálogo"}
             blocked = await client.post("/api/query", json=second)
             self.assertEqual((await blocked.json())["code"], "request_in_progress")
@@ -290,7 +300,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
 
             async def synthesize(self, text):
                 self.spoken = text
-                return b"alternate-wave"
+                return technical_wave(1)
 
         engine = Engine()
         primary = Engine()
@@ -306,7 +316,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(wrong.status, 400)
                 alternate = await client.post("/api/voice/sample", json=request | {"voice_id": "female"})
                 self.assertEqual(alternate.status, 200)
-                self.assertEqual(await alternate.read(), b"alternate-wave")
+                self.assertEqual(await alternate.read(), technical_wave(1))
                 self.assertIn("¿En qué te puedo orientar?", engine.spoken)
                 self.assertFalse(hasattr(primary, "spoken"))
         factory.assert_called_once_with(piper_python="python", piper_model="other.onnx", piper_speaker=1)
@@ -322,17 +332,17 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
                 return {"stt": False, "tts": True}
 
             async def synthesize(self, text):
-                return self.token.encode()
+                return technical_wave(self.token)
 
         def factory(**options):
-            return Engine(options["piper_model"])
+            return Engine(int(Path(options["piper_model"]).stem))
 
         choices = {f"voice-{number}": {"name": f"Voz {number}", "model": f"{number}.onnx"}
                    for number in range(20)}
         config = server.Config(piper_python="python", piper_model="primary.onnx", voice_choices=choices)
         with patch.object(server, "Voice", side_effect=factory):
             async with TestClient(TestServer(server.create_app(
-                    config, index=self.index, model=self.model, voice=Engine("primary")))) as client:
+                    config, index=self.index, model=self.model, voice=Engine(20)))) as client:
                 health = await (await client.get("/api/health")).json()
                 self.assertEqual(len(health["voices"]), 21)
                 self.assertEqual(health["voices"][-1]["id"], "voice-19")
@@ -342,7 +352,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
                     "request_id": "last-voice", "voice_id": "voice-19",
                 })
                 self.assertEqual(response.status, 200)
-                self.assertEqual(await response.read(), b"19.onnx")
+                self.assertEqual(await response.read(), technical_wave(19))
 
     async def test_health_exposes_avatar_voice_assignment(self):
         class Engine:
@@ -379,7 +389,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         class Voice:
             async def synthesize(self, text):
                 self.spoken = text
-                return b"technical-wave"
+                return technical_wave()
 
         voice = Voice()
         with patch.object(server.Index, "open", side_effect=ValueError("fixture")):
@@ -391,7 +401,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(invalid.status, 400)
                 response = await client.post("/api/voice/intro", json=intro)
                 self.assertEqual(response.status, 200)
-                self.assertEqual(await response.read(), b"technical-wave")
+                self.assertEqual(await response.read(), technical_wave())
                 self.assertIn("se aprueben las fuentes", voice.spoken)
                 self.assertEqual(self.model.calls, [])
                 self.assertEqual((await client.post("/api/voice/finish", json=intro)).status, 204)
@@ -441,3 +451,25 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises((KioskError, asyncio.CancelledError)):
             await work
         sessions.close()
+
+    async def test_abandoned_playback_releases_and_expires_unlimited_session(self):
+        sessions = Sessions("fixture", 0.025, 0)
+        self.addCleanup(sessions.close)
+        metadata = sessions.create()
+        request = metadata | {"request_id": "abandoned"}
+
+        async def synthesize(_text):
+            return b"audio", 0.02
+
+        with patch("apps.backend.sessions.PLAYBACK_GRACE_SECONDS", 0.01):
+            self.assertEqual(await sessions.start_media(
+                request, synthesize, speech=True, announcement="Prueba"), b"audio")
+        with self.assertRaisesRegex(KioskError, "activa"):
+            sessions.create()
+        async with asyncio.timeout(1):
+            while sessions.session is not None:
+                await asyncio.sleep(0.01)
+        next_session = sessions.create()
+        self.assertNotEqual(next_session["session_id"], metadata["session_id"])
+        with self.assertRaisesRegex(KioskError, "venció"):
+            sessions.finish_speech(request)

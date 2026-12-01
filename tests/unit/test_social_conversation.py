@@ -37,7 +37,7 @@ class SocialRoutingTests(unittest.IsolatedAsyncioTestCase):
         knowledge.retrieve = AsyncMock(return_value=([], 1))
         conversation = Conversation(None, Mock(), pdf_knowledge=knowledge)
         for text in ("Hola, ¿cuánto cuesta el examen de admisión de 2026?", "Saludos desde la UPV, ¿dónde está la biblioteca?",
-                     "¿Cómo te llamas y dónde está la UPV?"):
+                     "¿Cómo te llamas y dónde está Servicios Escolares?"):
             with self.subTest(text=text):
                 self.assertIsNone(social_kind(text))
                 await conversation.answer(text, [])
