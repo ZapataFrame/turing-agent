@@ -30,7 +30,7 @@ La sesión vence tras cinco minutos de inactividad por defecto. Las consultas us
 
 El navegador presenta el personaje con LivLiv y reproduce la voz local de Kokoro ONNX. El servidor consulta los PDF activos y verifica las citas antes de responder. Si habilitas Tavily, el kiosco puede consultar páginas públicas cuando la evidencia local es insuficiente.
 
-[![Diagrama de ingesta PDF, consulta local y respuesta con citas y voz. La línea discontinua indica la consulta opcional a Tavily](docs/media/kiosk-architecture.svg)](docs/media/kiosk-architecture.svg)
+[![Mapa del kiosco con Visitante y Operador, sus interfaces, los modelos Phi-4 Mini y Qwen3 Embedding separados y Tavily como conexión opcional](docs/media/kiosk-architecture.svg)](docs/media/kiosk-architecture.svg)
 
 1. **Preparar el catálogo.** Docling extrae bloques y tablas. Tesseract recupera texto de páginas que lo necesitan. Qwen3 Embedding genera los vectores y SQLite guarda el índice FTS5, los vectores y el catálogo de originales.
 2. **Resolver la pregunta.** El servidor mantiene el contexto de la sesión y busca en los documentos activos. Puede leer campos explícitos o pedir a Phi-4 Mini que seleccione pasajes en Ollama.
