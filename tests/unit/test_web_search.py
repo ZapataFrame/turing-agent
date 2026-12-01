@@ -217,7 +217,7 @@ class WebRoutingTests(unittest.IsolatedAsyncioTestCase):
         self.model = Mock()
         self.model.chat = AsyncMock(return_value={"status": "answered", "picks": [1]})
         self.adapter = search()
-        self.conversation = Conversation(None, self.model, pdf_knowledge=self.knowledge, web_search=self.adapter)
+        self.conversation = Conversation(self.knowledge, self.model, web_search=self.adapter)
 
     async def test_irrelevant_city_pdf_does_not_block_news_search(self):
         doc = {"content": "La universidad está en Ciudad Victoria y atiende cada día."}
@@ -270,9 +270,12 @@ class WebRoutingTests(unittest.IsolatedAsyncioTestCase):
         self.knowledge.retrieve.return_value = ([("fragment-pdf-1-1", doc)], 1)
         for failure in (None, TimeoutError()):
             self.model.chat.side_effect = failure
-            result = await self.conversation.answer("¿Qué utiliza la impresora?", [])
             if failure is None:
+                result = await self.conversation.answer("¿Qué utiliza la impresora?", [])
                 self.assertEqual(result[0], "answered")
+            else:
+                with self.assertRaises(TimeoutError):
+                    await self.conversation.answer("¿Qué utiliza la impresora?", [])
             self.assertEqual(self.adapter.client.calls, [])
 
     async def test_broken_index_is_not_coverage_miss(self):

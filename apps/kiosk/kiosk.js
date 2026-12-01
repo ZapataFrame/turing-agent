@@ -5,7 +5,7 @@ const ui = Object.fromEntries(
   ["session-tools", "new", "end", "campus", "answer", "answer-heading", "answer-text",
    "answer-actions", "copy-answer", "copy-status", "sources", "citations", "query-form", "question", "send",
    "status", "retry", "reset", "idle", "extend", "avatar", "credit",
-   "preview-notice", "personalize", "character-dialog", "close-characters",
+   "personalize", "character-dialog", "close-characters",
    "avatar-grid", "avatar-feedback", "intro-status", "assistant-jump",
    "assistant-phase", "question-bubble", "question-echo", "conversation-history", "welcome-introduction"]
     .map((id) => [id, byId(id)])
@@ -18,32 +18,21 @@ const headings = {
 };
 const sourceValidity = {
   current: "Vigente", historical: "Fuente histórica",
-  unknown: "Vigencia sin confirmar", unconfirmed: "Estimación no confirmada"
+  unknown: "Vigencia sin confirmar"
 };
 const assistantPhases = {
   ready: "Listo", processing: "Consultando", preparing: "Preparando voz", speaking: "Hablando"
 };
 const stoppedMessages = {
   query: "Consulta detenida.", speech: "Lectura detenida.",
-  intro: "Presentación detenida.", sample: "Muestra detenida."
+  intro: "Presentación detenida."
 };
 const feedbackTimers = new Map();
 let audioContext, noticeTimer, expiryTimer;
 let activeAvatar, avatarChange = 0, selectedVoice = "default";
 
-let avatarCatalogUnlocked = false;
-
-function visibleAvatars(choices) {
-  const featured = state.health?.featured_avatar_ids;
-  return !featured?.length || avatarCatalogUnlocked
-    ? choices : choices.filter(({ id }) => featured.includes(id));
-}
-
 function initialAvatar() {
-  const choices = state.health?.avatars || [];
-  const featured = state.health?.featured_avatar_ids;
-  return featured?.length
-    ? featured.map((id) => choices.find((item) => item.id === id)).find(Boolean) : choices[0];
+  return (state.health?.avatars || [])[0];
 }
 
 function status(text, tone = "info", feedback = ui.status, duration = 0) {
@@ -71,11 +60,11 @@ function selectAvatarVoice(id) {
   selectedVoice = state.health?.voices?.some((item) => item.id === voiceId) ? voiceId : "default";
 }
 
-async function api(path, { json, signal, body, headers, post = false } = {}) {
+async function api(path, { json, signal, post = false } = {}) {
   const response = await fetch(path, {
-    method: post || json || body ? "POST" : "GET", signal: signal ?? AbortSignal.timeout(8000),
-    headers: json ? { "Content-Type": "application/json" } : headers,
-    body: json ? JSON.stringify(json) : body,
+    method: post || json ? "POST" : "GET", signal: signal ?? AbortSignal.timeout(8000),
+    headers: json ? { "Content-Type": "application/json" } : undefined,
+    body: json ? JSON.stringify(json) : undefined,
   });
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
@@ -156,7 +145,6 @@ function updateWelcome() {
 
 function resetView({ restoreAvatar = true } = {}) {
   clearQuery();
-  avatarCatalogUnlocked = false;
   renderAvatarCatalog(state.health?.avatars || []);
   selectedVoice = "default";
   ui["character-dialog"].close();
@@ -202,7 +190,6 @@ function refreshExpiry(response) {
 async function health({ retryAvatar = false } = {}) {
   try {
     state.health = await (await api("/api/health")).json();
-    ui["preview-notice"].hidden = !state.health.preview_corpus;
     updateWelcome();
     const avatars = state.health.avatars || [];
     renderAvatarCatalog(avatars);
@@ -223,7 +210,7 @@ async function health({ retryAvatar = false } = {}) {
 }
 
 function renderAvatarCatalog(choices) {
-  const cards = visibleAvatars(choices).map(({ id, name, thumbnail }) => {
+  const cards = choices.map(({ id, name, thumbnail }) => {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "avatar-card";
@@ -257,22 +244,20 @@ function updateAvatarSelection() {
   }
 }
 
-async function showAvatar(id, file = null) {
+async function showAvatar(id) {
   const choice = state.health?.avatars?.find((item) => item.id === id);
-  if (!file && !choice) return;
+  if (!choice) return;
   const change = ++avatarChange;
-  const source = file ?? (id === "default" ? "/avatar-model.livliv" : "/avatar-model/" + id + ".livliv");
-  const model = await avatar.load(source, choice?.attribution);
+  const source = id === "default" ? "/avatar-model.livliv" : "/avatar-model/" + id + ".livliv";
+  const model = await avatar.load(source, choice.attribution);
   if (change !== avatarChange) return;
   if (model) {
-    activeAvatar = file ? "imported" : id;
-    if (!file) selectAvatarVoice(id);
+    activeAvatar = id;
+    selectAvatarVoice(id);
   }
   updateAvatarSelection();
   updateWelcome();
-  ui["avatar-feedback"].textContent = model
-    ? (file ? "Personaje importado durante esta sesión." : "")
-    : "No se pudo cargar ese personaje.";
+  ui["avatar-feedback"].textContent = model ? "" : "No se pudo cargar ese personaje.";
 }
 
 async function ensureSession(feedback = ui.status) {
@@ -482,7 +467,6 @@ async function ask(event) {
   const preparedAudio = autoSpeech ? sound().catch(() => null) : null;
   if (!(await ensureSession())) return;
   ui.question.value = "";
-  let evidencePending = false;
   state.last = null;
   archiveTurn();
   clearAnswer();
@@ -531,7 +515,6 @@ async function ask(event) {
     status("");
   } catch (error) {
     if (holds(work)) {
-      evidencePending = error.code === "evidence_unavailable";
       status(error.message, "error");
       if (["session_expired", "session_not_found", "stale_generation"].includes(error.code)) {
         state.session = null;
@@ -544,9 +527,6 @@ async function ask(event) {
     if (state.work === work) cancelLocal();
   }
   if (autoSpeech && state.last === work.data) void speak({ preparedAudio });
-  if (autoSpeech && evidencePending) {
-    void speak({ intro: true, preparedAudio, after: "Las fuentes de esta consulta aún no están disponibles." });
-  }
 }
 
 async function sound() {
@@ -554,14 +534,13 @@ async function sound() {
   return audioContext.resume().then(() => audioContext);
 }
 
-async function speak({ intro = false, sample = false, preparedAudio = null, after = "" } = {}) {
-  const announcement = intro || sample;
-  if (state.work || state.changing || (!announcement && !state.last)) return;
-  const kind = sample ? "sample" : intro ? "intro" : "speech";
+async function speak({ intro = false, preparedAudio = null } = {}) {
+  if (state.work || state.changing || (!intro && !state.last)) return;
+  const kind = intro ? "intro" : "speech";
   const feedback = playbackFeedback(kind);
   const audio = preparedAudio ?? sound().catch(() => null);
-  if (announcement && !(await ensureSession(feedback))) return;
-  const data = announcement ? { ...token(), request_id: crypto.randomUUID() } : state.last;
+  if (intro && !(await ensureSession(feedback))) return;
+  const data = intro ? { ...token(), request_id: crypto.randomUUID() } : state.last;
   const work = begin(kind, data);
   const voiceId = selectedVoice;
   status("Preparando audio…", "info", feedback);
@@ -571,7 +550,7 @@ async function speak({ intro = false, sample = false, preparedAudio = null, afte
     if (!holds(work)) return;
     if (!context) throw new Error("Audio no disponible.");
     work.sent = true;
-    const route = sample ? "sample" : intro ? "intro" : "speak";
+    const route = intro ? "intro" : "speak";
     const response = await api("/api/voice/" + route, {
       json: { ...work.data, voice_id: voiceId, ...(activeAvatar ? { avatar_id: activeAvatar } : {}) }, signal: work.abort.signal
     });
@@ -600,7 +579,7 @@ async function speak({ intro = false, sample = false, preparedAudio = null, afte
       avatar.level(Math.sqrt(wave.reduce((sum, item) => sum + item ** 2, 0) / wave.length) * 5);
       frame = requestAnimationFrame(measure);
     }
-    status(sample ? "Reproduciendo muestra…" : intro ? "Reproduciendo presentación…" : "Leyendo respuesta…",
+    status(intro ? "Reproduciendo presentación…" : "Leyendo respuesta…",
            "info", feedback);
     await new Promise((resolve) => {
       work.dispose = () => {
@@ -617,10 +596,10 @@ async function speak({ intro = false, sample = false, preparedAudio = null, afte
     });
     if (holds(work)) {
       assistantPhase("ready");
-      status(remaining < buffer.duration ? "El audio alcanzó su límite de tiempo." : after, "info", feedback);
+      status(remaining < buffer.duration ? "El audio alcanzó su límite de tiempo." : "", "info", feedback);
     }
   } catch {
-    if (holds(work)) status(announcement ? "No se pudo reproducir el audio. Intenta de nuevo."
+    if (holds(work)) status(intro ? "No se pudo reproducir el audio. Intenta de nuevo."
       : "No se pudo reproducir el audio. La respuesta está disponible en texto.", "error", feedback);
   } finally {
     if (holds(work) && work.audioReady) {
@@ -643,12 +622,6 @@ ui.end.addEventListener("click", () => command("end_session"));
 ui.retry.addEventListener("click", () => health({ retryAvatar: true }));
 ui.personalize.addEventListener("click", () => ui["character-dialog"].showModal());
 ui["close-characters"].addEventListener("click", () => ui["character-dialog"].close());
-ui["assistant-phase"].addEventListener("dblclick", () => {
-  if (ui["assistant-phase"].dataset.phase !== "ready" || state.work || state.changing) return;
-  avatarCatalogUnlocked = true;
-  renderAvatarCatalog(state.health?.avatars || []);
-  controls();
-});
 ui["avatar-grid"].addEventListener("click", async (event) => {
   const card = event.target.closest("button[data-avatar-id]");
   if (!card || state.work || state.changing) return;

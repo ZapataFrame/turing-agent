@@ -1,15 +1,27 @@
 import hashlib
 import json
+from subprocess import CompletedProcess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from apps.knowledge_admin.views import extraction_notice
-from ingestion.pdf_rag_ingest import make_chunks, manifest_batch
+from ingestion.pdf_rag_ingest import make_chunks, manifest_batch, page_ocr
 from ingestion.pdf_rag_store import Store
 
 
 class PdfIngestTests(unittest.TestCase):
+    def test_page_ocr_renders_the_requested_page_and_uses_spanish(self):
+        source = Path("scanned.pdf")
+        with patch("ingestion.pdf_rag_ingest.subprocess.run") as run:
+            run.side_effect = [CompletedProcess([], 0), CompletedProcess([], 0, b"Acta  escaneada")]
+            self.assertEqual(page_ocr(source, 3), "Acta escaneada")
+        render, recognize = [call.args[0] for call in run.call_args_list]
+        self.assertEqual(render[:5], ["pdftoppm", "-f", "3", "-l", "3"])
+        self.assertEqual(recognize, ["tesseract", render[-1] + ".png", "stdout", "-l", "spa"])
+        self.assertFalse(Path(render[-1]).parent.exists())
+
     def test_partial_extraction_is_visible_even_when_ocr_filled_missing_pages(self):
         result = extraction_notice({"extraction": {
             "status": "partial_success", "missing_pages": [],
@@ -34,7 +46,7 @@ class PdfIngestTests(unittest.TestCase):
     def test_manifest_aliases_and_error_are_visible_in_batch(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            store = Store(root / "experiment", "experiment")
+            store = Store(root / "catalog")
             pdf = root / "source.pdf"
             pdf.write_bytes(b"%PDF-1.7\nFixture")
             metadata = {"local_path": pdf.name, "title": "Documento 2026",

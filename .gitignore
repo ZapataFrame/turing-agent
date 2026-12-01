@@ -44,9 +44,6 @@ Thumbs.db
 *.pth
 *.ckpt
 
-# Recursos solicitados para la PR de personajes y voces, almacenados con Git LFS.
-!/assets/presentation/voices/piperhub/*/voice.onnx
-
 # Estado local; conservar la regla de exclusión del directorio
 /runtime/*
 !/runtime/.gitignore

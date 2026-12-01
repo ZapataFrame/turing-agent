@@ -18,8 +18,7 @@ class QuickCorpusTests(unittest.IsolatedAsyncioTestCase):
                 knowledge = Mock()
                 knowledge.retrieve = AsyncMock(return_value=([], 1))
                 model = Mock()
-                conversation = Conversation(None, model, pdf_knowledge=knowledge)
-                conversation.references.match = Mock(side_effect=AssertionError('Web shortcut used'))
+                conversation = Conversation(knowledge, model)
                 status, text, sources = await conversation.answer(question, [])
                 self.assertEqual(status, 'no_evidence')
                 self.assertEqual(sources, [])
@@ -31,10 +30,15 @@ class QuickCorpusTests(unittest.IsolatedAsyncioTestCase):
         knowledge.eligible.return_value = True
         model = Mock()
         model.chat = AsyncMock(return_value={'status': 'answered', 'picks': [1]})
-        conversation = Conversation(None, model, pdf_knowledge=knowledge)
-        document = dict(conversation.references.documents['eclass'])
-        document.update(content='Eclass permite consultar las actividades del curso de Prueba.',
-                        source_type='synthetic_demo')
+        conversation = Conversation(knowledge, model)
+        document = {
+            "document_id": "fixture-eclass", "version": "1", "title": "Eclass",
+            "content": "Eclass permite consultar las actividades del curso de Prueba.",
+            "source_type": "synthetic_demo", "source_url": "https://example.invalid/eclass.pdf",
+            "publisher": "Prueba", "retrieved_at": "2026-11-30T12:00:00Z", "published_at": None,
+            "provenance": {"source_location": "PDF, página 1"},
+            "validity": {"status": "unknown", "applicable_period": None},
+        }
         knowledge.retrieve = AsyncMock(return_value=([('fragment-pdf-10-25', document)], 1))
         status, text, sources = await conversation.answer('¿Para qué sirve Eclass?', [])
         self.assertEqual(status, 'answered')

@@ -2,13 +2,14 @@ import asyncio
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
 
 from aiohttp.test_utils import TestClient, TestServer
 
-from apps.backend.server import Config, create_app
+from apps.backend.server import create_app
+from apps.backend.settings import Config
 from ingestion.pdf_rag_store import Store
 from tests.integration.test_kiosk_api import Model
+from tests.kiosk_fixtures import mock_embeddings
 
 EMBEDDING = {"name": "test-embedding", "digest": "1" * 64, "dimension": 2}
 
@@ -32,9 +33,7 @@ class PdfRagKioskTests(unittest.IsolatedAsyncioTestCase):
             "page_start": 2, "page_end": 2, "section": "Consumibles",
             "text": body, "search_text": body, "vector": [1, 0],
         }], EMBEDDING, page_count=2)
-        model_patch = patch("apps.backend.pdf_knowledge.OllamaEmbedder", side_effect=OSError)
-        model_patch.start()
-        self.addCleanup(model_patch.stop)
+        self.enterContext(mock_embeddings(self.store))
         self.model = Model()
         self.config = Config(pdf_rag_root=str(self.store.root), top_k=5)
         self.client = TestClient(TestServer(create_app(self.config, model=self.model)))
@@ -115,8 +114,8 @@ class PdfRagKioskTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status, 404)
 
     async def test_social_turn_without_catalog_does_not_call_model(self):
-        config = Config()
-        app = create_app(config, index_path=self.store.root / "missing-index.json", model=self.model)
+        config = Config(pdf_rag_root=str(self.store.root.parent / "empty"))
+        app = create_app(config, model=self.model)
         async with TestClient(TestServer(app)) as client:
             base = {"schema_version": "1.0.0", "kiosk_id": config.kiosk_id}
             response = await client.post("/api/sessions", json=base)

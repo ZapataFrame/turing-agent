@@ -13,7 +13,7 @@ class QueryPlanTests(unittest.IsolatedAsyncioTestCase):
         self.publish=lambda *a,**kw: fixtures.PdfKnowledgeTests.publish(self,*a,**kw)
         self.model=Mock()
         self.model.chat=AsyncMock(side_effect=AssertionError('No model needed for explicit fields'))
-        self.c=Conversation(None,self.model,pdf_knowledge=self.knowledge)
+        self.c=Conversation(self.knowledge, self.model)
 
     async def test_location_and_hours_are_read_from_the_named_row(self):
         self.publish('directory','Directorio de atención',[

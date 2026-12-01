@@ -1,19 +1,17 @@
 """Adapt published local PDF passages to the existing conversation contract."""
 
 import asyncio
-import logging
 import re
 from datetime import datetime
 from urllib.parse import urlsplit
 
 from .academic_queries import programme, intent, plain
-from .answer_facts import admission_facts, requested_fact
+from .answer_facts import admission_facts, requested_fact, supports_fact
 from .query_plan import select_explicit_rows, plan_question, conditional_procedure
-from ingestion.index import tokens
+from ingestion.text import tokens
 from ingestion.pdf_rag_ingest import OllamaEmbedder
 from ingestion.pdf_rag_store import Store
 
-LOG = logging.getLogger(__name__)
 PASSAGE_BUDGET = 3200
 DATED_PASSAGE_BUDGET = 6500
 NEIGHBOR_BUDGET = 1600
@@ -94,9 +92,13 @@ def _faculty_priority(passage, metadata):
     return None
 
 
+class RetrievalUnavailable(RuntimeError):
+    """The active catalogue cannot be searched with its embedding model."""
+
+
 class PdfKnowledge:
     def __init__(self, root, ollama_url):
-        self.store = Store(root, profile="operational")
+        self.store = Store(root)
         self.ollama_url = ollama_url
         self._passages_cache = None
 
@@ -135,7 +137,8 @@ class PdfKnowledge:
                     fragment, document = as_evidence(hit)
                     matches.append((fragment, document | {"content": "\n".join(body), "explicit_facet": "institutional_statement"}))
             return matches, result["generation"]
-        if len(years) == 1 and requested_fact(question) == "date":
+        fact_kind = requested_fact(question)
+        if len(years) == 1 and fact_kind == "date":
             result = self.store.document_passages(lambda metadata: True, tuple(sorted(years)), needs_current)
             facts = admission_facts([as_evidence(hit) for hit in result["hits"]], question, next(iter(years)))
             if facts:
@@ -179,7 +182,7 @@ class PdfKnowledge:
             result = self.store.search(question, mode="lexical", keywords=FACULTY_PHRASES,
                                        passage_priority=_faculty_priority, **filters)
         else:
-            result = self._search_hybrid(question, keywords, filters)
+            result = self._search_hybrid(question, keywords, filters, fact_kind)
         matches = []
         remaining = DATED_PASSAGE_BUDGET if years else PASSAGE_BUDGET
         window_remaining = NEIGHBOR_BUDGET
@@ -199,36 +202,37 @@ class PdfKnowledge:
             matches.append((fragment, document))
         return matches, result["generation"]
 
-    def _search_hybrid(self, question, keywords, filters):
+    def _search_hybrid(self, question, keywords, filters, fact_kind):
         topics = keywords - QUERY_QUALIFIERS or keywords
 
         def priority(passage, _):
             # search_text also contains injected title and period, so only count the actual passage.
             words = set(tokens(passage["text"]))
-            return () if topics & words else None
+            if not topics & words:
+                return None
+            return (bool(fact_kind and supports_fact(passage["text"], fact_kind)),)
 
         def neighbor_filter(anchor, neighbor):
             shared_section = bool(anchor["section"] and anchor["section"] == neighbor["section"])
             return shared_section or bool(topics & set(tokens(neighbor["text"])))
 
-        model = self.store.active_model()
-        vector = None
-        if model:
-            try:
-                embedder = OllamaEmbedder(self.ollama_url, model["name"], dimension=model["dimension"],
-                                          timeout=3, attempts=1)
-                if embedder.model == model:
-                    vector = embedder.query(question)
-                else:
-                    LOG.warning("PDF embeddings local model differs from active index; using lexical retrieval")
-            except (OSError, ValueError, RuntimeError):
-                LOG.warning("PDF embeddings unavailable; using lexical retrieval")
-        return self.store.search(
-            question, vector=vector, model=model, keywords=None if filters["period"] else keywords,
-            passage_priority=priority,
-            neighbor_filter=neighbor_filter if keywords & WINDOW_TERMS else None,
-            **filters,
-        )
+        try:
+            model = self.store.active_model()
+            if model is None:
+                return self.store.search(question, **filters)
+            embedder = OllamaEmbedder(self.ollama_url, model["name"], dimension=model["dimension"],
+                                      attempts=1)
+            if embedder.model != model:
+                raise RetrievalUnavailable("Embedding model differs from the active PDF index")
+            vector = embedder.query(question)
+            return self.store.search(
+                question, vector=vector, model=model, keywords=None if filters["period"] else keywords,
+                passage_priority=priority,
+                neighbor_filter=neighbor_filter if keywords & WINDOW_TERMS else None,
+                **filters,
+            )
+        except (OSError, ValueError) as exc:
+            raise RetrievalUnavailable("PDF hybrid retrieval unavailable") from exc
 
     def eligible(self, citations, generation=None):
         if not citations:

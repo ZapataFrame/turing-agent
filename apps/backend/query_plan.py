@@ -7,7 +7,7 @@ from difflib import SequenceMatcher
 from decimal import Decimal, InvalidOperation
 import re
 from .academic_queries import plain, programme, clean_table_line
-from ingestion.index import tokens
+from ingestion.text import tokens
 
 VOCABULARY = set('necesito cuatrimestres cuatrimestre mecatronica manufactura automotrices administracion comercio requisitos documentos servicios escolares transporte inscripcion reinscripcion credencial biblioteca becas horario transferencia'.split())
 

@@ -46,7 +46,7 @@ try {
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--upv-primary").trim()), "#610e61");
   assert.equal(await page.locator("#microphone,#microphone-label,#voice-availability").count(), 0);
   assert.doesNotMatch(info.introduction_text, /botón Hablar/);
-  assert.equal(await page.evaluate(async () => (await navigator.permissions.query({ name: "microphone" })).state), "prompt");
+  assert.equal(await page.evaluate(async () => (await navigator.permissions.query({ name: "microphone" })).state), "denied");
   await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
   const question = page.getByRole("textbox", { name: "Tu pregunta" });
   const mainStatus = page.locator("#status");
@@ -117,7 +117,7 @@ try {
   await page.locator("#sources summary").click();
   assert.equal(await page.locator("#citations a").isVisible(), true);
   await page.locator("#sources summary").click();
-  assert.equal(await page.locator("#citations a").getAttribute("href"), "https://example.invalid/fixture");
+  assert.equal(await page.locator("#citations a").getAttribute("href"), origin + "/api/documents/1/original.pdf#page=1");
   await question.fill("¿Qué dice el catálogo?");
   await page.locator("#send").click();
   await page.locator("#answer-text").getByText(/contiene una ficha de prueba/).waitFor();
@@ -126,7 +126,7 @@ try {
   await page.getByRole("button", { name: "Detener", exact: true }).click();
   await mainStatus.getByText("Lectura detenida.").waitFor();
   assert.equal(await page.locator("#conversation-history .question-bubble p").last().innerText(), "¿Qué contiene el catálogo?");
-  assert.equal(await page.locator("#conversation-history .sources a").last().getAttribute("href"), "https://example.invalid/fixture");
+  assert.equal(await page.locator("#conversation-history .sources a").last().getAttribute("href"), origin + "/api/documents/1/original.pdf#page=1");
   assert.equal(await page.locator("#conversation-history button,#conversation-history [id]").count(), 0);
   await mkdir("runtime/browser", { recursive: true });
   await page.screenshot({ path: "runtime/browser/history.png" });
@@ -165,7 +165,7 @@ try {
     const selected = document.querySelector('[data-avatar-id][aria-pressed="true"]');
     return !selected || document.querySelector('#welcome-introduction').textContent.length > 0;
   });
-  const defaultAvatar = info.avatars?.find(item => item.id === (info.featured_avatar_ids?.[0] || info.avatars?.[0]?.id));
+  const defaultAvatar = info.avatars?.[0];
   if (defaultAvatar) {
     await page.waitForFunction(expected => document.querySelector('#welcome-introduction').textContent === expected,
       defaultAvatar.introduction_text);
@@ -180,6 +180,16 @@ try {
   await page.getByRole("button", { name: "Nueva consulta" }).click();
   assert.equal(await question.inputValue(), "");
   assert.equal(await page.locator("#conversation-history").textContent(), "");
+  await page.locator("#campus").click();
+  await page.locator("#answer-text").getByText(/Nuevas Tecnologías 5902/).waitFor();
+  await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
+  await page.getByRole("button", { name: "Detener", exact: true }).click();
+  await page.getByRole("button", { name: "Ver ubicación general" }).click();
+  await page.getByRole("heading", { name: "Ubicación general del campus" }).waitFor();
+  const map = page.getByRole("link", { name: "Abrir mapa externo (requiere Internet)" });
+  assert.match(await map.getAttribute("href"), /^https:\/\/www\.google\.com\/maps\?/);
+  await page.locator("#sources summary").click();
+  assert.match(await page.locator("#citations a").getAttribute("href"), /^https:\/\/sic\.gob\.mx\/ficha\.php/);
   await question.fill("¿Cuál es mi matrícula?");
   await page.locator("#send").click();
   await page.getByRole("heading", { name: "Información insuficiente" }).waitFor();
@@ -237,7 +247,7 @@ try {
   await page.route("**/api/query", async route => {
     const response = await route.fetch();
     const result = await response.json();
-    result.citations = result.citations.map(source => ({
+    result.citations = result.citations.map(({document_url, ...source}) => ({
       ...source, source_type: "public_web", origin: "web", site_name: "example.org",
       source_url: "https://example.org/consulted", consulted_at: "2026-11-30T16:00:00Z",
       source_location: "Contenido de la página web", title: "Página consultada de prueba",

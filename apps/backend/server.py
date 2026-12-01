@@ -5,39 +5,37 @@ import asyncio
 import json
 import logging
 import re
+import sqlite3
 from pathlib import Path
 from uuid import uuid4
 
 import aiohttp
 from aiohttp import web
 
-from ingestion.index import DEFAULT_INDEX, Index, load_documents
-from scripts.check_m1_artifacts import CONTRACTS, ROOT, errors_for, reject_constant, unique_object
-from scripts.check_m1_artifacts import validators as load_validators
+from .contracts import CONTRACTS, ROOT, errors_for, reject_constant, unique_object
+from .contracts import validators as load_validators
+from .pdf_knowledge import PdfKnowledge, RetrievalUnavailable
 
 from .personalities import profile_for, compose_answer, social_reply
-from .conversation import Conversation, InvalidAnswer, InvalidReference, citation, utc_stamp
+from .conversation import Conversation, InvalidAnswer, InvalidReference, utc_stamp
 from .ollama import Ollama, OllamaInvalidOutput, OllamaTimeout, OllamaUnavailable
-from .settings import Config, TAVILY_API_KEY, admin_password, kiosk_environment, load_config
+from .settings import TAVILY_API_KEY, admin_password, kiosk_environment, load_config
 from .web_search import TavilySearch
 from .sessions import CANCELLED, KioskError, Sessions
 from .voice import (MAX_TTS_DURATION_SECONDS, MAX_TTS_WAV_BYTES, Voice, VoiceInvalidInput,
                     VoiceInvalidOutput, VoiceTimeout, VoiceUnavailable, validate_wav)
 from .avatar_assets import avatar_thumbnail
 
-LOG = logging.getLogger(__name__)
 UI = ROOT / "apps/kiosk"
 ASSETS = {"/": "index.html", "/kiosk.css": "kiosk.css", "/kiosk.js": "kiosk.js",
-          "/capture.js": "capture.js", "/avatar.js": "avatar.js",
+          "/avatar.js": "avatar.js",
           "/ui.css": ROOT / "apps/shared/ui.css",
           "/upv-logo.png": ROOT / "assets/brand/upv-logo.png",
           "/manrope-latin.woff2": ROOT / "assets/fonts/manrope-latin.woff2"}
 PLAYER = ROOT / "assets/avatars/node_modules/@livliv-dev/player/dist"
 CAMPUS_ID = "upv-campus-victoria"
-CAMPUS_SOURCE = "sic-upv-location-contact"
-CAMPUS_ADDRESS = ("Av. Nuevas Tecnologías 5902, Parque Científico y Tecnológico de Tamaulipas, "
-                  "carretera Victoria–Soto la Marina km 5.5, C.P. 87138, Ciudad Victoria.")
 CAMPUS_MAP = "https://www.google.com/maps?q=23.730110943350000,-99.076192974848000"
+PERMISSIONS = "microphone=(), camera=(), geolocation=()"
 POLICY = (
     "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
     "font-src 'self'; img-src 'self' blob:; media-src 'self' blob:; frame-src 'self'; "
@@ -51,7 +49,9 @@ async def protect(request, handler):
     if not re.fullmatch(r"(?:127\.0\.0\.1|localhost)(?::[0-9]{1,5})?", request.host):
         return web.Response(status=400)
     if request.path.startswith("/admin/"):
-        return await handler(request)
+        response = await handler(request)
+        response.headers["Permissions-Policy"] = PERMISSIONS
+        return response
     origin = request.headers.get("Origin")
     if origin and origin != f"http://{request.host}":
         return web.Response(status=403)
@@ -68,22 +68,19 @@ async def protect(request, handler):
     response.headers.update({
         "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "no-referrer", "Content-Security-Policy": POLICY,
-        "Permissions-Policy": "microphone=(self), camera=(), geolocation=()",
+        "Permissions-Policy": PERMISSIONS,
     })
     return response
 
 
-def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voice=None,
-               preview_corpus=False, admin_password=None, tavily_api_key=None, web_search=None):
+def create_app(config, *, model=None, voice=None, admin_password=None, tavily_api_key=None, web_search=None):
     schemas = load_validators(sorted(CONTRACTS.glob("*.schema.json")))
     sessions = Sessions(config.kiosk_id, config.idle_timeout_seconds, config.request_timeout_seconds)
-    app = web.Application(middlewares=[protect], client_max_size=1024 * 1024)
+    app = web.Application(middlewares=[protect], client_max_size=16 * 1024)
+    pdf_knowledge = PdfKnowledge(Path(config.pdf_rag_root), config.ollama_url)
     if admin_password is not None:
-        if not config.pdf_rag_root or preview_corpus:
-            raise ValueError("La administración requiere el catálogo operativo PDF")
         from apps.knowledge_admin.server import create_app as create_admin
-        from ingestion.pdf_rag_store import Store
-        app.add_subapp("/admin", create_admin(Store(Path(config.pdf_rag_root)), admin_password))
+        app.add_subapp("/admin", create_admin(pdf_knowledge.store, admin_password))
     else:
         async def admin_unavailable(_request):
             return web.Response(text="Configura el catálogo PDF y UPV_RAG_ADMIN_PASSWORD para iniciar sesión.",
@@ -95,7 +92,6 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
 
     app.router.add_get("/admin", admin_redirect)
     conversation = None
-    pdf_knowledge = None
     campus = None
     avatars = {}
     if config.avatar_file:
@@ -160,18 +156,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         return (value, voice_id) if select_voice else value
 
     async def resources(_app):
-        nonlocal index, model, conversation, voice, campus, pdf_knowledge, web_search
-        if config.pdf_rag_root is not None:
-            if preview_corpus or index is not None:
-                raise ValueError("PDF RAG requires a separate operational profile")
-            from .pdf_knowledge import PdfKnowledge
-            pdf_knowledge = PdfKnowledge(Path(config.pdf_rag_root), config.ollama_url)
-        elif index is None:
-            try:
-                index = (Index(load_documents(require_reviewed=False))
-                         if preview_corpus else Index.open(index_path))
-            except (ValueError, OSError) as exc:
-                LOG.warning("Evidence unavailable: %s", exc)
+        nonlocal model, conversation, voice, campus, web_search
         async with aiohttp.ClientSession(trust_env=False, cookie_jar=aiohttp.DummyCookieJar()) as client:
             web_search = web_search or TavilySearch(client, tavily_api_key, enabled=config.web_search_enabled)
             sessions.on_invalidate = web_search.clear
@@ -182,46 +167,25 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
                 if config.request_timeout_seconds == 0
                 else max(15.0, min(float(config.request_timeout_seconds), 45.0))
             )
-            voice = voice or Voice(client, stt_url=config.stt_url, tts_command=config.tts_command,
-                                   tts_voice=config.tts_voice, piper_python=config.piper_python,
-                                   piper_model=config.piper_model,
-                                   kokoro_python=config.kokoro_python, kokoro_model=config.kokoro_model,
-                                   kokoro_voices=config.kokoro_voices, kokoro_voice=config.kokoro_voice,
-                                   kokoro_speed=config.kokoro_speed, kokoro_lang=config.kokoro_lang,
-                                   kokoro_pitch=config.kokoro_pitch,
-                                   timeout=voice_timeout,
-                                   max_wav_bytes=1024 * 1024,
-                                   max_wav_duration_seconds=30)
-            if config.voice_choices:
-                for key, item in config.voice_choices.items():
-                    if item.get("engine") == "kokoro":
-                        engine = Voice(
-                            kokoro_python=config.kokoro_python,
-                            kokoro_model=config.kokoro_model,
-                            kokoro_voices=config.kokoro_voices,
-                            kokoro_voice=item["voice"],
-                            kokoro_speed=item.get("speed", config.kokoro_speed),
-                            kokoro_lang=item.get("lang", config.kokoro_lang),
-                            kokoro_pitch=item.get("pitch"),
-                            timeout=voice_timeout,
-                        )
-                    else:
-                        engine = Voice(piper_python=config.piper_python, piper_model=item["model"],
-                                       piper_speaker=item.get("speaker"))
-                    if engine.tts_available:
-                        voice_choices[key] = (item["name"], engine)
-            if pdf_knowledge is not None:
-                conversation = Conversation(None, model, config.top_k, pdf_knowledge=pdf_knowledge, web_search=web_search)
-            elif index is not None:
-                conversation = Conversation(index, model, config.top_k)
-                for fragment, document in index.fragments.items():
-                    if document["document_id"] == CAMPUS_SOURCE and document["version"] == "1.0.0":
-                        conversation.campus_reference = fragment, document | {"content": CAMPUS_ADDRESS}
-                        break
-            if conversation is not None and conversation.campus_reference is not None:
-                fragment, document = conversation.campus_reference
-                campus = {"target_id": CAMPUS_ID, "address": document["content"],
-                          "external_url": CAMPUS_MAP, "citation": citation(fragment, document)}
+            voice_options = {
+                "kokoro_python": config.kokoro_python,
+                "kokoro_model": config.kokoro_model,
+                "kokoro_voices": config.kokoro_voices,
+                "timeout": voice_timeout,
+            }
+            voice = voice or Voice(
+                **voice_options, kokoro_voice=config.kokoro_voice, kokoro_speed=config.kokoro_speed,
+                kokoro_lang=config.kokoro_lang, kokoro_pitch=config.kokoro_pitch,
+            )
+            for key, item in (config.voice_choices or {}).items():
+                voice_choices[key] = (item["name"], Voice(
+                    **voice_options, kokoro_voice=item["voice"], kokoro_speed=item.get("speed", config.kokoro_speed),
+                    kokoro_lang=item.get("lang", config.kokoro_lang), kokoro_pitch=item.get("pitch"),
+                ))
+            conversation = Conversation(pdf_knowledge, model, config.top_k, web_search=web_search)
+            _, document = conversation.campus_reference
+            campus = {"target_id": CAMPUS_ID, "address": document["content"],
+                      "external_url": CAMPUS_MAP, "citation": conversation.campus_citation}
             try:
                 yield
             finally:
@@ -233,39 +197,24 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
                 ready = await model.health()
         except TimeoutError:
             ready = False
-        try:
-            async with asyncio.timeout(2):
-                voice_status = await voice.health()
-        except TimeoutError:
-            voice_status = voice.available | {"stt": False}
         catalog = available_avatars()
-        default_engine = getattr(voice, "tts_engine", None)
-        default_label = (
-            "eSpeak NG · respaldo"
-            if default_engine == "espeak" and (config.kokoro_model or config.piper_model)
-            else config.voice_name
-        )
-        voices = [{"id": "default", "name": default_label}] if voice_status["tts"] else []
-        voices.extend({"id": key, "name": name} for key, (name, _) in voice_choices.items())
+        tts_ready = voice.tts_available
+        voices = [{"id": "default", "name": config.voice_name}] if tts_ready else []
+        voices.extend({"id": key, "name": name} for key, (name, engine) in voice_choices.items() if engine.tts_available)
         return web.json_response({
-            "kiosk_id": config.kiosk_id, "ollama_ready": ready, "evidence_ready": pdf_knowledge.ready() if pdf_knowledge is not None else index is not None,
-            "voice_ready": voice_status["stt"] or voice_status["tts"],
-            "preview_corpus": preview_corpus, "introduction_text": introduction_text(),
-            "stt_ready": voice_status["stt"], "tts_ready": voice_status["tts"],
-            "tts_engine": default_engine, "voices": voices,
-            "avatar_ready": bool(catalog), "campus_ready": campus is not None,
+            "kiosk_id": config.kiosk_id, "ollama_ready": ready, "evidence_ready": pdf_knowledge.ready(),
+            "introduction_text": introduction_text(),
+            "tts_ready": tts_ready, "tts_engine": "kokoro" if tts_ready else None, "voices": voices,
+            "avatar_ready": bool(catalog), "campus_ready": True,
             "avatar_attribution": catalog[0]["attribution"] if catalog else None, "avatars": catalog,
-            "featured_avatar_ids": config.featured_avatar_ids,
             "web_search_enabled": config.web_search_enabled,
-            "web_search_configured": pdf_knowledge is not None and web_search.configured,
+            "web_search_configured": web_search.configured,
         })
 
     async def static(request):
         return web.FileResponse(UI / ASSETS[request.path])
 
     async def campus_info(_request):
-        if campus is None:
-            raise KioskError("evidence_unavailable", "La referencia de ubicación aún no está disponible.", 503)
         return web.json_response(campus)
 
     async def player(request):
@@ -288,8 +237,6 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         return web.Response(body=content, content_type="image/webp")
 
     async def document_original(request):
-        if pdf_knowledge is None:
-            raise web.HTTPNotFound()
         path = await asyncio.to_thread(pdf_knowledge.store.published_original, int(request.match_info["version_id"]))
         if path is None:
             raise web.HTTPNotFound()
@@ -318,10 +265,10 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
             if social is not None:
                 status, text, citations = "needs_clarification", social, []
             else:
-                if conversation is None:
-                    raise KioskError("evidence_unavailable", "La información del kiosco aún no está lista.",
-                                     503, retryable=True)
                 status, text, citations = await conversation.answer(value["text"], history)
+        except (RetrievalUnavailable, sqlite3.Error) as exc:
+            raise KioskError("evidence_unavailable", "La búsqueda en los PDF no está disponible. Revisa el modelo de embeddings y el catálogo.", 503,
+                             retryable=True) from exc
         except OllamaUnavailable as exc:
             raise KioskError("service_unavailable", "Esta consulta requiere el modelo local. Espera a que esté disponible e inténtalo de nuevo.", 503,
                              retryable=True) from exc
@@ -335,7 +282,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
             raise KioskError("invalid_output", "No pude validar la respuesta.", 502, retryable=True) from exc
         result = {key: item for key, item in value.items() if key not in {"text", "avatar_id"}}
         actions = []
-        if campus and status == "answered":
+        if status == "answered":
             source_id = campus["citation"]["citation_id"]
             if any(item["citation_id"] == source_id for item in citations):
                 actions = [{"action_id": "campus-location", "type": "display_location", "target_id": CAMPUS_ID,
@@ -370,7 +317,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
     async def query(request):
         value = await payload(request, "query")
         result = await wait_for_job(sessions.submit(value, execute))
-        if result["citations"] and (conversation is None or not conversation.eligible(result["citations"])):
+        if result["citations"] and not conversation.eligible(result["citations"]):
             raise KioskError("evidence_unavailable", "Las fuentes de esta respuesta cambiaron. Inicia una consulta nueva.",
                              503, retryable=True)
         return web.json_response(result, headers=expiry_headers(value))
@@ -379,7 +326,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         try:
             return await operation(arg)
         except VoiceInvalidInput as exc:
-            raise KioskError("invalid_request", "El audio debe ser WAV PCM y durar hasta 30 segundos.", 400) from exc
+            raise KioskError("invalid_request", "El texto de la respuesta excede los límites de síntesis.", 400) from exc
         except VoiceInvalidOutput as exc:
             raise KioskError("invalid_output", "La salida de voz no se pudo usar. Continúa por texto.", 502) from exc
         except VoiceUnavailable as exc:
@@ -389,24 +336,6 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
             raise KioskError("request_timeout", "El motor de voz tardó demasiado. Continúa por texto.", 504,
                              retryable=True) from exc
 
-    async def transcribe(request):
-        if request.content_type != "audio/wav":
-            raise KioskError(*invalid)
-        try:
-            headers = request.headers
-            value = validated({
-                "schema_version": headers["X-Schema-Version"], "kiosk_id": headers["X-Kiosk-Id"],
-                "session_id": headers["X-Session-Id"], "request_id": headers["X-Request-Id"],
-                "generation_epoch": int(headers["X-Generation-Epoch"]), "text": "voz",
-            }, "query")
-            sessions.require(value)
-            audio = await request.read()
-        except (KeyError, ValueError, web.HTTPRequestEntityTooLarge) as exc:
-            raise KioskError(*invalid) from exc
-        job = sessions.start_media(value, lambda _: with_voice_errors(voice.transcribe, audio))
-        transcript = await wait_for_job(job)
-        return web.json_response(value | {"text": transcript[:2000]}, headers=expiry_headers(value))
-
     async def speech_response(request, announcement=None):
         value, voice_id = await payload(request, "query", media=True, select_voice=True)
         if callable(announcement):
@@ -414,7 +343,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         engine = voice if voice_id == "default" else voice_choices[voice_id][1]
 
         def verify_sources():
-            if conversation is None or announcement is not None:
+            if announcement is not None:
                 return
             previous = sessions.require(value).results.get(value["request_id"])
             if previous and previous.response and not conversation.eligible(previous.response["citations"]):
@@ -424,8 +353,6 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         verify_sources()
 
         async def synthesize(text):
-            if preview_corpus and announcement is None:
-                text = "Modo de demostración. " + text
             audio = await engine.synthesize(text)
             try:
                 info = validate_wav(audio, max_bytes=MAX_TTS_WAV_BYTES,
@@ -434,8 +361,7 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
                 raise VoiceInvalidOutput("TTS produced invalid WAV output") from exc
             return audio, info.duration_seconds
 
-        job = sessions.start_media(value, lambda text: with_voice_errors(synthesize, text),
-                                   speech=True, announcement=announcement)
+        job = sessions.start_speech(value, lambda text: with_voice_errors(synthesize, text), announcement=announcement)
         audio = await wait_for_job(job)
         verify_sources()
         session = sessions.require(value)
@@ -450,12 +376,6 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
 
     def introduction_text(avatar_id="default"):
         text = "Hola. Soy el asistente del kiosco. Escribe tu pregunta para comenzar."
-        if preview_corpus and conversation is not None:
-            text = ("Hola. Soy el asistente del kiosco. Esta demostración usa fuentes públicas "
-                    "pendientes de revisión humana. Escribe tu pregunta para comenzar.")
-        elif conversation is None:
-            text = ("Hola. Soy el asistente del kiosco. Puedes probar la voz del kiosco. "
-                    "Las respuestas sobre la universidad se habilitarán cuando se aprueben las fuentes.")
         profile = personality(avatar_id)
         if profile:
             text = profile.introduction.format(name=avatars[avatar_id]["name"]) + " " + text.removeprefix("Hola. Soy el asistente del kiosco. ")
@@ -463,10 +383,6 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
 
     async def introduce(request):
         return await speech_response(request, announcement=introduction_text)
-
-    async def sample(request):
-        text = "Hola. Soy la voz del kiosco de la Universidad Politécnica de Victoria. ¿En qué te puedo orientar?"
-        return await speech_response(request, announcement=text)
 
     async def activity(request):
         value = await payload(request, "session-activity")
@@ -490,8 +406,8 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
         web.post("/api/sessions", create), web.post("/api/query", query),
         web.post("/api/session-command", command), web.post("/api/session-activity", activity),
         web.post("/api/reset", reset),
-        web.post("/api/voice/transcribe", transcribe), web.post("/api/voice/speak", speak),
-        web.post("/api/voice/intro", introduce), web.post("/api/voice/sample", sample),
+        web.post("/api/voice/speak", speak),
+        web.post("/api/voice/intro", introduce),
         web.post("/api/voice/finish", finish_speech),
     ])
     return app
@@ -500,21 +416,17 @@ def create_app(config, *, index_path=DEFAULT_INDEX, index=None, model=None, voic
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path)
-    parser.add_argument("--preview-corpus", action="store_true",
-                        help="Local demonstration with public sources awaiting human review")
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING)
     try:
         runtime = ROOT / "runtime"
         environment = kiosk_environment(ROOT / ".env")
-        config = load_config(args.config, runtime, environment, preview=args.preview_corpus)
-        if args.preview_corpus and config.listen_port == Config().listen_port:
-            raise ValueError("La demostración requiere un puerto distinto del kiosco estándar (8765).")
-        password = admin_password(runtime, environment) if config.pdf_rag_root and not args.preview_corpus else None
-        web.run_app(create_app(config, preview_corpus=args.preview_corpus, admin_password=password,
+        config = load_config(args.config, runtime, environment)
+        password = admin_password(runtime, environment)
+        web.run_app(create_app(config, admin_password=password,
                                tavily_api_key=environment.get(TAVILY_API_KEY)), host="127.0.0.1", port=config.listen_port,
                     access_log=None, handler_cancellation=True)
-    except (OSError, ValueError, TypeError) as exc:
+    except (OSError, ValueError, TypeError, sqlite3.Error) as exc:
         parser.exit(1, f"No se pudo iniciar el kiosco: {exc}\n")
 
 

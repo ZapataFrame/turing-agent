@@ -14,7 +14,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from ingestion.index import tokens
+from ingestion.text import tokens
 
 
 SCHEMA = """
@@ -69,7 +69,7 @@ PRAGMA user_version = 1;
 
 MAX_PDF_BYTES = 50 * 1024 * 1024
 LOCAL_UPLOAD = "local_upload"
-PROFILE_STATES = {"experiment": ("ready", "active"), "operational": ("active",)}
+CATALOG_PROFILE = "operational"
 PROGRESS_STAGES = {"extracting", "extracted", "chunking", "chunked", "vectorizing"}
 
 
@@ -182,15 +182,12 @@ def _period_ok(metadata, period, current):
 
 
 class Store:
-    def __init__(self, root, profile="operational"):
-        if profile not in PROFILE_STATES:
-            raise ValueError("Perfil de catálogo desconocido")
+    def __init__(self, root):
         self.root = Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
         self.originals = self.root / "originals"
         self.originals.mkdir(exist_ok=True)
         self.database = self.root / "catalog.sqlite3"
-        self.profile = profile
         with self._connect() as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.execute("BEGIN IMMEDIATE")
@@ -199,13 +196,13 @@ class Store:
                 for statement in SCHEMA.split(";"):
                     if statement.strip():
                         db.execute(statement)
-                db.execute("INSERT INTO config VALUES ('profile',?)", (profile,))
+                db.execute("INSERT INTO config VALUES ('profile',?)", (CATALOG_PROFILE,))
                 db.execute("INSERT INTO generations (id,model,version_ids,created_at) VALUES (0,NULL,'[]',?)",
                            (_now(),))
             elif version != 1:
                 raise ValueError(f"Versión de catálogo desconocida: {version}")
-            if _row(db, "SELECT value FROM config WHERE key='profile'")["value"] != profile:
-                raise ValueError("La carpeta de catálogo pertenece a otro perfil")
+            if _row(db, "SELECT value FROM config WHERE key='profile'")["value"] != CATALOG_PROFILE:
+                raise ValueError("La carpeta no contiene un catálogo operativo")
 
     @contextmanager
     def _connect(self, transaction=None):
@@ -289,7 +286,7 @@ class Store:
                 if match:
                     key = match["key"]
             linked = None
-            if self.profile == "operational" and not source_key and metadata.get("manifest_provenance") and url:
+            if not source_key and metadata.get("manifest_provenance") and url:
                 linked = db.execute(
                     "SELECT v.*,s.key FROM versions v JOIN sources s ON s.id=v.source_id"
                     " WHERE v.sha256=? AND v.state IN ('queued','ready','error')"
@@ -468,9 +465,7 @@ class Store:
                        (_now(), job_id))
             db.execute("UPDATE versions SET state='ready',page_count=?,extraction=?,model=? WHERE id=?",
                        (page_count or max(row[1] for row in prepared), _json(extraction), config, version_id))
-            if self.profile == "experiment":
-                self._refresh(db)
-            elif auto_publish:
+            if auto_publish:
                 version = _row(db, "SELECT * FROM versions WHERE id=?", (version_id,))
                 extraction = extraction or {}
                 try:
@@ -600,7 +595,7 @@ class Store:
                        (_json(updated), version_id))
             db.execute("UPDATE jobs SET status='queued',stage='queued',checkpoint=NULL,error=NULL,"
                        " updated_at=? WHERE version_id=?", (_now(), version_id))
-            if self.profile == "experiment" or version["state"] == "active":
+            if version["state"] == "active":
                 self._refresh(db)
 
     def _record_review(self, db, version_id, decision, reviewer, notes, fingerprint):
@@ -614,8 +609,6 @@ class Store:
         )
 
     def approve(self, version_id, reviewer, notes, fingerprint):
-        if self.profile != "operational":
-            raise ValueError("Solo se publica desde el perfil operativo")
         with self._connect("write") as db:
             version = self._checked_version(db, version_id, fingerprint)
             if version["state"] != "ready" or not version["model"]:
@@ -658,9 +651,7 @@ class Store:
             self._refresh(db)
 
     def _versions(self, db):
-        states = PROFILE_STATES[self.profile]
-        marks = ",".join("?" for _ in states)
-        return list(db.execute(f"SELECT * FROM versions WHERE state IN ({marks}) ORDER BY id", states))
+        return list(db.execute("SELECT * FROM versions WHERE state='active' ORDER BY id"))
 
     def _refresh(self, db):
         versions = self._versions(db)
@@ -707,7 +698,7 @@ class Store:
     def search(self, question, vector=None, model=None, limit=5, period=None, current=False, mode="hybrid",
                *, keywords=None, passage_priority=None, neighbor_filter=None, one_per_version=False):
         """Fuse BM25 and cosine ranks, with optional passage eligibility and priority."""
-        if mode not in ("hybrid", "lexical", "vector") or not 1 <= limit <= 20:
+        if mode not in ("hybrid", "lexical") or not 1 <= limit <= 20:
             raise ValueError("Configuración de búsqueda inválida")
         config = _model(model) if model is not None else None
         query_vector = _vector(vector, model["dimension"]) if vector is not None and model else None
@@ -715,6 +706,11 @@ class Store:
         query = " OR ".join('"' + term.replace('"', '""') + '"' for term in terms)
         with self._connect("read") as db:
             generation = _row(db, "SELECT id,model FROM generations ORDER BY id DESC LIMIT 1")
+            if mode == "hybrid":
+                if generation["model"] is None:
+                    return {"generation": generation["id"], "mode": mode, "hits": []}
+                if query_vector is None or config != generation["model"]:
+                    raise ValueError("La búsqueda híbrida necesita la configuración de la generación activa")
             versions = {}
             for version in self._versions(db):
                 metadata = json.loads(version["metadata"])
@@ -724,7 +720,7 @@ class Store:
             db.execute("CREATE TEMP TABLE eligible_versions(id INTEGER PRIMARY KEY)")
             db.executemany("INSERT INTO eligible_versions VALUES (?)", ((vid,) for vid in versions))
             lexical = []
-            if query and mode != "vector":
+            if query:
                 candidate_limit = 120 if passage_priority is not None else 20
                 lexical = [row[0] for row in db.execute(
                     "SELECT c.id FROM searchable JOIN chunks c ON c.id=searchable.rowid"
@@ -732,21 +728,17 @@ class Store:
                     " WHERE searchable MATCH ? ORDER BY bm25(searchable,2.0,1.5,1.0),c.id LIMIT ?",
                     (query, candidate_limit))]
             semantic = []
-            using_vectors = query_vector is not None and config == generation["model"] and mode != "lexical"
-            if using_vectors:
+            if mode == "hybrid":
                 scored = db.execute(
                     "SELECT c.id,e.vector FROM embeddings e JOIN chunks c ON c.id=e.chunk_id"
                     " JOIN eligible_versions ev ON ev.id=c.version_id ORDER BY c.id")
                 semantic = _nearest(scored, query_vector)
-            if mode == "vector" and not using_vectors:
-                raise ValueError("La búsqueda vectorial necesita la configuración de la generación activa")
-            method = mode if using_vectors else "lexical"
             ranked = {}
             for order in (lexical, semantic):
                 for rank, chunk_id in enumerate(order, 1):
                     ranked[chunk_id] = ranked.get(chunk_id, 0) + 1 / (60 + rank)
             if not ranked:
-                return {"generation": generation["id"], "mode": method, "hits": []}
+                return {"generation": generation["id"], "mode": mode, "hits": []}
             placeholder = ",".join("?" for _ in ranked)
             candidates = []
             for row in db.execute(f"SELECT * FROM chunks WHERE id IN ({placeholder})", tuple(ranked)):
@@ -770,7 +762,7 @@ class Store:
                     break
             if neighbor_filter is not None:
                 hits.extend(self._neighbor_hits(db, hits, versions, neighbor_filter))
-            return {"generation": generation["id"], "mode": method, "hits": hits}
+            return {"generation": generation["id"], "mode": mode, "hits": hits}
 
     @staticmethod
     def _hit(chunk, version):
@@ -828,7 +820,7 @@ class Store:
                 if _file_hash(target_file) != digest:
                     raise ValueError("El original del respaldo no coincide con su SHA-256")
             (staging / "backup.json").write_text(_json({
-                "profile": self.profile, "database": _file_hash(backup_db),
+                "profile": CATALOG_PROFILE, "database": _file_hash(backup_db),
                 "version_hashes": hashes, "created_at": _now(),
             }) + "\n", encoding="utf-8")
             staging.rename(destination)

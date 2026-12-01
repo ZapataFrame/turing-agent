@@ -19,7 +19,7 @@ Esta skill estandariza la identidad visual oficial de la Universidad Politécnic
    - No inventar URLs, firmas, autorizaciones ni contactos atribuidos a personas reales. Las referencias públicas no respaldan las adiciones que no contienen.
 2. **PDFs 100% limpios para el bot (cero ruido):**
    - **Nunca** escribir recuadros de pendientes, avisos de «no localizado», jerga técnica (`sistema RAG`, `Docling`, `WordPress`, `timeout`, `SHA-256`) dentro del `.tex` que se compila a PDF. Conservar referencias a otros periodos necesarias para delimitar la vigencia.
-   - Si un dato sigue sin resolverse en el escenario del prototipo, omitirlo del PDF y registrarlo en [`docs/rag-sources/missing-info-tracker.md`](../../../docs/rag-sources/missing-info-tracker.md) y en la respuesta al usuario.
+   - Si un dato sigue sin resolverse en el escenario del prototipo, omitirlo del PDF y registrarlo en la respuesta al usuario y en el control de procedencia correspondiente.
    - Si el documento lista carreras de la oferta educativa, colocar cada carrera en su propia línea comenzando con `Ingeniería ...` o `Licenciatura ...` para compatibilidad con `offer_programs()` en el backend.
    - Toda fecha debe escribirse completa (día, mes y año; y día de la semana en calendarios).
 
@@ -83,9 +83,9 @@ Contenido verificado, claro y auto-contenido.
 
 ## Flujo paso a paso al generar o actualizar documentos
 
-1. Consultar fuentes locales (`runtime/pdf-selection/catalog.json`, `runtime/rag-operational/`, `runtime/rag-prep/`) y, si hace falta, páginas/PDFs públicos oficiales de `upvictoria.edu.mx` respetando TLS verificado (`runtime/pdf-selection/issuer.pem`) y pausas de 1 s sin autenticación.
+1. Consultar fuentes locales (`docs/rag-sources/document-control.json`, `runtime/rag-operational/`) y, si hace falta, páginas/PDFs públicos oficiales de `upvictoria.edu.mx` mediante TLS verificado y sin autenticación.
 2. Redactar o actualizar el `.tex` en `docs/rag-sources/<NN>-<slug-in-english>.tex` siguiendo las reglas anteriores.
-3. Actualizar el control interno en `docs/rag-sources/document-control.json` sin atribuir aprobación institucional. Registrar los faltantes reales y hashes SHA-256 de respaldo en `docs/rag-sources/missing-info-tracker.md` y actualizar el índice en `docs/rag-sources/README.md`.
+3. Actualizar el control interno en `docs/rag-sources/document-control.json` sin atribuir aprobación institucional, registrar la procedencia y hashes SHA-256 en `docs/rag-sources/provenance/` si corresponde y actualizar `docs/rag-sources/README.md` cuando cambie el procedimiento.
 4. Compilar, auditar y limpiar archivos temporales con el script de esta skill (deja **únicamente `.pdf`** en `runtime/rag-pdfs/`, sin `.aux`, `.log` ni `.out`):
    ```bash
    bash .agents/skills/upv-official-rag-docs/scripts/build_and_verify.sh docs/rag-sources/<archivo>.tex

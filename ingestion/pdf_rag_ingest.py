@@ -452,23 +452,18 @@ def work(store, args):
             start = time.monotonic()
             print(f"Trabajo {job['id']}: procesando", flush=True)
             try:
-                extraction, published = process(store, job, extractor, embedder, lambda text: len(tokenizer.encode(text).ids))
+                _, published = process(store, job, extractor, embedder, lambda text: len(tokenizer.encode(text).ids))
             except (OSError, RuntimeError, ValueError) as exc:
                 store.fail(job["id"], clean(str(exc))[:1500] or type(exc).__name__)
                 print(f"Trabajo {job['id']}: {type(exc).__name__}: {clean(str(exc))[:300]}", file=sys.stderr, flush=True)
             else:
-                outcome = ("extracción parcial, requiere cotejo"
-                           if extraction["status"] == "partial_success" or extraction["missing_pages"]
-                           else "listo para revisión")
-                if store.profile == "operational":
-                    outcome = {True: "publicado", False: "error de publicación, consulta el lote",
-                               None: "procesado, pendiente de procedencia pública"}[published]
+                outcome = {True: "publicado", False: "error de publicación, consulta el lote",
+                           None: "procesado, pendiente de procedencia pública"}[published]
                 print(f"Trabajo {job['id']}: {outcome} ({time.monotonic() - start:.1f} s)", flush=True)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--profile", choices=["experiment", "operational"], default="operational")
     parser.add_argument("--root", type=Path)
     commands = parser.add_subparsers(dest="command", required=True)
     manifest = commands.add_parser("import-manifest")
@@ -489,9 +484,9 @@ def main(argv=None):
         parser.error("--document-timeout debe ser mayor que cero")
     if getattr(args, "sha256", None) and not re.fullmatch(r"[0-9a-f]{64}", args.sha256):
         parser.error("--sha256 requiere 64 caracteres hexadecimales en minúsculas")
-    root = args.root or REPO / "runtime" / f"rag-{args.profile}"
+    root = args.root or REPO / "runtime/rag-operational"
     try:
-        store = Store(root, profile=args.profile)
+        store = Store(root)
         if args.command == "import-manifest":
             report = manifest_batch(store, args.manifest, digest=args.sha256)
             if args.report:

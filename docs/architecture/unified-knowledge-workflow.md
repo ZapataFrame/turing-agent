@@ -1,40 +1,32 @@
-# Catálogo de conocimiento del kiosco
-
-El servidor de `apps/backend/` sirve la consulta en `/` y monta `apps/knowledge_admin/` en `/admin/`. El enlace **Administración** abre el formulario de acceso. Toda carga, edición o retirada requiere sesión de mantenimiento y validación de origen y CSRF.
-
-El portal registra los PDF en el catálogo SQLite. El trabajador de `ingestion/` guarda el original por su SHA-256, extrae los bloques por página, construye fragmentos y calcula los embeddings con Ollama. El panel muestra el progreso en el lote y agrupa los resultados en disponibles, con errores y deshabilitados. El catálogo publica una versión cuando tiene procedencia admitida y extracción completa: un original institucional público o un documento del prototipo autorizado mediante un manifiesto explícito vinculado a su hash. Una carga local puede quedar preparada y deshabilitada hasta vincular un manifiesto coincidente por SHA-256. Si falla una sustitución, la versión anterior sigue activa.
-
-## De la pregunta a la respuesta
+# Arquitectura del kiosco UPV
 
 ```mermaid
 flowchart LR
-  Q["Pregunta por voz o texto"] --> S["Referente y periodo de la sesión"]
-  S --> W["Referencia web para orientación"]
-  S --> R["Búsqueda híbrida en PDF"]
-  R --> N["Pasajes recuperados y vecinos relevantes"]
-  N --> F["Dato explícito o selección acotada con Ollama"]
-  W --> V["Respuesta y citas verificadas"]
-  F --> V
-  V --> U["Texto y voz"]
+    A["/admin/ o manifiesto LaTeX"] --> I["Trabajador de ingesta PDF"]
+    I --> D["Docling · bloques y tablas"]
+    D --> O["Tesseract spa · páginas sin texto"]
+    D --> E["Ollama · Qwen3 Embedding"]
+    O --> E
+    E --> K["Catálogo SQLite · originales, FTS5 y vectores"]
+    U["/ · consulta escrita"] --> S["Sesión y contexto"]
+    S --> R["Recuperación híbrida y campos documentados"]
+    K --> R
+    R --> L["Ollama · Phi-4 Mini"]
+    R -->|Campo explícito| V["Validación de citas y respuesta"]
+    R -->|Falta de cobertura y opt-in| T["Tavily Search + Extract"]
+    T --> L
+    L --> V
+    S -->|Dirección general| C["Referencia del SIC"]
+    C --> V
+    V --> U
+    V --> KOK["Kokoro ONNX · WAV en memoria"]
+    KOK --> LIV["Navegador · audio y avatar LivLiv"]
 ```
 
-El backend resuelve seguimientos en español con la última pregunta que obtuvo una respuesta respaldada. Un saludo recibe orientación y una pregunta sin referente pide el trámite o el ciclo. El historial se mantiene en memoria de la sesión y se borra al reiniciarla o terminarla.
+El backend sirve ambas interfaces en loopback. El portal exige autenticación local, origen y CSRF para las operaciones de administración. El trabajador guarda originales por SHA-256 y vincula página, fragmentos, metadatos y modelo de embeddings. Una generación publicada solo contiene versiones activas. Si falla una sustitución, la anterior sigue activa. [Operación del catálogo](../operations/local-pdf-rag.md)
 
-La búsqueda híbrida combina coincidencias léxicas y semánticas en los PDF activos. Para solicitudes como fechas, montos y requisitos puede traer hasta dos pasajes contiguos de los primeros resultados. Cada pasaje conserva su propia página. Las convocatorias con listas distintas se muestran con su título y cita. Cuando un importe o una fecha resulta ambiguo entre convocatorias, el kiosco pide precisar la modalidad.
+La recuperación general combina BM25 y similitud coseno. Las consultas estructuradas leen campos explícitos con filtros de tema y periodo. La oferta académica y el directorio usan búsquedas léxicas específicas. Para el resto, Ollama selecciona frases numeradas de los pasajes recuperados. El backend valida estructura, dato solicitado, página y vigencia de las referencias. La dirección general usa la ficha del SIC y ofrece un enlace de mapa. [Contratos HTTP](contracts/README.md)
 
-Los datos explícitos se leen del fragmento. Para otras consultas, Ollama selecciona frases numeradas sobre un máximo de 12 segmentos y 2,200 caracteres de texto documental. Para fechas, montos, duraciones y tipos de correo, la respuesta seleccionada debe contener el tipo de dato pedido. La API comprueba las referencias antes de mostrar la respuesta o reproducirla por voz. [Decisión y alternativas](../decisions/0013-conversational-evidence.md)
+La falta de cobertura produce abstención o activa Tavily si está habilitado. Los fallos de embeddings, índice o selección se informan como errores explícitos. Las citas web son temporales y los pasajes de Tavily quedan fuera del catálogo. [Decisión sobre Tavily](../decisions/0018-tavily-web-fallback.md)
 
-Las consultas generales y los accesos rápidos recorren el mismo catálogo PDF activo. Al retirar un PDF se retira también su evidencia para esas consultas. La dirección general del campus es una excepción acotada. Usa la ficha del Sistema de Información Cultural registrada en `config/kiosk-references.json`, con cita y acción de mapa, incluso si faltan PDF pertinentes. Las preguntas sobre oficinas, ubicaciones interiores o fechas históricas mantienen el recorrido por documentos.
-
-Cuando el visitante formula dos preguntas claras, el kiosco puede citar la página de orientación para una y un PDF para la otra. Si solo hay evidencia para una parte, responde esa parte e indica cuál falta.
-
-Los PDF del perfil experimental sirven para evaluación. La revisión manual por digest corresponde al corpus de demostración JSON de M1. [Operación](../operations/local-pdf-rag.md) · [Decisión técnica](../decisions/0012-local-pdf-rag.md) · [Corpus de demostración](m1-corpus-review.md)
-
-## Verificación
-
-La integración HTTP cubrió una carga con dos PDF distintos de una misma procedencia, un duplicado y un archivo inválido. Los dos archivos válidos se publicaron automáticamente y la consulta citó una página. Otro caso verificó que una sustitución parcial deje activa la versión anterior. En Brave se verificó el recorrido desde el kiosco hasta el acceso y la carga múltiple.
-
-En un catálogo temporal aislado se cargó la convocatoria pública de instructores SOLIDWORKS CSWA de mayo de 2026 desde `/admin/`. Docling y Qwen3 Embedding procesaron el PDF y la versión quedó activa. Phi-4 Mini respondió que el taller duraba 40 horas y citó la página 1. Ante una consulta por disponibilidad actual, el kiosco devolvió falta de evidencia vigente.
-
-
-Las citas preservan `synthetic_demo` para los documentos elaborados.
+Una sesión por kiosco conserva un contexto acotado en memoria. Nueva consulta, cierre e inactividad invalidan resultados y referencias temporales. Detener cancela el trabajo activo. Kokoro y el ajuste de tono reciben datos por tubería y comparten el plazo y cancelación de síntesis. Si falla el audio o WebGL, siguen disponibles texto, citas y controles. [Decisión de limpieza](../decisions/0021-kiosk-runtime-cleanup.md)

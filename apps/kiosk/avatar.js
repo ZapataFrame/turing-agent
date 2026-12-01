@@ -5,14 +5,11 @@ export class Avatar {
     this.credit = credit;
     this.player = null;
     this.mode = "ready";
-    this.headOnly = false;
     this.reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    this.trackingPointer = false;
-    this.resizeObserver = new ResizeObserver(() => this.frame(this.headOnly));
+    this.resizeObserver = new ResizeObserver(() => this.frame());
     this.resizeObserver.observe(this.container);
     this.container.addEventListener("pointerdown", () => {
       if (!this.player || this.reducedMotion.matches) return;
-      this.trackingPointer = true;
       this.player.followPointer = "canvas";
       this.player.lookAt(null);
     });
@@ -46,11 +43,9 @@ export class Avatar {
         signal: AbortSignal.any([request.signal, AbortSignal.timeout(12000)]),
       });
       if (request.signal.aborted) return null;
-      const author = model.meta?.author;
-      this.credit.textContent = attribution || (typeof author === "string" && author
-        ? "Personaje: " + author : "Personaje importado");
+      this.credit.textContent = attribution;
       this.container.hidden = false;
-      this.frame(this.headOnly);
+      this.frame();
       this.state(this.mode);
       return model;
     } catch {
@@ -61,13 +56,12 @@ export class Avatar {
     }
   }
 
-  frame(headOnly) {
-    this.headOnly = headOnly;
+  frame() {
     if (!this.player) return;
-    this.player.view.head = headOnly;
+    this.player.view.head = false;
     const size = this.player.model?.size;
     const { width, height } = this.container.getBoundingClientRect();
-    if (headOnly || !size || !width || !height) {
+    if (!size || !width || !height) {
       this.player.view.zoom = 1;
       this.player.view.y = 0;
       return;
@@ -91,7 +85,7 @@ export class Avatar {
     const previous = this.mode;
     this.mode = state;
     if (!this.player) return;
-    this.player.lookAt(state === "listening" && !this.trackingPointer ? 0 : null, 0);
+    this.player.lookAt(null);
     if (state !== "speaking") this.player.params.mouthOpen = 0;
     if (!this.reducedMotion.matches) {
       this.player.setExpression(state === "speaking" ? "smile" : null, .35);
@@ -100,10 +94,9 @@ export class Avatar {
   }
 
   releasePointer() {
-    this.trackingPointer = false;
     if (!this.player) return;
     this.player.followPointer = false;
-    this.player.lookAt(this.mode === "listening" ? 0 : null, 0);
+    this.player.lookAt(null);
   }
 
   dispose() {

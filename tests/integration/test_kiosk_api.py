@@ -1,6 +1,6 @@
 import asyncio
 import io
-import json
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -10,18 +10,10 @@ import wave
 from aiohttp.test_utils import TestClient, TestServer
 
 from apps.backend import server
+from apps.backend.ollama import OllamaTimeout, OllamaUnavailable
 from apps.backend.sessions import KioskError, Sessions
-from ingestion.index import Index
-
-
-FIXTURE = {
-    "document_id": "fixture", "version": "1.0.0", "title": "Catálogo técnico",
-    "content": "El catálogo técnico contiene una ficha de ejemplo.",
-    "source_type": "official_public", "source_url": "https://example.invalid/fixture",
-    "publisher": "Fixture aislada", "retrieved_at": "2026-11-20T12:00:00Z",
-    "published_at": None, "validity": {"status": "unknown", "applicable_period": None},
-    "provenance": {"source_location": "Sección de pruebas."},
-}
+from apps.backend.settings import Config
+from tests.kiosk_fixtures import CATALOGUE_TEXT, catalogue, mock_embeddings, publish_passage
 
 
 def technical_wave(sample=0):
@@ -54,10 +46,13 @@ class Model:
 class ApiTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.model = Model()
-        self.config = server.Config()
-        self.index = Index({"fixture": FIXTURE})
-        self.client = TestClient(TestServer(server.create_app(
-            self.config, index=self.index, model=self.model)))
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.store = catalogue(self.root)
+        self.config = Config(pdf_rag_root=str(self.store.root))
+        self.enterContext(mock_embeddings(self.store))
+        self.client = TestClient(TestServer(server.create_app(self.config, model=self.model)))
         await self.client.start_server()
         self.addAsyncCleanup(self.client.close)
         self.kiosk = {"schema_version": "1.0.0", "kiosk_id": self.config.kiosk_id}
@@ -84,9 +79,9 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         names = ["Jaguar chibi", "Jaguar UPV", "Mika Turing", "Panterita"]
         choices = {f"avatar-{i}": {"name": name, "file": "fixture.livliv", "attribution": "Fixture"}
                    for i, name in enumerate(names)}
-        config = server.Config(avatar_choices=choices)
+        config = replace(self.config, avatar_choices=choices)
         async with TestClient(TestServer(server.create_app(
-                config, index=self.index, model=self.model, voice=voice))) as client:
+                config, model=self.model, voice=voice))) as client:
             session = await (await client.post("/api/sessions", json=self.kiosk)).json()
             correlation = self.kiosk | {key: session[key] for key in ("session_id", "generation_epoch")}
             texts, sources = set(), []
@@ -97,7 +92,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
                 response = await client.post("/api/query", json=query)
                 self.assertEqual(response.status, 200)
                 answer = await response.json()
-                self.assertIn(FIXTURE["content"], answer["text"])
+                self.assertIn(CATALOGUE_TEXT, answer["text"])
                 self.assertNotIn("La vigencia de esta información no está confirmada", answer["text"])
                 texts.add(answer["text"])
                 sources.append(answer["citations"])
@@ -153,7 +148,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         response = await self.send_query()
         self.assertEqual(response.status, 200)
         answer = await response.json()
-        self.assertEqual(answer["citations"][0]["document_id"], "fixture")
+        self.assertEqual(answer["citations"][0]["source_url"], "https://example.invalid/fixture.pdf#page=1")
         self.assertNotIn("La vigencia de esta información no está confirmada", answer["text"])
         self.assertIn("X-Kiosk-Expires-At", response.headers)
         repeat = await self.send_query()
@@ -178,22 +173,20 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await repeat.json(), new)
         self.model.block = False
         self.session = new
+        clarification = await self.send_query(id="follow-up", text="¿Y a qué hora?")
+        self.assertEqual((await clarification.json())["status"], "needs_clarification")
         self.assertEqual((await self.send_query()).status, 200)
-        last_payload = json.loads(self.model.calls[-1][1]["content"])
-        self.assertEqual(last_payload["recent_turns"], [])
 
     async def test_model_cannot_supply_text_or_actions(self):
         self.model.result = {"status": "answered", "picks": [1],
-                             "actions": [{"type": "open_external_link"}]}
+                             "actions": [{"type": "display_location"}]}
         response = await self.send_query()
         self.assertEqual(response.status, 502)
         self.assertEqual((await response.json())["code"], "invalid_output")
 
     async def test_synthetic_conflict_includes_two_distinct_citations(self):
-        other = FIXTURE | {"document_id": "conflict-fixture", "source_url": "https://example.invalid/other",
-                           "content": "El catálogo técnico excluye la ficha de ejemplo."}
-        index = Index({"fixture": FIXTURE, "conflict-fixture": other})
-        async with TestClient(TestServer(server.create_app(self.config, index=index, model=self.model))) as client:
+        publish_passage(self.store, "other", "El catálogo técnico excluye la ficha de ejemplo.")
+        async with TestClient(TestServer(server.create_app(self.config, model=self.model))) as client:
             session = await (await client.post("/api/sessions", json=self.kiosk)).json()
             payload = self.kiosk | {key: session[key] for key in ("session_id", "generation_epoch")}
             payload |= {"request_id": "conflict", "text": "¿Qué dice el catálogo?"}
@@ -219,16 +212,13 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_voice_playback_keeps_session_busy_until_acknowledged(self):
         class Voice:
-            async def health(self):
-                return {"stt": False, "tts": True}
-
             async def synthesize(self, text):
                 self.spoken = text
                 return technical_wave()
 
         voice = Voice()
         async with TestClient(TestServer(server.create_app(
-                self.config, index=self.index, model=self.model, voice=voice))) as client:
+                self.config, model=self.model, voice=voice))) as client:
             session = await (await client.post("/api/sessions", json=self.kiosk)).json()
             key = self.kiosk | {name: session[name] for name in ("session_id", "generation_epoch")}
             turn = key | {"request_id": "voice"}
@@ -264,37 +254,22 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(reset.status, 204)
         self.assertEqual((await self.client.post("/api/sessions", json=self.kiosk)).status, 201)
 
-    async def test_invalid_schema_and_blocked_evidence(self):
+    async def test_invalid_schema_and_microphone_policy(self):
         invalid = await self.send_query(text=" ")
         self.assertEqual((await invalid.json())["code"], "invalid_request")
-        with patch.object(server.Index, "open", side_effect=ValueError("fixture")):
-            async with TestClient(TestServer(server.create_app(self.config, model=self.model))) as client:
-                health = await (await client.get("/api/health")).json()
-                self.assertFalse(health["evidence_ready"])
-                self.assertTrue(health["ollama_ready"])
-                session = await (await client.post("/api/sessions", json=self.kiosk)).json()
-                response = await client.post("/api/query", json=self.kiosk | {
-                    "session_id": session["session_id"], "generation_epoch": session["generation_epoch"],
-                    "request_id": "rq", "text": "pregunta",
-                })
-                self.assertEqual((await response.json())["code"], "evidence_unavailable")
+        for path in ("/", "/admin/"):
+            response = await self.client.get(path)
+            self.assertIn("microphone=()", response.headers["Permissions-Policy"])
 
-    async def test_preview_loads_public_evidence_without_using_the_operational_index(self):
-        with patch.object(server, "load_documents", return_value={"fixture": FIXTURE}) as load:
-            with patch.object(server.Index, "open", side_effect=AssertionError("Operational index touched")):
-                async with TestClient(TestServer(server.create_app(
-                        self.config, model=self.model, preview_corpus=True))) as client:
-                    health = await (await client.get("/api/health")).json()
-                    self.assertTrue(health["preview_corpus"])
-                    self.assertTrue(health["evidence_ready"])
-                    session = await (await client.post("/api/sessions", json=self.kiosk)).json()
-                    query = self.kiosk | {name: session[name] for name in ("session_id", "generation_epoch")}
-                    query |= {"request_id": "preview", "text": "catálogo"}
-                    answer = await (await client.post("/api/query", json=query)).json()
-                    self.assertEqual(answer["citations"][0]["document_id"], "fixture")
-        load.assert_called_once_with(require_reviewed=False)
+    async def test_selector_failures_are_explicit(self):
+        for failure, status, code in ((OllamaTimeout(), 504, "request_timeout"),
+                                      (OllamaUnavailable(), 503, "service_unavailable")):
+            with self.subTest(code=code), patch.object(self.model, "chat", side_effect=failure):
+                response = await self.send_query(id=code)
+                self.assertEqual(response.status, status)
+                self.assertEqual((await response.json())["code"], code)
 
-    async def test_sample_routes_to_selected_voice_and_rejects_unknown_id(self):
+    async def test_intro_routes_to_selected_voice_and_rejects_unknown_id(self):
         class Engine:
             tts_available = True
 
@@ -304,82 +279,47 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
 
         engine = Engine()
         primary = Engine()
-        config = server.Config(piper_python="python", piper_model="primary.onnx",
-                               voice_choices={"female": {"name": "Voz alternativa", "model": "other.onnx", "speaker": 1}})
+        config = replace(self.config, kokoro_python="python", kokoro_model="primary.onnx",
+                         kokoro_voices="voices.bin", kokoro_voice="em_alex",
+                         voice_choices={"female": {"name": "Voz alternativa", "voice": "ef_dora"}})
         with patch.object(server, "Voice", return_value=engine) as factory:
             async with TestClient(TestServer(server.create_app(
-                    config, index=self.index, model=self.model, voice=primary))) as client:
+                    config, model=self.model, voice=primary))) as client:
                 session = await (await client.post("/api/sessions", json=self.kiosk)).json()
                 correlation = self.kiosk | {name: session[name] for name in ("session_id", "generation_epoch")}
-                request = correlation | {"request_id": "preview"}
-                wrong = await client.post("/api/voice/sample", json=request | {"voice_id": "unknown"})
+                request = correlation | {"request_id": "intro"}
+                wrong = await client.post("/api/voice/intro", json=request | {"voice_id": "unknown"})
                 self.assertEqual(wrong.status, 400)
-                alternate = await client.post("/api/voice/sample", json=request | {"voice_id": "female"})
+                alternate = await client.post("/api/voice/intro", json=request | {"voice_id": "female"})
                 self.assertEqual(alternate.status, 200)
                 self.assertEqual(await alternate.read(), technical_wave(1))
-                self.assertIn("¿En qué te puedo orientar?", engine.spoken)
+                self.assertIn("Escribe tu pregunta para comenzar.", engine.spoken)
                 self.assertFalse(hasattr(primary, "spoken"))
-        factory.assert_called_once_with(piper_python="python", piper_model="other.onnx", piper_speaker=1)
-
-    async def test_large_voice_catalog_exposes_and_routes_its_last_voice(self):
-        class Engine:
-            tts_available = True
-
-            def __init__(self, token):
-                self.token = token
-
-            async def health(self):
-                return {"stt": False, "tts": True}
-
-            async def synthesize(self, text):
-                return technical_wave(self.token)
-
-        def factory(**options):
-            return Engine(int(Path(options["piper_model"]).stem))
-
-        choices = {f"voice-{number}": {"name": f"Voz {number}", "model": f"{number}.onnx"}
-                   for number in range(20)}
-        config = server.Config(piper_python="python", piper_model="primary.onnx", voice_choices=choices)
-        with patch.object(server, "Voice", side_effect=factory):
-            async with TestClient(TestServer(server.create_app(
-                    config, index=self.index, model=self.model, voice=Engine(20)))) as client:
-                health = await (await client.get("/api/health")).json()
-                self.assertEqual(len(health["voices"]), 21)
-                self.assertEqual(health["voices"][-1]["id"], "voice-19")
-                session = await (await client.post("/api/sessions", json=self.kiosk)).json()
-                request = self.kiosk | {name: session[name] for name in ("session_id", "generation_epoch")}
-                response = await client.post("/api/voice/sample", json=request | {
-                    "request_id": "last-voice", "voice_id": "voice-19",
-                })
-                self.assertEqual(response.status, 200)
-                self.assertEqual(await response.read(), technical_wave(19))
+        factory.assert_called_once_with(kokoro_python="python", kokoro_model="primary.onnx",
+                                        kokoro_voices="voices.bin", kokoro_voice="ef_dora",
+                                        kokoro_speed=1.0, kokoro_lang="es-419", kokoro_pitch=None, timeout=45.0)
 
     async def test_health_exposes_avatar_voice_assignment(self):
         class Engine:
             tts_available = True
-
-            async def health(self):
-                return {"stt": False, "tts": True}
 
         with TemporaryDirectory() as directory:
             folder = Path(directory)
             (folder / "index.js").write_text("// fixture", encoding="utf-8")
             package = folder / "fixture.livliv"
             package.write_bytes(b"fixture")
-            config = server.Config(
+            config = replace(self.config,
                 avatar_file=str(package),
                 avatar_choices={"custom": {"name": "Propio", "file": str(package), "attribution": "Fixture"}},
-                piper_python="python", piper_model="primary.onnx",
-                voice_choices={"paired": {"name": "Asignada", "model": "other.onnx", "speaker": 1}},
+                kokoro_model="primary.onnx", kokoro_voices="voices.bin", kokoro_voice="em_alex",
+                voice_choices={"paired": {"name": "Asignada", "voice": "ef_dora"}},
                 avatar_voices={"custom": "paired"},
-                featured_avatar_ids=["custom"],
             )
             with patch.object(server, "PLAYER", folder), patch.object(server, "Voice", return_value=Engine()):
                 async with TestClient(TestServer(server.create_app(
-                        config, index=self.index, model=self.model, voice=Engine()))) as client:
+                        config, model=self.model, voice=Engine()))) as client:
                     health = await (await client.get("/api/health")).json()
                     avatars = {item["id"]: item for item in health["avatars"]}
-                    self.assertEqual(health["featured_avatar_ids"], ["custom"])
                     self.assertEqual(set(avatars), {"default", "custom"})
                     self.assertNotIn("voice_id", avatars["default"])
                     self.assertEqual(avatars["custom"]["voice_id"], "paired")
@@ -392,22 +332,21 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
                 return technical_wave()
 
         voice = Voice()
-        with patch.object(server.Index, "open", side_effect=ValueError("fixture")):
-            async with TestClient(TestServer(server.create_app(self.config, model=self.model, voice=voice))) as client:
-                session = await (await client.post("/api/sessions", json=self.kiosk)).json()
-                intro = self.kiosk | {name: session[name] for name in ("session_id", "generation_epoch")}
-                intro["request_id"] = "intro"
-                invalid = await client.post("/api/voice/intro", json=intro | {"text": "Texto arbitrario."})
-                self.assertEqual(invalid.status, 400)
-                response = await client.post("/api/voice/intro", json=intro)
-                self.assertEqual(response.status, 200)
-                self.assertEqual(await response.read(), technical_wave())
-                self.assertIn("se aprueben las fuentes", voice.spoken)
-                self.assertEqual(self.model.calls, [])
-                self.assertEqual((await client.post("/api/voice/finish", json=intro)).status, 204)
-                query = await client.post("/api/query", json=intro | {"text": "catálogo"})
-                self.assertEqual((await query.json())["code"], "evidence_unavailable")
-
+        config = replace(self.config, pdf_rag_root=str(self.root / "empty"))
+        async with TestClient(TestServer(server.create_app(config, model=self.model, voice=voice))) as client:
+            session = await (await client.post("/api/sessions", json=self.kiosk)).json()
+            intro = self.kiosk | {name: session[name] for name in ("session_id", "generation_epoch")}
+            intro["request_id"] = "intro"
+            invalid = await client.post("/api/voice/intro", json=intro | {"text": "Texto arbitrario."})
+            self.assertEqual(invalid.status, 400)
+            response = await client.post("/api/voice/intro", json=intro)
+            self.assertEqual(response.status, 200)
+            self.assertEqual(await response.read(), technical_wave())
+            self.assertIn("Escribe tu pregunta", voice.spoken)
+            self.assertEqual(self.model.calls, [])
+            self.assertEqual((await client.post("/api/voice/finish", json=intro)).status, 204)
+            query = await client.post("/api/query", json=intro | {"text": "catálogo"})
+            self.assertEqual((await query.json())["status"], "no_evidence")
     async def test_expiry_cancels_job_and_discards_history(self):
         sessions = Sessions("fixture", 0.025, 2)
         metadata = sessions.create()
@@ -462,8 +401,8 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             return b"audio", 0.02
 
         with patch("apps.backend.sessions.PLAYBACK_GRACE_SECONDS", 0.01):
-            self.assertEqual(await sessions.start_media(
-                request, synthesize, speech=True, announcement="Prueba"), b"audio")
+            self.assertEqual(await sessions.start_speech(
+                request, synthesize, announcement="Prueba"), b"audio")
         with self.assertRaisesRegex(KioskError, "activa"):
             sessions.create()
         async with asyncio.timeout(1):

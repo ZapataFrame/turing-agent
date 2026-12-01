@@ -5,21 +5,76 @@
   "ollama_model": "phi4-mini:latest",
   "ollama_digest": "78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753",
   "idle_timeout_seconds": 300,
-  "request_timeout_seconds": 60,
+  "request_timeout_seconds": 0,
   "top_k": 5,
   "pdf_rag_root": "runtime/rag-operational",
-  "stt_url": null,
-  "tts_command": null,
-  "tts_voice": "es-419",
-  "avatar_file": null,
-  "avatar_attribution": "Personaje: LivLiv (livliv.ai)",
-  "piper_python": null,
-  "piper_model": null,
-  "avatar_name": "Personaje principal",
-  "avatar_choices": {},
-  "avatar_personalities": {},
-  "voice_name": "Voz principal",
-  "voice_choices": {},
-  "avatar_voices": {},
-  "featured_avatar_ids": null
+  "avatar_file": "assets/presentation/avatars/jaguar-chibi.livliv",
+  "avatar_name": "Jaguar chibi",
+  "avatar_attribution": "Jaguar chibi - aportado por el usuario; creado con IA en LivLiv (livliv.ai)",
+  "avatar_choices": {
+    "custom-1121-7264d8": {
+      "name": "Jaguar UPV",
+      "file": "assets/presentation/avatars/jaguar-upv.livliv",
+      "attribution": "Jaguar UPV - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
+    },
+    "custom-1123-cde1c2": {
+      "name": "Mika Turing",
+      "file": "assets/presentation/avatars/mika-turing.livliv",
+      "attribution": "Mika Turing - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
+    },
+    "custom-1123-c0bc4c": {
+      "name": "Panterita",
+      "file": "assets/presentation/avatars/panther-cub.livliv",
+      "attribution": "Panterita - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
+    }
+  },
+  "kokoro_model": "runtime/voices/kokoro/kokoro-v1.0.onnx",
+  "kokoro_voices": "runtime/voices/kokoro/voices-v1.0.bin",
+  "kokoro_voice": {
+    "ef_dora": 0.4,
+    "am_puck": 0.3,
+    "af_sky": 0.3
+  },
+  "kokoro_speed": 1.08,
+  "kokoro_lang": "es-419",
+  "voice_name": "Jaguar chibi · Kokoro",
+  "voice_choices": {
+    "kokoro-jaguar-upv": {
+      "name": "Jaguar UPV · Kokoro",
+      "voice": {
+        "em_alex": 0.3,
+        "am_onyx": 0.7
+      },
+      "speed": 0.92,
+      "lang": "es-419"
+    },
+    "kokoro-mika": {
+      "name": "Mika Turing · Kokoro",
+      "voice": {
+        "ef_dora": 0.4,
+        "jf_gongitsune": 0.35,
+        "af_bella": 0.25
+      },
+      "speed": 1.05,
+      "lang": "es-419"
+    },
+    "kokoro-panterita": {
+      "name": "Panterita · Kokoro",
+      "voice": {
+        "ef_dora": 0.4,
+        "jf_nezumi": 0.35,
+        "af_heart": 0.25
+      },
+      "speed": 1.07,
+      "lang": "es-419",
+      "pitch": 1.1
+    }
+  },
+  "avatar_voices": {
+    "default": "default",
+    "custom-1121-7264d8": "kokoro-jaguar-upv",
+    "custom-1123-cde1c2": "kokoro-mika",
+    "custom-1123-c0bc4c": "kokoro-panterita"
+  },
+  "web_search_enabled": false
 }

@@ -4,13 +4,14 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
 
 from aiohttp import FormData
 from aiohttp.test_utils import TestClient, TestServer
 
-from apps.backend.server import Config, create_app
+from apps.backend.server import create_app
+from apps.backend.settings import Config
 from tests.integration.test_kiosk_api import Model
+from tests.kiosk_fixtures import mock_embeddings
 from ingestion.pdf_rag_ingest import manifest_batch
 from ingestion.pdf_rag_store import Store
 
@@ -21,9 +22,7 @@ class KnowledgeAdminTests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(directory.cleanup)
         self.store = Store(Path(directory.name) / "operational")
         self.password = "technical-test-only"
-        fallback = patch("apps.backend.pdf_knowledge.OllamaEmbedder", side_effect=OSError)
-        fallback.start()
-        self.addCleanup(fallback.stop)
+        self.enterContext(mock_embeddings(self.store))
         self.config = Config(pdf_rag_root=str(self.store.root), top_k=5)
         self.client = TestClient(TestServer(create_app(self.config, model=Model(), admin_password=self.password)))
         await self.client.start_server()

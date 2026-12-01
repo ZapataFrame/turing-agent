@@ -8,7 +8,8 @@ from time import perf_counter
 
 from aiohttp.test_utils import TestClient, TestServer
 
-from apps.backend.server import Config, create_app
+from apps.backend.server import create_app
+from apps.backend.settings import Config
 
 CASES = Path(__file__).parent / "datasets/pdf-rag/kiosk-conversations.json"
 

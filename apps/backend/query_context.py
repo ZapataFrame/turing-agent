@@ -5,7 +5,7 @@ import unicodedata
 
 from .academic_queries import programme, intent, expand_programme_abbreviations
 from .query_plan import normalize_question, plan_question
-from ingestion.index import tokens
+from ingestion.text import tokens
 
 YEAR = re.compile(r"\b20\d{2}\b")
 YEAR_ONLY = re.compile(r"(?:(?:y\s+)?(?:en|para|del)\s+)?(20\d{2})")
