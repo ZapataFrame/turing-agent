@@ -197,7 +197,7 @@
     <rect class="tile" width="208" height="60" rx="12"/>
     <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
     <use href="#vector" x="17" y="18"/>
-    <text class="name" x="57" y="31" font-size="17">Qwen3 Embedding</text>
+    <text class="name" x="57" y="31" font-size="15">Qwen3 Embedding</text>
   </g>
   <g class="node data" transform="translate(816 614)">
     <rect class="tile" width="208" height="60" rx="12"/>
