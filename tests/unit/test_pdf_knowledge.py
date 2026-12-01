@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 
 from apps.backend.conversation import READER_CHARS, READER_SEGMENTS, reader_passages
 from apps.backend.answer_facts import admission_facts
-from apps.backend.pdf_knowledge import PdfKnowledge, asks_for_offer, offer_programs
+from apps.backend.pdf_knowledge import PdfKnowledge, RetrievalUnavailable, asks_for_offer, offer_programs
 
 
 MODEL = {"name": "test-embedding", "digest": "d" * 64, "dimension": 2}
@@ -117,13 +117,22 @@ class PdfKnowledgeTests(unittest.TestCase):
         neighbor = next(doc for _, doc in matches if "Ejemplo Tres" in doc["content"])
         self.assertTrue(neighbor["source_url"].endswith("#page=2"))
 
+    def test_hybrid_retrieval_reports_missing_or_mismatched_embeddings(self):
+        self.publish("guide", "Guía de taller Colibrí", "El taller Colibrí requiere identificación.")
+        for failure in (OSError(), Mock(model=MODEL | {"digest": "0" * 64})):
+            with self.subTest(failure=failure), patch("apps.backend.pdf_knowledge.OllamaEmbedder", side_effect=[failure]):
+                with self.assertRaises(RetrievalUnavailable):
+                    self.knowledge._retrieve("¿Qué requisitos pide el taller Colibrí?", 5, set(), False)
+
     def test_same_section_adds_neighbor_with_its_own_locator(self):
         self.publish("guide", "Guía de taller Colibrí", [
             "Solicitud del taller Colibrí. La lista de requisitos continúa en la página siguiente.",
             "Documento de identidad vigente y constancia institucional.",
             "Anexo general que no se incluye en la ventana.",
         ])
-        with patch("apps.backend.pdf_knowledge.OllamaEmbedder", side_effect=OSError):
+        embedder = Mock(model=MODEL)
+        embedder.query.return_value = [1, 0]
+        with patch("apps.backend.pdf_knowledge.OllamaEmbedder", return_value=embedder):
             matches, generation = self.knowledge._retrieve("¿Qué requisitos pide el taller Colibrí?",
                                                              5, set(), False)
         self.assertEqual(generation, self.knowledge.store.current_generation())
@@ -142,6 +151,32 @@ class PdfKnowledgeTests(unittest.TestCase):
             self.assertEqual([doc["content"] for _, doc in matches], ["Taller de certificación SOLIDWORKS."])
             matches, _ = self.knowledge._retrieve("¿Cuánto cuesta el estacionamiento?", 5, set(), False)
             self.assertEqual(matches, [])
+
+    def test_hybrid_ranks_the_requested_email_kind_above_registration_headings(self):
+        self.publish("calendar", "Registro de aspirantes 2026", [
+            "Registro de aspirantes. Fecha según el calendario de la convocatoria 2026.",
+            "Para registrarse como aspirante se solicita un correo electrónico personal.",
+        ], year="2026")
+        embedder = Mock(model=MODEL)
+        embedder.query.return_value = [1, 0]
+        with patch("apps.backend.pdf_knowledge.OllamaEmbedder", return_value=embedder):
+            matches, _ = self.knowledge._retrieve(
+                "¿Qué tipo de correo pedía el registro de aspirantes de 2026?", 1, {"2026"}, False,
+            )
+        _, document = matches[0]
+        self.assertIn("correo electrónico personal", document["content"])
+        self.assertTrue(document["source_url"].endswith("#page=2"))
+
+    def test_admission_email_ignores_registration_of_a_reactivation(self):
+        matches = [
+            ("admission", {"title": "Admisión y Nuevo Ingreso", "provenance": {"source_location": "Página 3"},
+                           "content": "Registrarse en la plataforma con una cuenta de correo personal."}),
+            ("reactivation", {"title": "Reinscripción y Reactivación", "provenance": {"source_location": "Página 3"},
+                              "content": "Esperar el registro de reactivación y la boleta al correo institucional."}),
+        ]
+        facts = admission_facts(matches, "¿Qué tipo de correo pedía el registro de aspirantes de 2026?", "2026")
+        self.assertEqual(list(facts.values()), [matches[0]])
+        self.assertIn("correo electrónico personal", next(iter(facts)))
 
     def test_reader_keeps_specific_fact_within_prompt_budget(self):
         procedural = "El registro de aspirantes inicia en la plataforma de la institución. " * 12

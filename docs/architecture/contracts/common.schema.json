@@ -36,32 +36,6 @@
       "maxLength": 2048,
       "format": "uri",
       "pattern": "^https://[^\\s]+$"
-    },
-    "basis_reference": {
-      "type": "object",
-      "properties": {
-        "document_id": {
-          "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
-        },
-        "document_version": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64
-        },
-        "fragment_id": {
-          "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
-        },
-        "source_url": {
-          "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/public_url"
-        }
-      },
-      "required": [
-        "document_id",
-        "document_version",
-        "fragment_id",
-        "source_url"
-      ],
-      "additionalProperties": false
     }
   }
 }

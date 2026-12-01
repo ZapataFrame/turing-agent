@@ -83,7 +83,7 @@ Contenido verificado, claro y auto-contenido.
 
 ## Flujo paso a paso al generar o actualizar documentos
 
-1. Consultar fuentes locales (`runtime/pdf-selection/catalog.json`, `runtime/rag-operational/`, `runtime/rag-prep/`) y, si hace falta, páginas/PDFs públicos oficiales de `upvictoria.edu.mx` respetando TLS verificado (`runtime/pdf-selection/issuer.pem`) y pausas de 1 s sin autenticación.
+1. Consultar fuentes locales (`docs/rag-sources/document-control.json`, `runtime/rag-operational/`) y, si hace falta, páginas/PDFs públicos oficiales de `upvictoria.edu.mx` mediante TLS verificado y sin autenticación.
 2. Redactar o actualizar el `.tex` en `docs/rag-sources/<NN>-<slug-in-english>.tex` siguiendo las reglas anteriores.
 3. Actualizar el control interno en `docs/rag-sources/document-control.json` sin atribuir aprobación institucional. Registrar los faltantes reales y hashes SHA-256 de respaldo en `docs/rag-sources/missing-info-tracker.md` y actualizar el índice en `docs/rag-sources/README.md`.
 4. Compilar, auditar y limpiar archivos temporales con el script de esta skill (deja **únicamente `.pdf`** en `runtime/rag-pdfs/`, sin `.aux`, `.log` ni `.out`):

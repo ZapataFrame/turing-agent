@@ -28,17 +28,6 @@ class KioskSettingsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "boolean"):
             Config(web_search_enabled="false")
 
-    def test_avatar_voice_assignment_survives_preview_loading_and_validates_references(self):
-        values = {"avatar_file": "fixture.livliv", "avatar_voices": {"default": "paired"},
-                  "piper_python": "python", "piper_model": "primary.onnx",
-                  "voice_choices": {"paired": {"name": "Asignada", "model": "other.onnx", "speaker": 1}}}
-        Config(**values)
-        for mapping in ({"unknown": "paired"}, {"default": "missing"}, [], {"default": 1}):
-            with self.subTest(mapping=mapping), self.assertRaises(ValueError):
-                Config(**(values | {"avatar_voices": mapping}))
-        (self.runtime / "kiosk-preview.json").write_text(json.dumps(values))
-        self.assertEqual(load_config(None, self.runtime, {}).avatar_voices, {"default": "paired"})
-
     def setUp(self):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -62,31 +51,31 @@ class KioskSettingsTests(unittest.TestCase):
             json.dumps({"listen_port": 8767, "voice_name": "Voz guardada", "top_k": 3}), encoding="utf-8",
         )
         self.env_file.write_text(
-            "UPV_KIOSK_PORT=8768\nUPV_RAG_TOP_K=4\nUPV_STT_URL=http://127.0.0.1:8888\n",
+            "UPV_KIOSK_PORT=8768\nUPV_RAG_TOP_K=4\nUPV_OLLAMA_MODEL=fixture:latest\n",
             encoding="utf-8",
         )
         with patch.dict(os.environ, {"UPV_KIOSK_PORT": "8769"}, clear=True):
             config = load_config(None, self.runtime, kiosk_environment(self.env_file))
         self.assertEqual((config.listen_port, config.top_k), (8769, 4))
-        self.assertEqual(config.stt_url, "http://127.0.0.1:8888")
+        self.assertEqual(config.ollama_model, "fixture:latest")
         self.assertEqual(config.voice_name, "Voz guardada")
 
-    def test_explicit_config_and_preview_profiles(self):
+    def test_explicit_config_takes_precedence(self):
         explicit = self.root / "custom.json"
         explicit.write_text('{"listen_port": 8770}', encoding="utf-8")
         environment = {"UPV_KIOSK_PORT": "8771", "UPV_PDF_RAG_ROOT": "runtime/custom"}
         self.assertEqual(load_config(explicit, self.runtime, environment).listen_port, 8770)
-        preview = load_config(None, self.runtime, environment, preview=True)
-        self.assertEqual(preview.listen_port, 8771)
-        self.assertIsNone(preview.pdf_rag_root)
+        config = load_config(None, self.runtime, environment)
+        self.assertEqual(config.listen_port, 8771)
+        self.assertEqual(config.pdf_rag_root, "runtime/custom")
 
     def test_empty_values_preserve_existing_presentation(self):
-        (self.runtime / "kiosk-preview.json").write_text(
+        (self.runtime / "kiosk.json").write_text(
             '{"avatar_file": "runtime/avatar.livliv", "listen_port": 8766}', encoding="utf-8",
         )
         config = load_config(None, self.runtime, {"UPV_AVATAR_FILE": ""})
         self.assertEqual(config.avatar_file, "runtime/avatar.livliv")
-        self.assertEqual(config.listen_port, 8765)
+        self.assertEqual(config.listen_port, 8766)
         self.assertEqual(config.pdf_rag_root, "runtime/rag-operational")
 
     def test_loads_custom_avatars_alongside_featured_catalog(self):
@@ -117,61 +106,33 @@ class KioskSettingsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "at most 24 packages"):
             Config(avatar_choices=choices | {"additional": choices["character-0"]})
 
-    def test_loads_full_voice_catalog_and_preserves_speakers(self):
-        choices = {
-            f"voice-{number}": {
-                "name": f"Voz {number}", "model": f"runtime/voices/{number}.onnx",
-                "speaker": number % 2,
-            } for number in range(20)
-        }
-        saved = self.runtime / "kiosk.json"
-        saved.write_text(json.dumps({
-            "piper_python": "python", "piper_model": "runtime/voices/primary.onnx",
-            "voice_choices": choices,
-        }), encoding="utf-8")
-        config = load_config(None, self.runtime, {})
-        self.assertEqual(config.voice_choices, choices)
-
-    def test_voice_catalog_keeps_a_finite_limit(self):
-        choices = {
-            f"voice-{number}": {"name": f"Voz {number}", "model": f"{number}.onnx"}
-            for number in range(32)
-        }
-        Config(piper_python="python", piper_model="primary.onnx", voice_choices=choices)
-        with self.assertRaisesRegex(ValueError, "at most 32 entries"):
-            Config(piper_python="python", piper_model="primary.onnx",
-                   voice_choices=choices | {"additional": choices["voice-0"]})
-
-    def test_avatar_voice_assignments_survive_saved_and_preview_profiles(self):
+    def test_saved_kokoro_voice_catalog_preserves_profiles(self):
         values = {
-            "avatar_file": "runtime/avatars/primary.livliv",
-            "avatar_choices": {"custom": {"name": "Propio", "file": "runtime/avatars/custom.livliv",
-                                          "attribution": "Fixture"}},
-            "piper_python": "python", "piper_model": "runtime/voices/primary.onnx",
-            "voice_choices": {"paired": {"name": "Asignada", "model": "other.onnx", "speaker": 1}},
-            "avatar_voices": {"custom": "paired", "default": "default"},
+            "avatar_file": "primary.livliv",
+            "kokoro_model": "primary.onnx", "kokoro_voices": "voices.bin", "kokoro_voice": "em_alex",
+            "voice_choices": {"paired": {"name": "Asignada", "voice": {"ef_dora": 1}, "pitch": 1.1}},
+            "avatar_voices": {"default": "paired"},
         }
-        for filename in ("kiosk.json", "kiosk-preview.json"):
-            (self.runtime / filename).write_text(json.dumps(values), encoding="utf-8")
-        for preview in (False, True):
-            with self.subTest(preview=preview):
-                config = load_config(None, self.runtime, {}, preview=preview)
-                self.assertEqual(config.avatar_voices, values["avatar_voices"])
-                self.assertEqual(config.voice_choices["paired"]["speaker"], 1)
+        (self.runtime / "kiosk.json").write_text(json.dumps(values), encoding="utf-8")
+        config = load_config(None, self.runtime, {})
+        self.assertEqual(config.avatar_voices, values["avatar_voices"])
+        self.assertEqual(config.voice_choices, values["voice_choices"])
+        with self.assertRaisesRegex(ValueError, "at most 32 entries"):
+            Config(**(values | {"voice_choices": {f"voice-{i}": values["voice_choices"]["paired"] for i in range(33)}}))
 
     def test_avatar_voice_assignments_reject_unknown_references(self):
         for mapping in ([], {"missing": "default"}, {"default": "missing"}, {"default": []}):
             with self.subTest(mapping=mapping), self.assertRaisesRegex(ValueError, "avatar_voices"):
                 Config(avatar_file="primary.livliv", avatar_voices=mapping)
 
-    def test_featured_avatars_survive_preview_profile_without_removing_catalog(self):
+    def test_featured_avatars_survive_saved_profile_without_removing_catalog(self):
         values = {
             "avatar_file": "runtime/avatars/primary.livliv",
             "avatar_choices": {"custom": {"name": "Propio", "file": "custom.livliv", "attribution": "Fixture"}},
             "featured_avatar_ids": ["custom"],
         }
-        (self.runtime / "kiosk-preview.json").write_text(json.dumps(values), encoding="utf-8")
-        config = load_config(None, self.runtime, {}, preview=True)
+        (self.runtime / "kiosk.json").write_text(json.dumps(values), encoding="utf-8")
+        config = load_config(None, self.runtime, {})
         self.assertEqual(config.featured_avatar_ids, ["custom"])
         self.assertEqual(config.avatar_file, values["avatar_file"])
         self.assertEqual(config.avatar_choices, values["avatar_choices"])

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from dotenv import dotenv_values
 
-from scripts.check_m1_artifacts import read_json
+from .contracts import ROOT, read_json
 
 
 @dataclass(frozen=True)
@@ -19,14 +19,9 @@ class Config:
     ollama_digest: str | None = "78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753"
     idle_timeout_seconds: int = 300
     request_timeout_seconds: int = 0
-    top_k: int = 2
-    pdf_rag_root: str | None = None
+    top_k: int = 5
+    pdf_rag_root: str = "runtime/rag-operational"
     web_search_enabled: bool = False
-    stt_url: str | None = None
-    tts_command: str | None = None
-    tts_voice: str = "es-419"
-    piper_python: str | None = None
-    piper_model: str | None = None
     kokoro_python: str | None = None
     kokoro_model: str | None = None
     kokoro_voices: str | None = None
@@ -57,18 +52,18 @@ class Config:
             if not isinstance(self.avatar_choices, dict) or len(self.avatar_choices) > 24:
                 raise ValueError("avatar_choices must be a catalog of at most 24 packages")
             for key, item in self.avatar_choices.items():
-                if not isinstance(key, str) or key in {"default", "imported"} or not re.fullmatch(r"[a-z0-9-]{1,32}", key):
+                if not isinstance(key, str) or key == "default" or not re.fullmatch(r"[a-z0-9-]{1,32}", key):
                     raise ValueError("Invalid avatar choice ID")
                 if not isinstance(item, dict) or item.keys() != {"name", "file", "attribution"}:
                     raise ValueError("Each avatar choice needs name, file and attribution")
                 self.validate_avatar(item["name"], item["file"], item["attribution"])
         if not isinstance(self.voice_name, str) or not self.voice_name.strip():
             raise ValueError("voice_name must be a display name")
-        kokoro_fields = (self.kokoro_python, self.kokoro_model, self.kokoro_voices, self.kokoro_voice)
-        has_kokoro = any(value is not None for value in kokoro_fields)
+        kokoro_fields = (self.kokoro_model, self.kokoro_voices, self.kokoro_voice)
+        has_kokoro = self.kokoro_python is not None or any(value is not None for value in kokoro_fields)
         if has_kokoro:
             if not all(value is not None for value in kokoro_fields):
-                raise ValueError("kokoro_python, kokoro_model, kokoro_voices and kokoro_voice must be configured together")
+                raise ValueError("kokoro_model, kokoro_voices and kokoro_voice must be configured together")
             if not isinstance(self.kokoro_model, str) or Path(self.kokoro_model).suffix.lower() != ".onnx":
                 raise ValueError("kokoro_model must point to a local .onnx file")
             if not isinstance(self.kokoro_voices, str) or Path(self.kokoro_voices).suffix.lower() != ".bin":
@@ -82,35 +77,24 @@ class Config:
         if self.voice_choices is not None:
             if not isinstance(self.voice_choices, dict) or len(self.voice_choices) > 32:
                 raise ValueError("voice_choices must be a catalog of at most 32 entries")
-            has_piper = bool(self.piper_python and self.piper_model)
-            if self.voice_choices and not (has_piper or has_kokoro):
-                raise ValueError("voice_choices requires a primary Piper or Kokoro voice")
+            if self.voice_choices and not has_kokoro:
+                raise ValueError("Voice choices require a primary Kokoro configuration")
             for key, item in self.voice_choices.items():
                 if not isinstance(key, str) or key == "default" or not re.fullmatch(r"[a-z0-9-]{1,32}", key):
                     raise ValueError("Invalid voice choice ID")
-                if not isinstance(item, dict):
-                    raise ValueError("Each voice choice needs a name and model")
-                if item.get("engine") == "kokoro":
-                    if not has_kokoro:
-                        raise ValueError("Kokoro voice choices require a primary Kokoro configuration")
-                    if not {"name", "engine", "voice"} <= item.keys() <= {"name", "engine", "voice", "speed", "lang", "pitch"}:
-                        raise ValueError("Each Kokoro voice choice needs name, engine and voice")
-                    if not isinstance(item["name"], str) or not item["name"].strip():
-                        raise ValueError("Each voice choice needs a display name")
-                    validate_kokoro_voice(item["voice"])
-                    if "speed" in item and item["speed"] is not None:
-                        validate_kokoro_factor("speed", item["speed"])
-                    if "lang" in item and (not isinstance(item["lang"], str) or not re.fullmatch(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?", item["lang"])):
-                        raise ValueError("Each Kokoro voice choice lang must be a valid BCP-47 language tag")
-                    if "pitch" in item and item["pitch"] is not None:
-                        validate_kokoro_factor("pitch", item["pitch"])
-                else:
-                    if not self.piper_python:
-                        raise ValueError("Piper voice choices require piper_python")
-                    if not {"name", "model"} <= item.keys() <= {"name", "model", "speaker"}:
-                        raise ValueError("Each voice choice needs a name and model")
-                    if not isinstance(item["name"], str) or not item["name"].strip():
-                        raise ValueError("Each voice choice needs a display name")
+                if not isinstance(item, dict) or not {"name", "voice"} <= item.keys() <= {
+                    "name", "voice", "speed", "lang", "pitch",
+                }:
+                    raise ValueError("Each Kokoro voice choice needs a name and voice")
+                if not isinstance(item["name"], str) or not item["name"].strip():
+                    raise ValueError("Each voice choice needs a display name")
+                validate_kokoro_voice(item["voice"])
+                if "speed" in item:
+                    validate_kokoro_factor("speed", item["speed"])
+                if "lang" in item and (not isinstance(item["lang"], str) or not re.fullmatch(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?", item["lang"])):
+                    raise ValueError("Each Kokoro voice choice lang must be a valid BCP-47 language tag")
+                if item.get("pitch") is not None:
+                    validate_kokoro_factor("pitch", item["pitch"])
         avatars = set(self.avatar_choices or {})
         if self.avatar_file:
             avatars.add("default")
@@ -136,6 +120,8 @@ class Config:
                 for key, value in self.avatar_personalities.items()
             ):
                 raise ValueError("avatar_personalities must reference configured avatars and known profiles")
+        if not isinstance(self.pdf_rag_root, str) or not self.pdf_rag_root.strip():
+            raise ValueError("pdf_rag_root must point to the local PDF catalog")
         ranges = {
             "listen_port": (1, 65535), "idle_timeout_seconds": (15, 3600),
             "request_timeout_seconds": (0, 180), "top_k": (1, 8),
@@ -176,11 +162,6 @@ ENV_FIELDS = {
     "UPV_OLLAMA_URL": ("ollama_url", str),
     "UPV_OLLAMA_MODEL": ("ollama_model", str),
     "UPV_OLLAMA_DIGEST": ("ollama_digest", str),
-    "UPV_STT_URL": ("stt_url", str),
-    "UPV_TTS_COMMAND": ("tts_command", str),
-    "UPV_TTS_VOICE": ("tts_voice", str),
-    "UPV_PIPER_PYTHON": ("piper_python", str),
-    "UPV_PIPER_MODEL": ("piper_model", str),
     "UPV_KOKORO_PYTHON": ("kokoro_python", str),
     "UPV_KOKORO_MODEL": ("kokoro_model", str),
     "UPV_KOKORO_VOICES": ("kokoro_voices", str),
@@ -190,12 +171,6 @@ ENV_FIELDS = {
     "UPV_AVATAR_NAME": ("avatar_name", str),
     "UPV_AVATAR_ATTRIBUTION": ("avatar_attribution", str),
 }
-PRESENTATION = (
-    "stt_url", "tts_command", "tts_voice", "piper_python", "piper_model",
-    "kokoro_python", "kokoro_model", "kokoro_voices", "kokoro_voice", "kokoro_speed", "kokoro_lang", "kokoro_pitch",
-    "voice_name", "voice_choices", "avatar_file", "avatar_name", "avatar_choices", "avatar_attribution", "avatar_voices",
-    "featured_avatar_ids", "avatar_personalities",
-)
 
 
 def kiosk_environment(path: Path):
@@ -204,23 +179,15 @@ def kiosk_environment(path: Path):
     return {name: os.environ.get(name, values.get(name)) for name in (*ENV_FIELDS, ADMIN_PASSWORD, TAVILY_API_KEY)}
 
 
-def load_config(explicit: Path | None, runtime: Path, environment, *, preview=False):
+def load_config(explicit: Path | None, runtime: Path, environment):
     if explicit is not None:
         return Config(**read_json(explicit.resolve()))
 
     saved = runtime / "kiosk.json"
-    if saved.is_file() and not preview:
-        values = read_json(saved)
-    else:
-        presentation = runtime / "kiosk-preview.json"
-        saved_presentation = read_json(presentation) if presentation.is_file() else {}
-        values = {key: saved_presentation[key] for key in PRESENTATION if key in saved_presentation}
-        if not preview:
-            values.update(pdf_rag_root="runtime/rag-operational", top_k=5)
-
+    values = read_json(saved if saved.is_file() else ROOT / "config/kiosk.example.json")
     for name, (field, convert) in ENV_FIELDS.items():
         value = environment.get(name)
-        if value in (None, "") or (preview and field == "pdf_rag_root"):
+        if value in (None, ""):
             continue
         try:
             values[field] = convert(value)

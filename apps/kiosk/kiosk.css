@@ -84,11 +84,6 @@ input[type="checkbox"] { width: 1.13rem; height: 1.13rem; margin: 0; accent-colo
 .notice-warning, .feedback[data-tone="warning"]:not(:empty) { color: var(--upv-warning); background: var(--warning-surface); }
 .notice-warning button { margin-top: .5rem; }
 #idle { margin-top: .85rem; }
-.preview-notice {
-  display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .55rem;
-  margin-top: .7rem; color: var(--upv-muted); font-size: .82rem;
-}
-.preview-notice strong { padding: .12rem .55rem; color: var(--info); background: var(--info-surface); border-radius: 100vmax; }
 .feedback:not(:empty) { margin-block: .55rem; }
 .feedback[data-tone="neutral"]:not(:empty) { padding: .1rem 0; color: var(--upv-muted); }
 .feedback:empty { padding: 0; }

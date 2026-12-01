@@ -7,21 +7,13 @@ import math
 import struct
 import wave
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from aiohttp import web
 
-from apps.backend.server import Config, create_app
-from apps.backend.voice import validate_wav
-from ingestion.index import Index
-
-DOCUMENT = {
-    "document_id": "browser-fixture", "version": "1.0.0", "title": "Catálogo técnico",
-    "content": "El catálogo técnico contiene una ficha de prueba.",
-    "source_type": "official_public", "source_url": "https://example.invalid/fixture",
-    "publisher": "Fixture de navegador", "retrieved_at": "2026-11-20T12:00:00Z",
-    "published_at": None, "validity": {"status": "unknown", "applicable_period": None},
-    "provenance": {"source_location": "Sección técnica."},
-}
+from apps.backend.server import create_app
+from apps.backend.settings import Config
+from tests.kiosk_fixtures import catalogue, mock_embeddings
 
 
 class Model:
@@ -35,14 +27,7 @@ class Model:
 
 
 class Voice:
-    available = {"stt": True, "tts": True}  # UI must ignore legacy STT availability.
-
-    async def health(self):
-        return self.available
-
-    async def transcribe(self, audio):
-        validate_wav(audio, max_duration_seconds=30)
-        return "¿Qué contiene el catálogo?"
+    tts_available = True
 
     async def synthesize(self, _text):
         buffer = io.BytesIO()
@@ -56,16 +41,22 @@ class Voice:
 
 
 async def main():
+    with TemporaryDirectory() as directory:
+        store = catalogue(Path(directory))
+        with mock_embeddings(store):
+            await serve(store.root)
+
+
+async def serve(catalogue_root):
     asset = Path("assets/presentation/avatars/jaguar-chibi.livliv")
     avatar = str(asset) if asset.exists() else None
     alternate = Path("assets/presentation/avatars/jaguar-upv.livliv")
     choices = {"custom-1121-7264d8": {"name": "Jaguar UPV", "file": str(alternate),
                                    "attribution": "Jaguar UPV · LivLiv"}}
-    config = Config(avatar_file=avatar, avatar_name="Jaguar chibi",
+    config = Config(pdf_rag_root=str(catalogue_root), avatar_file=avatar, avatar_name="Jaguar chibi",
                     avatar_personalities={"custom-1121-7264d8": "confident"} if alternate.is_file() else None,
                     avatar_choices=choices if alternate.is_file() else None)
-    app = create_app(config, index=Index({DOCUMENT["document_id"]: DOCUMENT}),
-                     model=Model(), voice=Voice())
+    app = create_app(config, model=Model(), voice=Voice())
     runner = web.AppRunner(app, access_log=None, handler_cancellation=True)
     await runner.setup()
     try:

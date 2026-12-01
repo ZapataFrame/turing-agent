@@ -2,7 +2,7 @@
 
 import re
 
-from ingestion.index import tokens
+from ingestion.text import tokens
 
 from .query_context import normalized
 
@@ -19,6 +19,7 @@ REGISTRATION_RANGE = re.compile(rf"\b(?:solicitud de examen de ad(?:-\s*)?mision
                                 rf"(?:al|hasta(?: el)?)\s+({DAY_MONTH})(?: de)? (20\d{{2}})\b")
 EXAM_PRICE = re.compile(r"\bexamen de admision\b[^\n;]{0,85}?("
                         r"\$\s*\d[\d.,]*\d|\d[\d.,]*\s*(?:pesos|mxn))\b")
+ADMISSION_CONTEXT = re.compile(r"\b(?:admision|nuevo ingreso|aspirantes?)\b")
 EMAIL_KIND = r"correo(?: electronico)? (?:personal|institucional)"
 REGISTRATION_EMAIL = re.compile(
     rf"\b(?:registrate|registrarse|registro|registrar)\b[^\n]{{0,150}}?\b({EMAIL_KIND})\b"
@@ -63,10 +64,14 @@ def admission_facts(matches, question, year):
                 reply = f"El documento citado indica un importe de {value} para el examen de admisión de {year}."
                 values.setdefault(reply, (fragment, document))
         if kind == "email_kind" and words & {"registro", "solicitud", "aspirantes"}:
-            for value in REGISTRATION_EMAIL.findall(content):
-                value = value.replace(" electronico ", " electrónico ")
-                reply = f"El documento citado pedía un {value} para el registro de aspirantes de {year}."
-                values.setdefault(reply, (fragment, document))
+            source_context = normalized(f'{document["title"]} {document["provenance"]["source_location"]}')
+            for line in content.splitlines():
+                if not (ADMISSION_CONTEXT.search(source_context) or ADMISSION_CONTEXT.search(line)):
+                    continue
+                for value in REGISTRATION_EMAIL.findall(line):
+                    mailbox = value.rsplit(" ", 1)[-1]
+                    reply = f"El documento citado pedía un correo electrónico {mailbox} para el registro de aspirantes de {year}."
+                    values.setdefault(reply, (fragment, document))
         if kind != "date":
             continue
         if "resultados" in words and not words & {"registro", "requisitos", "inscripcion", "examen"}:

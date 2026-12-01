@@ -49,8 +49,6 @@ def metadata(fields):
 def create_app(store, password):
     if not isinstance(password, str) or not 12 <= len(password) <= 1024:
         raise ValueError("Configura una contraseña de mantenimiento de al menos 12 caracteres")
-    if store.profile != "operational":
-        raise ValueError("La administración requiere el catálogo operativo")
     sessions = {}
     login_after = 0.0
 

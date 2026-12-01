@@ -8,14 +8,10 @@
       "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
     },
     "type": {
-      "enum": [
-        "show_map",
-        "display_location",
-        "open_external_link"
-      ]
+      "const": "display_location"
     },
     "target_id": {
-      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
+      "const": "upv-campus-victoria"
     },
     "citation_ids": {
       "type": "array",
@@ -27,7 +23,7 @@
       }
     },
     "requires_network": {
-      "type": "boolean"
+      "const": false
     }
   },
   "required": [
@@ -37,30 +33,5 @@
     "citation_ids",
     "requires_network"
   ],
-  "additionalProperties": false,
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "type": {
-            "const": "open_external_link"
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "requires_network": {
-            "const": true
-          }
-        }
-      },
-      "else": {
-        "properties": {
-          "requires_network": {
-            "const": false
-          }
-        }
-      }
-    }
-  ]
+  "additionalProperties": false
 }

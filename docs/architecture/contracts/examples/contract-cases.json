@@ -80,7 +80,7 @@
     }
   },
   {
-    "case_id": "citation-estimate",
+    "case_id": "citation-web",
     "schema_file": "citation.schema.json",
     "valid": true,
     "payload": {
@@ -88,31 +88,20 @@
       "document_id": "fixture-document",
       "document_version": "fixture-1",
       "fragment_id": "fixture-fragment",
-      "source_type": "estimate",
+      "source_type": "public_web",
       "title": "Fixture técnico sin hechos universitarios",
       "publisher": "Fixture de estructura",
       "consulted_at": "2026-11-20T12:00:00Z",
       "published_on": null,
       "source_location": "fixture-content",
-      "validity": "unconfirmed",
-      "estimate": {
-        "label": "Estimación no confirmada",
-        "method": "Fixture del método; no producir predicciones con este caso.",
-        "basis_references": [
-          {
-            "document_id": "fixture-basis",
-            "document_version": "fixture-1",
-            "fragment_id": "fixture-basis-fragment",
-            "source_url": "https://www.upvictoria.edu.mx/"
-          }
-        ],
-        "period_start": "2000-01-01",
-        "period_end": "2000-01-02"
-      }
+      "validity": "unknown",
+      "source_url": "https://www.upvictoria.edu.mx/",
+      "origin": "web",
+      "site_name": "example.org"
     }
   },
   {
-    "case_id": "estimate-without-basis",
+    "case_id": "citation-web-cannot-open-local-pdf",
     "schema_file": "citation.schema.json",
     "valid": false,
     "payload": {
@@ -120,51 +109,17 @@
       "document_id": "fixture-document",
       "document_version": "fixture-1",
       "fragment_id": "fixture-fragment",
-      "source_type": "estimate",
+      "source_type": "public_web",
       "title": "Fixture técnico sin hechos universitarios",
       "publisher": "Fixture de estructura",
       "consulted_at": "2026-11-20T12:00:00Z",
       "published_on": null,
       "source_location": "fixture-content",
-      "validity": "unconfirmed",
-      "estimate": {
-        "label": "Estimación no confirmada",
-        "method": "Fixture del método; no producir predicciones con este caso.",
-        "period_start": "2000-01-01",
-        "period_end": "2000-01-02"
-      }
-    }
-  },
-  {
-    "case_id": "estimate-marked-official",
-    "schema_file": "citation.schema.json",
-    "valid": false,
-    "payload": {
-      "citation_id": "fixture-citation",
-      "document_id": "fixture-document",
-      "document_version": "fixture-1",
-      "fragment_id": "fixture-fragment",
-      "source_type": "official_public",
-      "title": "Fixture técnico sin hechos universitarios",
-      "publisher": "Fixture de estructura",
-      "consulted_at": "2026-11-20T12:00:00Z",
-      "published_on": null,
-      "source_location": "fixture-content",
-      "validity": "unconfirmed",
-      "estimate": {
-        "label": "Estimación no confirmada",
-        "method": "Fixture del método; no producir predicciones con este caso.",
-        "basis_references": [
-          {
-            "document_id": "fixture-basis",
-            "document_version": "fixture-1",
-            "fragment_id": "fixture-basis-fragment",
-            "source_url": "https://www.upvictoria.edu.mx/"
-          }
-        ],
-        "period_start": "2000-01-01",
-        "period_end": "2000-01-02"
-      }
+      "validity": "unknown",
+      "source_url": "https://www.upvictoria.edu.mx/",
+      "origin": "web",
+      "site_name": "example.org",
+      "document_url": "/api/documents/1/original.pdf#page=1"
     }
   },
   {
@@ -187,17 +142,17 @@
     }
   },
   {
-    "case_id": "action-registered-link",
+    "case_id": "action-campus-location",
     "schema_file": "action.schema.json",
     "valid": true,
     "payload": {
       "action_id": "fixture-action",
-      "type": "open_external_link",
-      "target_id": "fixture-registered-link",
+      "type": "display_location",
+      "target_id": "upv-campus-victoria",
       "citation_ids": [
         "fixture-citation"
       ],
-      "requires_network": true
+      "requires_network": false
     }
   },
   {
@@ -206,23 +161,23 @@
     "valid": false,
     "payload": {
       "action_id": "fixture-action",
-      "type": "open_external_link",
-      "target_id": "fixture-registered-link",
+      "type": "display_location",
+      "target_id": "upv-campus-victoria",
       "citation_ids": [
         "fixture-citation"
       ],
-      "requires_network": true,
+      "requires_network": false,
       "url": "https://example.invalid/fixture"
     }
   },
   {
-    "case_id": "action-false-offline",
+    "case_id": "action-unknown-target",
     "schema_file": "action.schema.json",
     "valid": false,
     "payload": {
       "action_id": "fixture-action",
-      "type": "open_external_link",
-      "target_id": "fixture-registered-link",
+      "type": "display_location",
+      "target_id": "unregistered-location",
       "citation_ids": [
         "fixture-citation"
       ],
@@ -311,12 +266,12 @@
       "actions": [
         {
           "action_id": "fixture-action",
-          "type": "open_external_link",
-          "target_id": "fixture-registered-link",
+          "type": "display_location",
+          "target_id": "upv-campus-victoria",
           "citation_ids": [
             "fixture-citation"
           ],
-          "requires_network": true
+          "requires_network": false
         }
       ],
       "completed_at": "2026-11-20T12:00:01Z"

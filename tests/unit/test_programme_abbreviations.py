@@ -14,7 +14,7 @@ class ProgrammeAbbreviationTests(unittest.IsolatedAsyncioTestCase):
                 with self.subTest(alias=alias, template=template):
                     knowledge = Mock()
                     knowledge.retrieve = AsyncMock(return_value=([], 1))
-                    conversation = Conversation(None, Mock(), pdf_knowledge=knowledge)
+                    conversation = Conversation(knowledge, Mock())
                     result = await conversation.answer(template.format(alias.upper()), [])
                     self.assertEqual(result[0], 'no_evidence')
                     self.assertEqual(knowledge.retrieve.await_args.args[0], template.format(name))

@@ -32,7 +32,7 @@ class AcademicQueriesTests(unittest.IsolatedAsyncioTestCase):
         ])
         self.model = Mock()
         self.model.chat = AsyncMock(side_effect=AssertionError('Explicit PDF facts must not be guessed'))
-        self.conversation = Conversation(None, self.model, pdf_knowledge=self.knowledge)
+        self.conversation = Conversation(self.knowledge, self.model)
 
     async def test_duration_subjects_and_placements_keep_programme(self):
         history = []

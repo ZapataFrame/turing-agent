@@ -48,7 +48,7 @@ class StoreTests(unittest.TestCase):
 
     def test_atomic_publish_replace_retire_and_backup(self):
         _, initial = self.load(1, "El examen tiene una fecha de referencia.")
-        self.assertEqual(self.store.search("examen")["hits"], [])
+        self.assertEqual(self.store.search("examen", mode="lexical")["hits"], [])
         self.approve(initial)
         first = self.store.search("examen", (1, 0, 0), MODEL)
         self.assertEqual(first["mode"], "hybrid")
@@ -59,19 +59,17 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(self.store.detail(initial["version_id"])["state"], "active")
         fingerprint = self.approve(update)
         self.assertFalse(self.store.eligible([initial["version_id"]], first["generation"]))
-        active = self.store.search("examen")["hits"]
+        active = self.store.search("examen", mode="lexical")["hits"]
         self.assertEqual([hit["version_id"] for hit in active], [update["version_id"]])
         self.assertEqual(self.store.detail(initial["version_id"])["state"], "retired")
 
         copied = self.store.backup(self.directory / "restore")
         restored = Store(copied)
-        self.assertEqual(active, restored.search("examen")["hits"])
+        self.assertEqual(active, restored.search("examen", mode="lexical")["hits"])
         self.assertTrue(Path(restored.detail(update["version_id"])["path"]).is_file())
-        with self.assertRaises(ValueError):
-            Store(copied, "experiment")
 
         self.store.retire(update["version_id"], "Revisor de prueba", "Ensayo de retiro", fingerprint)
-        self.assertEqual(self.store.search("examen")["hits"], [])
+        self.assertEqual(self.store.search("examen", mode="lexical")["hits"], [])
         self.assertFalse(self.store.eligible([update["version_id"]]))
 
     def test_retry_preserves_checkpoint_and_upload_is_idempotent(self):
@@ -99,18 +97,25 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(self.store.batches()[0]["total"], 3)
 
     def test_period_filters_apply_before_ranking_and_models_do_not_mix(self):
-        experiment = Store(self.directory / "experiment", "experiment")
-        first = self.load(1, "Examen de agosto", store=experiment,
-                          metadata={"period": "2024–2026", "validity": "current"})
-        self.load(2, "Examen de septiembre", store=experiment,
-                  metadata={"period": "2027", "validity": "historical"})
-        results = experiment.search("examen", (1, 0, 0), MODEL, limit=1, period=("2025",), current=True)
-        self.assertEqual([hit["version_id"] for hit in results["hits"]], [first[1]["version_id"]])
-        self.assertEqual(experiment.search("examen", period="2027", current=True)["hits"], [])
-        self.assertEqual(self.store.search("examen")["hits"], [])
-        self.assertEqual(experiment.search("examen", (1, 0, 0), ALTERNATE)["mode"], "lexical")
+        _, first = self.load(1, "Examen de agosto", metadata={
+            "period": "2024–2026", "validity": "current",
+        })
+        _, second = self.load(2, "Examen de septiembre", metadata={
+            "period": "2027", "validity": "historical",
+            "source_url": "https://example.org/other.pdf",
+        })
+        self.approve(first)
+        self.approve(second)
+        results = self.store.search("examen", (1, 0, 0), MODEL, limit=1, period=("2025",), current=True)
+        self.assertEqual(results["mode"], "hybrid")
+        self.assertEqual([hit["version_id"] for hit in results["hits"]], [first["version_id"]])
+        self.assertEqual(self.store.search("examen", period="2027", current=True, mode="lexical")["hits"], [])
         with self.assertRaises(ValueError):
-            experiment.search("examen", (1, 0), MODEL)
+            self.store.search("examen", (1, 0, 0), ALTERNATE)
+        with self.assertRaises(ValueError):
+            self.store.search("examen", (1, 0), MODEL)
+        with self.assertRaises(ValueError):
+            self.store.search("examen")
 
     def test_conflicting_model_and_unreviewed_source_do_not_change_generation(self):
         _, first = self.load(1, "Referencia de la primera prueba")
@@ -137,4 +142,4 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(detail["state"], "error")
         self.assertEqual(detail["extraction"]["missing_pages"], [2])
         self.assertEqual(self.store.current_generation(), generation)
-        self.assertEqual(self.store.search("examen")["hits"][0]["version_id"], first["version_id"])
+        self.assertEqual(self.store.search("examen", mode="lexical")["hits"][0]["version_id"], first["version_id"])

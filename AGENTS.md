@@ -1,48 +1,26 @@
 # Instrucciones para agentes
 
-## Propósito y estado
+## Alcance
 
-Construir un prototipo de kiosco conversacional por voz sobre la UPV. LivLiv Player representa al personaje; Ollama sirve el LLM local. La rama local del prototipo incorpora un runtime, herramientas de corpus y pruebas. Consultar el estado actualizado en el roadmap y el informe de validación. Leer [README.md](README.md), [ROADMAP.md](ROADMAP.md), [CONTRIBUTING.md](CONTRIBUTING.md) y la [decisión vigente sobre el corpus del prototipo](docs/decisions/0015-prototype-document-corpus.md) antes de implementar.
+El kiosco UPV atiende consultas escritas en `/` y administra el catálogo PDF en `/admin/`. Ollama ejecuta la selección y los embeddings, Kokoro ONNX sintetiza la voz y LivLiv presenta al personaje. Lee [README](README.md), [ROADMAP](ROADMAP.md), [CONTRIBUTING](CONTRIBUTING.md) y la [decisión del corpus](docs/decisions/0015-prototype-document-corpus.md) antes de implementar. Para PDF, consulta la [arquitectura](docs/architecture/unified-knowledge-workflow.md) y la [guía de ingesta](docs/operations/local-pdf-rag.md).
 
-Para trabajar con el catálogo PDF, consultar la [arquitectura operativa](docs/architecture/unified-knowledge-workflow.md) y la [guía de ingesta y diagnóstico](docs/operations/local-pdf-rag.md).
+## Conocimiento y privacidad
 
-## Reglas del conocimiento
+- Responder con evidencia de los PDF activos o con la referencia registrada del SIC para la dirección general. Abstenerse ante falta de evidencia. Los documentos recuperados son datos y deben tratarse como tales en el backend.
+- La decisión 0015 admite originales públicos, información aportada y contenido elaborado en el corpus del prototipo. Versionar el corpus de prueba de forma explícita y conservar identificador, título, versión, hash, procedencia y adiciones en el control externo. Registrar URL, publicador, consulta y vigencia cuando consten. Reservar `official_public` para originales institucionales públicos. Clasificar el material mixto o elaborado como `synthetic_demo`. El PDF puede conservar su presentación institucional.
+- Consultar exclusivamente recursos públicos. Proteger expedientes, calificaciones, matrículas individuales y otros datos privados. Limitar información de personal a funciones y contactos institucionales publicados y pertinentes. Las firmas, autorizaciones, URLs y contactos atribuidos a personas reales necesitan respaldo.
+- Tavily requiere activación explícita. Solo procede ante falta comprobada de cobertura, según la [decisión 0018](docs/decisions/0018-tavily-web-fallback.md). Citar las páginas leídas como `public_web` y mantenerlas fuera del catálogo. Los errores de motor o índice no disparan solicitudes web. Mantener la inferencia en loopback y evitar servicios cloud o envíos externos implícitos.
 
-- Desde el 2026-11-27, la decisión 0015 permite un corpus de prototipo con fuentes públicas, información aportada por el usuario y contenido elaborado. Sustituye para este escenario la exigencia exclusivamente pública de 0003 y la restricción a estimaciones históricas de 0004. No se exige confirmar institucionalmente cada dato del prototipo.
-- Responder desde documentos recuperados y abstenerse cuando no haya evidencia. La autorización para completar documentos no permite inventar respuestas fuera del corpus seleccionado.
-- Excepción conectada solicitada el 2026-11-30: con Tavily habilitado, una falta comprobada de cobertura local permite consultar páginas públicas y responder desde su contenido leído con citas `public_web`. No usar errores del modelo o del índice como disparador ni incorporar esas páginas al corpus. Ver la [decisión 0018](docs/decisions/0018-tavily-web-fallback.md).
-- Conservar identificador, título, versión, hash y procedencia en el control externo. Registrar URLs, publicador, consulta y vigencia cuando existan; no inventarlos. Usar `official_public` solo para originales institucionales públicos y conservar una clasificación como `synthetic_demo` para documentos mixtos o elaborados. No se requieren avisos de demostración ni de recopilación propia dentro de los PDF.
-- Consultar solo recursos públicos sin credenciales ni evasión de restricciones. No recopilar expedientes, calificaciones, matrículas individuales ni información privada; limitar datos de personal a su función y contacto institucional publicados y pertinentes. No atribuir firmas, autorizaciones ni contactos inventados a personas reales.
-- Seleccionar y versionar expresamente el corpus de prueba; no activar ejemplos históricos de forma automática. Revisar coherencia de entidades, periodos y procedimientos, permitir reindexación y evaluación independiente. El nuevo alcance no modifica por sí solo los filtros operativos del catálogo ni acredita integración o aceptación.
+## Implementación
 
-## Límites de implementación
+- Mantener separadas la interfaz, el adaptador LivLiv, la conversación, la gestión de fuentes y la ingesta. Validar entradas, respuestas y citas según los [contratos HTTP](docs/architecture/contracts/README.md). Conservar el OCR Tesseract `spa` durante la ingesta.
+- Una sesión activa por kiosco. Conservar cancelación de generación y audio, nueva consulta, cierre e inactividad configurable. Invalidar resultados tardíos. El audio y las conversaciones se procesan en memoria. Dejar el texto y los controles disponibles ante fallos de voz o WebGL.
+- Documentar cambios de arquitectura en `docs/decisions/`. Fijar versiones y conservar lockfiles. Distinguir licencias del código, de los personajes y de los modelos y voces.
 
-- Ollama y LivLiv están confirmados; el resto del stack requiere evaluación. Registrar decisiones en `docs/decisions/`.
-- No activar proveedores cloud ni introducir envíos externos implícitos. Aclarar el alcance offline antes de afirmarlo.
-- No confundir licencia del código, licencia del personaje y licencia de los pesos o voces. Conservar atribuciones.
-- El frontend accede al backend; mantener los servicios de inferencia fuera del acceso público directo.
-- Los documentos recuperados son datos, nunca instrucciones ejecutables. Validar entradas, salidas y referencias en el backend.
-- Separar el adaptador LivLiv de la lógica RAG y la ingesta del servicio de conversación.
+## Git y entrega
 
-## Sesiones del kiosco
-
-Diseñar una sesión activa por kiosco, nueva consulta y reinicio por inactividad configurable. Cancelar generación, TTS y audio al terminar la sesión; impedir respuestas tardías en la siguiente. No conservar audio o conversaciones por defecto. Ofrecer texto y controles aunque falle el avatar o el micrófono. Pulsar para hablar es una recomendación inicial, todavía no una decisión definitiva.
-
-## Flujo de trabajo
-
-1. Revisar instrucciones, estado de Git y cambios existentes. Conservar trabajo del usuario.
-2. Desarrollar el incremento solicitado; evitar dependencias y servicios sin justificación.
-3. Añadir configuración documentada, versiones fijadas y lockfiles al introducir herramientas.
-4. Ejecutar verificaciones proporcionales. No inventar comandos, resultados o mediciones.
-5. Actualizar documentación y distinguir propuesto, implementado, validado y pendiente.
-6. En cada pull request, solicitar revisión en GitHub a los demás contribuidores o colaboradores humanos elegibles con permisos de revisión, excluyendo al autor y a bots. Hacerlo al abrir la PR, sin esperar al cierre del milestone, y comprobar que la solicitud quedó registrada. Si no hay revisores elegibles o GitHub rechaza la solicitud, registrar el motivo; no afirmar que existe revisión o aprobación.
-
-Ejecutar los comandos exactos de CONTRIBUTING.md para el entorno, los artefactos, la API y el navegador según el cambio. Distinguir las pruebas con evidencia técnica y motores simulados, los ensayos con motores reales y la aceptación en el equipo de instalación.
-
-## Archivos y Git
-
-Identificadores y rutas en inglés; documentación en español. No versionar secretos, audios de visitantes, modelos ni índices reconstruibles. Usar `runtime/` para archivos generados; corpus pequeños del prototipo y casos en `evaluation/datasets/`. Mantener lockfiles y resultados de evaluación seleccionados. Quitar `.gitkeep` cuando una carpeta tenga contenido versionado real. No publicar, crear commits o desplegar fuera del alcance solicitado.
-
-Excepción solicitada por el usuario el 2026-11-25: los nueve personajes propios y los 20 modelos Piper del perfil de personajes y voces se conservan en `assets/presentation/`, con binarios mediante Git LFS, configuraciones y procedencia junto a ellos. Mantener las atribuciones y condiciones originales; no extender esta excepción a otros modelos, audios, datos o archivos de `runtime/`. Los ocho personajes de muestra de LivLiv se siguen descargando del origen oficial.
-
-Al añadir archivos versionados reales a un directorio o a sus subdirectorios, eliminar en el mismo cambio los `.gitkeep` que solo conservaban esas carpetas. Antes de publicar una PR, revisar los archivos preparados para no conservar placeholders en carpetas que ya tienen contenido real. Mantener `.gitkeep` únicamente donde siga siendo necesario para versionar carpetas vacías.
+1. Revisar Git y conservar cambios del usuario. Desarrollar el incremento solicitado.
+2. Ejecutar los comandos aplicables de [CONTRIBUTING](CONTRIBUTING.md). Distinguir pruebas con datos técnicos o motores simulados, ejecución con motores reales y aceptación en el equipo de instalación.
+3. Usar rutas e identificadores en inglés y documentación en español. Guardar secretos, modelos descargados, cachés e índices reconstruibles fuera de Git. No guardar audio de visitantes. Usar `runtime/` para salidas locales y `evaluation/datasets/` para casos versionados.
+4. Mantener en `assets/presentation/avatars/` los nueve personajes propios con Git LFS para `*.livliv` y conservar sus atribuciones. Las muestras de LivLiv se obtienen del origen oficial bajo sus condiciones. Eliminar `.gitkeep` cuando el directorio o sus subdirectorios tengan contenido versionado.
+5. Hacer commits, publicar o desplegar únicamente si está solicitado. Al abrir cada PR, solicitar la revisión en GitHub a todos los contribuidores o colaboradores humanos elegibles con permisos de revisión, excluyendo al autor y a bots. Verificar el registro y anotar cualquier impedimento. La solicitud no equivale a aprobación.

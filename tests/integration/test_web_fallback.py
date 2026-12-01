@@ -7,9 +7,12 @@ from unittest.mock import patch
 
 from aiohttp.test_utils import TestClient, TestServer
 
-from apps.backend.server import Config, create_app
+from apps.backend.ollama import OllamaUnavailable
+from apps.backend.server import create_app
+from apps.backend.settings import Config
 from ingestion.pdf_rag_store import Store
 from tests.integration.test_kiosk_api import Model
+from tests.kiosk_fixtures import mock_embeddings
 from tests.unit.test_web_search import BODY, URL, Client, search, Response, NEWS_BODY, NEWS_QUESTION, NEWS_URL
 
 
@@ -33,9 +36,7 @@ class WebFallbackApiTests(unittest.IsolatedAsyncioTestCase):
             {"name": "fixture", "digest": "1" * 64, "dimension": 2}, page_count=1,
             extraction={"status": "success", "missing_pages": []}, auto_publish=True)
         self.assertTrue(published)
-        embedding = patch("apps.backend.pdf_knowledge.OllamaEmbedder", side_effect=OSError)
-        embedding.start()
-        self.addCleanup(embedding.stop)
+        self.enterContext(mock_embeddings(self.store))
         self.model = Model()
         self.adapter = search(Client())
         self.config = Config(pdf_rag_root=str(self.store.root), web_search_enabled=True)
@@ -130,6 +131,18 @@ class WebFallbackApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((status, result["code"]), (409, "request_cancelled"))
         self.assertTrue(cancelled.is_set())
         self.assertEqual(self.adapter._citations, {})
+
+    async def test_index_and_model_errors_never_trigger_tavily(self):
+        for target, failure, code in (
+            ("apps.backend.pdf_knowledge.OllamaEmbedder", OSError(), "evidence_unavailable"),
+            (self.model, OllamaUnavailable(), "service_unavailable"),
+        ):
+            failing = (patch(target, side_effect=failure) if isinstance(target, str)
+                       else patch.object(target, "chat", side_effect=failure))
+            with failing:
+                status, result = await self.ask("¿Qué utiliza la impresora?")
+                self.assertEqual((status, result["code"]), (503, code))
+            self.assertEqual(self.adapter.client.calls, [])
 
     async def test_local_social_and_private_do_not_use_provider(self):
         for text in ("Hola", "Saludos desde la UPV", "Mis calificaciones", "¿Qué utiliza la impresora?"):

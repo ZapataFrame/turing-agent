@@ -14,9 +14,8 @@ import wave
 
 from apps.backend import server
 from apps.backend.kokoro_worker import prepare_spoken_text
-from apps.backend.settings import Config, load_config
+from apps.backend.settings import Config
 from apps.backend.voice import Voice, VoiceUnavailable
-from ingestion.index import Index
 
 
 def _make_pcm_wav(*, sample_rate: int = 24_000, frames: int = 2_400) -> bytes:
@@ -44,16 +43,13 @@ class KokoroVoiceTests(unittest.IsolatedAsyncioTestCase):
             "Consulta los horarios en el calendario oficial.",
         )
 
-    async def test_kokoro_precedes_piper_and_falls_back_on_error(self) -> None:
+    async def test_kokoro_uses_one_worker_and_propagates_errors(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             k_model = root / "kokoro-v1.0.onnx"
             k_voices = root / "voices-v1.0.bin"
-            p_model = root / "piper.onnx"
             k_model.touch()
             k_voices.touch()
-            p_model.touch()
-            p_model.with_suffix(".onnx.json").touch()
 
             voice = Voice(
                 kokoro_python=sys.executable,
@@ -63,34 +59,36 @@ class KokoroVoiceTests(unittest.IsolatedAsyncioTestCase):
                 kokoro_speed=1.08,
                 kokoro_lang="es-419",
                 kokoro_pitch=1.1,
-                piper_python=sys.executable,
-                piper_model=str(p_model),
             )
-            self.assertEqual(voice.tts_engine, "kokoro")
+            self.assertTrue(voice.tts_available)
 
             wav = _make_pcm_wav()
-            run = AsyncMock(side_effect=[VoiceUnavailable("kokoro failed"), wav])
-            with patch.object(voice, "_run_tts", run):
-                self.assertEqual(await voice.synthesize("Hola UPV"), wav)
+            run = AsyncMock(side_effect=[wav, VoiceUnavailable("FFmpeg failed")])
+            with patch.object(voice, "_run_process", run), patch("apps.backend.voice.shutil.which", return_value="ffmpeg"):
+                with self.assertRaises(VoiceUnavailable):
+                    await voice.synthesize("Hola UPV")
 
-            kokoro_call, piper_call = [call.args for call in run.await_args_list]
+            kokoro_call, pitch_call = [call.args for call in run.await_args_list]
             self.assertEqual(kokoro_call[0][2], str(k_model))
             self.assertEqual(kokoro_call[0][3], str(k_voices))
             spec = json.loads(kokoro_call[0][4])
             self.assertEqual(spec["voice"], {"af_sky": 0.3, "am_puck": 0.3, "ef_dora": 0.4})
             self.assertEqual(spec["speed"], 1.08)
             self.assertEqual(spec["lang"], "es-419")
-            self.assertEqual(spec["pitch"], 1.1)
+            self.assertEqual(kokoro_call[1], b"Hola UPV\n")
+            self.assertIn("rubberband=pitch=1.1000:formant=shifted", pitch_call[0])
+            self.assertEqual(pitch_call[1], wav)
             self.assertNotIn("Hola UPV", kokoro_call[0])
-            self.assertEqual(piper_call[0][-1], str(p_model))
 
-            with patch.object(voice, "_run_tts", AsyncMock(side_effect=asyncio.CancelledError)) as cancelled:
+            with patch.object(voice, "_run_process", AsyncMock(side_effect=asyncio.CancelledError)) as cancelled:
                 with self.assertRaises(asyncio.CancelledError):
                     await voice.synthesize("Hola")
                 cancelled.assert_awaited_once()
 
             k_model.unlink()
-            self.assertEqual(voice.tts_engine, "piper")
+            self.assertFalse(voice.tts_available)
+            with self.assertRaises(VoiceUnavailable):
+                await voice.synthesize("Hola")
 
     def test_kokoro_validation_rejects_partial_or_invalid_specs(self) -> None:
         with self.assertRaises(ValueError):
@@ -118,55 +116,8 @@ class KokoroVoiceTests(unittest.IsolatedAsyncioTestCase):
                 kokoro_pitch=3.0,
             )
 
-    def test_settings_load_kokoro_preview_and_validate_choices(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            runtime = Path(directory)
-            preview = {
-                "avatar_file": "primary.livliv",
-                "avatar_choices": {
-                    "upv": {"name": "Jaguar UPV", "file": "upv.livliv", "attribution": "Fixture"},
-                },
-                "kokoro_python": sys.executable,
-                "kokoro_model": "kokoro-v1.0.onnx",
-                "kokoro_voices": "voices-v1.0.bin",
-                "kokoro_voice": {"ef_dora": 0.4, "am_puck": 0.3, "af_sky": 0.3},
-                "kokoro_speed": 1.08,
-                "kokoro_lang": "es-419",
-                "voice_name": "Jaguar chibi · Kokoro",
-                "voice_choices": {
-                    "kokoro-upv": {
-                        "name": "Jaguar UPV · Kokoro",
-                        "engine": "kokoro",
-                        "voice": {"em_alex": 0.3, "am_onyx": 0.7},
-                        "speed": 0.92,
-                        "lang": "es-419",
-                    },
-                    "kokoro-panterita": {
-                        "name": "Panterita · Kokoro",
-                        "engine": "kokoro",
-                        "voice": {"ef_dora": 0.4, "jf_nezumi": 0.35, "af_heart": 0.25},
-                        "speed": 1.07,
-                        "lang": "es-419",
-                        "pitch": 1.1,
-                    },
-                },
-                "avatar_voices": {"default": "default", "upv": "kokoro-upv"},
-            }
-            (runtime / "kiosk-preview.json").write_text(json.dumps(preview), encoding="utf-8")
-            config = load_config(None, runtime, {}, preview=True)
-            self.assertEqual(config.kokoro_speed, 1.08)
-            self.assertEqual(config.avatar_voices, {"default": "default", "upv": "kokoro-upv"})
-            self.assertEqual(config.voice_choices["kokoro-panterita"]["pitch"], 1.1)
-
-        with self.assertRaisesRegex(ValueError, "Kokoro"):
-            Config(
-                piper_python=sys.executable,
-                piper_model="primary.onnx",
-                voice_choices={"bad": {"name": "Sin Kokoro", "engine": "kokoro", "voice": "em_alex"}},
-            )
-
     def test_kokoro_example_config_is_valid(self) -> None:
-        example_path = Path("config/kokoro-voices.example.json")
+        example_path = Path("config/kiosk.example.json")
         config = Config(**json.loads(example_path.read_text(encoding="utf-8")))
         self.assertEqual(config.kokoro_lang, "es-419")
         self.assertEqual(
@@ -190,6 +141,7 @@ class KokoroVoiceTests(unittest.IsolatedAsyncioTestCase):
             k_voices.touch()
 
             config = Config(
+                pdf_rag_root=str(root / "catalog"),
                 avatar_file=str(package),
                 avatar_choices={"upv": {"name": "Jaguar UPV", "file": str(package), "attribution": "Fixture"}},
                 kokoro_python=sys.executable,
@@ -200,7 +152,6 @@ class KokoroVoiceTests(unittest.IsolatedAsyncioTestCase):
                 voice_choices={
                     "kokoro-upv": {
                         "name": "Jaguar UPV · Kokoro",
-                        "engine": "kokoro",
                         "voice": {"em_alex": 0.3, "am_onyx": 0.7},
                         "speed": 0.92,
                     },
@@ -208,9 +159,7 @@ class KokoroVoiceTests(unittest.IsolatedAsyncioTestCase):
                 avatar_voices={"default": "default", "upv": "kokoro-upv"},
             )
             with patch.object(server, "PLAYER", root):
-                index = Index({"fixture": {"document_id": "fixture", "version": "1.0.0",
-                                           "title": "Prueba técnica", "content": "Contenido técnico aislado."}})
-                app = server.create_app(config, index=index, model=Model())
+                app = server.create_app(config, model=Model())
                 resources = app.cleanup_ctx[0](app)
                 await anext(resources)
                 try:

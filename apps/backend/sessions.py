@@ -211,14 +211,14 @@ class Sessions:
                 if self.session is session:
                     self.touch(session)
 
-    def start_media(self, value, operation, *, speech=False, announcement=None):
-        """Run media work. Speech operations return the WAV and its duration in seconds."""
+    def start_speech(self, value, operation, *, announcement=None):
+        """Synthesize a WAV and keep the session busy during playback."""
         session = self.require(value)
         if session.active:
             raise KioskError(*BUSY)
         request_id = value["request_id"]
         spoken_text = announcement
-        if speech and announcement is None:
+        if announcement is None:
             previous = session.results.get(request_id)
             if request_id != session.latest_completed or previous is None or previous.response is None:
                 raise KioskError("request_conflict", "La respuesta ya no está disponible.", 409)
@@ -236,14 +236,13 @@ class Sessions:
                 self.require(value)
                 if session.active is not work:
                     raise KioskError(*CANCELLED)
-                if speech:
-                    result, duration = result
-                    loop = asyncio.get_running_loop()
-                    playback_deadline = loop.time() + duration + PLAYBACK_GRACE_SECONDS
-                    if deadline is not None:
-                        playback_deadline = min(deadline, playback_deadline)
-                    work.media_timer = loop.call_at(playback_deadline, self.release_media, session, work)
-                return result
+                audio, duration = result
+                loop = asyncio.get_running_loop()
+                playback_deadline = loop.time() + duration + PLAYBACK_GRACE_SECONDS
+                if deadline is not None:
+                    playback_deadline = min(deadline, playback_deadline)
+                work.media_timer = loop.call_at(playback_deadline, self.release_media, session, work)
+                return audio
             except asyncio.CancelledError as exc:
                 raise KioskError(*CANCELLED) from exc
             except TimeoutError as exc:

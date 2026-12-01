@@ -5,9 +5,6 @@ from __future__ import annotations
 import io
 import json
 import re
-import shutil
-import struct
-import subprocess
 import sys
 from typing import Any
 import wave
@@ -55,58 +52,6 @@ def _samples_to_wav(samples: Any, sample_rate: int) -> bytes:
     return buffer.getvalue()
 
 
-def _patch_streaming_wav(raw: bytes) -> bytes:
-    total_len = len(raw)
-    if total_len < 44 or raw[0:4] != b"RIFF" or raw[8:12] != b"WAVE":
-        return raw
-    offset = 12
-    data_offset = None
-    while offset + 8 <= total_len:
-        chunk_id = raw[offset : offset + 4]
-        chunk_size = struct.unpack_from("<I", raw, offset + 4)[0]
-        if chunk_id == b"data":
-            data_offset = offset
-            break
-        payload_end = offset + 8 + chunk_size
-        if payload_end > total_len:
-            return raw
-        offset = payload_end + (chunk_size & 1)
-    if data_offset is None:
-        return raw
-    patched = bytearray(raw)
-    struct.pack_into("<I", patched, 4, total_len - 8)
-    struct.pack_into("<I", patched, data_offset + 4, total_len - (data_offset + 8))
-    return bytes(patched)
-
-
-def _apply_pitch_in_memory(wav_bytes: bytes, pitch: float) -> bytes:
-    ffmpeg = shutil.which("ffmpeg")
-    if not ffmpeg:
-        return wav_bytes
-    result = subprocess.run(
-        [
-            ffmpeg,
-            "-loglevel",
-            "error",
-            "-f",
-            "wav",
-            "-i",
-            "pipe:0",
-            "-af",
-            f"rubberband=pitch={pitch:.4f}:formant=shifted",
-            "-f",
-            "wav",
-            "pipe:1",
-        ],
-        input=wav_bytes,
-        capture_output=True,
-        check=False,
-    )
-    if result.returncode == 0 and len(result.stdout) >= 44 and result.stdout[0:4] == b"RIFF":
-        return _patch_streaming_wav(result.stdout)
-    return wav_bytes
-
-
 def main() -> None:
     from kokoro_onnx import Kokoro
 
@@ -120,13 +65,9 @@ def main() -> None:
     style = _resolve_style(kokoro, spec["voice"])
     speed = float(spec.get("speed", 1.0))
     lang = str(spec.get("lang", "es-419"))
-    pitch = spec.get("pitch")
 
     samples, sample_rate = kokoro.create(spoken, voice=style, speed=speed, lang=lang)
-    wav_bytes = _samples_to_wav(samples, sample_rate)
-    if pitch is not None and abs(float(pitch) - 1.0) > 1e-4:
-        wav_bytes = _apply_pitch_in_memory(wav_bytes, float(pitch))
-    sys.stdout.buffer.write(wav_bytes)
+    sys.stdout.buffer.write(_samples_to_wav(samples, sample_rate))
 
 
 if __name__ == "__main__":

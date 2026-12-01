@@ -11,7 +11,7 @@ const port = Number(process.env.KIOSK_ADMIN_TEST_PORT || 18767);
 const origin = "http://127.0.0.1:" + port;
 const config = join(root, "kiosk.json");
 await writeFile(config, JSON.stringify({listen_port: port, pdf_rag_root: join(root, "catalog"), top_k: 5}));
-const server = spawn(process.env.KIOSK_PYTHON || ".venv/bin/python", [
+const server = spawn(process.env.KIOSK_PYTHON || (process.platform === "win32" ? ".venv/Scripts/python.exe" : ".venv/bin/python"), [
   "-m", "apps.backend.server", "--config", config,
 ], {env: {...process.env, UPV_RAG_ADMIN_PASSWORD: password}, stdio: "inherit"});
 let browser;

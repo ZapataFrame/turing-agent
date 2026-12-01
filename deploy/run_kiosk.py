@@ -20,7 +20,7 @@ from pathlib import Path
 from apps.backend.local_http import loopback_origin
 from apps.backend.settings import ADMIN_PASSWORD, admin_password, kiosk_environment, load_config
 from ingestion.pdf_rag_ingest import MODEL
-from scripts.check_m1_artifacts import ROOT
+from apps.backend.contracts import ROOT
 
 
 class Service:
@@ -138,7 +138,7 @@ def prepare_ollama(config, services):
         raise ValueError(f"Falta el modelo de respuesta. Prepara con ollama pull {model}.")
     if config.ollama_digest and installed.get("digest") != config.ollama_digest:
         raise ValueError(f"El digest de {model} no coincide con la configuración del kiosco.")
-    if config.pdf_rag_root and MODEL not in entries:
+    if MODEL not in entries:
         raise ValueError(f"Falta el modelo de búsqueda. Prepara con ollama pull {MODEL}.")
     print(f"Ollama: cargando {model} en memoria", flush=True)
     try:
@@ -166,8 +166,6 @@ def worker_exists(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path)
-    parser.add_argument("--start-ollama", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--pdf-worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--without-pdf-worker", action="store_true", help="Inicia el kiosco sin su trabajador")
     parser.add_argument("--set-admin-password", action="store_true", help="Guarda una contraseña local por primera vez")
     args = parser.parse_args()
@@ -188,7 +186,7 @@ def main():
             backend = Service("Kiosco", [sys.executable, "-m", "apps.backend.server",
                                          "--config", str(config_path)], env=environment)
             services.append(backend)
-            if config.pdf_rag_root and not args.without_pdf_worker:
+            if not args.without_pdf_worker:
                 python = ROOT / "tools/pdf-ingestion/.venv" / (
                     "Scripts/python.exe" if os.name == "nt" else "bin/python")
                 if not python.is_file():
@@ -206,8 +204,8 @@ def main():
                 if service.process is None:
                     service.start()
             print(f"Abre http://127.0.0.1:{config.listen_port}/  ·  Ctrl+C para detener", flush=True)
-            if not config.kokoro_model and not config.piper_model and not config.tts_command:
-                print("Voz de salida: prepara Kokoro, Piper o configura eSpeak. Consulta la guía de voz.", flush=True)
+            if not config.kokoro_model:
+                print("Voz de salida: prepara Kokoro ONNX. Consulta la guía de voz.", flush=True)
             while True:
                 time.sleep(2)
                 for service in services:
