@@ -4,7 +4,7 @@
 
 - Consulta escrita con accesos rápidos, citas PDF y web, historial efímero, copia, mapa del campus, cancelación y sesiones con inactividad.
 - Catálogo operativo con 38 fuentes LaTeX reproducibles, ingesta Docling y OCR Tesseract, publicación y retirada desde `/admin/`, recuperación híbrida y selección local con Ollama.
-- LivLiv con nueve personajes propios y personalidades. Kokoro ONNX local con perfiles por personaje. Texto y controles disponibles ante fallos de presentación.
+- LivLiv con cuatro personajes propios y personalidades. Kokoro ONNX local con perfiles por personaje. Texto y controles disponibles ante fallos de presentación.
 - Tavily opt-in para consultas públicas sin cobertura local. Arranque unificado y configuración común para Linux y Windows. [Arquitectura](docs/architecture/unified-knowledge-workflow.md)
 
 ## Verificación técnica en Linux

@@ -207,7 +207,6 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
             "tts_ready": tts_ready, "tts_engine": "kokoro" if tts_ready else None, "voices": voices,
             "avatar_ready": bool(catalog), "campus_ready": True,
             "avatar_attribution": catalog[0]["attribution"] if catalog else None, "avatars": catalog,
-            "featured_avatar_ids": config.featured_avatar_ids,
             "web_search_enabled": config.web_search_enabled,
             "web_search_configured": web_search.configured,
         })

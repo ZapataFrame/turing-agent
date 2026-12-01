@@ -19,44 +19,6 @@
     }
   },
   {
-    "id": "1121-af49a8",
-    "display_name": "Asistente formal",
-    "file": "assets/presentation/avatars/formal-assistant.livliv",
-    "sha256": "662c3f02a515c44dae6dcac072121bb303f2700a264683c6d8707013bee3b260",
-    "original_name": "My characters",
-    "meta": {
-      "generator": {
-        "name": "livliv.ai",
-        "build": "40159b1"
-      },
-      "created": "2026-11-23T19:41:29Z",
-      "license": {
-        "id": "LicenseRef-LivLiv-Terms",
-        "url": "https://livliv.ai/terms",
-        "text": "LivLiv Terms of Service (2026-11-18), section 5: exported on the free plan: personal use, commercial use by individuals included; work for others and use by companies or organisations need a character exported on a paid plan. Keep the LivLiv mark."
-      }
-    }
-  },
-  {
-    "id": "1121-79c065",
-    "display_name": "Asistente camisa azul",
-    "file": "assets/presentation/avatars/blue-shirt-assistant.livliv",
-    "sha256": "e60c18fd7ec8d11bd074ce2c8a90de69fe0b13956f789ca3865396f3e6945b35",
-    "original_name": "My characters",
-    "meta": {
-      "generator": {
-        "name": "livliv.ai",
-        "build": "40159b1"
-      },
-      "created": "2026-11-23T19:41:53Z",
-      "license": {
-        "id": "LicenseRef-LivLiv-Terms",
-        "url": "https://livliv.ai/terms",
-        "text": "LivLiv Terms of Service (2026-11-18), section 5: exported on the free plan: personal use, commercial use by individuals included; work for others and use by companies or organisations need a character exported on a paid plan. Keep the LivLiv mark."
-      }
-    }
-  },
-  {
     "id": "1121-7264d8",
     "display_name": "Jaguar UPV",
     "file": "assets/presentation/avatars/jaguar-upv.livliv",
@@ -87,63 +49,6 @@
         "build": "40159b1"
       },
       "created": "2026-11-23T19:42:40Z",
-      "license": {
-        "id": "LicenseRef-LivLiv-Terms",
-        "url": "https://livliv.ai/terms",
-        "text": "LivLiv Terms of Service (2026-11-18), section 5: exported on the free plan: personal use, commercial use by individuals included; work for others and use by companies or organisations need a character exported on a paid plan. Keep the LivLiv mark."
-      }
-    }
-  },
-  {
-    "id": "1123-87956a",
-    "display_name": "Asistente juvenil",
-    "file": "assets/presentation/avatars/young-assistant.livliv",
-    "sha256": "90b85f805d8eea91133088fc497c44bc41b72cd1d287663b49d7d2329511639c",
-    "original_name": "My characters",
-    "meta": {
-      "generator": {
-        "name": "livliv.ai",
-        "build": "40159b1"
-      },
-      "created": "2026-11-23T19:42:51Z",
-      "license": {
-        "id": "LicenseRef-LivLiv-Terms",
-        "url": "https://livliv.ai/terms",
-        "text": "LivLiv Terms of Service (2026-11-18), section 5: exported on the free plan: personal use, commercial use by individuals included; work for others and use by companies or organisations need a character exported on a paid plan. Keep the LivLiv mark."
-      }
-    }
-  },
-  {
-    "id": "1123-e7b9f1",
-    "display_name": "Coronado Cho",
-    "file": "assets/presentation/avatars/coronado-cho.livliv",
-    "sha256": "ac26966acd02a1172239010c58c2aff3466d8a28b552380c87cdda9184ba5efc",
-    "original_name": "Coronado Cho",
-    "meta": {
-      "generator": {
-        "name": "livliv.ai",
-        "build": "40159b1"
-      },
-      "created": "2026-11-23T19:43:03Z",
-      "license": {
-        "id": "LicenseRef-LivLiv-Terms",
-        "url": "https://livliv.ai/terms",
-        "text": "LivLiv Terms of Service (2026-11-18), section 5: exported on the free plan: personal use, commercial use by individuals included; work for others and use by companies or organisations need a character exported on a paid plan. Keep the LivLiv mark."
-      }
-    }
-  },
-  {
-    "id": "1123-334106",
-    "display_name": "Pantera",
-    "file": "assets/presentation/avatars/panther.livliv",
-    "sha256": "37e24c95cd74911d4342fe16c5ebfb99c34e8980830a24a13cb3644b6f9df1ea",
-    "original_name": "Pantera",
-    "meta": {
-      "generator": {
-        "name": "livliv.ai",
-        "build": "40159b1"
-      },
-      "created": "2026-11-23T19:43:23Z",
       "license": {
         "id": "LicenseRef-LivLiv-Terms",
         "url": "https://livliv.ai/terms",

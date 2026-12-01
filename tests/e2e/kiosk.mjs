@@ -165,7 +165,7 @@ try {
     const selected = document.querySelector('[data-avatar-id][aria-pressed="true"]');
     return !selected || document.querySelector('#welcome-introduction').textContent.length > 0;
   });
-  const defaultAvatar = info.avatars?.find(item => item.id === (info.featured_avatar_ids?.[0] || info.avatars?.[0]?.id));
+  const defaultAvatar = info.avatars?.[0];
   if (defaultAvatar) {
     await page.waitForFunction(expected => document.querySelector('#welcome-introduction').textContent === expected,
       defaultAvatar.introduction_text);

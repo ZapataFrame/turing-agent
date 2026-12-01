@@ -1,6 +1,6 @@
 # Personajes propios del kiosco
 
-Las nueve exportaciones LivLiv se almacenan con Git LFS. El catálogo registra los nombres, rutas, hashes y procedencia. El perfil del kiosco conserva los identificadores de los personajes para su selección, personalidad y voz Kokoro. [Catálogo](avatars/catalog.json) · [Perfil](../../config/kiosk.example.json)
+Las cuatro exportaciones LivLiv se almacenan con Git LFS. El catálogo registra los nombres, rutas, hashes y procedencia. El perfil del kiosco conserva los identificadores de los personajes para su selección, personalidad y voz Kokoro. [Catálogo](avatars/catalog.json) · [Perfil](../../config/kiosk.example.json)
 
 Los paquetes deben estar materializados en el checkout. Desde la raíz, prepara los recursos con `git lfs pull --include="assets/presentation/avatars/**"` y compruébalos con `git lfs fsck`.
 

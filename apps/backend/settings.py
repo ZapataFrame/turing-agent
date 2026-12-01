@@ -36,7 +36,6 @@ class Config:
     avatar_choices: dict | None = None
     avatar_attribution: str = "Personaje: LivLiv (livliv.ai)"
     avatar_voices: dict | None = None
-    featured_avatar_ids: list[str] | None = None
     avatar_personalities: dict | None = None
 
     def __post_init__(self):
@@ -98,12 +97,6 @@ class Config:
         avatars = set(self.avatar_choices or {})
         if self.avatar_file:
             avatars.add("default")
-        if self.featured_avatar_ids is not None:
-            featured = self.featured_avatar_ids
-            if (not isinstance(featured, list) or not featured
-                    or any(not isinstance(value, str) or value not in avatars for value in featured)
-                    or len(featured) != len(set(featured))):
-                raise ValueError("featured_avatar_ids must list unique configured avatars")
         if self.avatar_voices is not None:
             if not isinstance(self.avatar_voices, dict):
                 raise ValueError("avatar_voices must map avatar IDs to voice IDs")

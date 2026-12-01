@@ -125,23 +125,6 @@ class KioskSettingsTests(unittest.TestCase):
             with self.subTest(mapping=mapping), self.assertRaisesRegex(ValueError, "avatar_voices"):
                 Config(avatar_file="primary.livliv", avatar_voices=mapping)
 
-    def test_featured_avatars_survive_saved_profile_without_removing_catalog(self):
-        values = {
-            "avatar_file": "runtime/avatars/primary.livliv",
-            "avatar_choices": {"custom": {"name": "Propio", "file": "custom.livliv", "attribution": "Fixture"}},
-            "featured_avatar_ids": ["custom"],
-        }
-        (self.runtime / "kiosk.json").write_text(json.dumps(values), encoding="utf-8")
-        config = load_config(None, self.runtime, {})
-        self.assertEqual(config.featured_avatar_ids, ["custom"])
-        self.assertEqual(config.avatar_file, values["avatar_file"])
-        self.assertEqual(config.avatar_choices, values["avatar_choices"])
-
-    def test_featured_avatars_reject_unknown_duplicate_and_invalid_ids(self):
-        for featured in ([], "default", ["missing"], ["default", "default"], [[]]):
-            with self.subTest(featured=featured), self.assertRaisesRegex(ValueError, "featured_avatar_ids"):
-                Config(avatar_file="primary.livliv", featured_avatar_ids=featured)
-
     def test_dotenv_keeps_password_literal_and_ignores_unrelated_variables(self):
         password = "literal ${HOME} $(false) #clave"
         self.env_file.write_text(f"{ADMIN_PASSWORD}='{password}'\nIGNORED=unused\n", encoding="utf-8")

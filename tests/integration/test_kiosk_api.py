@@ -314,14 +314,12 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
                 kokoro_model="primary.onnx", kokoro_voices="voices.bin", kokoro_voice="em_alex",
                 voice_choices={"paired": {"name": "Asignada", "voice": "ef_dora"}},
                 avatar_voices={"custom": "paired"},
-                featured_avatar_ids=["custom"],
             )
             with patch.object(server, "PLAYER", folder), patch.object(server, "Voice", return_value=Engine()):
                 async with TestClient(TestServer(server.create_app(
                         config, model=self.model, voice=Engine()))) as client:
                     health = await (await client.get("/api/health")).json()
                     avatars = {item["id"]: item for item in health["avatars"]}
-                    self.assertEqual(health["featured_avatar_ids"], ["custom"])
                     self.assertEqual(set(avatars), {"default", "custom"})
                     self.assertNotIn("voice_id", avatars["default"])
                     self.assertEqual(avatars["custom"]["voice_id"], "paired")

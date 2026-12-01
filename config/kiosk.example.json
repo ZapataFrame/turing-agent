@@ -12,16 +12,6 @@
   "avatar_name": "Jaguar chibi",
   "avatar_attribution": "Jaguar chibi - aportado por el usuario; creado con IA en LivLiv (livliv.ai)",
   "avatar_choices": {
-    "custom-1121-af49a8": {
-      "name": "Asistente formal",
-      "file": "assets/presentation/avatars/formal-assistant.livliv",
-      "attribution": "Asistente formal - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
-    },
-    "custom-1121-79c065": {
-      "name": "Asistente camisa azul",
-      "file": "assets/presentation/avatars/blue-shirt-assistant.livliv",
-      "attribution": "Asistente camisa azul - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
-    },
     "custom-1121-7264d8": {
       "name": "Jaguar UPV",
       "file": "assets/presentation/avatars/jaguar-upv.livliv",
@@ -31,21 +21,6 @@
       "name": "Mika Turing",
       "file": "assets/presentation/avatars/mika-turing.livliv",
       "attribution": "Mika Turing - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
-    },
-    "custom-1123-87956a": {
-      "name": "Asistente juvenil",
-      "file": "assets/presentation/avatars/young-assistant.livliv",
-      "attribution": "Asistente juvenil - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
-    },
-    "custom-1123-e7b9f1": {
-      "name": "Coronado Cho",
-      "file": "assets/presentation/avatars/coronado-cho.livliv",
-      "attribution": "Coronado Cho - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
-    },
-    "custom-1123-334106": {
-      "name": "Pantera",
-      "file": "assets/presentation/avatars/panther.livliv",
-      "attribution": "Pantera - aportado por el usuario; creado con IA en LivLiv (livliv.ai)"
     },
     "custom-1123-c0bc4c": {
       "name": "Panterita",
@@ -101,11 +76,5 @@
     "custom-1123-cde1c2": "kokoro-mika",
     "custom-1123-c0bc4c": "kokoro-panterita"
   },
-  "featured_avatar_ids": [
-    "default",
-    "custom-1121-7264d8",
-    "custom-1123-cde1c2",
-    "custom-1123-c0bc4c"
-  ],
   "web_search_enabled": false
 }

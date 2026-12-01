@@ -31,19 +31,8 @@ const feedbackTimers = new Map();
 let audioContext, noticeTimer, expiryTimer;
 let activeAvatar, avatarChange = 0, selectedVoice = "default";
 
-let avatarCatalogUnlocked = false;
-
-function visibleAvatars(choices) {
-  const featured = state.health?.featured_avatar_ids;
-  return !featured?.length || avatarCatalogUnlocked
-    ? choices : choices.filter(({ id }) => featured.includes(id));
-}
-
 function initialAvatar() {
-  const choices = state.health?.avatars || [];
-  const featured = state.health?.featured_avatar_ids;
-  return featured?.length
-    ? featured.map((id) => choices.find((item) => item.id === id)).find(Boolean) : choices[0];
+  return (state.health?.avatars || [])[0];
 }
 
 function status(text, tone = "info", feedback = ui.status, duration = 0) {
@@ -156,7 +145,6 @@ function updateWelcome() {
 
 function resetView({ restoreAvatar = true } = {}) {
   clearQuery();
-  avatarCatalogUnlocked = false;
   renderAvatarCatalog(state.health?.avatars || []);
   selectedVoice = "default";
   ui["character-dialog"].close();
@@ -222,7 +210,7 @@ async function health({ retryAvatar = false } = {}) {
 }
 
 function renderAvatarCatalog(choices) {
-  const cards = visibleAvatars(choices).map(({ id, name, thumbnail }) => {
+  const cards = choices.map(({ id, name, thumbnail }) => {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "avatar-card";
@@ -634,12 +622,6 @@ ui.end.addEventListener("click", () => command("end_session"));
 ui.retry.addEventListener("click", () => health({ retryAvatar: true }));
 ui.personalize.addEventListener("click", () => ui["character-dialog"].showModal());
 ui["close-characters"].addEventListener("click", () => ui["character-dialog"].close());
-ui["assistant-phase"].addEventListener("dblclick", () => {
-  if (ui["assistant-phase"].dataset.phase !== "ready" || state.work || state.changing) return;
-  avatarCatalogUnlocked = true;
-  renderAvatarCatalog(state.health?.avatars || []);
-  controls();
-});
 ui["avatar-grid"].addEventListener("click", async (event) => {
   const card = event.target.closest("button[data-avatar-id]");
   if (!card || state.work || state.changing) return;
