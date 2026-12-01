@@ -38,6 +38,25 @@ curl -fL "$voice_url/es_AR-daniela-high.onnx.json" -o runtime/voices/es_AR-danie
 
 Configura `piper_python` con `tools/neural-voice/.venv/bin/python` en Linux o `tools/neural-voice/.venv/Scripts/python.exe` en Windows y `piper_model` con `runtime/voices/es_AR-daniela-high.onnx`. El arranque y la síntesis usan los archivos locales. Consulta hashes, atribuciones y resultados en el [ensayo de voz](../research/m6-voice.md#voz-neuronal-daniela).
 
+### Kokoro ONNX (voces por personaje)
+
+Alternativa neuronal local en CPU documentada en la [decisión 0017](../decisions/0017-kokoro-onnx-local-tts.md), con respaldo automático a Piper y eSpeak NG si falta algún archivo o falla la síntesis. Preparación con conexión desde la raíz:
+
+```bash
+uv sync --project tools/kokoro-voice --locked
+mkdir -p runtime/voices/kokoro
+kokoro_url="https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
+curl -fL "$kokoro_url/kokoro-v1.0.onnx" -o runtime/voices/kokoro/kokoro-v1.0.onnx
+curl -fL "$kokoro_url/voices-v1.0.bin" -o runtime/voices/kokoro/voices-v1.0.bin
+sha256sum runtime/voices/kokoro/kokoro-v1.0.onnx runtime/voices/kokoro/voices-v1.0.bin
+```
+
+Hashes esperados:
+- `kokoro-v1.0.onnx`: `7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5`
+- `voices-v1.0.bin`: `bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d`
+
+El ejemplo [kokoro-voices.example.json](../../config/kokoro-voices.example.json) contiene las cuatro asociaciones de personaje y voz en español latino (`es-419`) para Jaguar chibi, Jaguar UPV, Mika Turing y Panterita. En Windows cambia `kokoro_python` a `tools/kokoro-voice/.venv/Scripts/python.exe` (y `piper_python` si conservas el respaldo). El ajuste de tono de Panterita (`pitch: 1.1`) usa `ffmpeg` con filtro `rubberband` en memoria si está disponible en `PATH`; en caso contrario conserva la salida base de Kokoro. La validación en Windows 11 sigue pendiente.
+
 ### Galería y selector de voz
 
 Para preparar por primera vez la presentación operativa, copia `config/kiosk.example.json` a `runtime/kiosk.json` si todavía no tienes un archivo de configuración propio. Desde la raíz:

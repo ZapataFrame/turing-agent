@@ -206,8 +206,8 @@ def main():
                 if service.process is None:
                     service.start()
             print(f"Abre http://127.0.0.1:{config.listen_port}/  ·  Ctrl+C para detener", flush=True)
-            if not config.piper_model and not config.tts_command:
-                print("Voz de salida: prepara Piper o configura eSpeak. Consulta la guía de voz.", flush=True)
+            if not config.kokoro_model and not config.piper_model and not config.tts_command:
+                print("Voz de salida: prepara Kokoro, Piper o configura eSpeak. Consulta la guía de voz.", flush=True)
             while True:
                 time.sleep(2)
                 for service in services:
