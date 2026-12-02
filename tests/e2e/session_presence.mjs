@@ -40,7 +40,8 @@ try {
   assert.equal(await page.locator('#personalize svg').count(),1);
   assert.equal(await page.locator('#question-state').count(),0);
   assert.equal((await page.locator('.field-meta').textContent()).trim(),'0/2000');
-  await page.getByRole('button',{name:'Silenciar voz',exact:true}).click();
+  await page.getByRole('button',{name:'Silenciar voz',exact:true}).tap();
+  assert.equal(await page.locator('.voice-controls').evaluate(node=>getComputedStyle(node,'::after').display),'none','Touch activation must not leave a tooltip');
   holdQuery=true;
   const arrival=new Promise(resolve=>{queryArrived=resolve;});
   let phase='local_search';
@@ -71,9 +72,26 @@ try {
   assert.equal(await page.locator('#idle').evaluate(el=>getComputedStyle(el).opacity),'1');
   assert.equal(await page.locator('#idle-countdown').textContent(),`${warning-1} segundos`);
   assert.equal(await page.locator('#idle-progress').getAttribute('max'),String(warning));
+  const motion=await page.locator('#idle-progress-fill').evaluate(node=>{
+    const animation=node.getAnimations()[0];
+    const time=animation.currentTime;
+    animation.pause();
+    const samples=[0,250,500].map(value=>{
+      animation.currentTime=value;
+      return node.getBoundingClientRect().width;
+    });
+    const timing=animation.effect.getTiming();
+    animation.currentTime=time;animation.play();
+    return {samples,easing:timing.easing,duration:timing.duration};
+  });
+  assert.equal(motion.easing,'linear');
+  assert.ok(motion.duration>=(warning-1)*1000-100 && motion.duration<=warning*1000);
+  assert.ok(motion.samples[0]>motion.samples[1]&&motion.samples[1]>motion.samples[2], 'The fill changes between second boundaries');
+  assert.ok(Math.abs((motion.samples[0]-motion.samples[1])-(motion.samples[1]-motion.samples[2]))<.05,'Equal fractional intervals travel the same distance');
+
   assert.equal(await page.locator('#idle button,.idle-hint').count(),0);
   assert.equal(await page.locator('#idle-description').textContent(),'Se cerrará la sesión por inactividad');
-  const bar=await page.locator('#idle-progress').boundingBox(),description=await page.locator('#idle-description').boundingBox();
+  const bar=await page.locator('.idle-progress-track').boundingBox(),description=await page.locator('#idle-description').boundingBox();
   assert.ok(description.y>=bar.y+bar.height,'The inactivity message belongs below the progress bar');
   assert.equal(await page.locator('#idle-title').evaluate(el=>el===document.activeElement),true);
   await shot('idle-center-1366');
@@ -116,6 +134,7 @@ try {
   await question.fill('catálogo');await question.press('Enter');await result;await ready();
   await page.clock.fastForward((timeout-warning+1)*1000);await page.locator('#idle[open]').waitFor();
   assert.equal(await page.locator('#idle').evaluate(el=>getComputedStyle(el).animationName),'none');
+  assert.equal(await page.locator('#idle-progress-fill').evaluate(el=>el.getAnimations().length),0,'Reduced motion retains an unanimated progress value');
   const touchRenewed=page.waitForResponse(r=>r.url().endsWith('/api/session-activity'));
   const titleBox=await page.getByRole('heading',{name:'¿Sigues ahí?',exact:true}).boundingBox();
   await page.touchscreen.tap(titleBox.x+titleBox.width/2,titleBox.y+titleBox.height/2);await touchRenewed;

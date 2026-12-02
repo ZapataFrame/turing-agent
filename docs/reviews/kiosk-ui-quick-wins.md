@@ -163,3 +163,11 @@ Evidencia local de esta revisión: [`runtime/ui-presence/`](../../runtime/ui-pre
 | Duración configurable | Corregida (técnica) | Segunda ejecución Chromium con total 90 s y aviso 10 s; carga y validación de variables de entorno en pruebas unitarias. |
 
 Validación: **119 unitarias y 44 HTTP correctas**, importaciones y `git diff --check`; dos ejecuciones de `session_presence.mjs` (150/30 y 90/10). Logs locales `runtime/ui-presence/config-{unit,http,presence,custom}.log`; capturas alternativas en `runtime/ui-presence-custom/`. Son pruebas con motores simulados. No se publican cambios.
+
+## Correcciones de tooltip y barra continua (PR #31)
+
+El tooltip de voz se oculta al activar el toggle con ratón, teclado o toque, y con Escape. Un nuevo hover o foco de teclado permite consultar de nuevo la ayuda; el foco y `aria-pressed` se conservan. Se retira el `title` nativo para evitar un segundo tooltip y se excluye el hover persistente de pantallas táctiles.
+
+La barra visible utiliza una transformación con Web Animations, lineal hasta el vencimiento confirmado, en lugar de actualizar visualmente el ancho cada segundo. El contador y el `progress` accesible siguen comunicando los segundos restantes. La animación se cancela al cerrar, renovar o invalidar la sesión y se resincroniza al recuperar visibilidad; con movimiento reducido se conserva un valor sin animación continua.
+
+Verificación: Chromium de anotaciones (hover, clic, salida del puntero, foco, Escape y Space), presencia (toque, intervalos fraccionarios de 250 ms con distancias iguales, renovación, expiración y movimiento reducido) y regresión quick wins. Logs locales: `runtime/ui-presence/tooltip-fix.log`, `linear-progress.log` y `tooltip-progress-regression.log`. Se inspeccionaron las capturas del campo bloqueado y del aviso a 1366 px. Las pruebas mantienen motores simulados; este incremento no cambia backend, modelos ni configuración de tiempos.

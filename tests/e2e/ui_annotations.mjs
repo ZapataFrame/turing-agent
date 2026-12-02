@@ -35,7 +35,24 @@ try {
   const available=await field.evaluate(node=>getComputedStyle(node).backgroundImage);
   assert.equal(available,'none');
   await screenshot('available-1366');
-  await page.getByRole('button',{name:'Silenciar voz',exact:true}).click();
+  const muteButton=page.locator('#voice-mute');
+  const hint=()=>page.locator('.voice-controls').evaluate(node=>getComputedStyle(node,'::after').display);
+  await muteButton.hover();assert.equal(await hint(),'block');
+  assert.equal(await muteButton.getAttribute('title'),null,'Avoid a second native tooltip');
+  await muteButton.click();assert.equal(await hint(),'none','Activation dismisses the tooltip while still hovered and focused');
+  assert.equal(await muteButton.evaluate(node=>node===document.activeElement),true,'Keep keyboard focus');
+  await page.mouse.move(650,740);assert.equal(await hint(),'none','Pointer exit cannot leave a focused tooltip behind');
+  await muteButton.hover();assert.equal(await hint(),'block','A fresh hover can show the next action');
+  await page.mouse.move(650,740);
+  await muteButton.blur();await page.keyboard.press('Tab');
+  await muteButton.focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');
+  assert.equal(await hint(),'block','Keyboard focus still offers help');
+  await page.keyboard.press('Escape');assert.equal(await hint(),'none');
+  await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');
+  assert.equal(await hint(),'block');
+  await page.keyboard.press('Space');assert.equal(await hint(),'none','Keyboard activation dismisses help');
+  await muteButton.click();
+
   await page.emulateMedia({reducedMotion:'reduce'});
   let release,arrived;
   let seen=new Promise(resolve=>{arrived=resolve;});

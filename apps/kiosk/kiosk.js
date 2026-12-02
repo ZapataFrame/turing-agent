@@ -6,7 +6,7 @@ import { IdleSession } from "/idle-session.js";
 
 const byId = (id) => document.getElementById(id);
 const ui = Object.fromEntries(
-  ["query-phase-announcement", "idle-countdown", "idle-progress", "idle-announcement", "idle-error", "external-dialog", "external-domain", "external-open", "external-cancel", "history-limit", "voice-mute", "voice-status", "question-count", "session-tools", "new", "end", "campus", "answer",
+  ["query-phase-announcement", "idle-countdown", "idle-progress", "idle-progress-fill", "idle-announcement", "idle-error", "external-dialog", "external-domain", "external-open", "external-cancel", "history-limit", "voice-mute", "voice-status", "question-count", "session-tools", "new", "end", "campus", "answer",
    "query-form", "question", "question-lock", "send",
    "status", "retry", "reset", "idle", "avatar", "credit",
    "personalize", "character-dialog", "close-characters",
@@ -111,8 +111,7 @@ function controls() {
     mute.replaceChildren(icon(symbol));
     mute.dataset.symbol = symbol;
   }
-  mute.title = !state.health?.voices?.length ? "La voz no está disponible" : state.muted ? "Activar voz" : "Silenciar voz";
-  mute.parentElement.dataset.voiceHint = mute.title;
+  mute.parentElement.dataset.voiceHint = !state.health?.voices?.length ? "La voz no está disponible" : state.muted ? "Activar voz" : "Silenciar voz";
   ui["voice-status"].textContent = !state.health?.voices?.length
     ? "La voz no está disponible. Puedes continuar por texto."
     : state.muted ? "Voz silenciada" : "";
@@ -201,7 +200,7 @@ function resetView({ restoreAvatar = true } = {}) {
 
 const idleSession = new IdleSession({
   dialog: ui.idle, announcement: ui["idle-announcement"], countdown: ui["idle-countdown"],
-  progress: ui["idle-progress"], error: ui["idle-error"],
+  progress: ui["idle-progress"], fill: ui["idle-progress-fill"], error: ui["idle-error"],
   getSession: () => state.session,
   protectedWork: () => state.changing || Boolean(state.work && state.health?.request_timeout_seconds === 0),
   renew: async (snapshot, signal) => {
@@ -713,7 +712,16 @@ async function speak({ intro = false, preparedAudio = null, turn = state.last } 
   }
 }
 
-ui["voice-mute"].addEventListener("click", async () => {
+const muteButton = ui["voice-mute"];
+const hideVoiceHint = () => { muteButton.parentElement.dataset.hintDismissed = "true"; };
+const allowVoiceHint = () => { delete muteButton.parentElement.dataset.hintDismissed; };
+muteButton.addEventListener("pointerenter", allowVoiceHint);
+muteButton.addEventListener("pointerleave", hideVoiceHint);
+muteButton.addEventListener("focus", allowVoiceHint);
+muteButton.addEventListener("blur", hideVoiceHint);
+muteButton.addEventListener("keydown", event => { if (event.key === "Escape") hideVoiceHint(); });
+muteButton.addEventListener("click", async () => {
+  hideVoiceHint();
   state.muted = !state.muted;
   controls();
   if (state.muted && state.work && state.work.kind !== "query") await command("stop_response", ui["voice-mute"]);

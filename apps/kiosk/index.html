@@ -77,7 +77,7 @@
 
       </div>
       <div class="voice-controls">
-        <button id="voice-mute" type="button" aria-label="Silenciar voz" title="Silenciar voz" aria-pressed="false" aria-describedby="voice-status">
+        <button id="voice-mute" type="button" aria-label="Silenciar voz" aria-pressed="false" aria-describedby="voice-status">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4V4Zm4 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
         </button>
         <span class="visually-hidden" id="voice-status" role="status"></span>
@@ -103,7 +103,10 @@
     <p id="idle-announcement" class="visually-hidden" role="status"></p>
     <h2 id="idle-title" tabindex="-1" autofocus>¿Sigues ahí?</h2>
     <p id="idle-countdown"></p>
-    <progress id="idle-progress" max="30" value="30" aria-label="Tiempo restante de la sesión"></progress>
+    <div class="idle-progress-track">
+      <progress id="idle-progress" class="visually-hidden" max="30" value="30" aria-label="Tiempo restante de la sesión"></progress>
+      <span id="idle-progress-fill" aria-hidden="true"></span>
+    </div>
     <p id="idle-description">Se cerrará la sesión por inactividad</p>
     <p id="idle-error" role="status"></p>
   </dialog>

@@ -1,12 +1,14 @@
 // Server deadlines remain authoritative. Only real visitor events renew them.
 export class IdleSession {
-  constructor({dialog, announcement, countdown, progress, error, getSession, protectedWork, renew, expire}) {
-    Object.assign(this, {dialog, announcement, countdown, progress, error, getSession, protectedWork, requestRenewal:renew, expire});
+  constructor({dialog, announcement, countdown, progress, fill, error, getSession, protectedWork, renew, expire}) {
+    Object.assign(this, {dialog, announcement, countdown, progress, fill, error, getSession, protectedWork, requestRenewal:renew, expire});
     this.deadline = null;
     this.sessionKey = null;
     this.sequence = 0;
     this.pending = false;
     this.lastRenewal = -Infinity;
+    this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    this.reducedMotion.addEventListener('change', () => { this.stopProgress(); this.tick(); });
     this.onActivity = event => {
       if (!event.isTrusted) return;
       if (event.type === 'pointermove') {
@@ -23,7 +25,35 @@ export class IdleSession {
     document.addEventListener('visibilitychange', () => this.setExpiry(this.getSession()?.expires_at));
   }
 
+  stopProgress() {
+    if (this.progressAnimation) {
+      this.fill.style.transform = getComputedStyle(this.fill).transform;
+      this.progressAnimation.cancel();
+      this.progressAnimation = null;
+    }
+    this.progressKey = null;
+  }
+
+  animateProgress(remaining, windowSeconds) {
+    const ratio = Math.max(0, Math.min(1, remaining / (windowSeconds * 1000)));
+    if (this.reducedMotion.matches) {
+      this.stopProgress();
+      this.fill.style.transform = `scaleX(${ratio})`;
+      return;
+    }
+    const key = `${this.deadline}:${windowSeconds}`;
+    if (this.progressKey === key) return;
+    this.stopProgress();
+    this.fill.style.transform = `scaleX(${ratio})`;
+    this.progressAnimation = this.fill.animate(
+      [{transform:`scaleX(${ratio})`}, {transform:'scaleX(0)'}],
+      {duration:remaining, easing:'linear', fill:'forwards'}
+    );
+    this.progressKey = key;
+  }
+
   close(immediate=false) {
+    this.stopProgress();
     clearTimeout(this.closeTimer);
     if (!this.dialog.open) return;
     if (immediate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -51,6 +81,7 @@ export class IdleSession {
 
   setExpiry(value) {
     clearTimeout(this.timer);
+    this.stopProgress();
     const session = this.getSession();
     if (!session || !value) { this.clear(); return; }
     const key = `${session.session_id}:${session.generation_epoch}`;
@@ -92,6 +123,7 @@ export class IdleSession {
       this.countdown.textContent=`${Math.ceil(remaining/1000)} segundos`;
       this.progress.max=windowSeconds;
       this.progress.value=Math.min(windowSeconds,remaining/1000);
+      this.animateProgress(remaining,windowSeconds);
     } else this.close();
     this.timer=setTimeout(()=>this.tick(),Math.min(1000,remaining));
   }
