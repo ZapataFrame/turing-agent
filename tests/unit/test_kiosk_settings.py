@@ -12,6 +12,17 @@ from apps.backend.settings import ADMIN_PASSWORD, TAVILY_API_KEY, ENV_FIELDS, Co
 
 
 class KioskSettingsTests(unittest.TestCase):
+    def test_idle_deadline_and_warning_are_configurable(self):
+        config = load_config(None, self.runtime, {})
+        self.assertEqual((config.idle_timeout_seconds, config.idle_warning_seconds), (150, 30))
+        custom = load_config(None, self.runtime, {
+            "UPV_KIOSK_IDLE_TIMEOUT_SECONDS": "90", "UPV_KIOSK_IDLE_WARNING_SECONDS": "10",
+        })
+        self.assertEqual((custom.idle_timeout_seconds, custom.idle_warning_seconds), (90, 10))
+        for value in (0, 301, True, 1.5):
+            with self.assertRaisesRegex(ValueError, "idle_warning_seconds"):
+                Config(idle_warning_seconds=value)
+
     def test_tavily_credentials_are_separate_from_serialized_configuration(self):
         self.env_file.write_text("UPV_WEB_SEARCH_ENABLED=true\nTAVILY_API_KEY=technical-secret\n")
         with patch.dict(os.environ, {}, clear=True):

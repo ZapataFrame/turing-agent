@@ -68,7 +68,7 @@ async def serve(catalogue_root):
     alternate = Path("assets/presentation/avatars/jaguar-upv.livliv")
     choices = {"custom-1121-7264d8": {"name": "Jaguar UPV", "file": str(alternate),
                                    "attribution": "Jaguar UPV · LivLiv"}}
-    config = Config(idle_timeout_seconds=int(os.getenv("KIOSK_FIXTURE_IDLE_TIMEOUT", "300")), pdf_rag_root=str(catalogue_root), avatar_file=avatar, avatar_name="Jaguar chibi",
+    config = Config(idle_warning_seconds=int(os.getenv("KIOSK_FIXTURE_IDLE_WARNING", "30")), idle_timeout_seconds=int(os.getenv("KIOSK_FIXTURE_IDLE_TIMEOUT", "300")), pdf_rag_root=str(catalogue_root), avatar_file=avatar, avatar_name="Jaguar chibi",
                     avatar_personalities={"custom-1121-7264d8": "confident"} if alternate.is_file() else None,
                     avatar_choices=choices if alternate.is_file() else None)
     app = create_app(config, model=Model(), voice=Voice())

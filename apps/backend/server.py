@@ -77,7 +77,7 @@ async def protect(request, handler):
 
 def create_app(config, *, model=None, voice=None, admin_password=None, tavily_api_key=None, web_search=None):
     schemas = load_validators(sorted(CONTRACTS.glob("*.schema.json")))
-    sessions = Sessions(config.kiosk_id, config.idle_timeout_seconds, config.request_timeout_seconds)
+    sessions = Sessions(config.kiosk_id, config.idle_timeout_seconds, config.request_timeout_seconds, config.idle_warning_seconds)
     app = web.Application(middlewares=[protect], client_max_size=16 * 1024)
     pdf_knowledge = PdfKnowledge(Path(config.pdf_rag_root), config.ollama_url)
     if admin_password is not None:

@@ -71,10 +71,11 @@ class Session:
 
 
 class Sessions:
-    def __init__(self, kiosk_id, idle_timeout, request_timeout):
+    def __init__(self, kiosk_id, idle_timeout, request_timeout, idle_warning=30):
         self.on_invalidate = None
         self.kiosk_id = kiosk_id
         self.idle_timeout = idle_timeout
+        self.idle_warning = min(idle_warning, idle_timeout)
         self.request_timeout = request_timeout or None
         self.epoch = 0
         self.session = None
@@ -86,6 +87,7 @@ class Sessions:
             "schema_version": "1.0.0", "kiosk_id": self.kiosk_id, "session_id": session.id,
             "generation_epoch": session.epoch, "created_at": session.created,
             "expires_at": session.expiry_stamp, "idle_timeout_seconds": self.idle_timeout,
+            "idle_warning_seconds": self.idle_warning,
             "state": state or ("processing" if session.active else "ready"),
         }
         if data["state"] == "processing":

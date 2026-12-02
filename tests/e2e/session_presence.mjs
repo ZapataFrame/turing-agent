@@ -4,8 +4,10 @@ import {once} from 'node:events';
 import {createInterface} from 'node:readline';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
-const output='runtime/ui-presence';await mkdir(output,{recursive:true});
-const server=spawn('.venv/bin/python',['-m','tests.e2e.fixture_server'],{env:{...process.env,PYTHONDONTWRITEBYTECODE:'1',KIOSK_FIXTURE_IDLE_TIMEOUT:'60'},stdio:['ignore','pipe','inherit']});
+const timeout=Number(process.env.KIOSK_PRESENCE_IDLE_TOTAL || 150);
+const warning=Number(process.env.KIOSK_PRESENCE_WARNING_SECONDS || 30);
+const output=process.env.KIOSK_PRESENCE_OUTPUT || 'runtime/ui-presence';await mkdir(output,{recursive:true});
+const server=spawn('.venv/bin/python',['-m','tests.e2e.fixture_server'],{env:{...process.env,PYTHONDONTWRITEBYTECODE:'1',KIOSK_FIXTURE_IDLE_TIMEOUT:String(timeout),KIOSK_FIXTURE_IDLE_WARNING:String(warning)},stdio:['ignore','pipe','inherit']});
 const origin=(await once(createInterface({input:server.stdout}),'line'))[0];
 let browser,page;
 try {
@@ -14,7 +16,7 @@ try {
   page=await context.newPage();page.setDefaultTimeout(12000);
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.clock.install({time:new Date()});await page.clock.pauseAt(new Date());
-  const deadline=async()=>new Date(await page.evaluate(()=>Date.now()+60000)).toISOString();
+  const deadline=async()=>new Date(await page.evaluate(seconds=>Date.now()+seconds*1000,timeout)).toISOString();
   await page.route('**/api/sessions',async route=>{const data=await(await route.fetch()).json();data.expires_at=await deadline();await route.fulfill({json:data});});
   let failRenewal=false,holdRenewal=false,renewalRelease,renewals=0;
   await page.route('**/api/session-activity',async route=>{
@@ -53,19 +55,22 @@ try {
   await shot('web-phase');
   phase='composing';await page.clock.runFor(800);
   await page.locator('.pending-copy').getByText('Estoy preparando la respuesta…',{exact:true}).waitFor();
-  await page.clock.fastForward(70000);
+  await page.clock.fastForward((timeout+10)*1000);
   assert.equal(await page.locator('#idle').isVisible(),false,'Protected work cannot show an imminent timeout');
   queryRelease();await ready();holdQuery=false;await page.unroute('**/api/query-status');
   assert.equal(await page.locator('#answer-text').isVisible(),true);
   const panel=await page.locator('.conversation').boundingBox(),tools=await page.locator('#session-tools').boundingBox();
   assert.ok(tools.y>=panel.y+24,'Session tools sit below the top edge');
   await shot('layout-1366');
-  await page.clock.fastForward(31000);
+  await page.clock.fastForward((timeout-warning)*1000-1000);
+  assert.equal(await page.locator("#idle").isVisible(),false,"No warning before the configured idle period");
+  await page.clock.fastForward(2000);
   await page.locator('#idle[open]').waitFor();await page.clock.runFor(400);
   assert.equal(await page.locator('#idle').getAttribute('role'),null,'Use the native modal dialog');
   assert.equal(await page.locator('#idle').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
   assert.equal(await page.locator('#idle').evaluate(el=>getComputedStyle(el).opacity),'1');
-  assert.match(await page.locator('#idle-countdown').textContent(),/29 segundos/);
+  assert.equal(await page.locator('#idle-countdown').textContent(),`${warning-1} segundos`);
+  assert.equal(await page.locator('#idle-progress').getAttribute('max'),String(warning));
   assert.equal(await page.locator('#idle button,.idle-hint').count(),0);
   assert.equal(await page.locator('#idle-description').textContent(),'Se cerrará la sesión por inactividad');
   const bar=await page.locator('#idle-progress').boundingBox(),description=await page.locator('#idle-description').boundingBox();
@@ -83,7 +88,7 @@ try {
   assert.equal(renewals,before+1);
   for(let i=0;i<12;i++) await page.mouse.move(40+i,50);
   assert.equal(renewals,before+1,'Mouse motion is throttled');
-  await page.clock.fastForward(31000);await page.locator('#idle[open]').waitFor();
+  await page.clock.fastForward((timeout-warning+1)*1000);await page.locator('#idle[open]').waitFor();
   failRenewal=true;
   const failed=page.waitForResponse(r=>r.url().endsWith('/api/session-activity'));
   await page.mouse.move(80,80);await failed;
@@ -95,10 +100,10 @@ try {
   await page.waitForFunction(()=>document.querySelector('#idle').getAttribute('aria-busy')==='false');await page.clock.runFor(1);
   await page.waitForFunction(()=>document.querySelector('#idle').classList.contains('is-closing'));
   await page.clock.runFor(200);await page.locator('#idle').waitFor({state:'hidden'});
-  await page.clock.fastForward(31000);await page.locator('#idle[open]').waitFor();
+  await page.clock.fastForward((timeout-warning+1)*1000);await page.locator('#idle[open]').waitFor();
   holdRenewal=true;
   await page.mouse.move(100,100);await page.waitForFunction(()=>document.querySelector('#idle').getAttribute('aria-busy')==='true');
-  await page.clock.fastForward(31000);
+  await page.clock.fastForward((warning+1)*1000);
   await page.clock.runFor(200);
   assert.equal(await page.locator('#idle').isVisible(),false);
   assert.equal(await page.locator('#answer').isVisible(),false);
@@ -109,7 +114,7 @@ try {
   await page.getByRole('button',{name:'Silenciar voz',exact:true}).click();
   const result=page.waitForResponse(r=>r.url().endsWith('/api/query'));
   await question.fill('catálogo');await question.press('Enter');await result;await ready();
-  await page.clock.fastForward(31000);await page.locator('#idle[open]').waitFor();
+  await page.clock.fastForward((timeout-warning+1)*1000);await page.locator('#idle[open]').waitFor();
   assert.equal(await page.locator('#idle').evaluate(el=>getComputedStyle(el).animationName),'none');
   const touchRenewed=page.waitForResponse(r=>r.url().endsWith('/api/session-activity'));
   const titleBox=await page.getByRole('heading',{name:'¿Sigues ahí?',exact:true}).boundingBox();

@@ -80,7 +80,7 @@ export class IdleSession {
       this.expire(id);
       return;
     }
-    const windowSeconds = Math.min(30,session.idle_timeout_seconds);
+    const windowSeconds = Math.min(session.idle_warning_seconds ?? 30,session.idle_timeout_seconds);
     if (remaining<=windowSeconds*1000) {
       clearTimeout(this.closeTimer);
       this.dialog.classList.remove('is-closing');

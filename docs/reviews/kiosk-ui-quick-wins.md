@@ -152,3 +152,14 @@ KIOSK_CHROMIUM=/home/zapata/.cache/ms-playwright/chromium-1255/chrome-linux64/ch
 ```
 
 Evidencia local de esta revisión: [`runtime/ui-presence/`](../../runtime/ui-presence/). El resto de IDs y observaciones pospuestas conserva el alcance del registro completo.
+
+## Configuración del plazo de inactividad
+
+2 de diciembre de 2026. Se ajusta UI-08 a 120 s antes del aviso y 30 s de cuenta regresiva. `idle_timeout_seconds=150` mantiene el plazo total del servidor; `idle_warning_seconds=30` configura la ventana final. Ambos admiten JSON y variables de entorno documentadas en README y `.env.example`. Se actualizó también el perfil local ignorado `runtime/kiosk.json`, sin versionarlo. Los cambios se aplican al reiniciar el supervisor.
+
+| Ajuste | Estado | Evidencia |
+|---|---|---|
+| Dos minutos antes del aviso, luego 30 segundos | Corregida (técnica) | Chromium con reloj controlado: aviso ausente antes del umbral, segundos y máximo de barra correctos; actividad, renovación fallida/tardía y expiración. |
+| Duración configurable | Corregida (técnica) | Segunda ejecución Chromium con total 90 s y aviso 10 s; carga y validación de variables de entorno en pruebas unitarias. |
+
+Validación: **119 unitarias y 44 HTTP correctas**, importaciones y `git diff --check`; dos ejecuciones de `session_presence.mjs` (150/30 y 90/10). Logs locales `runtime/ui-presence/config-{unit,http,presence,custom}.log`; capturas alternativas en `runtime/ui-presence-custom/`. Son pruebas con motores simulados. No se publican cambios.
