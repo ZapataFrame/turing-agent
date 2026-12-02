@@ -1,4 +1,5 @@
 import { renderText } from "/response-text.js";
+import { icon } from "/icons.js";
 // Cards hold references to session data; the DOM is never the turn store.
 export function responseCard(root, turn, { current, link, speak, stop, status }) {
   root.className = "answer";
@@ -14,8 +15,10 @@ export function responseCard(root, turn, { current, link, speak, stop, status })
   function button(label, action, attribute) {
     const element = document.createElement("button");
     element.type = "button";
-    element.textContent = label;
+    element.className = "icon-button";
+    element.append(icon({Copiar: "copy", Escuchar: "volume", Detener: "stop"}[label]));
     element.setAttribute("aria-label", `${label} respuesta ${turn.number || "actual"}`);
+    element.title = element.getAttribute("aria-label");
     element.dataset[attribute] = "";
     element.addEventListener("click", action);
     actions.append(element);
@@ -73,11 +76,19 @@ export function responseCard(root, turn, { current, link, speak, stop, status })
   phone.href = "tel:+528341711100";
   phone.textContent = "(834) 171 1100";
   help.append(phone, ".");
-  root.replaceChildren(heading, text, actions, copied, speech, sources, help);
+  const header = document.createElement("div");
+  header.className = "answer-header";
+  header.append(heading, actions);
+  const extraActions = document.createElement("nav");
+  extraActions.className = "controls answer-extra";
+  extraActions.setAttribute("aria-label", "Más opciones de la respuesta");
+  root.replaceChildren(header, text, copied, speech, extraActions, sources, help);
+  root.setAttribute("aria-busy", "false");
+  delete root.dataset.pendingRequest;
   if (current) {
     for (const [id, node] of Object.entries({"answer-heading": heading, "answer-text": text,
       "answer-actions": actions, "copy-answer": copy, "copy-status": copied, sources, citations})) node.id = id;
     root.setAttribute("aria-labelledby", "answer-heading");
   } else root.setAttribute("aria-label", `Respuesta ${turn.number}`);
-  return { root, heading, text, actions, copy, copied, speech, replay, stopping };
+  return { root, heading, text, actions, copy, copied, speech, replay, stopping, extraActions };
 }

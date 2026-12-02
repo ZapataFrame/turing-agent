@@ -29,7 +29,7 @@ from .avatar_assets import avatar_thumbnail
 
 UI = ROOT / "apps/kiosk"
 ASSETS = {"/": "index.html", "/kiosk.css": "kiosk.css", "/kiosk.js": "kiosk.js",
-          "/avatar.js": "avatar.js", "/response-card.js": "response-card.js", "/response-text.js": "response-text.js",
+          "/avatar.js": "avatar.js", "/response-card.js": "response-card.js", "/response-text.js": "response-text.js", "/icons.js": "icons.js",
           "/ui.css": ROOT / "apps/shared/ui.css",
           "/upv-logo.png": ROOT / "assets/brand/upv-logo.png",
           "/manrope-latin.woff2": ROOT / "assets/fonts/manrope-latin.woff2"}

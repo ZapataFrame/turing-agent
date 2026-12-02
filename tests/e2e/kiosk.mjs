@@ -127,7 +127,7 @@ try {
   await mkdir("runtime/browser", { recursive: true });
   await page.screenshot({ path: "runtime/browser/history.png" });
   await page.screenshot({ path: "runtime/browser/desktop.png" });
-  assert.equal(await page.locator("#answer [data-speak]").textContent(), "Escuchar");
+  assert.equal(await page.locator("#answer [data-speak] svg").count(), 1);
   assert.equal(await page.getByRole("button", { name: "Escuchar respuesta 2", exact: true }).count(), 1);
   await page.locator("#answer [data-speak]").click();
   await page.getByRole("button", { name: "Detener", exact: true }).waitFor();

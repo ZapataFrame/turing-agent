@@ -234,7 +234,7 @@ try {
     await route.fulfill({json:{...data,voices:[],tts_ready:false}});
   });
   await page.reload();
-  await page.locator('#voice-status').getByText(/La voz no está disponible/).waitFor();
+  await page.waitForFunction(()=>document.querySelector('#voice-status').textContent.includes('La voz no está disponible'));
   assert.equal(await page.locator('#voice-mute').isDisabled(),true);
   assert.deepEqual(errors,[]);
   console.log('UI quick wins: keyboard, cards, historical replay, long queue, mute, clipboard, reflow OK');

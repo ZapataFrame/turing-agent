@@ -1,17 +1,19 @@
 import { Avatar } from "/avatar.js";
 import { responseCard } from "/response-card.js";
 import { safeLink } from "/response-text.js";
+import { icon } from "/icons.js";
 
 const byId = (id) => document.getElementById(id);
 const ui = Object.fromEntries(
   ["idle-countdown", "idle-progress", "idle-announcement", "idle-error", "external-dialog", "external-domain", "external-open", "external-cancel", "history-limit", "voice-mute", "voice-status", "question-count", "session-tools", "new", "end", "campus", "answer",
-   "query-form", "question", "send",
+   "query-form", "question", "question-state", "question-lock", "send",
    "status", "retry", "reset", "idle", "extend", "avatar", "credit",
    "personalize", "character-dialog", "close-characters",
    "avatar-grid", "avatar-feedback", "intro-status", "assistant-jump",
    "assistant-phase", "question-bubble", "question-echo", "conversation-history", "welcome-introduction"]
     .map((id) => [id, byId(id)])
 );
+ui["question-lock"].append(icon("lock"));
 const avatar = new Avatar(ui.avatar, ui.credit);
 const state = { health: null, session: null, work: null, changing: false, last: null, current: null, turns: [], turnNumber: 0, muted: false };
 const headings = {
@@ -81,6 +83,14 @@ function controls() {
   ui.send.textContent = active ? "Detener" : "Consultar";
   ui.send.dataset.action = active ? "stop" : "query";
   ui.question.readOnly = locked;
+  ui.question.parentElement.dataset.locked = String(locked);
+  ui["question-lock"].hidden = !locked;
+  ui.question.placeholder = !locked ? "Escribe aquí tu pregunta…"
+    : state.work?.kind === "query" ? "Consulta en curso…"
+    : state.work ? "Lectura en curso…" : "Un momento…";
+  ui["question-state"].textContent = !locked ? "Tu pregunta"
+    : state.work?.kind === "query" ? "Espera la respuesta o detén la consulta."
+    : state.work ? "Detén la lectura para escribir otra pregunta." : "Preparando la sesión…";
   ui["query-form"].setAttribute("aria-busy", String(locked));
   for (const button of document.querySelectorAll("[data-question]")) button.disabled = locked;
   const hasAvatars = Boolean(state.health?.avatar_ready);
@@ -95,7 +105,15 @@ function controls() {
     turn.view.stopping.disabled = state.changing;
   }
   ui["voice-mute"].disabled = !state.health?.voices?.length;
-  ui["voice-mute"].setAttribute("aria-pressed", String(state.muted));
+  const mute = ui["voice-mute"];
+  mute.setAttribute("aria-pressed", String(state.muted));
+  const symbol = !state.health?.voices?.length || state.muted ? "muted" : "volume";
+  if (mute.dataset.symbol !== symbol) {
+    mute.replaceChildren(icon(symbol));
+    mute.dataset.symbol = symbol;
+  }
+  mute.title = !state.health?.voices?.length ? "La voz no está disponible" : state.muted ? "Activar voz" : "Silenciar voz";
+  mute.parentElement.dataset.voiceHint = mute.title;
   ui["voice-status"].textContent = !state.health?.voices?.length
     ? "La voz no está disponible. Puedes continuar por texto."
     : state.muted ? "Voz silenciada" : "";
@@ -131,6 +149,8 @@ function clearAnswer() {
   ui.answer.hidden = true;
   state.current = null;
   ui.answer.replaceChildren();
+  ui.answer.setAttribute("aria-busy", "false");
+  delete ui.answer.dataset.pendingRequest;
 }
 
 function clearQuery() {
@@ -360,6 +380,7 @@ async function command(name, focus = ui.question) {
   if (!state.session || (stopping && !work)) return;
   const feedback = stopping ? work?.turn?.view?.speech || playbackFeedback(work?.kind) : ui.status;
   if (stopping && !work.sent) {
+    if (work.kind === "query") finishPending("Consulta detenida. Puedes escribir otra pregunta.");
     status(stoppedMessages[work.kind], "neutral", feedback, 4000);
     focus.focus();
     return;
@@ -379,7 +400,10 @@ async function command(name, focus = ui.question) {
       state.session = result.state === "ended" ? null : result;
       setExpiry(state.session?.expires_at);
     }
-    if (stopping) status(stoppedMessages[work.kind], "neutral", feedback, 4000);
+    if (stopping) {
+      if (work.kind === "query") finishPending("Consulta detenida. Puedes escribir otra pregunta.");
+      status(stoppedMessages[work.kind], "neutral", feedback, 4000);
+    }
   } catch (error) {
     if (!stopping || ["session_expired", "session_not_found", "stale_generation"].includes(error.code)) {
       resetView();
@@ -388,6 +412,7 @@ async function command(name, focus = ui.question) {
       ui.reset.hidden = false;
       status(error.message, "error");
     } else {
+      if (work?.kind === "query") finishPending("No se pudo confirmar la detención. Usa Nueva consulta para continuar.", "error");
       status(error.message, "error", feedback);
     }
   } finally {
@@ -451,13 +476,50 @@ async function showCampus(button) {
     render("Ubicación general del campus", data.address + "\n\nLa ubicación del kiosco dentro del campus está sin confirmar.",
            [data.citation]);
     const map = link("Abrir mapa externo (requiere Internet)", data.external_url);
-    if (map) state.current.view.actions.append(map);
+    if (map) state.current.view.extraActions.append(map);
     status("");
   } catch (error) {
     if (state.session?.session_id === snapshot.session_id) status(error.message, "error");
   } finally {
     button.disabled = false;
   }
+}
+
+function showPending(work) {
+  ui.answer.hidden = false;
+  ui.answer.className = "answer pending-answer";
+  ui.answer.dataset.pendingRequest = work.data.request_id;
+  ui.answer.setAttribute("aria-busy", "true");
+  ui.answer.setAttribute("aria-labelledby", "answer-heading");
+  const heading = document.createElement("h2");
+  heading.id = "answer-heading";
+  heading.textContent = state.health?.avatars?.find(item => item.id === activeAvatar)?.name || "Asistente";
+  const message = document.createElement("p");
+  message.className = "pending-copy";
+  message.setAttribute("role", "status");
+  message.textContent = ["Estoy revisando tu consulta…", "Déjame buscar esa información…",
+    "Un momento, estoy consultando las fuentes…"][state.turnNumber % 3];
+  const typing = document.createElement("span");
+  typing.className = "typing-indicator";
+  typing.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 3; i += 1) typing.append(document.createElement("span"));
+  ui.answer.replaceChildren(heading, message, typing);
+  requestAnimationFrame(() => {
+    if (!holds(work)) return;
+    const thread = ui.answer.closest(".chat-thread");
+    thread.scrollTo({top: thread.scrollHeight, behavior: "instant"});
+  });
+}
+
+function finishPending(message, tone = "neutral") {
+  if (!ui.answer.hasAttribute("data-pending-request")) return;
+  delete ui.answer.dataset.pendingRequest;
+  ui.answer.setAttribute("aria-busy", "false");
+  ui.answer.classList.remove("pending-answer");
+  ui.answer.querySelector(".typing-indicator")?.remove();
+  const feedback = ui.answer.querySelector(".pending-copy");
+  feedback.textContent = message;
+  feedback.dataset.tone = tone;
 }
 
 async function ask(event) {
@@ -477,10 +539,11 @@ async function ask(event) {
   ui["question-bubble"].scrollIntoView({ block: "nearest" });
   const work = begin("query", { ...token(), request_id: crypto.randomUUID() });
   work.sent = true;
-  status("Consultando…");
+  status("");
+  showPending(work);
   assistantPhase("processing");
   const slow = setTimeout(() => {
-    if (holds(work)) status("Sigo revisando la información. Puedes detener la consulta cuando quieras.");
+    if (holds(work)) ui.answer.querySelector(".pending-copy").textContent = "Sigo revisando la información. Puedes detener la consulta cuando quieras.";
   }, 8000);
   try {
     const response = await api("/api/query", { json: { ...work.data, text, ...(activeAvatar ? { avatar_id: activeAvatar } : {}) }, signal: work.abort.signal });
@@ -502,16 +565,17 @@ async function ask(event) {
       button.type = "button";
       button.textContent = "Ver ubicación general";
       button.addEventListener("click", () => showCampus(button));
-      state.current.view.actions.append(button);
+      state.current.view.extraActions.append(button);
     }
     status("");
   } catch (error) {
     if (holds(work)) {
-      status(error.message, "error");
+      finishPending(error.message, "error");
       if (["session_expired", "session_not_found", "stale_generation"].includes(error.code)) {
         state.session = null;
         resetView();
         setExpiry(null);
+        status(error.message, "error");
       }
     }
   } finally {

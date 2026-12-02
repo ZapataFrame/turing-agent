@@ -42,13 +42,17 @@
       <form id="query-form" autocomplete="off">
         <label for="question" id="question-label">Tu pregunta</label>
         <div class="composer">
-          <textarea id="question" rows="3" maxlength="2000" placeholder="Escribe aquí tu pregunta…" aria-describedby="question-hint question-count" required></textarea>
+          <div class="question-field" data-locked="false">
+            <span id="question-lock" class="question-lock" aria-hidden="true" hidden></span>
+            <textarea id="question" rows="3" maxlength="2000" placeholder="Escribe aquí tu pregunta…" aria-describedby="question-hint question-state question-count" required></textarea>
+            <div class="field-meta"><span id="question-state">Tu pregunta</span><span id="question-count">0/2000</span></div>
+          </div>
           <div class="composer-actions controls">
             <button type="submit" class="primary" id="send">Consultar</button>
           </div>
         </div>
-        <div class="composer-meta"><span id="question-hint">Enter para enviar · Shift+Enter para nueva línea</span><span id="question-count">0/2000</span></div>
-        <div class="voice-controls"><button id="voice-mute" type="button" aria-pressed="false" aria-describedby="voice-status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4V4Zm4 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>Silenciar voz</button><span id="voice-status" role="status"></span></div>
+        <span id="question-hint" class="visually-hidden">Enter para enviar · Shift+Enter para nueva línea</span>
+
         <div class="query-options">
           <a id="assistant-jump" href="#presentation-title" hidden>Ver asistente</a>
         </div>
@@ -76,6 +80,12 @@
       </aside>
       </div>
 
+      </div>
+      <div class="voice-controls">
+        <button id="voice-mute" type="button" aria-label="Silenciar voz" title="Silenciar voz" aria-pressed="false" aria-describedby="voice-status">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4V4Zm4 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
+        </button>
+        <span class="visually-hidden" id="voice-status" role="status"></span>
       </div>
       <div id="avatar" class="avatar" hidden>
         <canvas id="character" aria-label="Personaje del kiosco"></canvas>
