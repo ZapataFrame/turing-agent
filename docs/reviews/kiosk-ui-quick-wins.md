@@ -129,3 +129,26 @@ Antes de modificar el campo se prepararon y mostraron tres imágenes de propuest
 Verificación de este incremento: **118 pruebas unitarias y 42 HTTP correctas**, importaciones/sintaxis y `git diff --check` correctos; **tres recorridos Chromium correctos** (`kiosk.mjs`, `ui_quick_wins.mjs`, `ui_annotations.mjs`). El portal no se modifica en este incremento y conserva la validación del lote anterior. Las pruebas usan corpus y motores técnicos simulados, con personajes LivLiv locales reales. No se afirma escucha con Kokoro real ni aceptación humana.
 
 Capturas y logs locales: [`runtime/ui-feedback/`](../../runtime/ui-feedback/). El detector se ejecutó para esta revisión: sus avisos de tarjetas anidadas y puntos animados corresponden a la conversación existente y a la animación solicitada expresamente. Los puntos solo existen durante una consulta activa y se vuelven estáticos con movimiento reducido; no representan porcentaje ni progreso medido. La lectura del stylesheet compartido `/ui.css` está limitada en el detector, por lo que el contraste se comprobó también con los colores reales.
+
+
+## Tercera revisión: presencia y estado real de consulta
+
+2 de diciembre de 2026. El usuario confirmó la propuesta 1 del campo, pidió eliminar sus textos auxiliares, convertir Personalizar en icono, bajar los botones de sesión y renovar al detectar actividad. Su última captura pidió además un aviso de inactividad sin botón ni instrucción visible, con el texto de cierre bajo la barra. Esta revisión sustituye esas partes de las especificaciones anteriores. Implementación: `927ea50` (fases) y `be37191` (interfaz, actividad y último ajuste del aviso).
+
+| Ajuste | Resultado final | Evidencia |
+|---|---|---|
+| Campo de consulta | Mantiene la superficie clara/lavanda y el candado. No muestra «Tu pregunta» ni instrucciones dentro del campo; bloqueado muestra «Consulta en curso». Conserva etiqueta programática y contador. | `session_presence.mjs`: texto y estructura del campo; capturas `layout-1366.png` y `web-phase.png`. |
+| Personalizar y botones de sesión | Personalizar usa un icono SVG de personajes, con nombre accesible. Nueva consulta y Terminar sesión se alinean más abajo en la cabecera, con adaptación a ancho estrecho y zoom. | Captura de composición, recorrido original del kiosco y comprobación geométrica de cabecera. |
+| Preview de respuesta | Fases reales de revisión, documentos locales, búsqueda web, lectura de fuentes y preparación. «Internet» solo aparece cuando el backend inicia esa vía, nunca por demora o configuración habilitada. | Commit `927ea50`, contrato `query-status`, pruebas HTTP de proveedor simulado y fases del navegador. El polling no cuenta como actividad ni renueva el plazo. |
+| Aviso de inactividad | Diálogo central transparente sobre página oscurecida/desenfocada, con «¿Sigues ahí?», segundos, barra y después «Se cerrará la sesión por inactividad». Sin botón ni instrucción visible adicional. | Capturas `idle-center-1366.png`, `idle-center-390.png`, `idle-center-320.png`; orden, transparencia, ausencia de botones y foco en encabezado comprobados. |
+| Renovación y cierre | Ratón, teclado, click o toque renuevan con confirmación del servidor; solicitudes agrupadas. Entrada/salida animadas, sin movimiento al pedirlo el sistema. Al vencer se eliminan contenido y audio. | Reloj controlado: actividad, throttling, error de renovación, acuse tardío sin recuperación de contenido, vencimiento y reducción de movimiento. Escape permite continuar sin botón. |
+
+Validación final: **118 pruebas unitarias y 44 HTTP correctas**, más recorridos Chromium correctos del kiosco, quick wins, anotaciones y presencia (`tests/e2e/session_presence.mjs`). Los fixtures de reloj simulan de forma consistente los vencimientos de sesión, actividad y voz; la regla de no acortar un plazo más reciente se mantiene. Las fases web se verifican con proveedor simulado, sin activar búsquedas externas reales ni modificar configuración. Las limitaciones de aceptación física, Kokoro real y Windows siguen vigentes.
+
+Comando adicional reproducible:
+
+```bash
+KIOSK_CHROMIUM=/home/zapata/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome node tests/e2e/session_presence.mjs
+```
+
+Evidencia local de esta revisión: [`runtime/ui-presence/`](../../runtime/ui-presence/). El resto de IDs y observaciones pospuestas conserva el alcance del registro completo.
