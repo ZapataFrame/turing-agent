@@ -2,7 +2,7 @@ import { Avatar } from "/avatar.js";
 
 const byId = (id) => document.getElementById(id);
 const ui = Object.fromEntries(
-  ["session-tools", "new", "end", "campus", "answer", "answer-heading", "answer-text",
+  ["question-count", "session-tools", "new", "end", "campus", "answer", "answer-heading", "answer-text",
    "answer-actions", "copy-answer", "copy-status", "sources", "citations", "query-form", "question", "send",
    "status", "retry", "reset", "idle", "extend", "avatar", "credit",
    "personalize", "character-dialog", "close-characters",
@@ -83,6 +83,8 @@ function controls() {
   ui.send.textContent = active ? "Detener" : "Consultar";
   ui.send.dataset.action = active ? "stop" : "query";
   ui.question.readOnly = locked;
+  ui["query-form"].setAttribute("aria-busy", String(locked));
+  for (const button of document.querySelectorAll("[data-question]")) button.disabled = locked;
   const hasAvatars = Boolean(state.health?.avatar_ready);
   ui["assistant-jump"].hidden = ui.personalize.hidden = !hasAvatars;
   ui.personalize.disabled = locked;
@@ -129,6 +131,7 @@ function clearQuery() {
   ui["conversation-history"].replaceChildren();
   clearAnswer();
   ui.question.value = "";
+  composerSize();
   status("");
   status("", "info", ui["intro-status"]);
 }
@@ -467,6 +470,7 @@ async function ask(event) {
   const preparedAudio = autoSpeech ? sound().catch(() => null) : null;
   if (!(await ensureSession())) return;
   ui.question.value = "";
+  composerSize();
   state.last = null;
   archiveTurn();
   clearAnswer();
@@ -475,8 +479,7 @@ async function ask(event) {
   ui["question-bubble"].scrollIntoView({ block: "nearest" });
   const work = begin("query", { ...token(), request_id: crypto.randomUUID() });
   work.sent = true;
-  status(state.health?.web_search_configured
-    ? "Consultando información local y, si hace falta, fuentes web…" : "Preparando una respuesta…");
+  status("Consultando…");
   assistantPhase("processing");
   const slow = setTimeout(() => {
     if (holds(work)) status("Sigo revisando la información. Puedes detener la consulta cuando quieras.");
@@ -610,6 +613,22 @@ async function speak({ intro = false, preparedAudio = null } = {}) {
   }
 }
 
+function composerSize() {
+  const length = ui.question.value.length; // Same UTF-16 units as native maxlength.
+  ui["question-count"].textContent = `${length}/2000`;
+  ui["question-count"].dataset.nearLimit = String(length >= 1800);
+  ui.question.style.height = "auto";
+  ui.question.style.height = `${ui.question.scrollHeight + 2}px`;
+}
+ui.question.addEventListener("input", composerSize);
+ui.question.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey
+      || event.isComposing || event.keyCode === 229) return;
+  event.preventDefault();
+  if (!event.repeat && !ui.question.readOnly && ui.question.value.trim()) ui["query-form"].requestSubmit();
+});
+window.addEventListener("resize", composerSize);
+composerSize();
 ui["query-form"].addEventListener("submit", ask);
 ui.send.addEventListener("click", (event) => {
   if (state.work) {
@@ -681,6 +700,7 @@ for (const button of document.querySelectorAll("[data-question]")) {
   button.addEventListener("click", () => {
     if (state.work || state.changing) return;
     ui.question.value = button.dataset.question;
+    composerSize();
     ui["query-form"].requestSubmit();
   });
 }

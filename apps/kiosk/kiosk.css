@@ -330,3 +330,15 @@ textarea { min-width: 0; min-height: 5.5rem; max-height: 10rem; resize: vertical
   .presentation-tools { gap: .5rem; padding-inline: 0; }
   .presentation .personalize-button { font-size: .8rem; padding-inline: .75rem; }
 }
+
+/* UI-01/02/03/09: one source of lock state, bounded composer and quiet progress. */
+textarea { resize: none; overflow-y: auto; }
+textarea:read-only { border-color: #b4a6bd; background: #e5e0ea; cursor: wait; }
+.suggestions button:disabled { color: #62576a; background: #ece7f0; border-color: #cfc5d5; cursor: wait; }
+.composer-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; font-size: .75rem; color: #62576a; }
+#question-count { margin-left: auto; font-variant-numeric: tabular-nums; }
+#question-count[data-near-limit="true"] { font-weight: 750; color: var(--upv-heading); }
+#assistant-phase { min-width: 9rem; min-height: 2.75rem; justify-content: center; }
+#assistant-phase[data-phase="processing"]::before { width: .8rem; height: .8rem; border: 2px solid currentColor; border-right-color: transparent; background: transparent; animation: consulting 1s linear infinite; }
+@keyframes consulting { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #assistant-phase[data-phase="processing"]::before { animation: none; } }

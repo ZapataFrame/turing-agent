@@ -64,11 +64,12 @@
       <form id="query-form" autocomplete="off">
         <label for="question" id="question-label">Tu pregunta</label>
         <div class="composer">
-          <textarea id="question" rows="3" maxlength="2000" placeholder="Escribe aquí tu pregunta…" required></textarea>
+          <textarea id="question" rows="3" maxlength="2000" placeholder="Escribe aquí tu pregunta…" aria-describedby="question-hint question-count" required></textarea>
           <div class="composer-actions controls">
             <button type="submit" class="primary" id="send">Consultar</button>
           </div>
         </div>
+        <div class="composer-meta"><span id="question-hint">Enter para enviar · Shift+Enter para nueva línea</span><span id="question-count">0/2000</span></div>
         <div class="query-options">
           <a id="assistant-jump" href="#presentation-title" hidden>Ver asistente</a>
         </div>
