@@ -2,18 +2,20 @@ import { Avatar } from "/avatar.js";
 import { responseCard } from "/response-card.js";
 import { safeLink } from "/response-text.js";
 import { icon } from "/icons.js";
+import { IdleSession } from "/idle-session.js";
 
 const byId = (id) => document.getElementById(id);
 const ui = Object.fromEntries(
-  ["idle-countdown", "idle-progress", "idle-announcement", "idle-error", "external-dialog", "external-domain", "external-open", "external-cancel", "history-limit", "voice-mute", "voice-status", "question-count", "session-tools", "new", "end", "campus", "answer",
-   "query-form", "question", "question-state", "question-lock", "send",
-   "status", "retry", "reset", "idle", "extend", "avatar", "credit",
+  ["query-phase-announcement", "idle-countdown", "idle-progress", "idle-announcement", "idle-error", "external-dialog", "external-domain", "external-open", "external-cancel", "history-limit", "voice-mute", "voice-status", "question-count", "session-tools", "new", "end", "campus", "answer",
+   "query-form", "question", "question-lock", "send",
+   "status", "retry", "reset", "idle", "avatar", "credit",
    "personalize", "character-dialog", "close-characters",
    "avatar-grid", "avatar-feedback", "intro-status", "assistant-jump",
    "assistant-phase", "question-bubble", "question-echo", "conversation-history", "welcome-introduction"]
     .map((id) => [id, byId(id)])
 );
 ui["question-lock"].append(icon("lock"));
+ui.personalize.append(icon("characters"));
 const avatar = new Avatar(ui.avatar, ui.credit);
 const state = { health: null, session: null, work: null, changing: false, last: null, current: null, turns: [], turnNumber: 0, muted: false };
 const headings = {
@@ -28,7 +30,7 @@ const stoppedMessages = {
   intro: "Presentación detenida."
 };
 const feedbackTimers = new Map();
-let audioContext, expiryTimer;
+let audioContext;
 let activeAvatar, avatarChange = 0, selectedVoice = "default";
 
 function initialAvatar() {
@@ -86,11 +88,8 @@ function controls() {
   ui.question.parentElement.dataset.locked = String(locked);
   ui["question-lock"].hidden = !locked;
   ui.question.placeholder = !locked ? "Escribe aquí tu pregunta…"
-    : state.work?.kind === "query" ? "Consulta en curso…"
-    : state.work ? "Lectura en curso…" : "Un momento…";
-  ui["question-state"].textContent = !locked ? "Tu pregunta"
-    : state.work?.kind === "query" ? "Espera la respuesta o detén la consulta."
-    : state.work ? "Detén la lectura para escribir otra pregunta." : "Preparando la sesión…";
+    : state.work?.kind === "query" ? "Consulta en curso"
+    : state.work ? "Lectura en curso" : "Un momento…";
   ui["query-form"].setAttribute("aria-busy", String(locked));
   for (const button of document.querySelectorAll("[data-question]")) button.disabled = locked;
   const hasAvatars = Boolean(state.health?.avatar_ready);
@@ -149,6 +148,7 @@ function clearAnswer() {
   ui.answer.hidden = true;
   state.current = null;
   ui.answer.replaceChildren();
+  ui["query-phase-announcement"].textContent = "";
   ui.answer.setAttribute("aria-busy", "false");
   delete ui.answer.dataset.pendingRequest;
 }
@@ -199,51 +199,35 @@ function resetView({ restoreAvatar = true } = {}) {
   updateWelcome();
 }
 
-function setExpiry(value) {
-  clearTimeout(expiryTimer);
-  ui.idle.hidden = true;
-  if (!value || !state.session) return;
-  const sessionId = state.session.session_id;
-  const expires = Date.parse(value);
-  if (!Number.isFinite(expires)) return;
-  function tick() {
+const idleSession = new IdleSession({
+  dialog: ui.idle, announcement: ui["idle-announcement"], countdown: ui["idle-countdown"],
+  progress: ui["idle-progress"], error: ui["idle-error"],
+  getSession: () => state.session,
+  protectedWork: () => state.changing || Boolean(state.work && state.health?.request_timeout_seconds === 0),
+  renew: async (snapshot, signal) => {
+    const response = await api("/api/session-activity", {json:snapshot, signal});
+    return response.headers.get("X-Kiosk-Expires-At");
+  },
+  expire: (sessionId) => {
     if (state.session?.session_id !== sessionId) return;
-    // Unlimited work suspends server expiry. A pending command also needs its
-    // authoritative receipt before deciding whether the previous stamp expired.
-    if (state.changing || (state.work && state.health?.request_timeout_seconds === 0)) {
-      ui.idle.hidden = true;
-      expiryTimer = setTimeout(tick, 1000);
-      return;
-    }
-    const remaining = expires - Date.now();
-    if (remaining <= 0) {
-      cancelLocal();
-      state.session = null;
-      resetView();
-      clearTimeout(expiryTimer);
-      controls();
-      ui.idle.hidden = true;
-      status("La sesión terminó por inactividad. Puedes iniciar otra consulta.", "warning");
-      return;
-    }
-    const windowSeconds = Math.min(30, state.session.idle_timeout_seconds);
-    const show = remaining <= windowSeconds * 1000;
-    if (show && ui.idle.hidden) ui["idle-announcement"].textContent = "Tu sesión está por terminar por inactividad. Puedes continuar la sesión.";
-    ui.idle.hidden = !show;
-    ui["idle-countdown"].textContent = `Tu sesión terminará en ${Math.ceil(remaining / 1000)} segundos por inactividad`;
-    ui["idle-progress"].max = windowSeconds;
-    ui["idle-progress"].value = Math.min(windowSeconds, remaining / 1000);
-    expiryTimer = setTimeout(tick, Math.min(1000, remaining));
+    const data = {...token(), command_id:crypto.randomUUID(), command:"end_session"};
+    state.session = null;
+    cancelLocal();
+    resetView();
+    idleSession.clear(true);
+    controls();
+    status("La sesión terminó por inactividad. Puedes iniciar otra consulta.", "warning");
+    // Also close a server session still alive due to timer or clock differences.
+    void api("/api/session-command", {json:data}).catch(() => {});
   }
-  expiryTimer = setTimeout(tick, 0);
-}
-document.addEventListener("visibilitychange", () => setExpiry(state.session?.expires_at));
+});
+function setExpiry(value) { idleSession.setExpiry(value); }
 
 function refreshExpiry(response) {
   const expiry = response.headers.get("X-Kiosk-Expires-At");
   if (expiry && state.session) {
-    state.session.expires_at = expiry;
-    setExpiry(expiry);
+    if (Date.parse(expiry)>Date.parse(state.session.expires_at)) state.session.expires_at = expiry;
+    setExpiry(state.session.expires_at);
   }
 }
 
@@ -365,6 +349,7 @@ function begin(kind, data) {
 function cancelLocal() {
   const work = state.work;
   state.work = null;
+  clearTimeout(work?.progressTimer);
   work?.abort.abort();
   work?.dispose?.();
   if (state.session) setExpiry(state.session.expires_at);
@@ -448,6 +433,7 @@ ui["external-open"].addEventListener("click", () => {
 });
 
 function render(heading, text, citations = [], turn = null) {
+  ui["query-phase-announcement"].textContent = "";
   turn ??= { heading, text, citations, number: null };
   state.current = turn;
   ui.answer.hidden = false;
@@ -497,8 +483,8 @@ function showPending(work) {
   const message = document.createElement("p");
   message.className = "pending-copy";
   message.setAttribute("role", "status");
-  message.textContent = ["Estoy revisando tu consulta…", "Déjame buscar esa información…",
-    "Un momento, estoy consultando las fuentes…"][state.turnNumber % 3];
+  message.textContent = "Estoy revisando tu consulta…";
+  ui["query-phase-announcement"].textContent = message.textContent;
   const typing = document.createElement("span");
   typing.className = "typing-indicator";
   typing.setAttribute("aria-hidden", "true");
@@ -517,9 +503,38 @@ function finishPending(message, tone = "neutral") {
   ui.answer.setAttribute("aria-busy", "false");
   ui.answer.classList.remove("pending-answer");
   ui.answer.querySelector(".typing-indicator")?.remove();
+  ui["query-phase-announcement"].textContent = "";
   const feedback = ui.answer.querySelector(".pending-copy");
   feedback.textContent = message;
   feedback.dataset.tone = tone;
+}
+
+const phaseMessages = {
+  reviewing_query: "Estoy revisando tu consulta…",
+  local_search: "Estoy consultando los documentos disponibles…",
+  web_search: "No encontré información suficiente en los documentos. Estoy buscando información en Internet…",
+  reading_sources: "Estoy revisando la información de las fuentes encontradas…",
+  composing: "Estoy preparando la respuesta…",
+  completed: "Estoy terminando la consulta…"
+};
+function watchQueryProgress(work) {
+  async function poll() {
+    if (!holds(work)) return;
+    try {
+      const response = await api("/api/query-status", {json:work.data, signal:work.abort.signal});
+      const result = await response.json();
+      if (holds(work) && Object.keys(work.data).every(key => result[key] === work.data[key])
+          && phaseMessages[result.phase] && ui.answer.dataset.pendingRequest === work.data.request_id) {
+        const message = ui.answer.querySelector(".pending-copy");
+        if (message.textContent !== phaseMessages[result.phase]) {
+          message.textContent = phaseMessages[result.phase];
+          ui["query-phase-announcement"].textContent = message.textContent;
+        }
+      }
+    } catch { /* Keep the neutral preview if progress cannot be confirmed. */ }
+    if (holds(work)) work.progressTimer = setTimeout(poll,750);
+  }
+  work.progressTimer = setTimeout(poll,250);
 }
 
 async function ask(event) {
@@ -542,9 +557,7 @@ async function ask(event) {
   status("");
   showPending(work);
   assistantPhase("processing");
-  const slow = setTimeout(() => {
-    if (holds(work)) ui.answer.querySelector(".pending-copy").textContent = "Sigo revisando la información. Puedes detener la consulta cuando quieras.";
-  }, 8000);
+  watchQueryProgress(work);
   try {
     const response = await api("/api/query", { json: { ...work.data, text, ...(activeAvatar ? { avatar_id: activeAvatar } : {}) }, signal: work.abort.signal });
     const result = await response.json();
@@ -579,7 +592,7 @@ async function ask(event) {
       }
     }
   } finally {
-    clearTimeout(slow);
+    clearTimeout(work.progressTimer);
     if (state.work === work) cancelLocal();
   }
   if (autoSpeech && state.last?.request_id === work.data.request_id && !state.muted) void speak({ preparedAudio, turn: state.last });
@@ -762,20 +775,6 @@ ui["avatar-grid"].addEventListener("click", async (event) => {
   }
   if (activeAvatar === id && state.session && state.health.voices?.length && !state.muted) {
     void speak({ intro: true, preparedAudio });
-  }
-});
-ui.extend.addEventListener("click", async () => {
-  if (!state.session || ui.extend.disabled) return;
-  const id = state.session.session_id;
-  ui.extend.disabled = true;
-  status("", "info", ui["idle-error"]);
-  try {
-    const response = await api("/api/session-activity", { json: token() });
-    if (state.session?.session_id === id) refreshExpiry(response);
-  } catch (error) {
-    if (state.session?.session_id === id) status("No se pudo ampliar la sesión. Inténtalo de nuevo antes de que termine.", "error", ui["idle-error"]);
-  } finally {
-    ui.extend.disabled = false;
   }
 });
 ui.reset.addEventListener("click", async () => {

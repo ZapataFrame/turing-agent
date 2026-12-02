@@ -188,16 +188,22 @@ try {
     await route.fetch();
     await route.fulfill({status:204,headers:{'X-Kiosk-Expires-At':new Date(await page.evaluate(()=>Date.now()+40000)).toISOString()}});
   });
-  await page.getByRole('button',{name:'Personalizar asistente',exact:true}).click();
-  await page.getByRole('button',{name:'Jaguar UPV',exact:true}).click();
-  await page.waitForFunction(()=>document.querySelector('#assistant-phase').dataset.phase==='speaking');
-  await ready();
-  let renewalFails=true;
+  // Keep every authoritative expiry consistent with this clock fixture,
+  // including automatic activity renewal and the intro WAV response.
+  await page.route('**/api/voice/intro',async route=>{
+    const response=await route.fetch();
+    await route.fulfill({response,headers:{...response.headers(),'X-Kiosk-Expires-At':new Date(await page.evaluate(()=>Date.now()+40000)).toISOString()}});
+  });
+  let renewalFails=false;
   await page.route('**/api/session-activity',async route=>{
     if(renewalFails) return route.fulfill({status:503,json:{message:'technical failure'}});
     await route.fetch();
     return route.fulfill({status:204,headers:{'X-Kiosk-Expires-At':new Date(await page.evaluate(()=>Date.now()+40000)).toISOString()}});
   });
+  await page.getByRole('button',{name:'Personalizar asistente',exact:true}).click();
+  await page.getByRole('button',{name:'Jaguar UPV',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#assistant-phase').dataset.phase==='speaking');
+  await ready();
   await page.clock.fastForward(11000);
   await page.locator('#idle').waitFor();
   assert.match(await page.locator('#idle-countdown').textContent(),/29 segundos/);
@@ -206,11 +212,11 @@ try {
   await page.waitForFunction(()=>document.querySelector('#idle-countdown').textContent.includes('24 segundos'));
   await shot('inactivity');
   renewalFails=true;
-  await page.getByRole('button',{name:'Continuar sesión',exact:true}).click();
+  await page.keyboard.press('Escape');
   await page.locator('#idle-error').getByText(/No se pudo ampliar/).waitFor();
   assert.equal(await page.locator('#idle').isVisible(),true);
   renewalFails=false;
-  await page.getByRole('button',{name:'Continuar sesión',exact:true}).click();
+  await page.keyboard.press('Escape');
   await page.locator('#idle').waitFor({state:'hidden'});
   await page.clock.fastForward(41000);
   assert.equal(await page.locator('#answer').isVisible(),false);

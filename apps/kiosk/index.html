@@ -22,6 +22,7 @@
       </header>
       <div class="chat-thread" role="region" aria-label="Conversación">
       <div class="chat-welcome"><span class="welcome-mark" aria-hidden="true">✦</span><p><span id="welcome-introduction">Hola. Soy el asistente del kiosco de la UPV.</span><small>Escribe tu pregunta o elige un tema para comenzar.</small></p></div>
+      <p id="query-phase-announcement" class="visually-hidden" role="status"></p>
       <p id="history-limit" class="history-limit" role="status"></p>
       <div id="conversation-history"></div>
       <div id="question-bubble" class="question-bubble" hidden><span>Tú</span><p id="question-echo"></p></div>
@@ -44,8 +45,8 @@
         <div class="composer">
           <div class="question-field" data-locked="false">
             <span id="question-lock" class="question-lock" aria-hidden="true" hidden></span>
-            <textarea id="question" rows="3" maxlength="2000" placeholder="Escribe aquí tu pregunta…" aria-describedby="question-hint question-state question-count" required></textarea>
-            <div class="field-meta"><span id="question-state">Tu pregunta</span><span id="question-count">0/2000</span></div>
+            <textarea id="question" rows="3" maxlength="2000" placeholder="Escribe aquí tu pregunta…" aria-describedby="question-hint question-count" required></textarea>
+            <div class="field-meta"><span id="question-count">0/2000</span></div>
           </div>
           <div class="composer-actions controls">
             <button type="submit" class="primary" id="send">Consultar</button>
@@ -62,7 +63,7 @@
     <aside class="presentation panel" aria-labelledby="presentation-title">
       <h2 id="presentation-title" class="visually-hidden" tabindex="-1">Asistente virtual</h2>
       <div class="presentation-tools">
-        <button id="personalize" class="personalize-button" type="button" aria-haspopup="dialog" hidden>Personalizar asistente</button>
+        <button id="personalize" class="personalize-button" type="button" aria-label="Personalizar asistente" title="Cambiar personaje o estilo" aria-haspopup="dialog" hidden></button>
       <div class="status-stack" aria-label="Estado del asistente">
         <p id="assistant-phase" data-phase="ready" role="status">Listo</p>
         <p id="status" class="notice feedback" role="status"></p>
@@ -71,13 +72,7 @@
         <button type="button" id="retry" hidden>Reintentar conexión</button>
         <button type="button" id="reset" hidden>Reiniciar kiosco</button>
       </div>
-      <aside id="idle" class="notice notice-warning" hidden>
-        <p id="idle-announcement" class="visually-hidden" role="status"></p>
-        <p id="idle-countdown"></p>
-        <progress id="idle-progress" max="30" value="30" aria-label="Tiempo restante de la sesión"></progress>
-        <p id="idle-error" role="status"></p>
-        <button type="button" id="extend">Continuar sesión</button>
-      </aside>
+
       </div>
 
       </div>
@@ -104,5 +99,13 @@
       <div class="controls"><button id="external-cancel" type="button" autofocus>Cancelar</button><a id="external-open" class="external-open" target="_blank" rel="noopener noreferrer">Abrir sitio</a></div>
     </dialog>
   </main>
+  <dialog id="idle" aria-labelledby="idle-title" aria-describedby="idle-description">
+    <p id="idle-announcement" class="visually-hidden" role="status"></p>
+    <h2 id="idle-title" tabindex="-1" autofocus>¿Sigues ahí?</h2>
+    <p id="idle-countdown"></p>
+    <progress id="idle-progress" max="30" value="30" aria-label="Tiempo restante de la sesión"></progress>
+    <p id="idle-description">Se cerrará la sesión por inactividad</p>
+    <p id="idle-error" role="status"></p>
+  </dialog>
 </body>
 </html>

@@ -45,7 +45,7 @@ try {
   });
   await field.fill('¿Qué contiene el catálogo?');await field.press('Enter');await seen;
   await page.locator('.pending-answer').waitFor();
-  assert.match(await page.locator('.pending-copy').textContent(),/Estoy revisando|Déjame buscar|Un momento/);
+  assert.match(await page.locator('.pending-copy').textContent(),/Estoy revisando|Estoy consultando|Estoy preparando|Estoy terminando/);
   assert.equal(await page.locator('.typing-indicator span').count(),3);
   assert.equal(await page.locator('.typing-indicator span').first().evaluate(node=>getComputedStyle(node).animationName),'none');
   assert.equal(await page.locator('#answer').getAttribute('aria-busy'),'true');
