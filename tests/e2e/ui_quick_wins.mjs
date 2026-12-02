@@ -58,6 +58,7 @@ try {
   assert.equal(await first.evaluate(el=>el===document.activeElement),true);
   await shot('history');
   await page.getByRole('button',{name:'Silenciar voz',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('.history-turn .copy-status').textContent==='');
   const scroll=await page.locator('.chat-thread').evaluate(el=>el.scrollTop);
   const historySpeech=page.locator('.history-turn .reading-status');
   const cardHeight=()=>historySpeech.evaluate(node=>node.parentElement.getBoundingClientRect().height);
@@ -67,22 +68,25 @@ try {
   await page.route('**/api/voice/speak',async route=>{startSpeech();await new Promise(resolve=>{releaseSpeech=resolve;});await route.continue();});
   await page.getByRole('button',{name:'Escuchar respuesta 1',exact:true}).click();
   await preparing;
-  assert.match(await historySpeech.textContent(),/Preparando lectura/);
+  assert.match(await page.locator("#playback-announcement").textContent(),/Preparando lectura/);
+  assert.equal(await historySpeech.textContent(), "");
   assert.equal(await historySpeech.getAttribute('role'),'status','Keep the accessible announcement');
-  assert.equal(await historySpeech.evaluate(node=>getComputedStyle(node).clipPath),'inset(50%)');
+  assert.equal(await historySpeech.evaluate(node=>getComputedStyle(node).display),'none');
   assert.ok(Math.abs(await cardHeight()-beforeReading)<1,'Preparation does not add a banner or extra space');
   releaseSpeech();
 
   await page.waitForFunction(()=>document.querySelector('#assistant-phase').dataset.phase==='speaking');
   await page.unroute('**/api/voice/speak');
-  assert.match(await historySpeech.textContent(),/Leyendo respuesta 1/);
-  assert.equal(await historySpeech.evaluate(node=>getComputedStyle(node).clipPath),'inset(50%)');
+  assert.match(await page.locator("#playback-announcement").textContent(),/Leyendo respuesta 1/);
+  assert.equal(await historySpeech.textContent(), "");
+  assert.equal(await historySpeech.evaluate(node=>getComputedStyle(node).display),'none');
   assert.ok(Math.abs(await cardHeight()-beforeReading)<1,'Playback does not add a banner or extra space');
   assert.equal(await page.locator('.chat-thread').evaluate(el=>el.scrollTop),scroll);
   await shot('historical-reading');
   await page.getByRole('button',{name:'Detener respuesta 1',exact:true}).click();await ready();
   console.log('stopped first');
-  assert.match(await page.locator('.history-turn .reading-status').textContent(),/Lectura detenida/);
+  assert.match(await page.locator('#playback-announcement').textContent(),/Lectura detenida/);
+  assert.equal(await historySpeech.textContent(), '');
   await page.getByRole('button',{name:'Escuchar respuesta 1',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('#assistant-phase').dataset.phase==='speaking');
   await page.getByRole('button',{name:'Silenciar voz',exact:true}).click();await ready();

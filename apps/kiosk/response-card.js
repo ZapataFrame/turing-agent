@@ -45,7 +45,8 @@ export function responseCard(root, turn, { current, link, speak, stop, status })
   const stopping = turn.request_id ? button("Detener", () => stop(stopping), "stopReading") : null;
   if (stopping) stopping.hidden = true;
   const speech = document.createElement("p");
-  speech.className = "feedback reading-status visually-hidden";
+  speech.className = "feedback reading-status";
+  speech.dataset.tone = "info";
   speech.setAttribute("role", "status");
   const sources = document.createElement("details");
   sources.className = "sources";

@@ -360,3 +360,6 @@ to { transform: rotate(360deg); } }
 @media (max-width: 33rem) { .chat-heading { padding-top: .1rem; } }
 
 @container (max-width: 34rem) { .chat-heading { display: flex; flex-direction: column; align-items: stretch; gap: .65rem; padding-top: .6rem; } #session-tools { align-self: flex-end; } }
+
+/* Solo errores y advertencias ocupan espacio dentro de la tarjeta. */
+.reading-status:empty, .reading-status[data-tone="info"], .reading-status[data-tone="neutral"] { display: none; }

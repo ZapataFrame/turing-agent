@@ -6,7 +6,7 @@ import { IdleSession } from "/idle-session.js";
 
 const byId = (id) => document.getElementById(id);
 const ui = Object.fromEntries(
-  ["query-phase-announcement", "idle-countdown", "idle-progress", "idle-progress-fill", "idle-announcement", "idle-error", "external-dialog", "external-domain", "external-open", "external-cancel", "history-limit", "voice-mute", "voice-status", "question-count", "session-tools", "new", "end", "campus", "answer",
+  ["playback-announcement", "query-phase-announcement", "idle-countdown", "idle-progress", "idle-progress-fill", "idle-announcement", "idle-error", "external-dialog", "external-domain", "external-open", "external-cancel", "history-limit", "voice-mute", "voice-status", "question-count", "session-tools", "new", "end", "campus", "answer",
    "query-form", "question", "question-lock", "send",
    "status", "retry", "reset", "idle", "avatar", "credit",
    "personalize", "character-dialog", "close-characters",
@@ -30,6 +30,7 @@ const stoppedMessages = {
   intro: "Presentación detenida."
 };
 const feedbackTimers = new Map();
+let playbackAnnouncementOwner;
 let audioContext;
 let activeAvatar, avatarChange = 0, selectedVoice = "default";
 
@@ -41,7 +42,14 @@ function status(text, tone = "info", feedback = ui.status, duration = 0) {
   clearTimeout(feedbackTimers.get(feedback));
   feedbackTimers.delete(feedback);
   if (feedback.classList.contains("reading-status")) {
-    feedback.classList.toggle("visually-hidden", !["error", "warning"].includes(tone));
+    const routine = !["error", "warning"].includes(tone);
+    if (routine && text) {
+      playbackAnnouncementOwner = feedback;
+      ui["playback-announcement"].textContent = text;
+    } else if (playbackAnnouncementOwner === feedback) {
+      ui["playback-announcement"].textContent = "";
+    }
+    if (routine) text = "";
   }
   feedback.dataset.tone = tone;
   feedback.textContent = text;
@@ -156,6 +164,8 @@ function clearAnswer() {
 }
 
 function clearQuery() {
+  playbackAnnouncementOwner = null;
+  ui["playback-announcement"].textContent = "";
   state.last = null;
   state.turns = [];
   state.turnNumber = 0;
