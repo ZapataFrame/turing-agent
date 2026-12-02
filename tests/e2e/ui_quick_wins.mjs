@@ -59,8 +59,25 @@ try {
   await shot('history');
   await page.getByRole('button',{name:'Silenciar voz',exact:true}).click();
   const scroll=await page.locator('.chat-thread').evaluate(el=>el.scrollTop);
+  const historySpeech=page.locator('.history-turn .reading-status');
+  const cardHeight=()=>historySpeech.evaluate(node=>node.parentElement.getBoundingClientRect().height);
+  const beforeReading=await cardHeight();
+  let startSpeech,releaseSpeech;
+  const preparing=new Promise(resolve=>{startSpeech=resolve;});
+  await page.route('**/api/voice/speak',async route=>{startSpeech();await new Promise(resolve=>{releaseSpeech=resolve;});await route.continue();});
   await page.getByRole('button',{name:'Escuchar respuesta 1',exact:true}).click();
+  await preparing;
+  assert.match(await historySpeech.textContent(),/Preparando lectura/);
+  assert.equal(await historySpeech.getAttribute('role'),'status','Keep the accessible announcement');
+  assert.equal(await historySpeech.evaluate(node=>getComputedStyle(node).clipPath),'inset(50%)');
+  assert.ok(Math.abs(await cardHeight()-beforeReading)<1,'Preparation does not add a banner or extra space');
+  releaseSpeech();
+
   await page.waitForFunction(()=>document.querySelector('#assistant-phase').dataset.phase==='speaking');
+  await page.unroute('**/api/voice/speak');
+  assert.match(await historySpeech.textContent(),/Leyendo respuesta 1/);
+  assert.equal(await historySpeech.evaluate(node=>getComputedStyle(node).clipPath),'inset(50%)');
+  assert.ok(Math.abs(await cardHeight()-beforeReading)<1,'Playback does not add a banner or extra space');
   assert.equal(await page.locator('.chat-thread').evaluate(el=>el.scrollTop),scroll);
   await shot('historical-reading');
   await page.getByRole('button',{name:'Detener respuesta 1',exact:true}).click();await ready();
@@ -135,6 +152,7 @@ try {
   await page.route('**/api/voice/speak',route=>route.fulfill({status:503,json:{code:'service_unavailable',message:'technical unavailable'}}));
   await currentReplay.click();await ready();
   assert.match(await page.locator('#answer .reading-status').textContent(),/disponible en texto/);
+  assert.equal(await page.locator('#answer .reading-status').evaluate(node=>getComputedStyle(node).clipPath),'none','Audio errors remain visible');
   await shot('voice-error');
   await page.unroute('**/api/voice/speak');
   let releasePreparation;

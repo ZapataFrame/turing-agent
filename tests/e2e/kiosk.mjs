@@ -98,8 +98,9 @@ try {
   });
   await page.getByRole("button", { name: "Detener", exact: true }).waitFor();
   await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
+  assert.equal(await page.locator("#answer .reading-status").evaluate(node=>getComputedStyle(node).clipPath), "inset(50%)", "Automatic playback must not show a reading banner");
   await page.getByRole("button", { name: "Detener", exact: true }).click();
-  await page.locator("#answer .reading-status").getByText("Lectura detenida.").waitFor();
+  await page.locator("#answer .reading-status").getByText("Lectura detenida.").waitFor({state:"attached"});
   const copyAnswer = page.locator("#copy-answer");
   await copyAnswer.focus();
   await copyAnswer.press("Enter");
@@ -119,7 +120,7 @@ try {
   await page.getByRole("button", { name: "Detener", exact: true }).waitFor();
   await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
   await page.getByRole("button", { name: "Detener", exact: true }).click();
-  await page.locator("#answer .reading-status").getByText("Lectura detenida.").waitFor();
+  await page.locator("#answer .reading-status").getByText("Lectura detenida.").waitFor({state:"attached"});
   assert.equal(await page.locator("#conversation-history .question-bubble p").last().innerText(), "¿Qué contiene el catálogo?");
   assert.equal(await page.locator("#conversation-history .sources a").last().getAttribute("href"), origin + "/api/documents/1/original.pdf#page=1");
   assert.equal(await page.locator("#conversation-history [id]").count(), 0);
@@ -140,7 +141,7 @@ try {
   await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
   if (info.avatars.length > 1) {
     await page.getByRole("button", { name: "Detener", exact: true }).click();
-    await page.locator("#answer .reading-status").getByText("Lectura detenida.").waitFor();
+    await page.locator("#answer .reading-status").getByText("Lectura detenida.").waitFor({state:"attached"});
     await customize.click();
     const restarted = page.waitForResponse(response => response.url().endsWith("/api/session-command")
       && response.request().postDataJSON().command === "new_query");
@@ -208,7 +209,7 @@ try {
     await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
     const mobileStage = await page.locator("#avatar").boundingBox();
     await page.getByRole("button", { name: "Detener", exact: true }).click();
-    await page.locator("#answer .reading-status").getByText("Lectura detenida.").waitFor();
+    await page.locator("#answer .reading-status").getByText("Lectura detenida.").waitFor({state:"attached"});
     assert.deepEqual(await page.locator("#avatar").boundingBox(), mobileStage,
       "En móvil, los mensajes tampoco deben redimensionar al personaje");
     await copyAnswer.click();

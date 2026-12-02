@@ -40,6 +40,9 @@ function initialAvatar() {
 function status(text, tone = "info", feedback = ui.status, duration = 0) {
   clearTimeout(feedbackTimers.get(feedback));
   feedbackTimers.delete(feedback);
+  if (feedback.classList.contains("reading-status")) {
+    feedback.classList.toggle("visually-hidden", !["error", "warning"].includes(tone));
+  }
   feedback.dataset.tone = tone;
   feedback.textContent = text;
   if (duration) feedbackTimers.set(feedback, setTimeout(() => status("", "info", feedback), duration));
