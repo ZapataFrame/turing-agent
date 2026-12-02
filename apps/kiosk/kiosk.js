@@ -1,9 +1,11 @@
 import { Avatar } from "/avatar.js";
+import { responseCard } from "/response-card.js";
+import { safeLink } from "/response-text.js";
 
 const byId = (id) => document.getElementById(id);
 const ui = Object.fromEntries(
-  ["question-count", "session-tools", "new", "end", "campus", "answer", "answer-heading", "answer-text",
-   "answer-actions", "copy-answer", "copy-status", "sources", "citations", "query-form", "question", "send",
+  ["idle-countdown", "idle-progress", "idle-announcement", "idle-error", "external-dialog", "external-domain", "external-open", "external-cancel", "history-limit", "voice-mute", "voice-status", "question-count", "session-tools", "new", "end", "campus", "answer",
+   "query-form", "question", "send",
    "status", "retry", "reset", "idle", "extend", "avatar", "credit",
    "personalize", "character-dialog", "close-characters",
    "avatar-grid", "avatar-feedback", "intro-status", "assistant-jump",
@@ -11,14 +13,10 @@ const ui = Object.fromEntries(
     .map((id) => [id, byId(id)])
 );
 const avatar = new Avatar(ui.avatar, ui.credit);
-const state = { health: null, session: null, work: null, changing: false, last: null };
+const state = { health: null, session: null, work: null, changing: false, last: null, current: null, turns: [], turnNumber: 0, muted: false };
 const headings = {
   answered: "Respuesta", no_evidence: "Información insuficiente",
   needs_clarification: "Orientación", conflict: "Fuentes por contrastar"
-};
-const sourceValidity = {
-  current: "Vigente", historical: "Fuente histórica",
-  unknown: "Vigencia sin confirmar"
 };
 const assistantPhases = {
   ready: "Listo", processing: "Consultando", preparing: "Preparando voz", speaking: "Hablando"
@@ -28,7 +26,7 @@ const stoppedMessages = {
   intro: "Presentación detenida."
 };
 const feedbackTimers = new Map();
-let audioContext, noticeTimer, expiryTimer;
+let audioContext, expiryTimer;
 let activeAvatar, avatarChange = 0, selectedVoice = "default";
 
 function initialAvatar() {
@@ -89,45 +87,59 @@ function controls() {
   ui["assistant-jump"].hidden = ui.personalize.hidden = !hasAvatars;
   ui.personalize.disabled = locked;
   for (const card of ui["avatar-grid"].querySelectorAll("button")) card.disabled = locked;
-  const replay = ui["answer-actions"].querySelector("[data-speak]");
-  if (replay) replay.disabled = locked;
+  for (const turn of state.turns) {
+    if (!turn.view) continue;
+    const reading = state.work?.turn === turn;
+    turn.view.replay.disabled = locked || state.muted || !state.health?.voices?.length;
+    turn.view.stopping.hidden = !reading;
+    turn.view.stopping.disabled = state.changing;
+  }
+  ui["voice-mute"].disabled = !state.health?.voices?.length;
+  ui["voice-mute"].setAttribute("aria-pressed", String(state.muted));
+  ui["voice-status"].textContent = !state.health?.voices?.length
+    ? "La voz no está disponible. Puedes continuar por texto."
+    : state.muted ? "Voz silenciada" : "";
+}
+
+function card(root, turn, current = false) {
+  turn.view = responseCard(root, turn, { current, link, status,
+    speak: (item) => speak({ turn: item }), stop: (button) => command("stop_response", button) });
+  return turn.view;
 }
 
 function archiveTurn() {
-  if (ui["question-bubble"].hidden && ui.answer.hidden) return;
-  const turn = document.createElement("div");
-  turn.className = "history-turn";
-  for (const original of [ui["question-bubble"], ui.answer]) {
-    if (original.hidden) continue;
-    const copy = original.cloneNode(true);
-    // Only the latest answer can be replayed by the backend. Keep historical
-    // text and source links, without stale action buttons or duplicate IDs.
-    copy.querySelector(".copy-control")?.remove();
-    copy.querySelectorAll("button").forEach((button) => button.remove());
-    for (const element of [copy, ...copy.querySelectorAll("*")]) {
-      element.removeAttribute("id");
-      element.removeAttribute("aria-labelledby");
-      element.removeAttribute("tabindex");
-    }
-    turn.append(copy);
-  }
-  ui["conversation-history"].append(turn);
+  const turn = state.current;
+  if (!turn?.request_id) return;
+  const wrapper = document.createElement("div");
+  wrapper.className = "history-turn";
+  const question = document.createElement("div");
+  question.className = "question-bubble";
+  const label = document.createElement("span");
+  label.textContent = "Tú";
+  const text = document.createElement("p");
+  text.textContent = turn.question;
+  question.append(label, text);
+  const answer = document.createElement("section");
+  card(answer, turn);
+  wrapper.append(question, answer);
+  ui["conversation-history"].append(wrapper);
 }
 
 function clearAnswer() {
   ui["question-bubble"].hidden = true;
   ui["question-echo"].textContent = "";
   ui.answer.hidden = true;
-  ui.sources.hidden = true;
-  ui.sources.open = false;
-  ui["answer-text"].textContent = "";
-  status("", "info", ui["copy-status"]);
-  ui.citations.replaceChildren();
-  ui["answer-actions"].replaceChildren();
+  state.current = null;
+  ui.answer.replaceChildren();
 }
 
 function clearQuery() {
   state.last = null;
+  state.turns = [];
+  state.turnNumber = 0;
+  status("", "info", ui["history-limit"]);
+  for (const timer of feedbackTimers.values()) clearTimeout(timer);
+  feedbackTimers.clear();
   ui["conversation-history"].replaceChildren();
   clearAnswer();
   ui.question.value = "";
@@ -148,9 +160,11 @@ function updateWelcome() {
 
 function resetView({ restoreAvatar = true } = {}) {
   clearQuery();
+  state.muted = false;
   renderAvatarCatalog(state.health?.avatars || []);
   selectedVoice = "default";
   ui["character-dialog"].close();
+  ui["external-dialog"].close();
   avatar.frame(false);
   ui["avatar-feedback"].textContent = "";
   const primary = initialAvatar();
@@ -166,21 +180,44 @@ function resetView({ restoreAvatar = true } = {}) {
 }
 
 function setExpiry(value) {
-  clearTimeout(noticeTimer);
   clearTimeout(expiryTimer);
   ui.idle.hidden = true;
-  if (!value || state.work) return;
-  const remaining = Date.parse(value) - Date.now();
-  noticeTimer = setTimeout(() => { ui.idle.hidden = !state.session; }, Math.max(0, remaining - 15000));
-  expiryTimer = setTimeout(() => {
-    cancelLocal();
-    state.session = null;
-    resetView();
-    controls();
-    ui.idle.hidden = true;
-    status("La sesión terminó por inactividad. Puedes iniciar otra consulta.", "warning");
-  }, Math.max(0, remaining));
+  if (!value || !state.session) return;
+  const sessionId = state.session.session_id;
+  const expires = Date.parse(value);
+  if (!Number.isFinite(expires)) return;
+  function tick() {
+    if (state.session?.session_id !== sessionId) return;
+    // Unlimited work suspends server expiry. A pending command also needs its
+    // authoritative receipt before deciding whether the previous stamp expired.
+    if (state.changing || (state.work && state.health?.request_timeout_seconds === 0)) {
+      ui.idle.hidden = true;
+      expiryTimer = setTimeout(tick, 1000);
+      return;
+    }
+    const remaining = expires - Date.now();
+    if (remaining <= 0) {
+      cancelLocal();
+      state.session = null;
+      resetView();
+      clearTimeout(expiryTimer);
+      controls();
+      ui.idle.hidden = true;
+      status("La sesión terminó por inactividad. Puedes iniciar otra consulta.", "warning");
+      return;
+    }
+    const windowSeconds = Math.min(30, state.session.idle_timeout_seconds);
+    const show = remaining <= windowSeconds * 1000;
+    if (show && ui.idle.hidden) ui["idle-announcement"].textContent = "Tu sesión está por terminar por inactividad. Puedes continuar la sesión.";
+    ui.idle.hidden = !show;
+    ui["idle-countdown"].textContent = `Tu sesión terminará en ${Math.ceil(remaining / 1000)} segundos por inactividad`;
+    ui["idle-progress"].max = windowSeconds;
+    ui["idle-progress"].value = Math.min(windowSeconds, remaining / 1000);
+    expiryTimer = setTimeout(tick, Math.min(1000, remaining));
+  }
+  expiryTimer = setTimeout(tick, 0);
 }
+document.addEventListener("visibilitychange", () => setExpiry(state.session?.expires_at));
 
 function refreshExpiry(response) {
   const expiry = response.headers.get("X-Kiosk-Expires-At");
@@ -300,7 +337,7 @@ function holds(work) {
 function begin(kind, data) {
   const work = { kind, data, abort: new AbortController(), sent: false };
   state.work = work;
-  setExpiry(new Date(Date.now() + state.session.idle_timeout_seconds * 1000).toISOString());
+  setExpiry(state.session.expires_at);
   controls();
   return work;
 }
@@ -310,7 +347,7 @@ function cancelLocal() {
   state.work = null;
   work?.abort.abort();
   work?.dispose?.();
-  if (state.session) setExpiry(new Date(Date.now() + state.session.idle_timeout_seconds * 1000).toISOString());
+  if (state.session) setExpiry(state.session.expires_at);
   assistantPhase("ready");
   controls();
   return work;
@@ -321,7 +358,7 @@ async function command(name, focus = ui.question) {
   const work = cancelLocal();
   const stopping = name === "stop_response";
   if (!state.session || (stopping && !work)) return;
-  const feedback = stopping ? playbackFeedback(work?.kind) : ui.status;
+  const feedback = stopping ? work?.turn?.view?.speech || playbackFeedback(work?.kind) : ui.status;
   if (stopping && !work.sent) {
     status(stoppedMessages[work.kind], "neutral", feedback, 4000);
     focus.focus();
@@ -332,21 +369,14 @@ async function command(name, focus = ui.question) {
   if (name === "end_session") resetView();
   controls();
   try {
-    if (stopping && work.audioReady) {
-      await api("/api/voice/finish", { json: work.data });
+    if (stopping && work.kind !== "query") {
+      const response = await api("/api/voice/finish", { json: work.data });
+      refreshExpiry(response);
     } else {
       const payload = { ...token(), command_id: crypto.randomUUID(), command: name };
       if (stopping) payload.request_id = work.data.request_id;
       const result = await (await api("/api/session-command", { json: payload })).json();
       state.session = result.state === "ended" ? null : result;
-      if (stopping && state.last) {
-        if (work.data.request_id === state.last.request_id) {
-          state.last = null;
-          ui["answer-actions"].querySelector("[data-speak]")?.remove();
-        } else {
-          state.last.generation_epoch = result.generation_epoch;
-        }
-      }
       setExpiry(state.session?.expires_at);
     }
     if (stopping) status(stoppedMessages[work.kind], "neutral", feedback, 4000);
@@ -367,76 +397,44 @@ async function command(name, focus = ui.question) {
   }
 }
 
-function link(label, url, { document: localDocument = false } = {}) {
-  let parsed;
-  try { parsed = new URL(url, location.origin); } catch { return null; }
-  const localPdf = localDocument && parsed.origin === location.origin
-    && /^\/api\/documents\/[1-9]\d*\/original\.pdf$/.test(parsed.pathname)
-    && /^#page=[1-9]\d*$/.test(parsed.hash) && !parsed.search;
-  if ((!localPdf && parsed.protocol !== "https:") || parsed.username || parsed.password) return null;
-  const anchor = document.createElement("a");
-  anchor.textContent = label;
-  anchor.href = parsed.href;
-  anchor.target = "_blank";
-  anchor.rel = "noopener noreferrer";
+let externalOrigin = null;
+function link(label, url, options) {
+  const anchor = safeLink(label, url, options);
+  if (anchor?.hasAttribute("data-external")) {
+    anchor.addEventListener("click", (event) => {
+      event.preventDefault();
+      externalOrigin = anchor;
+      ui["external-domain"].textContent = new URL(anchor.href).hostname;
+      ui["external-open"].href = anchor.href;
+      ui["external-dialog"].showModal();
+    });
+  }
   return anchor;
 }
+ui["external-dialog"].addEventListener("close", () => {
+  if (externalOrigin?.isConnected) externalOrigin.focus({ preventScroll: true });
+  externalOrigin = null;
+  ui["external-open"].removeAttribute("href");
+});
+ui["external-cancel"].addEventListener("click", () => ui["external-dialog"].close());
+ui["external-open"].addEventListener("click", () => {
+  if (state.work && state.work.kind !== "query") void command("stop_response", externalOrigin);
+  ui["external-dialog"].close();
+});
 
-function render(heading, text, citations = []) {
+function render(heading, text, citations = [], turn = null) {
+  turn ??= { heading, text, citations, number: null };
+  state.current = turn;
   ui.answer.hidden = false;
-  ui["answer-heading"].textContent = heading;
-  ui["answer-text"].textContent = text;
-  ui["answer-actions"].replaceChildren();
-  ui.citations.replaceChildren();
-  for (const source of citations) {
-    const reference = link(source.title, source.document_url || source.source_url,
-                           { document: Boolean(source.document_url) });
-    if (!reference) continue;
-    const item = document.createElement("li");
-    const metadata = document.createElement("span");
-    metadata.className = "source-meta";
-    const origin = source.origin === "web" ? "Fuente web · " + source.site_name
-      : source.fragment_id.startsWith("fragment-web-") ? "Referencia pública" : "Documento local";
-    const consulted = source.origin === "web" && !Number.isNaN(Date.parse(source.consulted_at))
-      ? "Consultada: " + new Date(source.consulted_at).toLocaleString("es-MX") : null;
-    metadata.textContent = [origin, source.origin === "web" ? null : source.publisher,
-      sourceValidity[source.validity], source.source_location, consulted].filter(Boolean).join(" · ");
-    item.append(reference, metadata);
-    ui.citations.append(item);
-  }
-  ui.sources.hidden = !ui.citations.childElementCount;
-  ui.sources.open = false;
-  ui["answer-heading"].focus({ preventScroll: true });
+  const view = card(ui.answer, turn, true);
+  // The current response may receive focus; actions on older cards never do.
+  view.heading.focus({ preventScroll: true });
   requestAnimationFrame(() => {
+    if (state.current !== turn) return;
     const thread = ui.answer.closest(".chat-thread");
-    if (!thread || ui.answer.hidden) return;
     const top = thread.scrollTop + ui.answer.getBoundingClientRect().top - thread.getBoundingClientRect().top - 12;
     thread.scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   });
-}
-
-async function copyAnswer() {
-  const answer = ui["answer-text"];
-  const text = answer.innerText.trim();
-  if (!text || ui.answer.hidden) return;
-  let copied = false;
-  try {
-    await navigator.clipboard.writeText(text);
-    copied = true;
-  } catch {
-    // Clipboard access can be blocked by the browser.
-  }
-  if (!ui.answer.hidden && answer.innerText.trim() === text) {
-    status(copied ? "Copiada" : "No se pudo copiar", copied ? "success" : "error", ui["copy-status"], 2200);
-  }
-}
-
-if ("CommandEvent" in window) {
-  ui["answer-text"].addEventListener("command", (event) => {
-    if (event.command === "--copy-answer") void copyAnswer();
-  });
-} else {
-  ui["copy-answer"].addEventListener("click", copyAnswer);
 }
 
 async function showCampus(button) {
@@ -453,7 +451,7 @@ async function showCampus(button) {
     render("Ubicación general del campus", data.address + "\n\nLa ubicación del kiosco dentro del campus está sin confirmar.",
            [data.citation]);
     const map = link("Abrir mapa externo (requiere Internet)", data.external_url);
-    if (map) ui["answer-actions"].append(map);
+    if (map) state.current.view.actions.append(map);
     status("");
   } catch (error) {
     if (state.session?.session_id === snapshot.session_id) status(error.message, "error");
@@ -466,7 +464,7 @@ async function ask(event) {
   event.preventDefault();
   const text = ui.question.value.trim();
   if (!text || state.work || state.changing) return;
-  const autoSpeech = Boolean(state.health?.voices?.length);
+  const autoSpeech = Boolean(state.health?.voices?.length) && !state.muted;
   const preparedAudio = autoSpeech ? sound().catch(() => null) : null;
   if (!(await ensureSession())) return;
   ui.question.value = "";
@@ -489,31 +487,22 @@ async function ask(event) {
     const result = await response.json();
     if (!holds(work) || Object.keys(work.data).some((key) => result[key] !== work.data[key])) return;
     refreshExpiry(response);
-    state.last = work.data;
-    render(headings[result.status], result.text, result.citations);
-    if (state.health?.voices?.length) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "audio-replay";
-      button.setAttribute("aria-label", "Escuchar respuesta");
-      button.title = "Escuchar respuesta";
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("viewBox", "0 0 24 24");
-      svg.setAttribute("aria-hidden", "true");
-      const path = document.createElementNS(svg.namespaceURI, "path");
-      path.setAttribute("d", "M11 4 6 8H3v8h3l5 4V4Zm4 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14");
-      svg.append(path);
-      button.append(svg);
-      button.dataset.speak = "";
-      button.addEventListener("click", () => speak());
-      ui["answer-actions"].append(button);
+    const turn = { ...result, question: text, heading: headings[result.status],
+      number: ++state.turnNumber, avatar_id: activeAvatar || "default", voice_id: selectedVoice };
+    state.last = turn;
+    state.turns.push(turn);
+    if (state.turns.length > 32) {
+      const retired = state.turns.shift();
+      retired.view.root.closest(".history-turn")?.remove();
+      status("Se conservan las últimas 32 respuestas de esta sesión.", "info", ui["history-limit"]);
     }
+    render(turn.heading, turn.text, turn.citations, turn);
     if (result.actions.some((action) => action.type === "display_location" && action.target_id === "upv-campus-victoria")) {
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = "Ver ubicación general";
       button.addEventListener("click", () => showCampus(button));
-      ui["answer-actions"].append(button);
+      state.current.view.actions.append(button);
     }
     status("");
   } catch (error) {
@@ -529,7 +518,7 @@ async function ask(event) {
     clearTimeout(slow);
     if (state.work === work) cancelLocal();
   }
-  if (autoSpeech && state.last === work.data) void speak({ preparedAudio });
+  if (autoSpeech && state.last?.request_id === work.data.request_id && !state.muted) void speak({ preparedAudio, turn: state.last });
 }
 
 async function sound() {
@@ -537,34 +526,7 @@ async function sound() {
   return audioContext.resume().then(() => audioContext);
 }
 
-async function speak({ intro = false, preparedAudio = null } = {}) {
-  if (state.work || state.changing || (!intro && !state.last)) return;
-  const kind = intro ? "intro" : "speech";
-  const feedback = playbackFeedback(kind);
-  const audio = preparedAudio ?? sound().catch(() => null);
-  if (intro && !(await ensureSession(feedback))) return;
-  const data = intro ? { ...token(), request_id: crypto.randomUUID() } : state.last;
-  const work = begin(kind, data);
-  const voiceId = selectedVoice;
-  status("Preparando audio…", "info", feedback);
-  assistantPhase("preparing");
-  try {
-    const context = await audio;
-    if (!holds(work)) return;
-    if (!context) throw new Error("Audio no disponible.");
-    work.sent = true;
-    const route = intro ? "intro" : "speak";
-    const response = await api("/api/voice/" + route, {
-      json: { ...work.data, voice_id: voiceId, ...(activeAvatar ? { avatar_id: activeAvatar } : {}) }, signal: work.abort.signal
-    });
-    work.audioReady = true;
-    const leaseMs = Number(response.headers.get("X-Kiosk-Speech-Remaining-Ms"));
-    const endAt = leaseMs < 0 ? Infinity : performance.now() + leaseMs - 200;
-    const buffer = await context.decodeAudioData(await response.arrayBuffer());
-    if (!holds(work)) return;
-    refreshExpiry(response);
-    const remaining = (endAt - performance.now()) / 1000;
-    if (remaining <= 0) throw new Error("Plazo de audio agotado.");
+async function playPart(work, context, buffer, remaining) {
     const source = context.createBufferSource();
     const analyser = context.createAnalyser();
     analyser.fftSize = 256;
@@ -582,8 +544,7 @@ async function speak({ intro = false, preparedAudio = null } = {}) {
       avatar.level(Math.sqrt(wave.reduce((sum, item) => sum + item ** 2, 0) / wave.length) * 5);
       frame = requestAnimationFrame(measure);
     }
-    status(intro ? "Reproduciendo presentación…" : "Leyendo respuesta…",
-           "info", feedback);
+
     await new Promise((resolve) => {
       work.dispose = () => {
         cancelAnimationFrame(frame);
@@ -594,24 +555,92 @@ async function speak({ intro = false, preparedAudio = null } = {}) {
         resolve();
       };
       source.onended = resolve;
-      source.start(0, 0, Math.min(remaining, buffer.duration));
+      if (remaining < buffer.duration) throw new Error("El audio alcanzó su límite de tiempo.");
+      source.start();
       measure();
     });
-    if (holds(work)) {
-      assistantPhase("ready");
-      status(remaining < buffer.duration ? "El audio alcanzó su límite de tiempo." : "", "info", feedback);
+    work.dispose?.();
+    work.dispose = null;
+    if (holds(work) && remaining < buffer.duration) throw new Error("El audio alcanzó su límite de tiempo.");
+}
+
+async function speak({ intro = false, preparedAudio = null, turn = state.last } = {}) {
+  if (state.work || state.changing || state.muted || (!intro && !state.turns.includes(turn))) return;
+  const kind = intro ? "intro" : "speech";
+  const feedback = turn?.view?.speech || playbackFeedback(kind);
+  const audio = preparedAudio ?? sound().catch(() => null);
+  if (intro && !(await ensureSession(feedback))) return;
+  if (!state.session || state.muted) return;
+  const data = { ...token(), request_id: crypto.randomUUID() };
+  const work = begin(kind, data);
+  work.turn = intro ? null : turn;
+  controls();
+  const voiceId = intro ? selectedVoice : turn.voice_id;
+  const avatarId = intro ? activeAvatar || "default" : turn.avatar_id;
+  let failed = false;
+  try {
+    const context = await audio;
+    if (!holds(work) || state.muted) return;
+    if (!context) throw new Error("Audio no disponible.");
+    let segments = 1;
+    for (let index = 0; index < segments; index += 1) {
+      if (!holds(work) || state.muted) break;
+      work.data = { ...token(), request_id: crypto.randomUUID(),
+        ...(!intro ? { response_request_id: turn.request_id, segment_index: index } : {}) };
+      work.sent = true;
+      work.audioReady = false;
+      status(intro ? "Preparando presentación…" : `Preparando lectura de la respuesta ${turn.number}…`, "info", feedback);
+      assistantPhase("preparing");
+      const response = await api("/api/voice/" + (intro ? "intro" : "speak"), {
+        json: { ...work.data, voice_id: voiceId, avatar_id: avatarId }, signal: work.abort.signal
+      });
+      work.audioReady = true;
+      segments = Number(response.headers.get("X-Kiosk-Speech-Segments") || 1);
+      if (!Number.isInteger(segments) || segments < 1 || segments > 32) throw new Error("Audio no disponible.");
+      const leaseMs = Number(response.headers.get("X-Kiosk-Speech-Remaining-Ms"));
+      const endAt = performance.now() + leaseMs - 200;
+      const buffer = await context.decodeAudioData(await response.arrayBuffer());
+      if (!holds(work) || state.muted) break;
+      refreshExpiry(response);
+      const remaining = (endAt - performance.now()) / 1000;
+      if (remaining <= 0) throw new Error("Plazo de audio agotado.");
+      status(intro ? "Reproduciendo presentación…" : `Leyendo respuesta ${turn.number}…`, "info", feedback);
+      await playPart(work, context, buffer, remaining);
+      if (!holds(work) || state.muted) break;
+      const finished = await api("/api/voice/finish", { json: work.data, signal: work.abort.signal });
+      refreshExpiry(finished);
+      work.sent = false;
     }
-  } catch {
-    if (holds(work)) status(intro ? "No se pudo reproducir el audio. Intenta de nuevo."
-      : "No se pudo reproducir el audio. La respuesta está disponible en texto.", "error", feedback);
+    if (holds(work)) status("", "info", feedback);
+  } catch (error) {
+    failed = true;
+    if (holds(work)) {
+      if (["session_expired", "session_not_found", "stale_generation"].includes(error.code)) {
+        state.session = null;
+        resetView();
+        setExpiry(null);
+      } else status(error.code === "evidence_unavailable" || error.code === "request_conflict" ? error.message
+        : "No se pudo reproducir el audio. La respuesta está disponible en texto.", "error", feedback);
+    }
   } finally {
-    if (holds(work) && work.audioReady) {
-      await api("/api/voice/finish", { json: work.data, signal: work.abort.signal })
-        .catch(() => { if (holds(work)) status("La voz estará disponible tras liberar la consulta.", "warning", feedback); });
+    work.dispose?.();
+    if (holds(work) && work.sent) {
+      try {
+        const response = await api("/api/voice/finish", { json: work.data });
+        if (holds(work)) refreshExpiry(response);
+      } catch {
+        if (holds(work) && !failed) status("La voz estará disponible tras liberar la lectura.", "warning", feedback);
+      }
     }
     if (state.work === work) cancelLocal();
   }
 }
+
+ui["voice-mute"].addEventListener("click", async () => {
+  state.muted = !state.muted;
+  controls();
+  if (state.muted && state.work && state.work.kind !== "query") await command("stop_response", ui["voice-mute"]);
+});
 
 function composerSize() {
   const length = ui.question.value.length; // Same UTF-16 units as native maxlength.
@@ -667,18 +696,22 @@ ui["avatar-grid"].addEventListener("click", async (event) => {
     state.changing = false;
     controls();
   }
-  if (activeAvatar === id && state.session && state.health.voices?.length) {
+  if (activeAvatar === id && state.session && state.health.voices?.length && !state.muted) {
     void speak({ intro: true, preparedAudio });
   }
 });
 ui.extend.addEventListener("click", async () => {
-  if (!state.session) return;
+  if (!state.session || ui.extend.disabled) return;
   const id = state.session.session_id;
+  ui.extend.disabled = true;
+  status("", "info", ui["idle-error"]);
   try {
     const response = await api("/api/session-activity", { json: token() });
     if (state.session?.session_id === id) refreshExpiry(response);
   } catch (error) {
-    if (state.session?.session_id === id) status(error.message, "error");
+    if (state.session?.session_id === id) status("No se pudo ampliar la sesión. Inténtalo de nuevo antes de que termine.", "error", ui["idle-error"]);
+  } finally {
+    ui.extend.disabled = false;
   }
 });
 ui.reset.addEventListener("click", async () => {

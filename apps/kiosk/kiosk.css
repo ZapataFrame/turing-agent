@@ -342,3 +342,36 @@ textarea:read-only { border-color: #b4a6bd; background: #e5e0ea; cursor: wait; }
 #assistant-phase[data-phase="processing"]::before { width: .8rem; height: .8rem; border: 2px solid currentColor; border-right-color: transparent; background: transparent; animation: consulting 1s linear infinite; }
 @keyframes consulting { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #assistant-phase[data-phase="processing"]::before { animation: none; } }
+
+/* Shared response actions and a session-scoped voice toggle. */
+.answer-actions { margin-top: .9rem; gap: .5rem; }
+.answer-actions button { display: inline-flex; align-items: center; gap: .45rem; }
+.copy-status, .reading-status, .history-limit { font-size: .8rem; line-height: 1.5; color: var(--upv-muted); }
+.copy-status:not(:empty), .reading-status:not(:empty) { margin-top: .5rem; }
+.copy-status[data-tone="error"] { color: var(--upv-error); }
+.copy-status[data-tone="success"] { color: var(--upv-success); }
+.voice-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .65rem; margin-top: .5rem; }
+.voice-controls svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+#voice-mute { display: inline-flex; align-items: center; gap: .5rem; background: transparent; font-size: .8rem; }
+#voice-status { color: var(--upv-heading); font-size: .8rem; }
+
+.response { white-space: normal; }
+.response p, .response li { white-space: pre-wrap; }
+.response p + p, .response ul, .response ol { margin-top: .75rem; }
+.response ul, .response ol { padding-left: 1.4rem; }
+.response li + li { margin-top: .3rem; }
+#external-dialog { width: min(92vw, 28rem); padding: 1.5rem; border: 1px solid var(--upv-line); border-radius: 1rem; color: var(--upv-text); }
+#external-dialog p { margin-block: .8rem; }
+#external-domain { font-weight: 750; overflow-wrap: anywhere; }
+#external-dialog::backdrop { background: #17061d99; }
+.external-open { display: inline-flex; align-items: center; min-height: var(--upv-tap); padding: .5rem 1rem; border-radius: var(--upv-control-radius); background: var(--upv-primary); color: white; font-weight: 700; }
+.external-open:hover { color: white; background: var(--upv-heading); }
+
+#idle-progress { display: block; width: 100%; height: .65rem; margin-top: .6rem; accent-color: var(--upv-primary); }
+#idle-error:not(:empty) { margin-top: .6rem; }
+/* Reflow also works when text size grows without changing CSS media queries. */
+.workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); }
+.copy-status { position: static; inset: auto; transform: none; white-space: normal; }
+.presentation-tools { min-height: 2.75rem; height: auto; flex-wrap: wrap; }
+.presentation .personalize-button { flex: 0 1 auto; }
+@media (max-width: 57rem) { .workspace { grid-template-columns: minmax(0, 1fr); } }

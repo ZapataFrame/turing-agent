@@ -13,14 +13,14 @@ const origin = await Promise.race([
   once(server, "exit").then(([code]) => { throw new Error("Fixture server exited: " + code); }),
 ]);
 assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
-let browser;
+let browser, page;
 try {
   browser = await chromium.launch({
     executablePath: process.env.KIOSK_CHROMIUM,
     args: ["--enable-unsafe-swiftshader"],
   });
   const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
-  const page = await context.newPage();
+  page = await context.newPage();
   page.setDefaultTimeout(15000);
   const errors = [];
   const exterior = [];
@@ -99,16 +99,11 @@ try {
   await page.getByRole("button", { name: "Detener", exact: true }).waitFor();
   await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
   await page.getByRole("button", { name: "Detener", exact: true }).click();
-  await mainStatus.getByText("Lectura detenida.").waitFor();
-  const copyAnswer = page.getByRole("button", { name: "Copiar respuesta", exact: true });
-  const copyIcon = copyAnswer.locator(".copy-icon");
-  const copiedIcon = copyAnswer.locator(".copied-icon");
-  assert.equal(await copyIcon.isVisible(), true);
+  await page.locator("#answer .reading-status").getByText("Lectura detenida.").waitFor();
+  const copyAnswer = page.locator("#copy-answer");
   await copyAnswer.focus();
   await copyAnswer.press("Enter");
-  await page.locator("#copy-status").getByText("Copiada", { exact: true }).waitFor();
-  assert.equal(await copiedIcon.isVisible(), true);
-  assert.equal(await copyIcon.isVisible(), false);
+  await page.locator("#copy-status").getByText("Respuesta copiada", { exact: true }).waitFor();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
     (await page.locator("#answer-text").innerText()).trim());
   assert.equal(await copyAnswer.evaluate(button => document.activeElement === button), true);
@@ -124,27 +119,28 @@ try {
   await page.getByRole("button", { name: "Detener", exact: true }).waitFor();
   await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
   await page.getByRole("button", { name: "Detener", exact: true }).click();
-  await mainStatus.getByText("Lectura detenida.").waitFor();
+  await page.locator("#answer .reading-status").getByText("Lectura detenida.").waitFor();
   assert.equal(await page.locator("#conversation-history .question-bubble p").last().innerText(), "¿Qué contiene el catálogo?");
   assert.equal(await page.locator("#conversation-history .sources a").last().getAttribute("href"), origin + "/api/documents/1/original.pdf#page=1");
-  assert.equal(await page.locator("#conversation-history button,#conversation-history [id]").count(), 0);
+  assert.equal(await page.locator("#conversation-history [id]").count(), 0);
+  assert.equal(await page.locator("#conversation-history button").count(), 3);
   await mkdir("runtime/browser", { recursive: true });
   await page.screenshot({ path: "runtime/browser/history.png" });
   await page.screenshot({ path: "runtime/browser/desktop.png" });
-  assert.equal(await page.locator("[data-speak]").textContent(), "");
-  assert.equal(await page.getByRole("button", { name: "Escuchar respuesta", exact: true }).count(), 1);
-  await page.locator("[data-speak]").click();
+  assert.equal(await page.locator("#answer [data-speak]").textContent(), "Escuchar");
+  assert.equal(await page.getByRole("button", { name: "Escuchar respuesta 2", exact: true }).count(), 1);
+  await page.locator("#answer [data-speak]").click();
   await page.getByRole("button", { name: "Detener", exact: true }).waitFor();
   await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
   const replayStage = await page.locator("#avatar").boundingBox();
   await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "ready");
   assert.deepEqual(await page.locator("#avatar").boundingBox(), replayStage,
     "El final natural del audio debe conservar el tamaño del personaje");
-  await page.locator("[data-speak]").click();
+  await page.locator("#answer [data-speak]").click();
   await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
   if (info.avatars.length > 1) {
     await page.getByRole("button", { name: "Detener", exact: true }).click();
-    await mainStatus.getByText("Lectura detenida.").waitFor();
+    await page.locator("#answer .reading-status").getByText("Lectura detenida.").waitFor();
     await customize.click();
     const restarted = page.waitForResponse(response => response.url().endsWith("/api/session-command")
       && response.request().postDataJSON().command === "new_query");
@@ -212,13 +208,12 @@ try {
     await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
     const mobileStage = await page.locator("#avatar").boundingBox();
     await page.getByRole("button", { name: "Detener", exact: true }).click();
-    await mainStatus.getByText("Lectura detenida.").waitFor();
+    await page.locator("#answer .reading-status").getByText("Lectura detenida.").waitFor();
     assert.deepEqual(await page.locator("#avatar").boundingBox(), mobileStage,
       "En móvil, los mensajes tampoco deben redimensionar al personaje");
     await copyAnswer.click();
-    await page.locator("#copy-status").getByText("Copiada", { exact: true }).waitFor();
-    assert.equal(await copiedIcon.isVisible(), true);
-    assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
+    await page.locator("#copy-status").getByText("Respuesta copiada", { exact: true }).waitFor();
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
       (await page.locator("#answer-text").innerText()).trim());
     await page.getByRole("button", { name: "Terminar sesión" }).click();
     await customize.click();
@@ -271,6 +266,12 @@ try {
   assert.deepEqual(errors, []);
   assert.deepEqual(exterior, []);
   console.log("Browser checks passed at 1920×1080 and 390×844, including session history and character dialog.");
+} catch (error) {
+  console.error(await page?.evaluate(() => ({phase:document.querySelector('#assistant-phase')?.textContent,
+    main:document.querySelector('#status')?.textContent,intro:document.querySelector('#intro-status')?.textContent,
+    reading:document.querySelector('.reading-status')?.textContent,send:document.querySelector('#send')?.textContent})));
+  await page?.screenshot({path:'runtime/ui-quick-wins/failure.png'});
+  throw error;
 } finally {
   await browser?.close();
   server.kill();
