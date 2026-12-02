@@ -1,0 +1,111 @@
+# Kiosco UPV — Entrega UI quick wins
+
+Fecha: 2 de diciembre de 2026. Alcance ejecutado desde `/tmp/kiosk-upv-ui-ux-handoff.md`: UI-01/02/03/04/05/06/08/09/10, UI-05 completo y dependencia mínima de VOZ-05. Los estados «Corregida (técnica)» acreditan los casos automatizados y la inspección visual descritos; no representan aceptación humana, institucional o en Windows.
+
+## Base, límites y etapas
+
+Rama local: `codex/kiosk-ui-quick-wins`. Base: `a831fb231287207a157b719dbaa489116fb57f4d`, igual al `origin/main` local examinado. `main` local se conservó en `d9fc49ae90e345e9bfbd62469614dfe41fbcbb9f`. No se hizo fetch, push, PR, merge, release o despliegue. Git LFS activo confirmó el árbol inicial limpio; las aparentes modificaciones de avatares al inspeccionar sin el filtro no eran ediciones. No se cambiaron personajes, configuración local, corpus, selección RAG, prompts, modelos ni portal administrativo.
+
+| Etapa | Resultado y evidencia |
+|---|---|
+| A | Instrucciones y base revisadas; baseline de reposo 1920/1366/390/320; matriz de estados del handoff contrastada con código. El harness baseline completo se interrumpió al coincidir con la transición del contrato; no se usa como prueba de aceptación. |
+| B | f3452cb, d35a6d9: índice de completadas independiente de idempotencia/contexto, contrato de voz y cancelación por tipo. HTTP/segmentación antes de interfaz. |
+| C | 9250b5c: teclado, contador, bloqueo y espera; inspección en navegador integrado y pruebas de regresión posteriores. |
+| D | b305432: tarjetas como datos y cola audible exclusiva, copia local y silencio. |
+| E | b305432: texto/listas/enlaces con nodos seguros y un solo aviso externo. |
+| F | b305432: cuenta regresiva de vencimiento y renovación verificable. |
+| G | b823c2d: inventario de selectores, retirada acotada, fuentes compartidas y correcciones de reflujo/escenario verificadas visualmente. |
+| H | Suites, inspección final, límites y tabla completa de esta entrega. |
+
+Pruebas ampliadas finales: `e3d8ec9`. Revisión de código de esta entrega: `e3d8ec9` (el commit de documentación solo añade este registro y la precisión del límite de respuesta).
+
+## Evidencia reproducible
+
+Entorno: Linux, uv 0.13.6, CPython 3.14.9, Node 22.22.2; Chromium local `~/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome`. Se reutilizaron las dependencias fijadas; `uv sync --locked --offline` resolvió 28 paquetes y comprobó 27 sin descargas.
+
+```bash
+UV_CACHE_DIR=runtime/cache/uv uv sync --locked --offline
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m unittest discover -s tests/unit
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m unittest discover -s tests/integration
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -c 'import apps.backend.server, apps.knowledge_admin.server, deploy.run_kiosk, ingestion.pdf_rag_ingest'
+KIOSK_CHROMIUM=/home/zapata/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome KIOSK_EXPECT_AVATAR=1 node tests/e2e/kiosk.mjs
+KIOSK_CHROMIUM=/home/zapata/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome node tests/e2e/ui_quick_wins.mjs
+KIOSK_CHROMIUM=/home/zapata/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome node tests/e2e/knowledge_admin.mjs
+git diff --check
+```
+
+- Unitarias: **118 OK**. Incluyen todos los ejemplos de contrato y segmentación sin pérdida de texto Unicode hasta 8006 caracteres.
+- HTTP: **42 OK**. Identidad de sesión/generación, ventana de 32 completadas tras intentos fallidos y cancelados, legado limitado a la última, contexto de dos turnos intacto, rechazo de identificador reutilizado, cancelación de síntesis, acuse tardío, fuentes no elegibles antes y después de síntesis, error de motor y reconstrucción de texto largo. La elegibilidad retirada se simula en el límite de `Conversation.eligible`; los originales operativos no se modifican.
+- Chromium existente: **OK**, después de la corrección de geometría del escenario. Mantiene controles de salida, personajes reales, tamaño estable del escenario al hablar/detener, historial, mapa, enlaces, fallback y presentación móvil. El WAV técnico se amplió a 6 s para que la prueba de detener no compita con su final natural; las partes del texto largo usan 0.4 s.
+- Chromium ampliado: **OK**, incluida la cancelación entre segmentos, silencio de presentación, ausencia de motor y controles sin solapamiento con zoom. Enter/IME/repetición, bloqueo, copia denegada con selección, historial audible repetible, orden de segmentos y cancelación entre partes, mute en preparación/consulta/reproducción/presentación, reactivación sin reanudación, fuentes y HTML malicioso, apertura externa interceptada sin navegación real, retención 32, error TTS, motor ausente, contador/límite nativo, movimiento reducido, zoom 200%, countdown/renovación/expiración con reloj controlado y `visibilitychange`.
+- Portal Chromium: **OK**, sin cambios funcionales de administración.
+- Importaciones, `git diff --check` y `git lfs fsck`: **OK**.
+
+Los fixtures generan PDF técnicos en directorios temporales, embeddings/selector simulados y WAV técnicos en memoria. `KIOSK_UI_FIXTURES=1` solo activa textos de ensayo en `tests/e2e/fixture_server.py`; no activa Tavily ni llama a motores externos. Ninguna conversación o audio de visitantes se usa en estas pruebas. El audio no se guarda en disco.
+
+## Presentación y accesibilidad
+
+Capturas locales en [`runtime/ui-quick-wins/`](../../runtime/ui-quick-wins/); anteriores al retiro de CSS en `pre-css/` y baseline en `baseline/`. Las capturas son de fixtures y no forman parte del corpus. Se inspeccionaron imágenes, además de generarlas: reposo, consulta, historial/acciones, lectura anterior, silencio, error, inactividad, 1920×1080, 1366×768, 390×844 y reflujo a 320 px; zoom 200% y modal externo.
+
+Se conservaron la paleta, tipografía y personajes. Las acciones son visibles sin hover, usan objetivos de 44 px y nombres numerados. Foco nativo, Enter/Space, Escape y retorno al enlace; no hay live region en el contador ni en cada segundo del aviso. La animación de consulta se vuelve estática con movimiento reducido. La limpieza encontró y corrigió crecimiento del estado que alteraba el personaje y solapamiento de controles al ampliar texto; hay regresiones específicas para ambos.
+
+Inventario CSS local: `runtime/ui-quick-wins/css-inventory.json`. Compara clases literales de HTML, `className`, selectores JS y fases dinámicas; se retuvieron estados de error, disabled, foco, diálogo y voz. Se unificó el estilo de citas actuales/históricas y se retiraron reglas de ajustes, micrófono y controles abandonados. El detector mecánico se ejecutó una vez (`design-detector.json`): el texto de marca de 11.2 px se elevó a 12 px; su aviso de tarjetas anidadas corresponde al contenedor de conversación y las burbujas existentes que el alcance pide conservar. El detector no resolvió `/ui.css` como ruta de filesystem, por lo que no acredita contraste: se revisaron los tokens compartidos y el render. No se afirma certificación WCAG ni prueba con lector de pantalla real.
+
+## Matriz final de estados
+
+| Estado | Compositor y acciones | Salida y contenido |
+|---|---|---|
+| Reposo | Campo/sugerencias editables; copiar y escuchar si hay voz | Nueva consulta y terminar; historial en memoria |
+| Consultando | `readOnly`, sugerencias nativamente deshabilitadas, `aria-busy`; indicador estático si se reduce movimiento | Detener, silencio y cierre disponibles; no se lanza otra consulta |
+| Preparando/leyendo | Una cola; otras lecturas deshabilitadas; feedback en la tarjeta exacta | Copiar, silencio y detener; texto y contexto conservados |
+| Silenciado | Consultas escritas normales; escuchar deshabilitado con explicación | Reactivar permite nuevas lecturas; no reanuda lo detenido |
+| Error de voz | Se libera operación y vuelve el campo | Copia, texto, reintento y salida disponibles |
+| Aviso de inactividad | Countdown derivado del vencimiento; anuncio inicial único | Continuar exige acuse del servidor; fallo conserva el plazo |
+| Cerrada/vencida | Vista inicial sin respuestas previas | Cola y callbacks invalidados; no se recupera otra sesión |
+
+## Registro completo
+
+| ID | Observación | Estado final | Evidencia / alcance |
+|---|---|---|---|
+| UI-01 | Campo y sugerencias bloqueados | Corregida (técnica) | 9250b5c; `controls()` usa bloqueo nativo, `aria-busy` y sugerencias deshabilitadas; Chromium: consulta, repetición y cancelación. |
+| UI-02 | Enter / Shift+Enter | Corregida (técnica) | 9250b5c; submit único, Shift+Enter, IME y repetición comprobados en `ui_quick_wins.mjs`. |
+| UI-03 | Indicador de espera | Corregida (técnica) | 9250b5c; indicador decorativo y fase accesible; `consulting.png`, movimiento reducido y vuelta a reposo. |
+| UI-04 | Silencio de voz | Corregida (técnica) | b305432; silencio durante consulta, preparación, reproducción, intervalo de segmentos y presentación; reactivar no reanuda; ausencia de motor explícita. |
+| UI-05 | Copiar y escuchar historial completo | Corregida (técnica) | f3452cb, d35a6d9, b305432; tarjetas compartidas; 32 respuestas; HTTP de identidad/fuentes y Chromium de copiar/repetir/detener histórico, cola larga y contexto intacto. |
+| UI-06 | Legibilidad y enlaces | Corregida (técnica) | b305432; `response-text.js`, listas/HTTPS/Markdown simple, HTML como texto; diálogo externo con Escape/foco, apertura detiene lectura; PDF sin aviso. |
+| UI-07 | Follow-up chips | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| UI-08 | Cuenta regresiva de inactividad | Corregida (técnica) | b305432; vencimiento de servidor, aviso 30 s; reloj controlado: renovación fallida/correcta, visibilidad tras salto de reloj y expiración. `inactivity.png`. |
+| UI-09 | Contador y altura del textarea | Corregida (técnica) | 9250b5c; contador UTF-16 nativo, acentos/emoji, 2000 y bloqueo de carácter extra, altura limitada y limpieza; Chromium a 320 px. |
+| UI-10 | CSS obsoleto | Corregida (técnica) | b823c2d; inventario HTML/JS y estados dinámicos, 57 partes de selector retiradas; capturas pre/post; tamaños del personaje y controles con zoom comprobados. |
+| UI-11 | QR | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| VOZ-01 | Latencia del avatar | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| VOZ-02 | Acento Kokoro | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| VOZ-03 | Caché de intro | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| VOZ-04 | Normalización del habla | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| VOZ-05 | Fragmentación de texto largo | Dependencia mínima corregida; resto pospuesto | f3452cb, b305432; texto >4000 leído en cola cancelable sin pérdida; límite 900 por segmento y validación WAV 16 MiB/180 s por parte. Sin optimización general de voz. |
+| VOZ-06 | Entrada STT | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| VOZ-07 | Tono institucional | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| RAG-01 | Calidad de respuestas | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| RAG-02 | asks_for_offer | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| RAG-03 | Niveles en offer_programs | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| RAG-04 | Selector y formato solicitado | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| RAG-05 | Llamadas redundantes Ollama | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| RAG-06 | Memoria conversacional | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| RAG-07 | Referencias y seguimiento | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| RAG-08 | Preguntas múltiples | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| ADM-01 | Estado operativo y consultas | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| ADM-02 | Metadatos de versiones | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| ADM-03 | Reprocesar y reindexar | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| ARQ-01 | Componentes y Docker | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| ARQ-02 | Loopback | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| ARQ-03 | Multi-kiosco | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| ARQ-04 | Almacenamiento distribuido | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| OBS-01 | Documentación y trazabilidad | Trazabilidad de este lote; sin cierre global | ADR 0022, contrato `voice`, casos, pruebas, commits y registro completo en este documento. |
+| OBS-02 | Telemetría | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| OBS-03 | Harness de evaluación | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| OBS-04 | Métricas y logs | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+| OBS-05 | CI pragmática | Pospuesta / fuera de este lote | Sin cambios; conserva prioridad y plazo del registro original. |
+
+## Límites de aceptación
+
+La disponibilidad local de Kokoro no incluye entorno ni pesos en este checkout; no se descargaron como parte del lote. Queda pendiente la escucha con Kokoro real, dispositivos físicos y el equipo Windows, y la aceptación de profesores/visitantes. LivLiv se verificó con los paquetes locales reales y Chromium. Los ensayos de audio prueban protocolo, exclusión, orden, cancelación y límites; no certifican acento, calidad perceptiva ni latencia con modelos reales. No se cierran VOZ-01/02/03/04 ni el alcance general de VOZ-05.

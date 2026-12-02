@@ -16,7 +16,7 @@ JSON Schema 2020-12, con identificadores `urn:upv-kiosk:contracts:<name>:1.0.0`.
 | POST `/api/voice/intro` | Misma correlación. Sintetiza la presentación del personaje. |
 | POST `/api/voice/finish` | Correlación de voz sin `voice_id`. Acusa el fin y devuelve 204. |
 
-Las consultas admiten 1–2000 caracteres y las respuestas hasta 8000 caracteres y ocho citas. Una respuesta factual incluye evidencia. Un conflicto cita documentos distintos. Una abstención o aclaración lleva citas y acciones vacías. La acción de ubicación se asocia a la cita del SIC.
+Las consultas admiten 1–2000 caracteres y las respuestas hasta 8006 caracteres y ocho citas. Una respuesta factual incluye evidencia. Un conflicto cita documentos distintos. Una abstención o aclaración lleva citas y acciones vacías. La acción de ubicación se asocia a la cita del SIC.
 
 Los identificadores de sesión son opacos. `generation_epoch` evita aceptar comandos o resultados de generaciones obsoletas. La síntesis reserva la sesión hasta el acuse de reproducción o el vencimiento de su reserva. La política del navegador deniega el micrófono. Ejecuta los casos con `uv run --locked --offline python -m unittest tests.unit.test_contracts`. [Verificación de integración](../../../CONTRIBUTING.md#verificacion)
 
