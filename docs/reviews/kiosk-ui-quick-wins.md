@@ -109,3 +109,23 @@ Inventario CSS local: `runtime/ui-quick-wins/css-inventory.json`. Compara clases
 ## Límites de aceptación
 
 La disponibilidad local de Kokoro no incluye entorno ni pesos en este checkout; no se descargaron como parte del lote. Queda pendiente la escucha con Kokoro real, dispositivos físicos y el equipo Windows, y la aceptación de profesores/visitantes. LivLiv se verificó con los paquetes locales reales y Chromium. Los ensayos de audio prueban protocolo, exclusión, orden, cancelación y límites; no certifican acento, calidad perceptiva ni latencia con modelos reales. No se cierran VOZ-01/02/03/04 ni el alcance general de VOZ-05.
+
+
+## Segunda revisión: anotaciones sobre las capturas
+
+2 de diciembre de 2026. Se atendieron las dos capturas anotadas aportadas por el usuario, sobre la base `df1e812`, en la misma rama local. Implementación: `c232a09`.
+
+Antes de modificar el campo se prepararon y mostraron tres imágenes de propuestas, cada una con los estados disponible y bloqueado: [superficie clara](../../runtime/ui-feedback/proposals/option-1.png), [contraste profundo](../../runtime/ui-feedback/proposals/option-2.png) y [borde definido](../../runtime/ui-feedback/proposals/option-3.png). Son maquetas HTML aisladas renderizadas con la fuente del proyecto; no capturas de funcionalidad implementada. Sin una elección recibida durante el trabajo se tomó la propuesta 1 como base, comunicando esa suposición. El borde final se afinó para alcanzar un contraste de 3.30:1 con blanco.
+
+| Corrección de las imágenes | Resultado | Evidencia |
+|---|---|---|
+| Copiar y escuchar como iconos superiores en cada mensaje | Corregida: acciones en el encabezado derecho de tarjetas actuales e históricas, iconos SVG de 44 px, nombre accesible y ayuda al pasar el puntero. Detener usa el mismo grupo durante una lectura. | `response-card.js`, `icons.js`; Chromium original, quick wins y anotaciones. |
+| Silencio junto al personaje | Corregida: toggle circular bajo Personalizar; cambia su icono y `aria-pressed`. La disponibilidad se comunica mediante nombre/ayuda y estado accesible, sin franja bajo el compositor. | `manual-pending.png`, `manual-answer.png`; pruebas de posición y regresión de silencio. |
+| Retirar el apartado debajo del campo | Corregida: se retira el bloque visible de atajos y voz. El contador se integra en el campo; la ayuda de teclado permanece accesible para tecnologías de asistencia. | `index.html`; comprobación de ubicación y ausencia del bloque anterior. Este ajuste visual sustituye la indicación visible del handoff inicial por la petición nueva del usuario. |
+| Campo disponible/bloqueado sin degradado | Corregida con propuesta 1: blanco disponible; lavanda sólido bloqueado, candado, texto de estado, cursor `not-allowed` y caret transparente. Detener continúa activo. | Tres propuestas previas; `available-1366.png`, `blocked-pending-1366.png`; contraste de texto 7.21:1 disponible y 7.25:1 bloqueado. |
+| Mensaje provisional al enviar | Corregida: burbuja con texto de espera y tres puntos animados, ligada a la operación vigente; se sustituye por la respuesta en el mismo nodo. | `ui_annotations.mjs`: identidad del nodo, sin botones de respuesta incompleta, retiro en éxito, error, detener, nueva consulta y cierre; ninguna respuesta tardía reaparece. |
+| Movimiento reducido y fallo de Detener | Corregida: puntos estáticos con movimiento reducido; un fallo de confirmación de Detener también retira la animación y ofrece Nueva consulta como recuperación. | Chromium de anotaciones con red y respuestas controladas. |
+
+Verificación de este incremento: **118 pruebas unitarias y 42 HTTP correctas**, importaciones/sintaxis y `git diff --check` correctos; **tres recorridos Chromium correctos** (`kiosk.mjs`, `ui_quick_wins.mjs`, `ui_annotations.mjs`). El portal no se modifica en este incremento y conserva la validación del lote anterior. Las pruebas usan corpus y motores técnicos simulados, con personajes LivLiv locales reales. No se afirma escucha con Kokoro real ni aceptación humana.
+
+Capturas y logs locales: [`runtime/ui-feedback/`](../../runtime/ui-feedback/). El detector se ejecutó para esta revisión: sus avisos de tarjetas anidadas y puntos animados corresponden a la conversación existente y a la animación solicitada expresamente. Los puntos solo existen durante una consulta activa y se vuelven estáticos con movimiento reducido; no representan porcentaje ni progreso medido. La lectura del stylesheet compartido `/ui.css` está limitada en el detector, por lo que el contraste se comprobó también con los colores reales.
