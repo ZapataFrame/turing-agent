@@ -12,10 +12,12 @@ JSON Schema 2020-12, con identificadores `urn:upv-kiosk:contracts:<name>:1.0.0`.
 | POST `/api/reset` | Recupera la interfaz tras perder la sesión. Exige origen local exacto y devuelve 204. |
 | GET `/api/campus` | Dirección, cita del SIC y enlace externo al mapa. |
 | GET `/api/documents/{version_id}/original.pdf` | PDF publicado. Las citas añaden `#page=N`. |
-| POST `/api/voice/speak` | Correlación de `query` sin `text`, con `voice_id` opcional. Devuelve WAV de la última respuesta y `X-Kiosk-Speech-Remaining-Ms`. |
+| POST `/api/voice/speak` | `voice`: correlación, `response_request_id`, `request_id` nuevo, `segment_index` desde 0 y `voice_id` opcional. Devuelve WAV y cabeceras `X-Kiosk-Speech-Remaining-Ms`, `X-Kiosk-Speech-Segments`. Sin `response_request_id`, solo admite la última respuesta (legado). |
 | POST `/api/voice/intro` | Misma correlación. Sintetiza la presentación del personaje. |
 | POST `/api/voice/finish` | Correlación de voz sin `voice_id`. Acusa el fin y devuelve 204. |
 
 Las consultas admiten 1–2000 caracteres y las respuestas hasta 8000 caracteres y ocho citas. Una respuesta factual incluye evidencia. Un conflicto cita documentos distintos. Una abstención o aclaración lleva citas y acciones vacías. La acción de ubicación se asocia a la cita del SIC.
 
 Los identificadores de sesión son opacos. `generation_epoch` evita aceptar comandos o resultados de generaciones obsoletas. La síntesis reserva la sesión hasta el acuse de reproducción o el vencimiento de su reserva. La política del navegador deniega el micrófono. Ejecuta los casos con `uv run --locked --offline python -m unittest tests.unit.test_contracts`. [Verificación de integración](../../../CONTRIBUTING.md#verificacion)
+
+La lectura retenida exige personaje y voz correspondientes al turno original, sesión y generación vigentes, y fuentes elegibles antes y después de sintetizar. Cada parte tiene una operación nueva; `/api/voice/finish` cancela también síntesis pendiente y renueva el vencimiento mediante `X-Kiosk-Expires-At`. No altera los dos turnos de contexto del RAG ni `latest_completed`. El índice audible guarda 32 respuestas completadas, independientemente de intentos fallidos. [Decisión 0022](../../decisions/0022-session-response-playback.md).

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:upv-kiosk:contracts:voice:1.0.0",
+  "title": "voice contract 1.0.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/schema_version"
+    },
+    "kiosk_id": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
+    },
+    "session_id": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
+    },
+    "request_id": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
+    },
+    "generation_epoch": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/generation_epoch"
+    },
+    "avatar_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{1,32}$"
+    },
+    "response_request_id": {
+      "$ref": "urn:upv-kiosk:contracts:common:1.0.0#/$defs/id"
+    },
+    "segment_index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 31
+    },
+    "voice_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{1,32}$"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kiosk_id",
+    "session_id",
+    "request_id",
+    "generation_epoch"
+  ],
+  "additionalProperties": false,
+  "dependentRequired": {
+    "segment_index": [
+      "response_request_id"
+    ]
+  }
+}
