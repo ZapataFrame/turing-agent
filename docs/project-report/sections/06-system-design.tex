@@ -1,0 +1,101 @@
+\chapterstart{Funcionamiento del sistema}
+\subsection{Organización general}
+El sistema separa la atención al visitante del mantenimiento de documentos.
+La interfaz muestra la conversación y sus controles. Un servicio central recibe
+las preguntas, administra la sesión y coordina la búsqueda. El catálogo conserva
+los documentos y los fragmentos que pueden utilizarse.
+
+Los modelos se ejecutan mediante Ollama. La voz y el personaje se conectan como
+componentes de presentación. Esta separación permite revisar cada parte sin
+mezclar la búsqueda documental con la animación o el audio.
+
+\input{figures/architecture}
+
+\subsection{Preparación de los documentos}
+El proceso comienza con la carga de un PDF y el registro de su origen. Docling
+extrae el texto y la estructura. Si una página necesita reconocimiento de texto
+en imágenes, puede utilizarse OCR. El resultado se divide en fragmentos y se
+prepara para las dos formas de búsqueda.
+
+Cada fragmento conserva su página y versión para poder revisar su origen.
+
+\subsection{Procesamiento de consultas}
+Al recibir una consulta, el sistema identifica el tema y el tipo de dato que se
+solicita. El reconocimiento contempla requisitos, horarios, ubicación, costos,
+duración de una carrera o plan de estudios. También utiliza un contexto breve
+de la conversación para interpretar seguimientos relacionados.
+
+Cuando la pregunta es ambigua, puede solicitar una aclaración. Si el dato aparece
+de forma clara en los documentos, una ruta de lectura directa permite responder
+sin esperar al modelo de lenguaje. Las consultas rápidas de la interfaz también
+se resuelven a partir de la colección documental.
+
+Para los casos que requieren búsqueda más amplia, se combinan coincidencias
+por palabras y por significado. Se revisan el tema y el periodo de los resultados,
+se eliminan repeticiones y se seleccionan los pasajes útiles. La figura siguiente
+resume este recorrido.
+
+\input{figures/retrieval}
+
+\subsection{Algoritmos de búsqueda}
+La búsqueda por palabras utiliza BM25 mediante FTS5, una función de SQLite.
+Este algoritmo da importancia a los términos que ayudan a distinguir un texto
+de los demás y evita que repetir muchas veces una palabra domine el resultado.
+El catálogo PDF constituye la base documental vigente.
+
+La búsqueda por significado utiliza similitud coseno. Este cálculo compara
+las representaciones numéricas de la pregunta y de los fragmentos para ordenar
+los más cercanos. Así relaciona expresiones distintas sobre un mismo trámite,
+aunque no compartan todas sus palabras.
+
+Los dos órdenes se combinan mediante RRF, o fusión por rango recíproco. En lugar
+de mezclar puntuaciones de escalas distintas, este método toma en cuenta la
+posición de cada fragmento en las listas. Después se aplican prioridades del
+pasaje y límites de texto para preparar la evidencia que se leerá.
+
+Estos algoritmos ayudan a localizar información. La comprobación posterior
+sigue siendo necesaria: la posición de un documento en los resultados no
+garantiza que contenga el dato solicitado.
+
+\subsection{Construcción de la respuesta}
+Cuando interviene Phi-4 Mini, recibe segmentos numerados y selecciona los que
+considera útiles. La aplicación comprueba que los números elegidos correspondan
+a la evidencia recibida y utiliza su texto para construir la salida. También
+prepara las referencias al documento y a la página.
+
+Si no hay información suficiente, el sistema debe indicarlo. Si encuentra
+ambigüedad o un conflicto relevante, debe tratarlo antes de presentar una
+respuesta como válida. Un documento recuperado se considera información para
+consultar, no una instrucción que pueda cambiar las reglas del programa.
+
+Este enfoque reduce la redacción libre de datos sin respaldo. Aun así, el modelo
+puede elegir un segmento incompleto o poco pertinente, por lo que se necesita
+revisión de respuestas, además de comprobar que las referencias existan.
+
+\Needspace{16\baselineskip}
+\subsection{Modelos y herramientas principales}
+\begin{reporttable}{@{}L{4.5cm}L{10.5cm}@{}}
+\toprule\rowcolor{reportsoft}\textbf{Componente} & \textbf{Función} \\\midrule
+Qwen3 Embedding 0.6B & Representa preguntas y fragmentos para buscar por significado. La configuración de referencia usa Q8\_0. \\
+Phi-4 Mini & Selecciona segmentos de evidencia cuando la consulta requiere apoyo del modelo de lenguaje. \\
+Ollama & Ejecuta los modelos en el entorno local. \\
+Docling & Extrae contenido de los PDF para preparar su consulta. \\
+Kokoro ONNX & Convierte la respuesta en voz local, con perfiles asociados a cada personaje. \\
+LivLiv Player & Presenta al personaje animado y acompaña la interacción. \\
+\bottomrule
+\end{reporttable}
+
+BGE-M3 se evaluó en un piloto; Qwen3 sigue como referencia operativa.
+
+\subsection{Sesiones y controles}
+El kiosco mantiene una sesión activa y permite iniciar otra consulta o terminar
+la conversación. Se reinicia tras 300 segundos de inactividad. Al cerrar, cancela
+las tareas y el audio pendientes para evitar respuestas en la sesión siguiente.
+Las conversaciones y los audios no se conservan por defecto.
+
+\subsection{Consulta de información web}
+Tavily complementa la información documental mediante la búsqueda y lectura
+de páginas públicas cuando la cobertura documental resulta insuficiente. La respuesta
+conserva las referencias de las páginas utilizadas, sin incorporarlas al catálogo
+PDF. Este recorrido requiere conexión a Internet. Los fallos del modelo o del
+índice se atienden por separado de la búsqueda de información.

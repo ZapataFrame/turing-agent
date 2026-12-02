@@ -1,0 +1,75 @@
+\chapterstart{Resultados y pendientes}
+\subsection{Avance implementado}
+La versión revisada integra la interfaz de consulta, el catálogo PDF, la búsqueda
+documental y la construcción de respuestas con fuentes. También incluye control
+de sesiones, administración de documentos y conexiones para voz y personaje.
+Esto acredita que los componentes están implementados; su instalación y evaluación
+completa en el equipo final siguen siendo necesarias.
+
+La versión actual incorpora una mejor identificación del dato solicitado,
+lectura de información académica y consultas rápidas basadas en documentos.
+También permite utilizar material elaborado para el prototipo cuando tiene un
+registro de procedencia vinculado al archivo correspondiente.
+
+\subsection{Pruebas registradas en una etapa anterior}
+El 1 de diciembre de 2026 se ejecutaron las pruebas de una versión anterior
+a la incorporación de Kokoro y la búsqueda web. Se utilizó el entorno
+Python disponible, sin descargar modelos ni
+consultar proveedores externos.
+
+\begin{reporttable}{@{}L{5.2cm}L{9.8cm}@{}}
+\toprule\rowcolor{reportsoft}\textbf{Comprobación} & \textbf{Resultado registrado} \\\midrule
+Pruebas unitarias & 124 aprobadas y una omitida por no estar disponible eSpeak NG en la ruta de ejecución. \\
+Pruebas de integración & 28 aprobadas, con recursos controlados y motores simulados. \\
+Artefactos del proyecto & Comprobación estructural correcta; no se revisaron capturas de fuentes. \\
+\bottomrule
+\end{reporttable}
+
+Estos resultados comprueban comportamientos concretos del programa. No miden
+la calidad general de las respuestas con modelos reales ni equivalen a una
+aceptación del kiosco por sus usuarios. La prueba omitida tampoco se cuenta
+como aprobada.
+
+\subsection{Resultados de evaluaciones anteriores}
+Los informes de evaluaciones anteriores permiten reconocer avances y límites.
+Un ensayo de recuperación encontró el documento y la página esperados entre
+los primeros cinco resultados en 15 de 15 preguntas de desarrollo y 14 de 15
+de reserva. El fallo restante priorizó otra edición de una convocatoria,
+lo que muestra la importancia de controlar los periodos.
+
+En una evaluación conversacional acotada, los turnos con el comportamiento
+esperado pasaron de 5 de 12 a 12 de 12 al mejorar los seguimientos y la lectura
+de datos explícitos. Sin embargo, una pregunta abierta tardó 52.65 segundos
+en la API. Ese tiempo no incluye voz ni navegador y señala un pendiente de
+rapidez cuando interviene el modelo.
+
+Un informe más reciente registra 34 consultas de desarrollo con las comprobaciones
+previstas satisfechas. Se resolvieron mediante datos explícitos, aclaración o
+reconocimiento de información insuficiente, sin generación del modelo ni voz.
+Por este motivo, los tiempos registrados no representan todas las consultas del sistema.
+
+\subsection{Comparación de modelos de búsqueda}
+Un piloto comparó Qwen3 Embedding y BGE-M3 con cuatro PDF, doce preguntas positivas
+y cuatro controles. Qwen3 encontró la cita completa entre los primeros cinco
+resultados en los doce positivos; BGE-M3 lo hizo en once. BGE-M3 logró más primeras
+posiciones: ocho frente a siete.
+
+El conjunto es pequeño y utilizó una preparación de fragmentos diferente de la
+del producto. El resultado apoya mantener Qwen3 como referencia provisional,
+pero no demuestra que sea mejor para cualquier colección. El piloto tampoco
+evaluó la respuesta final, la voz o el personaje.
+
+\subsection{Actividades pendientes}
+La siguiente evaluación debe revisar la extracción de tablas, fechas e importes
+y utilizar preguntas que no hayan servido para ajustar el sistema. También
+debe incluir consultas ambiguas, documentos de años distintos y temas sin
+información suficiente.
+
+Es necesario medir el tiempo completo con los modelos reales, desde que se
+envía la pregunta hasta que la respuesta puede leerse o escucharse. En el
+equipo de instalación deben comprobarse el arranque, la cancelación, el volumen,
+la legibilidad y la recuperación ante fallos.
+
+Los ensayos anteriores se realizaron con colecciones y equipos específicos.
+Se presentan como antecedentes; no se repitieron durante esta edición del
+reporte ni acreditan la preparación del catálogo en el equipo de revisión.
