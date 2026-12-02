@@ -50,7 +50,7 @@ class Voice:
             handle.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
             handle.writeframes(b"".join(
                 struct.pack("<h", int(4000 * math.sin(i * 2 * math.pi * 220 / 16000)))
-                for i in range(6400 if "Párrafo técnico" in _text else 96000 if os.getenv("KIOSK_UI_FIXTURES") else 32000)
+                for i in range(6400 if "Párrafo técnico" in _text else 96000)
             ))
         return buffer.getvalue()
 

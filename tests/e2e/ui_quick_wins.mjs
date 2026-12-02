@@ -25,6 +25,12 @@ try {
   const shot = name=>{console.log('capture',name);return page.screenshot({path:`${output}/${name}.png`});};
   const ask = async text=>{await question.fill(text);await question.press('Enter');await ready();};
   await shot('idle-1366');
+  await question.fill('á' .repeat(1998)+'😊');
+  assert.equal((await question.inputValue()).length,2000);
+  assert.equal(await page.locator('#question-count').textContent(),'2000/2000');
+  await question.press('End');await question.press('x');
+  assert.equal((await question.inputValue()).length,2000);
+  assert.ok((await question.boundingBox()).height<=162);
   await question.fill('á😊\nsegunda línea');
   assert.equal(await page.locator('#question-count').textContent(),'17/2000');
   await question.press('Shift+Enter');
@@ -74,6 +80,28 @@ try {
   assert.ok(segments.length>1,'Long text uses several sequential audio operations');
   assert.deepEqual(segments.map(r=>r.data.segment_index),segments.map((_,i)=>i));
   assert.match(await page.locator('#answer-text').textContent(),/Último segmento conservado/);
+  // Cancellation after a segment releases its lease cannot launch the next.
+  let releaseBoundary;
+  let boundaryReached;
+  const boundary=new Promise(resolve=>{boundaryReached=resolve;});
+  let pauseFinish=true;
+  await page.route('**/api/voice/finish',async route=>{
+    const response=await route.fetch();
+    if(pauseFinish) {
+      pauseFinish=false;
+      boundaryReached();
+      await new Promise(resolve=>{releaseBoundary=resolve;});
+    }
+    await route.fulfill({response}).catch(()=>{});
+  });
+  const boundaryStart=requests.filter(r=>r.path==='/api/voice/speak').length;
+  await page.locator('#answer [data-speak]').click();
+  await boundary;
+  await page.getByRole('button',{name:'Silenciar voz',exact:true}).click();
+  releaseBoundary();await ready();
+  await page.unroute('**/api/voice/finish');
+  assert.equal(requests.filter(r=>r.path==='/api/voice/speak').length,boundaryStart+1);
+  await page.getByRole('button',{name:'Silenciar voz',exact:true}).click();
   // Clipboard denial keeps selectable text and local recovery instructions.
   await context.clearPermissions();
   await page.evaluate(()=>{navigator.clipboard.writeText=()=>Promise.reject(new Error('denied'));});
@@ -124,6 +152,7 @@ try {
   assert.equal(await page.locator('[data-speak]').count(),32);
   assert.equal(await page.getByRole('button',{name:'Copiar respuesta 1',exact:true}).count(),0);
   assert.match(await page.locator('#history-limit').textContent(),/32/);
+  await page.evaluate(()=>getSelection().removeAllRanges());
   // Responsive, reduced-motion and zoom checks use rendered content.
   for(const size of [{width:1920,height:1080},{width:1366,height:768},{width:390,height:844},{width:320,height:844}]) {
     await page.setViewportSize(size);
@@ -131,9 +160,17 @@ try {
     await shot(`history-${size.width}`);
   }
   await page.emulateMedia({reducedMotion:'reduce'});
+  await question.fill('espera catálogo');await question.press('Enter');
+  await page.waitForFunction(()=>document.querySelector('#assistant-phase').dataset.phase==='processing');
+  assert.equal(await page.locator('#assistant-phase').evaluate(el=>getComputedStyle(el,'::before').animationName),'none');
+  await page.getByRole('button',{name:'Detener',exact:true}).click();await ready();
   await page.setViewportSize({width:1366,height:768});
   await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'200% zoom');
+  const personalizeBox=await page.locator('#personalize').boundingBox();
+  const phaseBox=await page.locator('#assistant-phase').boundingBox();
+  assert.ok(personalizeBox.x+personalizeBox.width<=phaseBox.x || phaseBox.x+phaseBox.width<=personalizeBox.x
+    || personalizeBox.y+personalizeBox.height<=phaseBox.y || phaseBox.y+phaseBox.height<=personalizeBox.y,'Zoom controls must not overlap');
   await shot('zoom-200');
   await page.evaluate(()=>{document.documentElement.style.fontSize='';});
   await page.getByRole('button',{name:'Terminar sesión',exact:true}).click();
@@ -164,6 +201,9 @@ try {
   await page.clock.fastForward(11000);
   await page.locator('#idle').waitFor();
   assert.match(await page.locator('#idle-countdown').textContent(),/29 segundos/);
+  await page.clock.setSystemTime(new Date(await page.evaluate(()=>Date.now()+5000)));
+  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  await page.waitForFunction(()=>document.querySelector('#idle-countdown').textContent.includes('24 segundos'));
   await shot('inactivity');
   renewalFails=true;
   await page.getByRole('button',{name:'Continuar sesión',exact:true}).click();
@@ -175,6 +215,27 @@ try {
   await page.clock.fastForward(41000);
   assert.equal(await page.locator('#answer').isVisible(),false);
   assert.equal(await page.locator('#conversation-history').textContent(),'');
+  // A new fixture session does not recover text/audio from the expired view.
+  await page.request.post(origin+'/api/reset',{headers:{Origin:origin}});
+  await page.getByRole('button',{name:'Personalizar asistente',exact:true}).click();
+  await page.getByRole('button',{name:'Jaguar UPV',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#assistant-phase').dataset.phase==='speaking');
+  await page.getByRole('button',{name:'Silenciar voz',exact:true}).click();await ready();
+  const mutedIntros=requests.filter(r=>r.path==='/api/voice/intro').length;
+  await page.getByRole('button',{name:'Silenciar voz',exact:true}).click();
+  assert.equal(requests.filter(r=>r.path==='/api/voice/intro').length,mutedIntros,'Unmute never resumes intro');
+  await page.getByRole('button',{name:'Silenciar voz',exact:true}).click();
+  await page.getByRole('button',{name:'Personalizar asistente',exact:true}).click();
+  await page.getByRole('button',{name:'Jaguar chibi',exact:true}).click();await ready();
+  assert.equal(requests.filter(r=>r.path==='/api/voice/intro').length,mutedIntros,'Mute also blocks automatic introductions');
+  await page.getByRole('button',{name:'Terminar sesión',exact:true}).click();
+  await page.route('**/api/health',async route=>{
+    const data=await (await route.fetch()).json();
+    await route.fulfill({json:{...data,voices:[],tts_ready:false}});
+  });
+  await page.reload();
+  await page.locator('#voice-status').getByText(/La voz no está disponible/).waitFor();
+  assert.equal(await page.locator('#voice-mute').isDisabled(),true);
   assert.deepEqual(errors,[]);
   console.log('UI quick wins: keyboard, cards, historical replay, long queue, mute, clipboard, reflow OK');
 } catch (error) {
