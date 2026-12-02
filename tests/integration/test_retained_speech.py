@@ -46,6 +46,8 @@ class RetainedSessionTests(unittest.IsolatedAsyncioTestCase):
             self.key.update(generation_epoch=result['generation_epoch'])
             with self.assertRaises(KioskError): await job
         self.assertEqual(self.sessions.speech_response(self.speech(first))['response']['text'], 'Texto registrado')
+        with self.assertRaises(KioskError):
+            self.sessions.submit(self.key | {'request_id':first,'text':'different'}, lambda *_: None)
         for _ in range(32): await self.answer()
         self.assertEqual(len(self.sessions.session.completed),32)
         self.assertEqual(len(self.sessions.session.history),2)

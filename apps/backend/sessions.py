@@ -175,6 +175,13 @@ class Sessions:
             if previous is session.active:
                 return previous.task
             raise KioskError(*CANCELLED)
+        retained = session.completed.get(request_id)
+        if retained:
+            if retained["fingerprint"] != fingerprint:
+                raise KioskError(*REUSE)
+            return retained["response"]
+        if request_id in session.speech_ids:
+            raise KioskError(*REUSE)
         if session.active:
             raise KioskError(*BUSY)
         self.touch(session)
@@ -200,7 +207,7 @@ class Sessions:
             work.response = response
             session.latest_completed = work.request_id
             remember(session.completed, work.request_id, {"response": response,
-                     "avatar_id": payload.get("avatar_id", "default")})
+                     "avatar_id": payload.get("avatar_id", "default"), "fingerprint": work.fingerprint})
             question = payload["text"]
             # Store the user's resolved topic even after a non-answer, not an inferred fact.
             question = resolve_followup(question, session.history) or question

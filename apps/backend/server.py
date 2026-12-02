@@ -29,7 +29,7 @@ from .avatar_assets import avatar_thumbnail
 
 UI = ROOT / "apps/kiosk"
 ASSETS = {"/": "index.html", "/kiosk.css": "kiosk.css", "/kiosk.js": "kiosk.js",
-          "/avatar.js": "avatar.js",
+          "/avatar.js": "avatar.js", "/response-card.js": "response-card.js", "/response-text.js": "response-text.js",
           "/ui.css": ROOT / "apps/shared/ui.css",
           "/upv-logo.png": ROOT / "assets/brand/upv-logo.png",
           "/manrope-latin.woff2": ROOT / "assets/fonts/manrope-latin.woff2"}
@@ -203,7 +203,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
         voices = [{"id": "default", "name": config.voice_name}] if tts_ready else []
         voices.extend({"id": key, "name": name} for key, (name, engine) in voice_choices.items() if engine.tts_available)
         return web.json_response({
-            "kiosk_id": config.kiosk_id, "ollama_ready": ready, "evidence_ready": pdf_knowledge.ready(),
+            "kiosk_id": config.kiosk_id, "request_timeout_seconds": config.request_timeout_seconds, "ollama_ready": ready, "evidence_ready": pdf_knowledge.ready(),
             "introduction_text": introduction_text(),
             "tts_ready": tts_ready, "tts_engine": "kokoro" if tts_ready else None, "voices": voices,
             "avatar_ready": bool(catalog), "campus_ready": True,
@@ -339,6 +339,8 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
 
     async def speech_response(request, announcement=None):
         value, voice_id = await payload(request, "query", media=True, select_voice=True)
+        if announcement is not None and "response_request_id" in value:
+            raise KioskError(*invalid)
         if callable(announcement):
             announcement = announcement(value.get("avatar_id", "default"))
         engine = voice if voice_id == "default" else voice_choices[voice_id][1]
@@ -378,7 +380,9 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
         session = sessions.require(value)
         work = session.active
         lease = work.media_timer if work and work.task is job else None
-        remaining_ms = max(0, int(1000 * (lease.when() - asyncio.get_running_loop().time()))) if lease else 0
+        if lease is None:
+            raise KioskError(*CANCELLED)
+        remaining_ms = max(0, int(1000 * (lease.when() - asyncio.get_running_loop().time())))
         headers = expiry_headers(value) | {"X-Kiosk-Speech-Remaining-Ms": str(remaining_ms),
             "X-Kiosk-Speech-Segments": str(len(speech_segments(sessions.speech_response(value)["response"]["text"]))
                 if announcement is None and "response_request_id" in value else 1)}
