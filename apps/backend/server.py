@@ -23,13 +23,14 @@ from .settings import TAVILY_API_KEY, admin_password, kiosk_environment, load_co
 from .web_search import TavilySearch
 from .sessions import CANCELLED, KioskError, Sessions
 from .speech_segments import speech_segments
+from .query_progress import report_phase
 from .voice import (MAX_TTS_DURATION_SECONDS, MAX_TTS_WAV_BYTES, Voice, VoiceInvalidInput,
                     VoiceInvalidOutput, VoiceTimeout, VoiceUnavailable, validate_wav)
 from .avatar_assets import avatar_thumbnail
 
 UI = ROOT / "apps/kiosk"
 ASSETS = {"/": "index.html", "/kiosk.css": "kiosk.css", "/kiosk.js": "kiosk.js",
-          "/avatar.js": "avatar.js", "/response-card.js": "response-card.js", "/response-text.js": "response-text.js", "/icons.js": "icons.js",
+          "/avatar.js": "avatar.js", "/response-card.js": "response-card.js", "/response-text.js": "response-text.js", "/icons.js": "icons.js", "/idle-session.js": "idle-session.js",
           "/ui.css": ROOT / "apps/shared/ui.css",
           "/upv-logo.png": ROOT / "assets/brand/upv-logo.png",
           "/manrope-latin.woff2": ROOT / "assets/fonts/manrope-latin.woff2"}
@@ -266,6 +267,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
             if social is not None:
                 status, text, citations = "needs_clarification", social, []
             else:
+                report_phase("local_search")
                 status, text, citations = await conversation.answer(value["text"], history)
         except (RetrievalUnavailable, sqlite3.Error) as exc:
             raise KioskError("evidence_unavailable", "La búsqueda en los PDF no está disponible. Revisa el modelo de embeddings y el catálogo.", 503,
@@ -288,6 +290,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
             if any(item["citation_id"] == source_id for item in citations):
                 actions = [{"action_id": "campus-location", "type": "display_location", "target_id": CAMPUS_ID,
                             "citation_ids": [source_id], "requires_network": False}]
+        report_phase("composing")
         if social is None:
             text = await compose_answer(profile, status, text, value["text"], history,
                                         model=None if actions and len(citations) == 1 else model,
@@ -322,6 +325,11 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
             raise KioskError("evidence_unavailable", "Las fuentes de esta respuesta cambiaron. Inicia una consulta nueva.",
                              503, retryable=True)
         return web.json_response(result, headers=expiry_headers(value))
+
+    async def query_status(request):
+        value = await payload(request, "query-status-request")
+        result = sessions.query_status(value)
+        return web.json_response(validated(result, "query-status"))
 
     async def with_voice_errors(operation, arg):
         try:
@@ -420,7 +428,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
         web.get("/avatar-player/{module:.*}", player), web.get("/avatar-model.livliv", avatar),
         web.get("/avatar-model/{avatar_id}.livliv", avatar),
         web.get("/avatar-thumbnail/{avatar_id}.webp", thumbnail),
-        web.post("/api/sessions", create), web.post("/api/query", query),
+        web.post("/api/sessions", create), web.post("/api/query", query), web.post("/api/query-status", query_status),
         web.post("/api/session-command", command), web.post("/api/session-activity", activity),
         web.post("/api/reset", reset),
         web.post("/api/voice/speak", speak),

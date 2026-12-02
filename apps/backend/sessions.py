@@ -11,6 +11,7 @@ from uuid import uuid4
 from .conversation import utc_stamp
 from .query_context import resolve_followup
 from .speech_segments import speech_segments
+from .query_progress import progress_scope
 
 
 class KioskError(Exception):
@@ -50,6 +51,7 @@ class Work:
     response: dict | None = None
     media_timer: asyncio.TimerHandle | None = None
     kind: str = "query"
+    phase: str = "reviewing_query"
 
 
 @dataclass
@@ -199,8 +201,12 @@ class Sessions:
 
     async def finish(self, session, work, payload, execute):
         try:
-            async with asyncio.timeout(self.request_timeout):
-                response = await execute(payload, session.history.copy())
+            def update_phase(phase):
+                if self.session is session and session.active is work:
+                    work.phase = phase
+            with progress_scope(update_phase):
+                async with asyncio.timeout(self.request_timeout):
+                    response = await execute(payload, session.history.copy())
             self.expire_if_due()
             if self.session is not session or session.active is not work:
                 raise KioskError(*CANCELLED)
@@ -225,6 +231,19 @@ class Sessions:
                 session.active = None
                 if self.session is session:
                     self.touch(session)
+
+    def query_status(self, value):
+        session = self.require(value)
+        work = session.results.get(value["request_id"])
+        if work is None or work.kind != "query":
+            raise KioskError("request_conflict", "Esa consulta ya no está disponible.", 409)
+        if work.response is not None:
+            phase = "completed"
+        elif session.active is work:
+            phase = work.phase
+        else:
+            raise KioskError(*CANCELLED)
+        return {**value, "phase": phase}
 
     def start_speech(self, value, operation, *, announcement=None):
         """Synthesize a WAV and keep the session busy during playback."""
