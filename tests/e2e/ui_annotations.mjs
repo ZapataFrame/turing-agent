@@ -18,7 +18,7 @@ try {
   await page.goto(origin);
   await page.waitForFunction(()=>!document.querySelector('#personalize').hidden);
   const field=page.getByRole('textbox',{name:'Tu pregunta'});
-  const ready=()=>page.waitForFunction(()=>document.querySelector('#send').textContent==='Consultar'&&!document.querySelector('#send').disabled);
+  const ready=()=>page.waitForFunction(()=>document.querySelector('#send').dataset.action==='query'&&!document.querySelector('#question').readOnly);
   const ask=async text=>{
     const response=page.waitForResponse(r=>r.url().endsWith('/api/query'));
     await field.fill(text);await field.press('Enter');await response;await ready();

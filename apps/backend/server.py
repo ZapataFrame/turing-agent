@@ -101,8 +101,22 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
                               "attribution": config.avatar_attribution}
     avatars.update(config.avatar_choices or {})
     avatar_files = {key: Path(item["file"]).resolve() for key, item in avatars.items()}
-    thumbnails = {key: content for key, path in avatar_files.items() if (content := avatar_thumbnail(path))}
+    thumbnails = {}
     voice_choices = {}
+
+    def preview(key):
+        path = avatar_files.get(key)
+        if path is None:
+            return None
+        try:
+            stat = path.stat()
+        except OSError:
+            thumbnails.pop(key, None)
+            return None
+        signature = (stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+        if key not in thumbnails or thumbnails[key][0] != signature:
+            thumbnails[key] = (signature, avatar_thumbnail(path))
+        return thumbnails[key][1]
 
     def personality(avatar_id):
         item = avatars.get(avatar_id)
@@ -115,7 +129,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
                  **({"voice_id": config.avatar_voices[key]} if key in (config.avatar_voices or {}) else {}),
                  "personality": personality(key).description if personality(key) else None,
                  "introduction_text": introduction_text(key),
-                 "thumbnail": f"/avatar-thumbnail/{key}.webp" if key in thumbnails else None}
+                 "thumbnail": f"/avatar-thumbnail/{key}.webp" if preview(key) is not None else None}
                 for key, item in avatars.items() if avatar_files[key].is_file()]
 
     invalid = ("invalid_request", "La solicitud no tiene el formato esperado.", 400)
@@ -233,7 +247,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
         return web.FileResponse(path, headers={"Content-Type": "application/octet-stream"})
 
     async def thumbnail(request):
-        content = thumbnails.get(request.match_info["avatar_id"])
+        content = preview(request.match_info["avatar_id"])
         if content is None:
             raise web.HTTPNotFound()
         return web.Response(body=content, content_type="image/webp")

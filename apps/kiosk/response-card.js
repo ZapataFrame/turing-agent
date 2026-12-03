@@ -1,7 +1,7 @@
 import { renderText } from "/response-text.js";
 import { icon } from "/icons.js";
 // Cards hold references to session data; the DOM is never the turn store.
-export function responseCard(root, turn, { current, link, speak, stop, status }) {
+export function responseCard(root, turn, { current, link, speak, status }) {
   root.className = "answer";
   const heading = document.createElement("h2");
   heading.textContent = turn.heading;
@@ -16,7 +16,7 @@ export function responseCard(root, turn, { current, link, speak, stop, status })
     const element = document.createElement("button");
     element.type = "button";
     element.className = "icon-button";
-    element.append(icon({Copiar: "copy", Escuchar: "volume", Detener: "stop"}[label]));
+    element.append(icon({Copiar: "copy", Escuchar: "volume"}[label]));
     element.setAttribute("aria-label", `${label} respuesta ${turn.number || "actual"}`);
     element.title = element.getAttribute("aria-label");
     element.dataset[attribute] = "";
@@ -27,12 +27,19 @@ export function responseCard(root, turn, { current, link, speak, stop, status })
   const copied = document.createElement("p");
   copied.className = "copy-status";
   copied.setAttribute("role", "status");
+  let copyTimer;
   const copy = button("Copiar", async () => {
     try {
       await navigator.clipboard.writeText(turn.text);
-      if (root.isConnected) status("Respuesta copiada", "success", copied, 2200);
+      if (!copy.isConnected) return;
+      clearTimeout(copyTimer);
+      copy.replaceChildren(icon("check"));
+      status("", "info", copied);
+      copyTimer = setTimeout(() => copy.replaceChildren(icon("copy")), 2000);
     } catch {
       if (!root.isConnected) return;
+      clearTimeout(copyTimer);
+      copy.replaceChildren(icon("copy"));
       status("No se pudo copiar automáticamente. Puedes seleccionar el texto y copiarlo.", "error", copied);
       const range = document.createRange();
       range.selectNodeContents(text);
@@ -41,9 +48,7 @@ export function responseCard(root, turn, { current, link, speak, stop, status })
       selection.addRange(range);
     }
   }, "copy");
-  const replay = turn.request_id ? button("Escuchar", () => speak(turn), "speak") : null;
-  const stopping = turn.request_id ? button("Detener", () => stop(stopping), "stopReading") : null;
-  if (stopping) stopping.hidden = true;
+  const replay = turn.request_id || turn.announcement ? button("Escuchar", () => speak(turn), "speak") : null;
   const speech = document.createElement("p");
   speech.className = "feedback reading-status";
   speech.dataset.tone = "info";
@@ -91,5 +96,5 @@ export function responseCard(root, turn, { current, link, speak, stop, status })
       "answer-actions": actions, "copy-answer": copy, "copy-status": copied, sources, citations})) node.id = id;
     root.setAttribute("aria-labelledby", "answer-heading");
   } else root.setAttribute("aria-label", `Respuesta ${turn.number}`);
-  return { root, heading, text, actions, copy, copied, speech, replay, stopping, extraActions };
+  return { root, heading, text, actions, copy, copied, speech, replay, extraActions };
 }

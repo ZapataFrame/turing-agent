@@ -44,7 +44,7 @@ try {
   assert.equal(await page.locator("#stop,#query-form .feedback").count(), 0);
   assert.equal(await page.locator(".status-stack #status").count(), 1);
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--upv-primary").trim()), "#610e61");
-  assert.equal(await page.locator("#microphone,#microphone-label,#voice-availability").count(), 0);
+  assert.equal(await page.getByRole("button", { name: "Micrófono: próximamente" }).isDisabled(), true);
   assert.doesNotMatch(info.introduction_text, /botón Hablar/);
   assert.equal(await page.evaluate(async () => (await navigator.permissions.query({ name: "microphone" })).state), "denied");
   await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
@@ -104,7 +104,7 @@ try {
   const copyAnswer = page.locator("#copy-answer");
   await copyAnswer.focus();
   await copyAnswer.press("Enter");
-  await page.locator("#copy-status").getByText("Respuesta copiada", { exact: true }).waitFor();
+  await page.waitForFunction(() => document.querySelector("#copy-answer svg path")?.getAttribute("d") === "m5 12 4 4L19 6");
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
     (await page.locator("#answer-text").innerText()).trim());
   assert.equal(await copyAnswer.evaluate(button => document.activeElement === button), true);
@@ -124,7 +124,7 @@ try {
   assert.equal(await page.locator("#conversation-history .question-bubble p").last().innerText(), "¿Qué contiene el catálogo?");
   assert.equal(await page.locator("#conversation-history .sources a").last().getAttribute("href"), origin + "/api/documents/1/original.pdf#page=1");
   assert.equal(await page.locator("#conversation-history [id]").count(), 0);
-  assert.equal(await page.locator("#conversation-history button").count(), 3);
+  assert.equal(await page.locator("#conversation-history button").count(), 2);
   await mkdir("runtime/browser", { recursive: true });
   await page.screenshot({ path: "runtime/browser/history.png" });
   await page.screenshot({ path: "runtime/browser/desktop.png" });
@@ -199,7 +199,7 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   const consult = await page.locator("#send").boundingBox();
   assert.ok(consult.y + consult.height < 844);
-  assert.ok((await question.boundingBox()).height >= 80);
+  assert.ok((await question.boundingBox()).height >= 64);
   await page.screenshot({ path: "runtime/browser/mobile.png" });
   await assistantJump.click();
   assert.equal(await page.locator("#presentation-title").evaluate(el => el === document.activeElement), true);
@@ -213,7 +213,7 @@ try {
     assert.deepEqual(await page.locator("#avatar").boundingBox(), mobileStage,
       "En móvil, los mensajes tampoco deben redimensionar al personaje");
     await copyAnswer.click();
-    await page.locator("#copy-status").getByText("Respuesta copiada", { exact: true }).waitFor();
+    await page.waitForFunction(() => document.querySelector("#copy-answer svg path")?.getAttribute("d") === "m5 12 4 4L19 6");
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
       (await page.locator("#answer-text").innerText()).trim());
     await page.getByRole("button", { name: "Terminar sesión" }).click();
@@ -232,6 +232,21 @@ try {
       await page.locator("#answer-text").getByText(/contiene una ficha de prueba/).waitFor();
     }
   }
+  // Reload must replace this tab's old session without restoring visitor content.
+  await question.fill("¿Qué contiene el catálogo?");
+  await page.locator("#send").click();
+  await page.locator("#answer-text").getByText(/contiene una ficha de prueba/).waitFor();
+  const previousSession = await page.evaluate(() => JSON.parse(sessionStorage.getItem("upv-kiosk-session")));
+  assert.deepEqual(Object.keys(previousSession).sort(), ["generation_epoch", "kiosk_id", "schema_version", "session_id"]);
+  await page.reload();
+  assert.equal(await page.locator("#answer").isVisible(), false);
+  await question.fill("¿Qué contiene el catálogo?");
+  await page.locator("#send").click();
+  await page.locator("#answer-text").getByText(/contiene una ficha de prueba/).waitFor();
+  assert.equal(await page.locator("#session-tools").isVisible(), true);
+  assert.equal(await page.locator("#reset").isVisible(), false);
+  const currentSession = await page.evaluate(() => JSON.parse(sessionStorage.getItem("upv-kiosk-session")));
+  assert.notEqual(currentSession.session_id, previousSession.session_id);
   // Exercise the connected-mode presentation with simulated health/citation data.
   // Provider routing and extraction have separate HTTP integration tests.
   await page.getByRole("button", { name: "Terminar sesión" }).click();

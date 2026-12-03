@@ -7,7 +7,7 @@ import { IdleSession } from "/idle-session.js";
 const byId = (id) => document.getElementById(id);
 const ui = Object.fromEntries(
   ["playback-announcement", "query-phase-announcement", "idle-countdown", "idle-progress", "idle-progress-fill", "idle-announcement", "idle-error", "external-dialog", "external-domain", "external-open", "external-cancel", "history-limit", "voice-mute", "voice-status", "question-count", "session-tools", "new", "end", "campus", "answer",
-   "query-form", "question", "question-lock", "send",
+   "query-form", "question", "question-lock", "send", "microphone",
    "status", "retry", "reset", "idle", "avatar", "credit",
    "personalize", "character-dialog", "close-characters",
    "avatar-grid", "avatar-feedback", "intro-status", "assistant-jump",
@@ -16,8 +16,19 @@ const ui = Object.fromEntries(
 );
 ui["question-lock"].append(icon("lock"));
 ui.personalize.append(icon("characters"));
+ui.microphone.append(icon("microphone"));
 const avatar = new Avatar(ui.avatar, ui.credit);
 const state = { health: null, session: null, work: null, changing: false, last: null, current: null, turns: [], turnNumber: 0, muted: false };
+const sessionKey = "upv-kiosk-session";
+let pendingSession = null;
+try { pendingSession = JSON.parse(sessionStorage.getItem(sessionKey)); } catch { /* Storage can be unavailable. */ }
+
+function rememberSession() {
+  try {
+    if (state.session) sessionStorage.setItem(sessionKey, JSON.stringify(token()));
+    else if (!pendingSession) sessionStorage.removeItem(sessionKey);
+  } catch { /* The kiosk remains usable without browser storage. */ }
+}
 const headings = {
   answered: "Respuesta", no_evidence: "Información insuficiente",
   needs_clarification: "Orientación", conflict: "Fuentes por contrastar"
@@ -86,15 +97,29 @@ async function api(path, { json, signal, post = false } = {}) {
   return response;
 }
 
+function updateSend() {
+  const active = state.work?.kind === "query";
+  const hasText = Boolean(ui.question.value.trim());
+  ui.send.disabled = state.changing || Boolean(state.work && !active) || (!active && !hasText);
+  ui.send.type = active ? "button" : "submit";
+  ui.send.setAttribute("aria-label", active ? "Detener" : "Enviar consulta");
+  ui.send.title = active ? "Detener" : "Enviar consulta";
+  ui.send.dataset.action = active ? "stop" : "query";
+  ui.send.dataset.ready = String(hasText && !state.work && !state.changing);
+  const symbol = active ? "stop" : "send";
+  if (ui.send.dataset.symbol !== symbol) {
+    ui.send.replaceChildren(icon(symbol));
+    ui.send.dataset.symbol = symbol;
+  }
+}
+
 function controls() {
+  rememberSession();
   const active = Boolean(state.work);
   const locked = active || state.changing;
   ui["session-tools"].hidden = !state.session;
   ui.new.disabled = ui.end.disabled = state.changing;
-  ui.send.disabled = state.changing;
-  ui.send.type = active ? "button" : "submit";
-  ui.send.textContent = active ? "Detener" : "Consultar";
-  ui.send.dataset.action = active ? "stop" : "query";
+  updateSend();
   ui.question.readOnly = locked;
   ui.question.parentElement.dataset.locked = String(locked);
   ui["question-lock"].hidden = !locked;
@@ -107,12 +132,23 @@ function controls() {
   ui["assistant-jump"].hidden = ui.personalize.hidden = !hasAvatars;
   ui.personalize.disabled = locked;
   for (const card of ui["avatar-grid"].querySelectorAll("button")) card.disabled = locked;
-  for (const turn of state.turns) {
+  const cards = state.current && !state.turns.includes(state.current) ? [...state.turns, state.current] : state.turns;
+  for (const turn of cards) {
     if (!turn.view) continue;
-    const reading = state.work?.turn === turn;
-    turn.view.replay.disabled = locked || state.muted || !state.health?.voices?.length;
-    turn.view.stopping.hidden = !reading;
-    turn.view.stopping.disabled = state.changing;
+    const replay = turn.view.replay;
+    if (!replay) continue;
+    const reading = state.work && state.work.kind !== "query"
+      && (state.work.turn === turn || (state.work.kind === "intro" && turn === state.current));
+    replay.disabled = state.changing || (!reading && (locked || state.muted || !state.health?.voices?.length));
+    const symbol = reading ? "stop" : "volume";
+    if (replay.dataset.symbol !== symbol) {
+      replay.replaceChildren(icon(symbol));
+      replay.dataset.symbol = symbol;
+    }
+    const label = reading ? "Detener" : turn.announcement ? "Escuchar presentación" : `Escuchar respuesta ${turn.number || "actual"}`;
+    replay.setAttribute("aria-label", label);
+    replay.title = label;
+    replay.dataset.playing = String(Boolean(reading));
   }
   ui["voice-mute"].disabled = !state.health?.voices?.length;
   const mute = ui["voice-mute"];
@@ -130,7 +166,12 @@ function controls() {
 
 function card(root, turn, current = false) {
   turn.view = responseCard(root, turn, { current, link, status,
-    speak: (item) => speak({ turn: item }), stop: (button) => command("stop_response", button) });
+    speak: (item) => {
+      const reading = state.work && state.work.kind !== "query"
+        && (state.work.turn === item || (state.work.kind === "intro" && item === state.current));
+      if (reading) return command("stop_response", item.view.replay);
+      return speak({ turn: item, intro: Boolean(item.announcement) });
+    } });
   return turn.view;
 }
 
@@ -324,9 +365,25 @@ async function ensureSession(feedback = ui.status) {
   try {
     if (!state.health) await health();
     if (!state.health) return false;
-    state.session = await (await api("/api/sessions", {
-      json: { schema_version: "1.0.0", kiosk_id: state.health.kiosk_id }
-    })).json();
+    if (pendingSession) {
+      try {
+        // Replace only this tab's previous session, clearing context and cancelling old work.
+        const { schema_version, kiosk_id, session_id, generation_epoch } = pendingSession;
+        state.session = await (await api("/api/session-command", {
+          json: { schema_version, kiosk_id, session_id, generation_epoch,
+                  command: "new_query", command_id: crypto.randomUUID() }
+        })).json();
+        pendingSession = null;
+      } catch (error) {
+        if (!["session_expired", "session_not_found", "stale_generation", "invalid_request", "unsupported_schema_version"].includes(error.code)) throw error;
+        pendingSession = null;
+      }
+    }
+    if (!state.session) {
+      state.session = await (await api("/api/sessions", {
+        json: { schema_version: "1.0.0", kiosk_id: state.health.kiosk_id }
+      })).json();
+    }
     setExpiry(state.session.expires_at);
     ui.reset.hidden = true;
     return true;
@@ -746,6 +803,7 @@ function composerSize() {
   ui["question-count"].dataset.nearLimit = String(length >= 1800);
   ui.question.style.height = "auto";
   ui.question.style.height = `${ui.question.scrollHeight + 2}px`;
+  updateSend();
 }
 ui.question.addEventListener("input", composerSize);
 ui.question.addEventListener("keydown", (event) => {
@@ -758,9 +816,9 @@ window.addEventListener("resize", composerSize);
 composerSize();
 ui["query-form"].addEventListener("submit", ask);
 ui.send.addEventListener("click", (event) => {
-  if (state.work) {
+  if (state.work?.kind === "query") {
     event.preventDefault();
-    void command("stop_response", ui.send);
+    void command("stop_response");
   }
 });
 ui.new.addEventListener("click", () => command("new_query"));
@@ -788,7 +846,9 @@ ui["avatar-grid"].addEventListener("click", async (event) => {
         || Object.keys(session).some((key) => state.session[key] !== session[key])) return;
     clearQuery();
     const introduction = introductionText();
-    render("Presentación", introduction);
+    render("Presentación", introduction, [], {
+      heading: "Presentación", text: introduction, citations: [], number: null, announcement: true
+    });
     ui["character-dialog"].close();
   } finally {
     state.changing = false;
@@ -799,6 +859,7 @@ ui["avatar-grid"].addEventListener("click", async (event) => {
   }
 });
 ui.reset.addEventListener("click", async () => {
+  pendingSession = null;
   cancelLocal();
   resetView();
   setExpiry(null);
@@ -822,6 +883,10 @@ for (const button of document.querySelectorAll("[data-question]")) {
   });
 }
 window.addEventListener("pagehide", () => {
+  if (state.session) {
+    pendingSession = token();
+    rememberSession();
+  }
   cancelLocal();
   resetView({ restoreAvatar: false });
   avatarChange += 1;

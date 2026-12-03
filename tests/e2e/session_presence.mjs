@@ -34,12 +34,12 @@ try {
   });
   await page.goto(origin);await page.waitForFunction(()=>!document.querySelector('#personalize').hidden);
   const question=page.getByRole('textbox',{name:'Tu pregunta'});
-  const ready=()=>page.waitForFunction(()=>document.querySelector('#send').textContent==='Consultar'&&!document.querySelector('#send').disabled);
+  const ready=()=>page.waitForFunction(()=>document.querySelector('#send').dataset.action==='query'&&!document.querySelector('#question').readOnly);
   const shot=name=>page.screenshot({path:`${output}/${name}.png`});
   assert.equal((await page.locator('#personalize').textContent()).trim(),'');
   assert.equal(await page.locator('#personalize svg').count(),1);
   assert.equal(await page.locator('#question-state').count(),0);
-  assert.equal((await page.locator('.field-meta').textContent()).trim(),'0/2000');
+  assert.equal((await page.locator('#question-count').textContent()).trim(),'0/2000');
   await page.getByRole('button',{name:'Silenciar voz',exact:true}).tap();
   assert.equal(await page.locator('.voice-controls').evaluate(node=>getComputedStyle(node,'::after').display),'none','Touch activation must not leave a tooltip');
   holdQuery=true;

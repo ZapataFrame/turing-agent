@@ -21,7 +21,7 @@ try {
   await page.goto(origin);
   await page.waitForFunction(()=>document.querySelector('#personalize').hidden===false);
   const question = page.getByRole('textbox',{name:'Tu pregunta'});
-  const ready = ()=>page.waitForFunction(()=>document.querySelector('#send').textContent==='Consultar' && !document.querySelector('#send').disabled);
+  const ready = ()=>page.waitForFunction(()=>document.querySelector('#send').dataset.action==='query' && !document.querySelector('#question').readOnly);
   const shot = name=>{console.log('capture',name);return page.screenshot({path:`${output}/${name}.png`});};
   const ask = async text=>{await question.fill(text);await question.press('Enter');await ready();};
   await shot('idle-1366');
@@ -53,12 +53,13 @@ try {
   await ask('presentación técnica');
   const first=page.getByRole('button',{name:'Copiar respuesta 1',exact:true});
   await first.click();
-  assert.match(await page.locator('.history-turn .copy-status').textContent(),/Respuesta copiada/);
+  await page.waitForFunction(()=>document.querySelector('.history-turn [data-copy] svg path')?.getAttribute('d')==='m5 12 4 4L19 6');
+  assert.equal(await page.locator('.history-turn .copy-status').textContent(),'');
   assert.match(await page.evaluate(()=>navigator.clipboard.readText()),/contiene una ficha/);
   assert.equal(await first.evaluate(el=>el===document.activeElement),true);
   await shot('history');
   await page.getByRole('button',{name:'Silenciar voz',exact:true}).click();
-  await page.waitForFunction(()=>document.querySelector('.history-turn .copy-status').textContent==='');
+  await page.waitForFunction(()=>document.querySelector('.history-turn [data-copy] svg path')?.getAttribute('d')==='M9 9h11v11H9z');
   const scroll=await page.locator('.chat-thread').evaluate(el=>el.scrollTop);
   const historySpeech=page.locator('.history-turn .reading-status');
   const cardHeight=()=>historySpeech.evaluate(node=>node.parentElement.getBoundingClientRect().height);
@@ -83,7 +84,10 @@ try {
   assert.ok(Math.abs(await cardHeight()-beforeReading)<1,'Playback does not add a banner or extra space');
   assert.equal(await page.locator('.chat-thread').evaluate(el=>el.scrollTop),scroll);
   await shot('historical-reading');
-  await page.getByRole('button',{name:'Detener respuesta 1',exact:true}).click();await ready();
+  assert.equal(await page.getByRole('button',{name:/^Detener/}).count(),1,'The active card alone offers stop while reading');
+  assert.equal(await page.locator('#send').getAttribute('data-action'),'query','The composer retains its send icon during speech');
+  assert.equal(await page.locator('.history-turn [data-speak]').first().getAttribute('data-playing'),'true');
+  await page.getByRole('button',{name:'Detener',exact:true}).click();await ready();
   console.log('stopped first');
   assert.match(await page.locator('#playback-announcement').textContent(),/Lectura detenida/);
   assert.equal(await historySpeech.textContent(), '');
@@ -257,6 +261,8 @@ try {
   await page.getByRole('button',{name:'Jaguar chibi',exact:true}).click();await ready();
   assert.equal(requests.filter(r=>r.path==='/api/voice/intro').length,mutedIntros,'Mute also blocks automatic introductions');
   await page.getByRole('button',{name:'Terminar sesión',exact:true}).click();
+  // Finish clock-dependent handlers before navigation destroys their page context.
+  await page.unrouteAll({behavior:'wait'});
   await page.route('**/api/health',async route=>{
     const data=await (await route.fetch()).json();
     await route.fulfill({json:{...data,voices:[],tts_ready:false}});

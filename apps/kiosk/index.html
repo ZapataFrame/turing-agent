@@ -46,11 +46,17 @@
         <div class="composer">
           <div class="question-field" data-locked="false">
             <span id="question-lock" class="question-lock" aria-hidden="true" hidden></span>
-            <textarea id="question" rows="3" maxlength="2000" placeholder="Escribe aquí tu pregunta…" aria-describedby="question-hint question-count" required></textarea>
-            <div class="field-meta"><span id="question-count">0/2000</span></div>
-          </div>
-          <div class="composer-actions controls">
-            <button type="submit" class="primary" id="send">Consultar</button>
+            <textarea id="question" rows="2" maxlength="2000" placeholder="Escribe aquí tu pregunta…" aria-describedby="question-hint question-count" required></textarea>
+            <div class="field-meta">
+              <span id="question-count">0/2000</span>
+              <div class="composer-actions controls">
+                <span class="microphone-preview">
+                  <button type="button" id="microphone" aria-label="Micrófono: próximamente" aria-describedby="microphone-hint" disabled></button>
+                  <span id="microphone-hint" class="composer-tooltip" role="tooltip">Próximamente</span>
+                </span>
+                <button type="submit" class="primary" id="send" aria-label="Enviar consulta" title="Enviar consulta" data-action="query" data-ready="false" disabled></button>
+              </div>
+            </div>
           </div>
         </div>
         <span id="question-hint" class="visually-hidden">Enter para enviar · Shift+Enter para nueva línea</span>
