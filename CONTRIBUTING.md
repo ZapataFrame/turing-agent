@@ -19,7 +19,7 @@ uv run --locked --offline python -c "import apps.backend.server, apps.knowledge_
 git diff --check
 ```
 
-La suite unitaria incluye los casos JSON Schema. Las pruebas HTTP usan puertos locales, catálogos PDF temporales, síntesis y modelos simulados y un proveedor web simulado. Para cambios de documentos, ejecuta también la compilación y el manifiesto descritos en el [README](README.md#compilar-e-importar-el-corpus) y usa un catálogo aislado cuando importes para verificar.
+La suite unitaria incluye los casos JSON Schema. Las pruebas HTTP usan puertos locales, catálogos PDF temporales, síntesis y modelos simulados y un proveedor web simulado. Para cambios de documentos, ejecuta también la compilación y el manifiesto descritos en la [guía manual](docs/operations/manual-installation.md#compilar-e-importar-el-corpus) y usa un catálogo aislado cuando importes para verificar.
 
 Prepara Chromium y los activos LivLiv para ejecutar las pruebas de navegador.
 

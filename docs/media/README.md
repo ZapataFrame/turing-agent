@@ -1,0 +1,8 @@
+# Recursos visuales del README
+
+- `readme/header.svg` y las cuatro cabeceras de sección, con sus variantes compactas, son SVG locales que conservan la paleta violeta del kiosco. Los badges de navegación se generan con Shields.io y Custom Icon Badges, como en la referencia aportada por el usuario; sus enlaces llevan a secciones y archivos del proyecto.
+- `characters/jaguar-chibi.webp` y `characters/mika-turing.webp` son copias sin edición de las portadas extraídas de los paquetes propios versionados en `assets/presentation/avatars/`. Se conservan sus condiciones y atribuciones en el [catálogo de personajes](../../assets/presentation/README.md). Su inclusión no atribuye una licencia global a las exportaciones.
+- `kiosk-desktop.png` y `kiosk-mika.png` son capturas realizadas el 3 de diciembre de 2026 con la interfaz actual, paquetes LivLiv reales y preguntas al corpus local del prototipo mediante Ollama. Para la captura se utilizó un servidor aislado, búsqueda web desactivada, voz silenciada y un plazo de sesión ampliado, sin cambiar la configuración del kiosco habitual. Las respuestas muestran contenido del corpus elaborado; no son una validación institucional ni una prueba de voz audible. Las capturas sustituyen la vista anterior del escritorio y añaden la de Mika.
+- `kiosk-architecture.svg` conserva el diagrama del flujo ya existente.
+
+La composición toma como referencia la cabecera SVG local de FHCP Challenge y la organización de instalación del proyecto Halo Strategy Lab del mismo autor. No copia nombres de terceros, estadísticas, licencias ni resultados de esos proyectos. Las capturas y cabeceras son locales. Los badges se cargan desde sus proveedores; los títulos e instrucciones permanecen en el README.
