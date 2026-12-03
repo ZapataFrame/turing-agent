@@ -2,12 +2,14 @@ import { Avatar } from "/avatar.js";
 import { responseCard } from "/response-card.js";
 import { safeLink } from "/response-text.js";
 import { icon } from "/icons.js";
+import { createVoiceInput, voiceCaptureSupport } from "/voice-input.js";
+import { bindVoiceInputControls } from "/voice-input-controls.js";
 import { IdleSession } from "/idle-session.js";
 
 const byId = (id) => document.getElementById(id);
 const ui = Object.fromEntries(
   ["playback-announcement", "query-phase-announcement", "idle-countdown", "idle-progress", "idle-progress-fill", "idle-announcement", "idle-error", "external-dialog", "external-domain", "external-open", "external-cancel", "history-limit", "voice-mute", "voice-status", "question-count", "session-tools", "new", "end", "campus", "answer",
-   "query-form", "question", "question-lock", "send", "microphone",
+   "query-form", "question", "question-lock", "send", "microphone", "capture-status",
    "status", "retry", "reset", "idle", "avatar", "credit",
    "personalize", "character-dialog", "close-characters",
    "avatar-grid", "avatar-feedback", "intro-status", "assistant-jump",
@@ -19,6 +21,9 @@ ui.personalize.append(icon("characters"));
 ui.microphone.append(icon("microphone"));
 const avatar = new Avatar(ui.avatar, ui.credit);
 const state = { health: null, session: null, work: null, changing: false, last: null, current: null, turns: [], turnNumber: 0, muted: false };
+let voiceInput;
+let captureRequested = false;
+const captureContexts = new Map();
 const sessionKey = "upv-kiosk-session";
 let pendingSession = null;
 try { pendingSession = JSON.parse(sessionStorage.getItem(sessionKey)); } catch { /* Storage can be unavailable. */ }
@@ -117,6 +122,21 @@ function controls() {
   rememberSession();
   const active = Boolean(state.work);
   const locked = active || state.changing;
+  const capturing = state.work?.kind === "capture";
+  ui.microphone.disabled = !state.health?.stt_ready || !voiceCaptureSupport().ready || (state.changing && !captureRequested) || (capturing && ui.microphone.dataset.capturePhase === "transcribing") || (active && !capturing && state.work.kind === "query");
+  ui.microphone.setAttribute("aria-pressed", String(Boolean(capturing)));
+  const recording = capturing && ui.microphone.dataset.capturePhase === "recording";
+  ui.microphone.dataset.recording = String(Boolean(recording));
+  const microphoneIcon = recording ? "recording" : "microphone";
+  if (ui.microphone.dataset.symbol !== microphoneIcon) {
+    ui.microphone.replaceChildren(icon(microphoneIcon));
+    ui.microphone.dataset.symbol = microphoneIcon;
+  }
+  const microphoneLabel = !state.health?.stt_ready ? "Reconocimiento local no disponible"
+    : recording ? "Terminar grabación" : ui.microphone.dataset.capturePhase === "preparing" ? "Cancelar preparación"
+    : ui.microphone.dataset.capturePhase === "transcribing" ? "Transcribiendo…" : "Empezar a hablar";
+  ui.microphone.setAttribute("aria-label", microphoneLabel);
+  byId("microphone-hint")?.replaceChildren(document.createTextNode(microphoneLabel));
   ui["session-tools"].hidden = !state.session;
   ui.new.disabled = ui.end.disabled = state.changing;
   updateSend();
@@ -125,6 +145,7 @@ function controls() {
   ui["question-lock"].hidden = !locked;
   ui.question.placeholder = !locked ? "Escribe aquí tu pregunta…"
     : state.work?.kind === "query" ? "Consulta en curso"
+    : state.work?.kind === "capture" ? (ui.microphone.dataset.capturePhase === "transcribing" ? "Transcribiendo…" : "Grabación en curso")
     : state.work ? "Lectura en curso" : "Un momento…";
   ui["query-form"].setAttribute("aria-busy", String(locked));
   for (const button of document.querySelectorAll("[data-question]")) button.disabled = locked;
@@ -205,6 +226,7 @@ function clearAnswer() {
 }
 
 function clearQuery() {
+  ui["capture-status"].textContent = "";
   playbackAnnouncementOwner = null;
   ui["playback-announcement"].textContent = "";
   state.last = null;
@@ -418,6 +440,7 @@ function begin(kind, data) {
 function cancelLocal() {
   const work = state.work;
   state.work = null;
+  if (work?.kind === "capture") voiceInput?.cancel(false);
   clearTimeout(work?.progressTimer);
   work?.abort.abort();
   work?.dispose?.();
@@ -882,6 +905,66 @@ for (const button of document.querySelectorAll("[data-question]")) {
     ui["query-form"].requestSubmit();
   });
 }
+voiceInput = createVoiceInput({
+  stopSpeech: async () => {
+    if (state.work && state.work.kind !== "query") await command("stop_response");
+  },
+  request: async (path, options) => {
+    if (path.endsWith("/session")) {
+      const {captureId, action} = JSON.parse(options.body);
+      if (action === "reserve") {
+        if (!(await ensureSession())) throw new Error("No se pudo iniciar la sesión.");
+        if (!captureRequested) throw new Error("Grabación cancelada.");
+        const data = {...token(), request_id:captureId};
+        captureContexts.set(captureId, data);
+        begin("capture", data);
+      }
+      const data = captureContexts.get(captureId);
+      if (!data) return new Response(JSON.stringify({revision:0}));
+      const response = await fetch("/api/voice/capture", {...options, body:JSON.stringify({...data, action})});
+      if (action === "cancel") captureContexts.delete(captureId);
+      const result = await response.json();
+      return new Response(JSON.stringify({...result, error:result.message}), {status:response.status});
+    }
+    const id = options.headers["X-Capture-Id"];
+    const data = captureContexts.get(id);
+    if (!data) throw new Error("La captura ya terminó.");
+    const response = await fetch("/api/voice/transcribe", {...options,
+      headers:{...options.headers, "X-Kiosk-Correlation":JSON.stringify(data)}});
+    const result = await response.json();
+    return new Response(JSON.stringify({...result, error:result.message}), {status:response.status});
+  },
+  onTranscript: (text, {captureId}) => {
+    const data = captureContexts.get(captureId);
+    if (!data || !state.session || state.session.session_id !== data.session_id
+        || state.session.generation_epoch !== data.generation_epoch || state.work?.data.request_id !== captureId) return false;
+    const draft = [ui.question.value.trim(), text].filter(Boolean).join(" ");
+    if (draft.length > 2000) return false;
+    ui.question.value = draft;
+    composerSize();
+    return true;
+  },
+  onState: ({phase, detail}) => {
+    ui.microphone.dataset.capturePhase = phase;
+    if (phase === "preparing") captureRequested = true;
+    if (["ready", "idle", "error"].includes(phase)) captureRequested = false;
+    if (["ready", "idle", "error"].includes(phase) && state.work?.kind === "capture") {
+      const id = state.work.data.request_id;
+      cancelLocal();
+      if (phase === "ready") captureContexts.delete(id);
+    }
+    ui["capture-status"].textContent = detail;
+    ui["capture-status"].dataset.tone = phase === "error" ? "error" : "info";
+    ui["capture-status"].classList.toggle("visually-hidden", phase !== "error");
+    captureControls?.onState(phase);
+    controls();
+  }
+});
+const captureControls = bindVoiceInputControls({button:ui.microphone, input:ui.question,
+  voiceInput, getPhase:()=>ui.microphone.dataset.capturePhase || "idle",
+  isBusy:()=>Boolean(state.changing || state.work?.kind === "query" || state.work?.kind === "capture"), windowTarget:window});
+// The capture control may interrupt speech, but never another query or capture.
+ui.microphone.addEventListener("click", event => event.preventDefault());
 window.addEventListener("pagehide", () => {
   if (state.session) {
     pendingSession = token();

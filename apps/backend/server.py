@@ -27,9 +27,11 @@ from .query_progress import report_phase
 from .voice import (MAX_TTS_DURATION_SECONDS, MAX_TTS_WAV_BYTES, Voice, VoiceInvalidInput,
                     VoiceInvalidOutput, VoiceTimeout, VoiceUnavailable, validate_wav)
 from .avatar_assets import avatar_thumbnail
+from .stt import SpeechInput, LIMIT as AUDIO_LIMIT
 
 UI = ROOT / "apps/kiosk"
 ASSETS = {"/": "index.html", "/kiosk.css": "kiosk.css", "/kiosk.js": "kiosk.js",
+          "/voice-input.js": "voice-input.js", "/voice-input-controls.js": "voice-input-controls.js",
           "/avatar.js": "avatar.js", "/response-card.js": "response-card.js", "/response-text.js": "response-text.js", "/icons.js": "icons.js", "/idle-session.js": "idle-session.js",
           "/ui.css": ROOT / "apps/shared/ui.css",
           "/upv-logo.png": ROOT / "assets/brand/upv-logo.png",
@@ -37,7 +39,7 @@ ASSETS = {"/": "index.html", "/kiosk.css": "kiosk.css", "/kiosk.js": "kiosk.js",
 PLAYER = ROOT / "assets/avatars/node_modules/@livliv-dev/player/dist"
 CAMPUS_ID = "upv-campus-victoria"
 CAMPUS_MAP = "https://www.google.com/maps?q=23.730110943350000,-99.076192974848000"
-PERMISSIONS = "microphone=(), camera=(), geolocation=()"
+PERMISSIONS = "microphone=(self), camera=(), geolocation=()"
 POLICY = (
     "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
     "font-src 'self'; img-src 'self' blob:; media-src 'self' blob:; frame-src 'self'; "
@@ -75,9 +77,10 @@ async def protect(request, handler):
     return response
 
 
-def create_app(config, *, model=None, voice=None, admin_password=None, tavily_api_key=None, web_search=None):
+def create_app(config, *, model=None, voice=None, admin_password=None, tavily_api_key=None, web_search=None, speech_input=None):
     schemas = load_validators(sorted(CONTRACTS.glob("*.schema.json")))
     sessions = Sessions(config.kiosk_id, config.idle_timeout_seconds, config.request_timeout_seconds, config.idle_warning_seconds)
+    speech_input = speech_input or SpeechInput(config.stt_python, config.stt_model)
     app = web.Application(middlewares=[protect], client_max_size=16 * 1024)
     pdf_knowledge = PdfKnowledge(Path(config.pdf_rag_root), config.ollama_url)
     if admin_password is not None:
@@ -206,6 +209,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
                 yield
             finally:
                 sessions.close()
+                await speech_input.close()
 
     async def health(_request):
         try:
@@ -220,6 +224,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
         return web.json_response({
             "kiosk_id": config.kiosk_id, "request_timeout_seconds": config.request_timeout_seconds, "ollama_ready": ready, "evidence_ready": pdf_knowledge.ready(),
             "introduction_text": introduction_text(),
+            "stt_ready": speech_input.ready,
             "tts_ready": tts_ready, "tts_engine": "kokoro" if tts_ready else None, "voices": voices,
             "avatar_ready": bool(catalog), "campus_ready": True,
             "avatar_attribution": catalog[0]["attribution"] if catalog else None, "avatars": catalog,
@@ -340,6 +345,36 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
                              503, retryable=True)
         return web.json_response(result, headers=expiry_headers(value))
 
+    async def capture(request):
+        value = await payload(request, 'capture')
+        action = value.pop('action')
+        sessions.capture(value, action)
+        return web.json_response({'revision': value['generation_epoch']}, headers=expiry_headers(value))
+
+    async def transcribe(request):
+        try:
+            header = request.headers.get('X-Kiosk-Correlation', '')
+            if len(header) > 1024:
+                raise ValueError()
+            value = validated(json.loads(header, object_pairs_hook=unique_object, parse_constant=reject_constant), 'query-status-request')
+        except (ValueError, TypeError):
+            raise KioskError('invalid_request', 'Falta la identificación de la captura.', 400) from None
+        mime = request.content_type
+        if mime not in {'audio/webm', 'audio/ogg', 'audio/mp4', 'audio/wav'}:
+            raise KioskError('invalid_request', 'Formato de audio no admitido.', 400)
+        audio = await request.clone(client_max_size=AUDIO_LIMIT).read()
+        valid = (mime == 'audio/webm' and audio.startswith(b'\x1aE\xdf\xa3')
+                 or mime == 'audio/ogg' and audio.startswith(b'OggS')
+                 or mime == 'audio/mp4' and audio[4:8] == b'ftyp'
+                 or mime == 'audio/wav' and audio[:4] == b'RIFF' and audio[8:12] == b'WAVE')
+        if len(audio) < 44 or not valid:
+            raise KioskError('invalid_request', 'El audio no es válido.', 400)
+        text = await wait_for_job(sessions.transcribe(value, lambda: speech_input.transcribe(audio)))
+        result = {**value, 'text': text}
+        if not schemas['transcription.schema.json'].is_valid(result):
+            raise KioskError('invalid_output', 'No se pudo validar la transcripción.', 502)
+        return web.json_response(result, headers=expiry_headers(value))
+
     async def query_status(request):
         value = await payload(request, "query-status-request")
         result = sessions.query_status(value)
@@ -437,6 +472,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
     app.cleanup_ctx.append(resources)
     app.add_routes([web.get(path, static) for path in ASSETS])
     app.add_routes([
+        web.post('/api/voice/capture', capture), web.post('/api/voice/transcribe', transcribe),
         web.get("/api/health", health), web.get("/api/campus", campus_info),
         web.get(r"/api/documents/{version_id:[1-9][0-9]*}/original.pdf", document_original),
         web.get("/avatar-player/{module:.*}", player), web.get("/avatar-model.livliv", avatar),

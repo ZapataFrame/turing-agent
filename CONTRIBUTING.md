@@ -46,3 +46,15 @@ Registra comandos, corpus, versiones y resultados. La ejecución técnica y la a
 Usa Conventional Commits cuando se soliciten commits. Mantén secretos y artefactos generados fuera del cambio. Si cambias paquetes de avatares, conserva procedencia y licencias y comprueba `git lfs fsck`. La licencia general del proyecto sigue pendiente.
 
 Al abrir una PR, solicita revisión a todos los humanos elegibles con permisos de revisión, excluyendo al autor y a bots. Comprueba que GitHub registró cada solicitud y documenta si alguna no pudo hacerse. Publica y fusiona dentro del alcance autorizado.
+
+## Entrada por micrófono
+
+La migración desde Cortana tiene pruebas de captura y teclado sin hardware, y HTTP con transcriptor simulado:
+
+```bash
+node --test tests/e2e/voice_input.test.mjs tests/e2e/voice_input_controls.test.mjs
+uv run --locked --offline python -m unittest tests.integration.test_speech_input
+KIOSK_CHROMIUM=/ruta/a/chromium node tests/e2e/speech_input.mjs
+```
+
+El navegador usa un dispositivo de audio sintético y un motor simulado: comprueba que se apagan las pistas, se conserva el borrador, se recupera una denegación y solo se consulta al enviar explícitamente. No abre el micrófono físico. El ensayo con Whisper real se hace con audio técnico sintético preparado explícitamente; las pruebas anteriores no acreditan precisión humana ni aceptación acústica.

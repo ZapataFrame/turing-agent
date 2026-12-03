@@ -26,3 +26,9 @@ La lectura retenida exige personaje y voz correspondientes al turno original, se
 Las fases de consulta son `reviewing_query`, `local_search`, `web_search`, `reading_sources`, `composing` y `completed`. La correlación exige sesión/generación vigentes y un identificador conocido; se rechazan texto adicional y campos arbitrarios. La fase web solo procede de la ejecución de Tavily ya habilitado. El estado no dispara inferencia ni consultas externas. [Decisión 0023](../../decisions/0023-query-phases-and-visitor-presence.md).
 
 La sesión incluye `idle_warning_seconds` como ventana del aviso, limitada al plazo total `idle_timeout_seconds`. Es un campo opcional para compatibilidad con respuestas anteriores (30 s si falta). El plazo total predeterminado es 150 s: 120 s antes del aviso y 30 s de cuenta regresiva.
+
+## Captura de voz revisable
+
+`POST /api/voice/capture` valida `capture.schema.json`: correlación de sesión/época/solicitud y acción `reserve`, `start`, `stop` o `cancel`. La reserva excluye otras operaciones y expira a los 50 segundos sin avance.
+
+`POST /api/voice/transcribe` recibe el audio con tipo WebM, Ogg, MP4 o WAV, máximo 2 MiB. `X-Kiosk-Correlation` contiene JSON conforme a `query-status-request.schema.json`. Requiere una captura de esa sesión previamente detenida. Devuelve `transcription.schema.json`: solo correlación y texto revisable, sin enviar consultas al RAG ni conservar el audio. Origen, firmas, tamaño, identidad y estado se validan en el backend; los errores no exponen rutas del motor.

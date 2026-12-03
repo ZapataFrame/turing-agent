@@ -1,6 +1,6 @@
 # Kiosco UPV
 
-Asistente para orientar sobre la Universidad Politécnica de Victoria. Escribe una pregunta y consulta las fuentes de la respuesta. Jaguar chibi y los demás personajes pueden leerla en voz alta.
+Asistente para orientar sobre la Universidad Politécnica de Victoria. Escribe una pregunta o pulsa el micrófono para empezar a dictarla y vuelve a pulsarlo al terminar. Se transcribe en la caja: revisa el texto y pulsa la flecha para consultar las fuentes de la respuesta. Jaguar chibi y los demás personajes pueden leerla en voz alta.
 
 [Arranque diario](#arranque-diario) · [Instalación](#instalar-desde-cero) · [Arquitectura](#cómo-funciona) · [Compilar el corpus](#compilar-e-importar-el-corpus)
 

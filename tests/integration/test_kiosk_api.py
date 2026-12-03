@@ -260,7 +260,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await invalid.json())["code"], "invalid_request")
         for path in ("/", "/admin/"):
             response = await self.client.get(path)
-            self.assertIn("microphone=()", response.headers["Permissions-Policy"])
+            self.assertIn("microphone=(self)", response.headers["Permissions-Policy"])
 
     async def test_selector_failures_are_explicit(self):
         for failure, status, code in ((OllamaTimeout(), 504, "request_timeout"),

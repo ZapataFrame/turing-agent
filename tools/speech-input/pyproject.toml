@@ -1,0 +1,9 @@
+[project]
+name = "upv-kiosk-speech-input"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = ["faster-whisper==1.2.1", "av==19.0.1", "numpy==2.5.3"]
+
+[tool.uv]
+package = false
+required-version = "==0.13.6"

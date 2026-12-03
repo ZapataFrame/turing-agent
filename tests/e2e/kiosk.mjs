@@ -44,9 +44,9 @@ try {
   assert.equal(await page.locator("#stop,#query-form .feedback").count(), 0);
   assert.equal(await page.locator(".status-stack #status").count(), 1);
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--upv-primary").trim()), "#610e61");
-  assert.equal(await page.getByRole("button", { name: "Micrófono: próximamente" }).isDisabled(), true);
+  assert.equal(await page.getByRole("button", { name: "Reconocimiento local no disponible" }).isDisabled(), true);
   assert.doesNotMatch(info.introduction_text, /botón Hablar/);
-  assert.equal(await page.evaluate(async () => (await navigator.permissions.query({ name: "microphone" })).state), "denied");
+  assert.equal(await page.evaluate(async () => (await navigator.permissions.query({ name: "microphone" })).state), "prompt");
   await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
   const question = page.getByRole("textbox", { name: "Tu pregunta" });
   const mainStatus = page.locator("#status");
