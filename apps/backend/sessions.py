@@ -10,6 +10,8 @@ from uuid import uuid4
 
 from .conversation import utc_stamp
 from .query_context import resolve_followup
+from .speech_segments import speech_segments
+from .query_progress import progress_scope
 
 
 class KioskError(Exception):
@@ -48,6 +50,8 @@ class Work:
     task: asyncio.Task | None = None
     response: dict | None = None
     media_timer: asyncio.TimerHandle | None = None
+    kind: str = "query"
+    phase: str = "reviewing_query"
 
 
 @dataclass
@@ -61,14 +65,17 @@ class Session:
     active: Work | None = None
     results: OrderedDict = field(default_factory=OrderedDict)
     history: list = field(default_factory=list)
+    completed: OrderedDict = field(default_factory=OrderedDict)
+    speech_ids: OrderedDict = field(default_factory=OrderedDict)
     latest_completed: str | None = None
 
 
 class Sessions:
-    def __init__(self, kiosk_id, idle_timeout, request_timeout):
+    def __init__(self, kiosk_id, idle_timeout, request_timeout, idle_warning=30):
         self.on_invalidate = None
         self.kiosk_id = kiosk_id
         self.idle_timeout = idle_timeout
+        self.idle_warning = min(idle_warning, idle_timeout)
         self.request_timeout = request_timeout or None
         self.epoch = 0
         self.session = None
@@ -80,6 +87,7 @@ class Sessions:
             "schema_version": "1.0.0", "kiosk_id": self.kiosk_id, "session_id": session.id,
             "generation_epoch": session.epoch, "created_at": session.created,
             "expires_at": session.expiry_stamp, "idle_timeout_seconds": self.idle_timeout,
+            "idle_warning_seconds": self.idle_warning,
             "state": state or ("processing" if session.active else "ready"),
         }
         if data["state"] == "processing":
@@ -140,6 +148,8 @@ class Sessions:
             session.timer.cancel()
             session.results.clear()
             session.history.clear()
+            session.completed.clear()
+            session.speech_ids.clear()
 
     def close(self):
         self.reset()
@@ -169,6 +179,13 @@ class Sessions:
             if previous is session.active:
                 return previous.task
             raise KioskError(*CANCELLED)
+        retained = session.completed.get(request_id)
+        if retained:
+            if retained["fingerprint"] != fingerprint:
+                raise KioskError(*REUSE)
+            return retained["response"]
+        if request_id in session.speech_ids:
+            raise KioskError(*REUSE)
         if session.active:
             raise KioskError(*BUSY)
         self.touch(session)
@@ -186,13 +203,19 @@ class Sessions:
 
     async def finish(self, session, work, payload, execute):
         try:
-            async with asyncio.timeout(self.request_timeout):
-                response = await execute(payload, session.history.copy())
+            def update_phase(phase):
+                if self.session is session and session.active is work:
+                    work.phase = phase
+            with progress_scope(update_phase):
+                async with asyncio.timeout(self.request_timeout):
+                    response = await execute(payload, session.history.copy())
             self.expire_if_due()
             if self.session is not session or session.active is not work:
                 raise KioskError(*CANCELLED)
             work.response = response
             session.latest_completed = work.request_id
+            remember(session.completed, work.request_id, {"response": response,
+                     "avatar_id": payload.get("avatar_id", "default"), "fingerprint": work.fingerprint})
             question = payload["text"]
             # Store the user's resolved topic even after a non-answer, not an inferred fact.
             question = resolve_followup(question, session.history) or question
@@ -211,6 +234,19 @@ class Sessions:
                 if self.session is session:
                     self.touch(session)
 
+    def query_status(self, value):
+        session = self.require(value)
+        work = session.results.get(value["request_id"])
+        if work is None or work.kind != "query":
+            raise KioskError("request_conflict", "Esa consulta ya no está disponible.", 409)
+        if work.response is not None:
+            phase = "completed"
+        elif session.active is work:
+            phase = work.phase
+        else:
+            raise KioskError(*CANCELLED)
+        return {**value, "phase": phase}
+
     def start_speech(self, value, operation, *, announcement=None):
         """Synthesize a WAV and keep the session busy during playback."""
         session = self.require(value)
@@ -219,12 +255,18 @@ class Sessions:
         request_id = value["request_id"]
         spoken_text = announcement
         if announcement is None:
-            previous = session.results.get(request_id)
-            if request_id != session.latest_completed or previous is None or previous.response is None:
-                raise KioskError("request_conflict", "La respuesta ya no está disponible.", 409)
-            spoken_text = previous.response["text"]
+            previous = self.speech_response(value)
+            parts = speech_segments(previous["response"]["text"])
+            index = value.get("segment_index", 0)
+            if index >= len(parts):
+                raise KioskError("invalid_request", "Ese fragmento no está disponible.", 400)
+            spoken_text = parts[index] if "response_request_id" in value else previous["response"]["text"]
+        if "response_request_id" in value:
+            if request_id == value["response_request_id"] or request_id in session.speech_ids or request_id in session.results:
+                raise KioskError(*REUSE)
+            remember(session.speech_ids, request_id, True)
         self.touch(session)
-        work = Work(request_id, key_for(value))
+        work = Work(request_id, key_for(value), kind="intro" if announcement is not None else "speech")
         session.active = work
         deadline = (asyncio.get_running_loop().time() + self.request_timeout
                     if self.request_timeout is not None else None)
@@ -264,10 +306,21 @@ class Sessions:
             if self.session is session:
                 self.touch(session)
 
+    def speech_response(self, value):
+        session = self.require(value)
+        response_id = value.get("response_request_id", value["request_id"])
+        previous = session.completed.get(response_id)
+        if previous is None or ("response_request_id" not in value and response_id != session.latest_completed):
+            raise KioskError("request_conflict", "Esta respuesta ya no está disponible en la sesión.", 409)
+        return previous
+
     def finish_speech(self, value):
         session = self.require(value)
         current = session.active
-        if current and current.request_id == value["request_id"] and current.media_timer:
+        # A late acknowledgement must never release another reading or a query.
+        if current and current.kind != "query" and current.request_id == value["request_id"]:
+            if current.task and not current.task.done():
+                current.task.cancel()
             self.release_media(session, current)
 
     def command(self, payload):
@@ -281,6 +334,13 @@ class Sessions:
         session = self.require(payload)
         command = payload["command"]
         if command == "stop_response":
+            if session.active and session.active.kind != "query":
+                if session.active.request_id != payload["request_id"]:
+                    raise KioskError("request_conflict", "La lectura ya cambió.", 409)
+                self.finish_speech(payload)
+                result = self.snapshot(session)
+                remember(self.commands, receipt, (fingerprint, result))
+                return result
             if session.active is None or session.active.request_id != payload["request_id"]:
                 # A response can finish before the stop reaches the backend.
                 previous_work = session.results.get(payload["request_id"])
@@ -288,6 +348,7 @@ class Sessions:
                     raise KioskError("request_conflict", "La consulta ya cambió.", 409)
             if session.latest_completed == payload["request_id"]:
                 session.results[payload["request_id"]].response = None
+                session.completed.pop(payload["request_id"], None)
                 session.history.pop()
                 session.latest_completed = None
             self.invalidate(session)

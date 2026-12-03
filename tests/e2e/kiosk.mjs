@@ -13,14 +13,14 @@ const origin = await Promise.race([
   once(server, "exit").then(([code]) => { throw new Error("Fixture server exited: " + code); }),
 ]);
 assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
-let browser;
+let browser, page;
 try {
   browser = await chromium.launch({
     executablePath: process.env.KIOSK_CHROMIUM,
     args: ["--enable-unsafe-swiftshader"],
   });
   const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
-  const page = await context.newPage();
+  page = await context.newPage();
   page.setDefaultTimeout(15000);
   const errors = [];
   const exterior = [];
@@ -44,7 +44,7 @@ try {
   assert.equal(await page.locator("#stop,#query-form .feedback").count(), 0);
   assert.equal(await page.locator(".status-stack #status").count(), 1);
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--upv-primary").trim()), "#610e61");
-  assert.equal(await page.locator("#microphone,#microphone-label,#voice-availability").count(), 0);
+  assert.equal(await page.getByRole("button", { name: "Micrófono: próximamente" }).isDisabled(), true);
   assert.doesNotMatch(info.introduction_text, /botón Hablar/);
   assert.equal(await page.evaluate(async () => (await navigator.permissions.query({ name: "microphone" })).state), "denied");
   await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
@@ -98,17 +98,13 @@ try {
   });
   await page.getByRole("button", { name: "Detener", exact: true }).waitFor();
   await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
+  assert.equal(await page.locator("#answer .reading-status").textContent(), "", "Automatic playback must not insert a reading label into the response");
   await page.getByRole("button", { name: "Detener", exact: true }).click();
-  await mainStatus.getByText("Lectura detenida.").waitFor();
-  const copyAnswer = page.getByRole("button", { name: "Copiar respuesta", exact: true });
-  const copyIcon = copyAnswer.locator(".copy-icon");
-  const copiedIcon = copyAnswer.locator(".copied-icon");
-  assert.equal(await copyIcon.isVisible(), true);
+  await page.locator("#playback-announcement").getByText("Lectura detenida.").waitFor({state:"attached"});
+  const copyAnswer = page.locator("#copy-answer");
   await copyAnswer.focus();
   await copyAnswer.press("Enter");
-  await page.locator("#copy-status").getByText("Copiada", { exact: true }).waitFor();
-  assert.equal(await copiedIcon.isVisible(), true);
-  assert.equal(await copyIcon.isVisible(), false);
+  await page.waitForFunction(() => document.querySelector("#copy-answer svg path")?.getAttribute("d") === "m5 12 4 4L19 6");
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
     (await page.locator("#answer-text").innerText()).trim());
   assert.equal(await copyAnswer.evaluate(button => document.activeElement === button), true);
@@ -124,27 +120,28 @@ try {
   await page.getByRole("button", { name: "Detener", exact: true }).waitFor();
   await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
   await page.getByRole("button", { name: "Detener", exact: true }).click();
-  await mainStatus.getByText("Lectura detenida.").waitFor();
+  await page.locator("#playback-announcement").getByText("Lectura detenida.").waitFor({state:"attached"});
   assert.equal(await page.locator("#conversation-history .question-bubble p").last().innerText(), "¿Qué contiene el catálogo?");
   assert.equal(await page.locator("#conversation-history .sources a").last().getAttribute("href"), origin + "/api/documents/1/original.pdf#page=1");
-  assert.equal(await page.locator("#conversation-history button,#conversation-history [id]").count(), 0);
+  assert.equal(await page.locator("#conversation-history [id]").count(), 0);
+  assert.equal(await page.locator("#conversation-history button").count(), 2);
   await mkdir("runtime/browser", { recursive: true });
   await page.screenshot({ path: "runtime/browser/history.png" });
   await page.screenshot({ path: "runtime/browser/desktop.png" });
-  assert.equal(await page.locator("[data-speak]").textContent(), "");
-  assert.equal(await page.getByRole("button", { name: "Escuchar respuesta", exact: true }).count(), 1);
-  await page.locator("[data-speak]").click();
+  assert.equal(await page.locator("#answer [data-speak] svg").count(), 1);
+  assert.equal(await page.getByRole("button", { name: "Escuchar respuesta 2", exact: true }).count(), 1);
+  await page.locator("#answer [data-speak]").click();
   await page.getByRole("button", { name: "Detener", exact: true }).waitFor();
   await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
   const replayStage = await page.locator("#avatar").boundingBox();
   await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "ready");
   assert.deepEqual(await page.locator("#avatar").boundingBox(), replayStage,
     "El final natural del audio debe conservar el tamaño del personaje");
-  await page.locator("[data-speak]").click();
+  await page.locator("#answer [data-speak]").click();
   await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
   if (info.avatars.length > 1) {
     await page.getByRole("button", { name: "Detener", exact: true }).click();
-    await mainStatus.getByText("Lectura detenida.").waitFor();
+    await page.locator("#playback-announcement").getByText("Lectura detenida.").waitFor({state:"attached"});
     await customize.click();
     const restarted = page.waitForResponse(response => response.url().endsWith("/api/session-command")
       && response.request().postDataJSON().command === "new_query");
@@ -202,7 +199,7 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   const consult = await page.locator("#send").boundingBox();
   assert.ok(consult.y + consult.height < 844);
-  assert.ok((await question.boundingBox()).height >= 80);
+  assert.ok((await question.boundingBox()).height >= 64);
   await page.screenshot({ path: "runtime/browser/mobile.png" });
   await assistantJump.click();
   assert.equal(await page.locator("#presentation-title").evaluate(el => el === document.activeElement), true);
@@ -212,13 +209,12 @@ try {
     await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
     const mobileStage = await page.locator("#avatar").boundingBox();
     await page.getByRole("button", { name: "Detener", exact: true }).click();
-    await mainStatus.getByText("Lectura detenida.").waitFor();
+    await page.locator("#playback-announcement").getByText("Lectura detenida.").waitFor({state:"attached"});
     assert.deepEqual(await page.locator("#avatar").boundingBox(), mobileStage,
       "En móvil, los mensajes tampoco deben redimensionar al personaje");
     await copyAnswer.click();
-    await page.locator("#copy-status").getByText("Copiada", { exact: true }).waitFor();
-    assert.equal(await copiedIcon.isVisible(), true);
-    assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
+    await page.waitForFunction(() => document.querySelector("#copy-answer svg path")?.getAttribute("d") === "m5 12 4 4L19 6");
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
       (await page.locator("#answer-text").innerText()).trim());
     await page.getByRole("button", { name: "Terminar sesión" }).click();
     await customize.click();
@@ -236,6 +232,21 @@ try {
       await page.locator("#answer-text").getByText(/contiene una ficha de prueba/).waitFor();
     }
   }
+  // Reload must replace this tab's old session without restoring visitor content.
+  await question.fill("¿Qué contiene el catálogo?");
+  await page.locator("#send").click();
+  await page.locator("#answer-text").getByText(/contiene una ficha de prueba/).waitFor();
+  const previousSession = await page.evaluate(() => JSON.parse(sessionStorage.getItem("upv-kiosk-session")));
+  assert.deepEqual(Object.keys(previousSession).sort(), ["generation_epoch", "kiosk_id", "schema_version", "session_id"]);
+  await page.reload();
+  assert.equal(await page.locator("#answer").isVisible(), false);
+  await question.fill("¿Qué contiene el catálogo?");
+  await page.locator("#send").click();
+  await page.locator("#answer-text").getByText(/contiene una ficha de prueba/).waitFor();
+  assert.equal(await page.locator("#session-tools").isVisible(), true);
+  assert.equal(await page.locator("#reset").isVisible(), false);
+  const currentSession = await page.evaluate(() => JSON.parse(sessionStorage.getItem("upv-kiosk-session")));
+  assert.notEqual(currentSession.session_id, previousSession.session_id);
   // Exercise the connected-mode presentation with simulated health/citation data.
   // Provider routing and extraction have separate HTTP integration tests.
   await page.getByRole("button", { name: "Terminar sesión" }).click();
@@ -271,6 +282,12 @@ try {
   assert.deepEqual(errors, []);
   assert.deepEqual(exterior, []);
   console.log("Browser checks passed at 1920×1080 and 390×844, including session history and character dialog.");
+} catch (error) {
+  console.error(await page?.evaluate(() => ({phase:document.querySelector('#assistant-phase')?.textContent,
+    main:document.querySelector('#status')?.textContent,intro:document.querySelector('#intro-status')?.textContent,
+    reading:document.querySelector('.reading-status')?.textContent,send:document.querySelector('#send')?.textContent})));
+  await page?.screenshot({path:'runtime/ui-quick-wins/failure.png'});
+  throw error;
 } finally {
   await browser?.close();
   server.kill();

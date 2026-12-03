@@ -507,5 +507,124 @@
       "session_id": "fixture-session",
       "generation_epoch": 0
     }
+  },
+  {
+    "case_id": "voice-retained",
+    "schema_file": "voice.schema.json",
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "upv-kiosk-local",
+      "session_id": "session-1",
+      "generation_epoch": 1,
+      "request_id": "audio-1",
+      "response_request_id": "answer-1",
+      "segment_index": 0
+    },
+    "valid": true
+  },
+  {
+    "case_id": "voice-legacy",
+    "schema_file": "voice.schema.json",
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "upv-kiosk-local",
+      "session_id": "session-1",
+      "generation_epoch": 1,
+      "request_id": "audio-1"
+    },
+    "valid": true
+  },
+  {
+    "case_id": "voice-no-text",
+    "schema_file": "voice.schema.json",
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "upv-kiosk-local",
+      "session_id": "session-1",
+      "generation_epoch": 1,
+      "request_id": "audio-1",
+      "response_request_id": "answer-1",
+      "segment_index": 0,
+      "text": "arbitrary"
+    },
+    "valid": false
+  },
+  {
+    "case_id": "voice-negative-part",
+    "schema_file": "voice.schema.json",
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "upv-kiosk-local",
+      "session_id": "session-1",
+      "generation_epoch": 1,
+      "request_id": "audio-1",
+      "response_request_id": "answer-1",
+      "segment_index": -1
+    },
+    "valid": false
+  },
+  {
+    "case_id": "voice-part-without-response",
+    "schema_file": "voice.schema.json",
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "upv-kiosk-local",
+      "session_id": "session-1",
+      "generation_epoch": 1,
+      "request_id": "audio-1",
+      "segment_index": 0
+    },
+    "valid": false
+  },
+  {
+    "case_id": "query-status-correlation",
+    "schema_file": "query-status-request.schema.json",
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "upv-kiosk-local",
+      "session_id": "session-1",
+      "generation_epoch": 1,
+      "request_id": "query-1"
+    },
+    "valid": true
+  },
+  {
+    "case_id": "query-status-no-text",
+    "schema_file": "query-status-request.schema.json",
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "upv-kiosk-local",
+      "session_id": "session-1",
+      "generation_epoch": 1,
+      "request_id": "query-1",
+      "text": "secret"
+    },
+    "valid": false
+  },
+  {
+    "case_id": "query-status-phase",
+    "schema_file": "query-status.schema.json",
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "upv-kiosk-local",
+      "session_id": "session-1",
+      "generation_epoch": 1,
+      "request_id": "query-1",
+      "phase": "web_search"
+    },
+    "valid": true
+  },
+  {
+    "case_id": "query-status-no-free-text",
+    "schema_file": "query-status.schema.json",
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "upv-kiosk-local",
+      "session_id": "session-1",
+      "generation_epoch": 1,
+      "request_id": "query-1",
+      "phase": "invented"
+    },
+    "valid": false
   }
 ]

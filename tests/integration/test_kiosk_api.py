@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 import wave
+from zipfile import ZipFile
 
 from aiohttp.test_utils import TestClient, TestServer
 
@@ -324,6 +325,29 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
                     self.assertNotIn("voice_id", avatars["default"])
                     self.assertEqual(avatars["custom"]["voice_id"], "paired")
                     self.assertIn("paired", {item["id"] for item in health["voices"]})
+
+    async def test_avatar_preview_refreshes_after_lfs_package_is_restored(self):
+        folder = self.root / "player"
+        folder.mkdir()
+        (folder / "index.js").write_text("// fixture")
+        package = folder / "fixture.livliv"
+        package.write_bytes(b"version https://git-lfs.github.com/spec/v1\n")
+        config = replace(self.config, avatar_file=str(package))
+        with patch.object(server, "PLAYER", folder):
+            async with TestClient(TestServer(server.create_app(config, model=self.model))) as client:
+                health = await (await client.get("/api/health")).json()
+                self.assertIsNone(health["avatars"][0]["thumbnail"])
+                self.assertEqual((await client.get("/avatar-thumbnail/default.webp")).status, 404)
+                content = b"RIFF\x04\x00\x00\x00WEBP"
+                with ZipFile(package, "w") as archive:
+                    archive.writestr("cover.webp", content)
+                health = await (await client.get("/api/health")).json()
+                self.assertEqual(health["avatars"][0]["thumbnail"], "/avatar-thumbnail/default.webp")
+                response = await client.get("/avatar-thumbnail/default.webp")
+                self.assertEqual(response.status, 200)
+                self.assertEqual(await response.read(), content)
+                package.unlink()
+                self.assertEqual((await client.get("/avatar-thumbnail/default.webp")).status, 404)
 
     async def test_intro_can_speak_while_evidence_is_unavailable(self):
         class Voice:

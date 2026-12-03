@@ -22,13 +22,15 @@ from .ollama import Ollama, OllamaInvalidOutput, OllamaTimeout, OllamaUnavailabl
 from .settings import TAVILY_API_KEY, admin_password, kiosk_environment, load_config
 from .web_search import TavilySearch
 from .sessions import CANCELLED, KioskError, Sessions
+from .speech_segments import speech_segments
+from .query_progress import report_phase
 from .voice import (MAX_TTS_DURATION_SECONDS, MAX_TTS_WAV_BYTES, Voice, VoiceInvalidInput,
                     VoiceInvalidOutput, VoiceTimeout, VoiceUnavailable, validate_wav)
 from .avatar_assets import avatar_thumbnail
 
 UI = ROOT / "apps/kiosk"
 ASSETS = {"/": "index.html", "/kiosk.css": "kiosk.css", "/kiosk.js": "kiosk.js",
-          "/avatar.js": "avatar.js",
+          "/avatar.js": "avatar.js", "/response-card.js": "response-card.js", "/response-text.js": "response-text.js", "/icons.js": "icons.js", "/idle-session.js": "idle-session.js",
           "/ui.css": ROOT / "apps/shared/ui.css",
           "/upv-logo.png": ROOT / "assets/brand/upv-logo.png",
           "/manrope-latin.woff2": ROOT / "assets/fonts/manrope-latin.woff2"}
@@ -75,7 +77,7 @@ async def protect(request, handler):
 
 def create_app(config, *, model=None, voice=None, admin_password=None, tavily_api_key=None, web_search=None):
     schemas = load_validators(sorted(CONTRACTS.glob("*.schema.json")))
-    sessions = Sessions(config.kiosk_id, config.idle_timeout_seconds, config.request_timeout_seconds)
+    sessions = Sessions(config.kiosk_id, config.idle_timeout_seconds, config.request_timeout_seconds, config.idle_warning_seconds)
     app = web.Application(middlewares=[protect], client_max_size=16 * 1024)
     pdf_knowledge = PdfKnowledge(Path(config.pdf_rag_root), config.ollama_url)
     if admin_password is not None:
@@ -99,8 +101,22 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
                               "attribution": config.avatar_attribution}
     avatars.update(config.avatar_choices or {})
     avatar_files = {key: Path(item["file"]).resolve() for key, item in avatars.items()}
-    thumbnails = {key: content for key, path in avatar_files.items() if (content := avatar_thumbnail(path))}
+    thumbnails = {}
     voice_choices = {}
+
+    def preview(key):
+        path = avatar_files.get(key)
+        if path is None:
+            return None
+        try:
+            stat = path.stat()
+        except OSError:
+            thumbnails.pop(key, None)
+            return None
+        signature = (stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+        if key not in thumbnails or thumbnails[key][0] != signature:
+            thumbnails[key] = (signature, avatar_thumbnail(path))
+        return thumbnails[key][1]
 
     def personality(avatar_id):
         item = avatars.get(avatar_id)
@@ -113,7 +129,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
                  **({"voice_id": config.avatar_voices[key]} if key in (config.avatar_voices or {}) else {}),
                  "personality": personality(key).description if personality(key) else None,
                  "introduction_text": introduction_text(key),
-                 "thumbnail": f"/avatar-thumbnail/{key}.webp" if key in thumbnails else None}
+                 "thumbnail": f"/avatar-thumbnail/{key}.webp" if preview(key) is not None else None}
                 for key, item in avatars.items() if avatar_files[key].is_file()]
 
     invalid = ("invalid_request", "La solicitud no tiene el formato esperado.", 400)
@@ -151,7 +167,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
                 voice_id = value.pop("voice_id", voice_id)
                 if not isinstance(voice_id, str) or (voice_id != "default" and voice_id not in voice_choices):
                     raise KioskError("invalid_request", "Esa voz no está disponible.", 400)
-            value["text"] = "voz"
+            schema = "voice"
         value = validated(value, schema)
         return (value, voice_id) if select_voice else value
 
@@ -202,7 +218,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
         voices = [{"id": "default", "name": config.voice_name}] if tts_ready else []
         voices.extend({"id": key, "name": name} for key, (name, engine) in voice_choices.items() if engine.tts_available)
         return web.json_response({
-            "kiosk_id": config.kiosk_id, "ollama_ready": ready, "evidence_ready": pdf_knowledge.ready(),
+            "kiosk_id": config.kiosk_id, "request_timeout_seconds": config.request_timeout_seconds, "ollama_ready": ready, "evidence_ready": pdf_knowledge.ready(),
             "introduction_text": introduction_text(),
             "tts_ready": tts_ready, "tts_engine": "kokoro" if tts_ready else None, "voices": voices,
             "avatar_ready": bool(catalog), "campus_ready": True,
@@ -231,7 +247,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
         return web.FileResponse(path, headers={"Content-Type": "application/octet-stream"})
 
     async def thumbnail(request):
-        content = thumbnails.get(request.match_info["avatar_id"])
+        content = preview(request.match_info["avatar_id"])
         if content is None:
             raise web.HTTPNotFound()
         return web.Response(body=content, content_type="image/webp")
@@ -265,6 +281,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
             if social is not None:
                 status, text, citations = "needs_clarification", social, []
             else:
+                report_phase("local_search")
                 status, text, citations = await conversation.answer(value["text"], history)
         except (RetrievalUnavailable, sqlite3.Error) as exc:
             raise KioskError("evidence_unavailable", "La búsqueda en los PDF no está disponible. Revisa el modelo de embeddings y el catálogo.", 503,
@@ -287,6 +304,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
             if any(item["citation_id"] == source_id for item in citations):
                 actions = [{"action_id": "campus-location", "type": "display_location", "target_id": CAMPUS_ID,
                             "citation_ids": [source_id], "requires_network": False}]
+        report_phase("composing")
         if social is None:
             text = await compose_answer(profile, status, text, value["text"], history,
                                         model=None if actions and len(citations) == 1 else model,
@@ -322,6 +340,11 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
                              503, retryable=True)
         return web.json_response(result, headers=expiry_headers(value))
 
+    async def query_status(request):
+        value = await payload(request, "query-status-request")
+        result = sessions.query_status(value)
+        return web.json_response(validated(result, "query-status"))
+
     async def with_voice_errors(operation, arg):
         try:
             return await operation(arg)
@@ -338,6 +361,8 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
 
     async def speech_response(request, announcement=None):
         value, voice_id = await payload(request, "query", media=True, select_voice=True)
+        if announcement is not None and "response_request_id" in value:
+            raise KioskError(*invalid)
         if callable(announcement):
             announcement = announcement(value.get("avatar_id", "default"))
         engine = voice if voice_id == "default" else voice_choices[voice_id][1]
@@ -345,12 +370,18 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
         def verify_sources():
             if announcement is not None:
                 return
-            previous = sessions.require(value).results.get(value["request_id"])
-            if previous and previous.response and not conversation.eligible(previous.response["citations"]):
-                raise KioskError("evidence_unavailable", "Las fuentes de esta respuesta cambiaron.",
+            previous = sessions.speech_response(value)
+            if not conversation.eligible(previous["response"]["citations"]):
+                raise KioskError("evidence_unavailable", "No se puede reproducir esta respuesta porque sus fuentes cambiaron. Puedes volver a consultarla.",
                                  503, retryable=True)
 
         verify_sources()
+        if announcement is None and "response_request_id" in value:
+            previous = sessions.speech_response(value)
+            avatar_id = previous["avatar_id"]
+            expected_voice = (config.avatar_voices or {}).get(avatar_id, "default")
+            if value.get("avatar_id", "default") != avatar_id or voice_id != expected_voice:
+                raise KioskError("invalid_request", "La voz no corresponde a esta respuesta.", 400)
 
         async def synthesize(text):
             audio = await engine.synthesize(text)
@@ -363,12 +394,20 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
 
         job = sessions.start_speech(value, lambda text: with_voice_errors(synthesize, text), announcement=announcement)
         audio = await wait_for_job(job)
-        verify_sources()
+        try:
+            verify_sources()
+        except KioskError:
+            sessions.finish_speech(value)
+            raise
         session = sessions.require(value)
         work = session.active
         lease = work.media_timer if work and work.task is job else None
-        remaining_ms = max(0, int(1000 * (lease.when() - asyncio.get_running_loop().time()))) if lease else 0
-        headers = expiry_headers(value) | {"X-Kiosk-Speech-Remaining-Ms": str(remaining_ms)}
+        if lease is None:
+            raise KioskError(*CANCELLED)
+        remaining_ms = max(0, int(1000 * (lease.when() - asyncio.get_running_loop().time())))
+        headers = expiry_headers(value) | {"X-Kiosk-Speech-Remaining-Ms": str(remaining_ms),
+            "X-Kiosk-Speech-Segments": str(len(speech_segments(sessions.speech_response(value)["response"]["text"]))
+                if announcement is None and "response_request_id" in value else 1)}
         return web.Response(body=audio, content_type="audio/wav", headers=headers)
 
     async def speak(request):
@@ -393,7 +432,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
     async def finish_speech(request):
         value = await payload(request, "query", media=True)
         sessions.finish_speech(value)
-        return web.Response(status=204)
+        return web.Response(status=204, headers=expiry_headers(value))
 
     app.cleanup_ctx.append(resources)
     app.add_routes([web.get(path, static) for path in ASSETS])
@@ -403,7 +442,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
         web.get("/avatar-player/{module:.*}", player), web.get("/avatar-model.livliv", avatar),
         web.get("/avatar-model/{avatar_id}.livliv", avatar),
         web.get("/avatar-thumbnail/{avatar_id}.webp", thumbnail),
-        web.post("/api/sessions", create), web.post("/api/query", query),
+        web.post("/api/sessions", create), web.post("/api/query", query), web.post("/api/query-status", query_status),
         web.post("/api/session-command", command), web.post("/api/session-activity", activity),
         web.post("/api/reset", reset),
         web.post("/api/voice/speak", speak),

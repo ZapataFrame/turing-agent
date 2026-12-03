@@ -17,7 +17,8 @@ class Config:
     ollama_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "phi4-mini:latest"
     ollama_digest: str | None = "78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753"
-    idle_timeout_seconds: int = 300
+    idle_timeout_seconds: int = 150
+    idle_warning_seconds: int = 30
     request_timeout_seconds: int = 0
     top_k: int = 5
     pdf_rag_root: str = "runtime/rag-operational"
@@ -117,6 +118,7 @@ class Config:
             raise ValueError("pdf_rag_root must point to the local PDF catalog")
         ranges = {
             "listen_port": (1, 65535), "idle_timeout_seconds": (15, 3600),
+            "idle_warning_seconds": (1, 300),
             "request_timeout_seconds": (0, 180), "top_k": (1, 8),
         }
         for key, limits in ranges.items():
@@ -149,6 +151,7 @@ ENV_FIELDS = {
     "UPV_KIOSK_ID": ("kiosk_id", str),
     "UPV_KIOSK_PORT": ("listen_port", int),
     "UPV_KIOSK_IDLE_TIMEOUT_SECONDS": ("idle_timeout_seconds", int),
+    "UPV_KIOSK_IDLE_WARNING_SECONDS": ("idle_warning_seconds", int),
     "UPV_KIOSK_REQUEST_TIMEOUT_SECONDS": ("request_timeout_seconds", int),
     "UPV_PDF_RAG_ROOT": ("pdf_rag_root", str),
     "UPV_RAG_TOP_K": ("top_k", int),

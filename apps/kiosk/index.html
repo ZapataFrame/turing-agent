@@ -22,32 +22,12 @@
       </header>
       <div class="chat-thread" role="region" aria-label="Conversación">
       <div class="chat-welcome"><span class="welcome-mark" aria-hidden="true">✦</span><p><span id="welcome-introduction">Hola. Soy el asistente del kiosco de la UPV.</span><small>Escribe tu pregunta o elige un tema para comenzar.</small></p></div>
+      <p id="playback-announcement" class="visually-hidden" role="status" aria-atomic="true"></p>
+      <p id="query-phase-announcement" class="visually-hidden" role="status"></p>
+      <p id="history-limit" class="history-limit" role="status"></p>
       <div id="conversation-history"></div>
       <div id="question-bubble" class="question-bubble" hidden><span>Tú</span><p id="question-echo"></p></div>
       <section id="answer" class="answer" aria-labelledby="answer-heading" hidden>
-        <div class="answer-header">
-          <h2 id="answer-heading" tabindex="-1"></h2>
-          <div class="copy-control">
-            <button id="copy-answer" type="button" command="--copy-answer" commandfor="answer-text"
-                    aria-label="Copiar respuesta" title="Copiar respuesta">
-              <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="8" y="8" width="12" height="12" rx="2"></rect>
-                <path d="M16 5V4H6a2 2 0 0 0-2 2v10h1"></path>
-              </svg>
-              <svg class="copied-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m5 12 4 4L19 6"></path>
-              </svg>
-            </button>
-            <span id="copy-status" class="copy-status" role="status"></span>
-          </div>
-        </div>
-        <p id="answer-text" class="response"></p>
-        <nav id="answer-actions" class="controls" aria-label="Acciones de la respuesta"></nav>
-        <details id="sources" class="sources" hidden>
-          <summary>Ver fuentes</summary>
-          <ul id="citations" class="citation-list" role="list"></ul>
-        </details>
-        <p class="answer-help">¿Necesitas ayuda? Llama a la UPV: <a href="tel:+528341711100">(834) 171 1100</a>.</p>
       </section>
       <section class="suggested-topics" aria-labelledby="suggestions-heading">
         <h2 id="suggestions-heading">Consultas rápidas</h2>
@@ -64,11 +44,23 @@
       <form id="query-form" autocomplete="off">
         <label for="question" id="question-label">Tu pregunta</label>
         <div class="composer">
-          <textarea id="question" rows="3" maxlength="2000" placeholder="Escribe aquí tu pregunta…" required></textarea>
-          <div class="composer-actions controls">
-            <button type="submit" class="primary" id="send">Consultar</button>
+          <div class="question-field" data-locked="false">
+            <span id="question-lock" class="question-lock" aria-hidden="true" hidden></span>
+            <textarea id="question" rows="2" maxlength="2000" placeholder="Escribe aquí tu pregunta…" aria-describedby="question-hint question-count" required></textarea>
+            <div class="field-meta">
+              <span id="question-count">0/2000</span>
+              <div class="composer-actions controls">
+                <span class="microphone-preview">
+                  <button type="button" id="microphone" aria-label="Micrófono: próximamente" aria-describedby="microphone-hint" disabled></button>
+                  <span id="microphone-hint" class="composer-tooltip" role="tooltip">Próximamente</span>
+                </span>
+                <button type="submit" class="primary" id="send" aria-label="Enviar consulta" title="Enviar consulta" data-action="query" data-ready="false" disabled></button>
+              </div>
+            </div>
           </div>
         </div>
+        <span id="question-hint" class="visually-hidden">Enter para enviar · Shift+Enter para nueva línea</span>
+
         <div class="query-options">
           <a id="assistant-jump" href="#presentation-title" hidden>Ver asistente</a>
         </div>
@@ -78,7 +70,7 @@
     <aside class="presentation panel" aria-labelledby="presentation-title">
       <h2 id="presentation-title" class="visually-hidden" tabindex="-1">Asistente virtual</h2>
       <div class="presentation-tools">
-        <button id="personalize" class="personalize-button" type="button" aria-haspopup="dialog" hidden>Personalizar asistente</button>
+        <button id="personalize" class="personalize-button" type="button" aria-label="Personalizar asistente" title="Cambiar personaje o estilo" aria-haspopup="dialog" hidden></button>
       <div class="status-stack" aria-label="Estado del asistente">
         <p id="assistant-phase" data-phase="ready" role="status">Listo</p>
         <p id="status" class="notice feedback" role="status"></p>
@@ -87,12 +79,15 @@
         <button type="button" id="retry" hidden>Reintentar conexión</button>
         <button type="button" id="reset" hidden>Reiniciar kiosco</button>
       </div>
-      <aside id="idle" class="notice notice-warning" hidden>
-        <p>Tu sesión está por terminar por inactividad.</p>
-        <button type="button" id="extend">Continuar sesión</button>
-      </aside>
+
       </div>
 
+      </div>
+      <div class="voice-controls">
+        <button id="voice-mute" type="button" aria-label="Silenciar voz" aria-pressed="false" aria-describedby="voice-status">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4V4Zm4 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
+        </button>
+        <span class="visually-hidden" id="voice-status" role="status"></span>
       </div>
       <div id="avatar" class="avatar" hidden>
         <canvas id="character" aria-label="Personaje del kiosco"></canvas>
@@ -104,6 +99,23 @@
       </dialog>
       <p id="credit" hidden></p>
     </aside>
+    <dialog id="external-dialog" aria-labelledby="external-title" aria-describedby="external-description">
+      <h2 id="external-title">Abrir sitio externo</h2>
+      <p id="external-description">Se abrirá un sitio externo en otra pestaña.</p>
+      <p id="external-domain"></p>
+      <div class="controls"><button id="external-cancel" type="button" autofocus>Cancelar</button><a id="external-open" class="external-open" target="_blank" rel="noopener noreferrer">Abrir sitio</a></div>
+    </dialog>
   </main>
+  <dialog id="idle" aria-labelledby="idle-title" aria-describedby="idle-description">
+    <p id="idle-announcement" class="visually-hidden" role="status"></p>
+    <h2 id="idle-title" tabindex="-1" autofocus>¿Sigues ahí?</h2>
+    <p id="idle-countdown"></p>
+    <div class="idle-progress-track">
+      <progress id="idle-progress" class="visually-hidden" max="30" value="30" aria-label="Tiempo restante de la sesión"></progress>
+      <span id="idle-progress-fill" aria-hidden="true"></span>
+    </div>
+    <p id="idle-description">Se cerrará la sesión por inactividad</p>
+    <p id="idle-error" role="status"></p>
+  </dialog>
 </body>
 </html>

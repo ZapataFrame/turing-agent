@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from jsonschema import Draft202012Validator
 
 from ingestion.text import tokens
+from .query_progress import report_phase
 from .contracts import ROOT
 
 from .answer_facts import admission_facts, requested_fact, supports_fact
@@ -386,6 +387,7 @@ class Conversation:
             {"role": "system", "content": self.prompt},
             {"role": "user", "content": json.dumps({"evidence": evidence, "question": text}, ensure_ascii=False)},
         ]
+        report_phase("reading_sources")
         result = await self.model.chat(messages, OUTPUT_SCHEMA)
         if not OUTPUT.is_valid(result) or any(type(pick) is not int for pick in result["picks"]):
             raise InvalidAnswer("Invalid response structure")

@@ -24,7 +24,7 @@ Abre [el kiosco](http://127.0.0.1:8765/) o [el portal de administración](http:/
 
 El repositorio trae un [perfil común para Linux y Windows](config/kiosk.example.json). Para personalizarlo, copia ese archivo a `runtime/kiosk.json` o pasa `--config RUTA`. Si ya tienes un JSON antiguo, guarda una copia privada y traslada sus ajustes vigentes al ejemplo actual. Puedes arrancar directamente con `--config config/kiosk.example.json`. El [ejemplo de variables](.env.example) documenta las opciones y credenciales.
 
-La sesión vence tras cinco minutos de inactividad por defecto. Las consultas usan `UPV_KIOSK_REQUEST_TIMEOUT_SECONDS=0`, con **Detener**, **Nueva consulta** y **Terminar sesión** disponibles durante el procesamiento. Los PDFs activos se citan con enlaces a página. La orientación general del campus incluye la ficha del SIC y un mapa externo.
+Tras **2 minutos de inactividad** aparece el aviso y comienza una **cuenta regresiva de 30 segundos**; la sesión se cierra a los 2 minutos y 30 segundos si no hay actividad. En `runtime/kiosk.json`, `idle_timeout_seconds` fija el plazo total hasta el cierre (150) e `idle_warning_seconds` la duración del aviso (30). El tiempo previo al aviso es la diferencia entre ambos. También se pueden definir `UPV_KIOSK_IDLE_TIMEOUT_SECONDS` y `UPV_KIOSK_IDLE_WARNING_SECONDS` en `.env`; reinicia el supervisor para aplicar cambios. La ventana del aviso se limita al plazo total si este es menor. Las consultas usan `UPV_KIOSK_REQUEST_TIMEOUT_SECONDS=0`, con **Detener**, **Nueva consulta** y **Terminar sesión** disponibles durante el procesamiento. Los PDFs activos se citan con enlaces a página. La orientación general del campus incluye la ficha del SIC y un mapa externo.
 
 ## Cómo funciona
 

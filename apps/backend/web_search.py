@@ -12,6 +12,7 @@ from urllib.parse import urlsplit, urlunsplit
 import aiohttp
 
 from .query_context import normalized
+from .query_progress import report_phase
 from .news_queries import dated_news_request
 
 API_ORIGIN = 'https://api.tavily.com'
@@ -149,6 +150,7 @@ class TavilySearch:
         if news:
             payload.update(topic='news', start_date=news.day.isoformat(),
                            end_date=(news.day + timedelta(days=1)).isoformat())
+        report_phase('web_search')
         result = await self._post('/search', payload)
         candidates = {}
         if not isinstance(result.get('results'), list):
@@ -174,6 +176,7 @@ class TavilySearch:
         urls = [url for url in validated if url][:2]
         if not urls:
             return []
+        report_phase('reading_sources')
         extracted = await self._post('/extract', {'urls': urls, 'extract_depth': 'basic',
                     'include_images': False, 'format': 'text'})
         now = datetime.now(UTC).isoformat()
