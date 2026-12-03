@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="title desc">
+<title id="title">Kiosco UPV · Pregunta, encuentra, escucha</title><desc id="desc">Asistente universitario con fuentes verificables, personajes LivLiv e inteligencia artificial local.</desc>
+<rect width="1280" height="360" rx="24" fill="#210c2b"/>
+<path d="M0 335H1280" stroke="#f5b63f" stroke-width="4"/>
+<g font-family="Segoe UI,Arial,sans-serif"><text x="60" y="65" fill="#d8bcde" font-size="15" letter-spacing="4">UNIVERSIDAD POLITÉCNICA DE VICTORIA</text>
+<text x="56" y="150" fill="#fff" font-size="76" font-weight="750" letter-spacing="-3">Kiosco UPV</text>
+<text x="60" y="204" fill="#f5b63f" font-size="29" font-weight="600">Pregunta. Encuentra. Escucha.</text>
+<text x="60" y="251" fill="#e8ddeb" font-size="19">Orientación con fuentes, voz y personajes.</text>
+<text x="60" y="292" fill="#cbb4d4" font-size="14" letter-spacing="2">PDF · RAG LOCAL · OLLAMA · KOKORO · LIVLIV</text></g>
+<g transform="translate(860 60)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M70 150L180 150M180 150L280 70M180 150L280 230" stroke="#9467a4" stroke-width="3"/>
+<rect x="0" y="106" width="114" height="86" rx="16" fill="#35133e" stroke="#c59bd3" stroke-width="2"/>
+<path d="M26 130h62M26 150h47M26 170h35" stroke="#fff" stroke-width="4"/>
+<circle cx="180" cy="150" r="26" fill="#f5b63f" stroke="#f5b63f"/>
+<path d="M168 150l8 8 17-20" stroke="#210c2b" stroke-width="4"/>
+<rect x="245" y="22" width="80" height="86" rx="14" fill="#35133e" stroke="#c59bd3" stroke-width="2"/>
+<path d="M268 49h35M268 65h35M268 81h22" stroke="#eadff6" stroke-width="3"/>
+<circle cx="285" cy="230" r="42" fill="#35133e" stroke="#c59bd3" stroke-width="2"/>
+<path d="M263 224h9l10-10v32l-10-10h-9zM292 219q15 11 0 22M300 211q22 19 0 38" stroke="#eadff6" stroke-width="3"/>
+</g></svg>

@@ -2,4 +2,6 @@
 set -eu
 
 cd "$(dirname "$0")"
-exec uv run --locked --offline python -m deploy.run_kiosk "$@"
+uv_bin=uv
+if [ -x runtime/bootstrap/uv/uv ]; then uv_bin="$PWD/runtime/bootstrap/uv/uv"; fi
+exec "$uv_bin" run --locked --offline python -m deploy.run_kiosk "$@"

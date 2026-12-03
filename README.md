@@ -1,100 +1,99 @@
+![Kiosco UPV](docs/media/readme/header.svg)
+
+<div align="center">
+
 # Kiosco UPV
 
-Asistente para orientar sobre la Universidad Politécnica de Victoria. Escribe una pregunta y consulta las fuentes de la respuesta. Jaguar chibi y los demás personajes pueden leerla en voz alta.
+Un asistente virtual para preguntar sobre la UPV, consultar documentos y escuchar respuestas con personajes animados.
 
-[Arranque diario](#arranque-diario) · [Instalación](#instalar-desde-cero) · [Arquitectura](#cómo-funciona) · [Compilar el corpus](#compilar-e-importar-el-corpus)
+[![Instalación](https://img.shields.io/badge/Instalaci%C3%B3n-610E61?style=for-the-badge&logo=gnubash&logoColor=white)](#instalar-desde-cero) [![Personajes](https://custom-icon-badges.demolab.com/badge/Personajes-824A91?style=for-the-badge&logo=people&logoColor=white)](#personajes) [![Capturas](https://custom-icon-badges.demolab.com/badge/Capturas-4B1753?style=for-the-badge&logo=image&logoColor=white)](#en-pantalla) [![Documentación](https://img.shields.io/badge/Documentaci%C3%B3n-7F438C?style=for-the-badge&logo=readthedocs&logoColor=white)](docs/operations/installation.md)
 
-[![Kiosco UPV con Jaguar chibi y una respuesta sobre Ingeniería Mecatrónica que cita la primera página del PDF](docs/media/kiosk-desktop.png)](docs/media/kiosk-desktop.png)
+</div>
 
-*Una consulta al corpus del prototipo, con el panel de citas abierto y un enlace a la página del PDF.*
+<a id="personajes"></a>
 
-## Arranque diario
+## <picture><source media="(max-width: 600px)" srcset="docs/media/readme/characters-small.svg"><img src="docs/media/readme/characters.svg" alt="Personajes" width="1280"></picture>
+
+<table>
+<tr><th align="center">Jaguar chibi</th><th align="center">Mika Turing</th></tr>
+<tr>
+<td align="center"><img src="docs/media/characters/jaguar-chibi.webp" alt="Jaguar chibi" width="300"></td>
+<td align="center"><img src="docs/media/characters/mika-turing.webp" alt="Mika Turing" width="300"></td>
+</tr>
+<tr>
+<td align="center">Cercano y juguetón.<br>Una consulta, paso a paso.</td>
+<td align="center">Orgullosa y expresiva.<br>Un favor real, con fuentes.</td>
+</tr>
+</table>
+
+También puedes elegir a **Jaguar UPV** o **Panterita**.
+
+<a id="en-pantalla"></a>
+
+## <picture><source media="(max-width: 600px)" srcset="docs/media/readme/screenshots-small.svg"><img src="docs/media/readme/screenshots.svg" alt="Capturas de pantalla" width="1280"></picture>
+
+| Jaguar chibi | Mika Turing |
+|---|---|
+| [![Jaguar chibi en el kiosco](docs/media/kiosk-desktop.png)](docs/media/kiosk-desktop.png) | [![Mika Turing en el kiosco](docs/media/kiosk-mika.png)](docs/media/kiosk-mika.png) |
+
+Pregunta por escrito, revisa las fuentes, copia o escucha la respuesta. Puedes silenciar la voz, detener una lectura o comenzar una nueva consulta.
+
+<a id="instalar-desde-cero"></a>
+
+## <picture><source media="(max-width: 600px)" srcset="docs/media/readme/installation-small.svg"><img src="docs/media/readme/installation.svg" alt="Instalación" width="1280"></picture>
+
+### 1. Instalar
+
+En Linux, con Git instalado, abre una terminal y ejecuta:
+
+```bash
+git clone https://github.com/ZapataFrame/turing-agent.git
+cd turing-agent
+./setup-kiosk.sh --system
+```
+
+La primera vez necesitas Internet para descargar los programas, modelos y voces. El instalador puede pedir la contraseña de tu equipo.
+
+### 2. Abrir el kiosco
+
+```bash
+./start-kiosk.sh --set-admin-password
+```
+
+Crea la contraseña de administración y abre [el kiosco](http://127.0.0.1:8765/). Las siguientes veces solo necesitas:
 
 ```bash
 ./start-kiosk.sh
 ```
 
-En PowerShell usa el módulo del supervisor.
+### 3. Agregar tus documentos
+
+Entra a [la administración](http://127.0.0.1:8765/admin/) con tu contraseña y carga los PDF públicos que quieras consultar. Cuando termine su procesamiento, vuelve al kiosco y haz una pregunta.
+
+<details>
+<summary><strong>Instalar en Windows</strong></summary>
+
+Prepara los programas indicados en la [guía de instalación](docs/operations/installation.md#windows). Después, desde la carpeta del proyecto en PowerShell:
 
 ```powershell
-uv run --locked --offline python -m deploy.run_kiosk
+.\setup-kiosk.ps1
+.\start-kiosk.ps1 --set-admin-password
 ```
 
-Abre [el kiosco](http://127.0.0.1:8765/) o [el portal de administración](http://127.0.0.1:8765/admin/). Para configurar la contraseña de administración por primera vez, añade `--set-admin-password` al comando o define `UPV_RAG_ADMIN_PASSWORD` en `.env` (12–1024 caracteres). Ctrl+C detiene los procesos iniciados por el supervisor.
+Para volver a abrirlo, ejecuta `./start-kiosk.ps1`.
 
-El repositorio trae un [perfil común para Linux y Windows](config/kiosk.example.json). Para personalizarlo, copia ese archivo a `runtime/kiosk.json` o pasa `--config RUTA`. Si ya tienes un JSON antiguo, guarda una copia privada y traslada sus ajustes vigentes al ejemplo actual. Puedes arrancar directamente con `--config config/kiosk.example.json`. El [ejemplo de variables](.env.example) documenta las opciones y credenciales.
+</details>
 
-Tras **2 minutos de inactividad** aparece el aviso y comienza una **cuenta regresiva de 30 segundos**; la sesión se cierra a los 2 minutos y 30 segundos si no hay actividad. En `runtime/kiosk.json`, `idle_timeout_seconds` fija el plazo total hasta el cierre (150) e `idle_warning_seconds` la duración del aviso (30). El tiempo previo al aviso es la diferencia entre ambos. También se pueden definir `UPV_KIOSK_IDLE_TIMEOUT_SECONDS` y `UPV_KIOSK_IDLE_WARNING_SECONDS` en `.env`; reinicia el supervisor para aplicar cambios. La ventana del aviso se limita al plazo total si este es menor. Las consultas usan `UPV_KIOSK_REQUEST_TIMEOUT_SECONDS=0`, con **Detener**, **Nueva consulta** y **Terminar sesión** disponibles durante el procesamiento. Los PDFs activos se citan con enlaces a página. La orientación general del campus incluye la ficha del SIC y un mapa externo.
+Si ya tienes configurada la contraseña, inicia sin `--set-admin-password`. Para revisar la instalación o preparar los documentos de ejemplo, consulta la [guía de instalación](docs/operations/installation.md).
 
-## Cómo funciona
+<a id="cómo-funciona"></a>
 
-El navegador presenta el personaje con LivLiv y reproduce la voz local de Kokoro ONNX. El servidor consulta los PDF activos y verifica las citas antes de responder. Si habilitas Tavily, el kiosco puede consultar páginas públicas cuando la evidencia local es insuficiente.
+## <picture><source media="(max-width: 600px)" srcset="docs/media/readme/architecture-small.svg"><img src="docs/media/readme/architecture.svg" alt="Cómo funciona" width="1280"></picture>
 
-[![Mapa del kiosco con Visitante y Operador, sus interfaces, los modelos Phi-4 Mini y Qwen3 Embedding separados y Tavily como conexión opcional](docs/media/kiosk-architecture.svg)](docs/media/kiosk-architecture.svg)
+[![Arquitectura del kiosco: consulta, administración PDF, modelos locales y presentación](docs/media/kiosk-architecture.svg)](docs/media/kiosk-architecture.svg)
 
-1. **Preparar el catálogo.** Docling extrae bloques y tablas. Tesseract recupera texto de páginas que lo necesitan. Qwen3 Embedding genera los vectores y SQLite guarda el índice FTS5, los vectores y el catálogo de originales.
-2. **Resolver la pregunta.** El servidor mantiene el contexto de la sesión y busca en los documentos activos. Puede leer campos explícitos o pedir a Phi-4 Mini que seleccione pasajes en Ollama.
-3. **Presentar la respuesta.** El kiosco muestra el texto y las páginas citadas. Kokoro genera audio en memoria y LivLiv anima al personaje. [Flujo técnico y límites](docs/architecture/unified-knowledge-workflow.md)
+1. **Prepara los documentos.** Docling extrae texto y tablas; Tesseract reconoce las páginas escaneadas. Qwen3 Embedding convierte los fragmentos en vectores y SQLite conserva el catálogo y el índice de búsqueda.
+2. **Resuelve la consulta.** El servidor combina búsqueda por palabras y similitud de vectores. Lee campos documentados o usa Phi-4 Mini, mediante Ollama, para seleccionar pasajes; después valida las citas.
+3. **Presenta la respuesta.** El navegador muestra el texto y sus fuentes. Kokoro ONNX genera la voz en memoria y LivLiv anima al personaje.
 
-## Instalar desde cero
-
-Instala Git con Git LFS, Node.js con npm, uv 0.13.6, Ollama, Poppler (`pdftotext`, `pdftoppm`, `pdfinfo`, `pdffonts`), Tesseract y FFmpeg con el filtro `rubberband`. Para regenerar el corpus, instala XeLaTeX con los paquetes de la plantilla y las fuentes Open Sans y Liberation Mono. La preparación inicial descarga paquetes, personajes y modelos. [Instalación de uv](https://docs.astral.sh/uv/getting-started/installation/) · [Ollama para Linux](https://docs.ollama.com/linux) · [Ollama para Windows](https://docs.ollama.com/windows) · [Filtro rubberband](https://ffmpeg.org/ffmpeg-filters.html#rubberband)
-
-En Linux usa el gestor de paquetes de tu distribución para Poppler, Tesseract, FFmpeg y TeX Live. En Windows instala las versiones nativas y añade sus binarios a `PATH`. Desde PowerShell, comprueba las rutas con `Get-Command uv, ollama, npm.cmd, pdftotext, pdftoppm, tesseract, ffmpeg`. La compilación del corpus usa Bash y XeLaTeX. Puedes ejecutarla desde WSL en el mismo checkout, con TeX Live, Poppler y las fuentes instaladas en WSL. La instalación y aceptación en Windows siguen pendientes.
-
-Ejecuta estos comandos desde la raíz del clon en Bash o PowerShell.
-
-```text
-git lfs install --local
-git lfs pull --include="assets/presentation/avatars/**"
-npm ci --prefix assets/avatars --ignore-scripts --no-audit --no-fund
-uv sync --locked
-uv sync --project tools/pdf-ingestion --locked --python 3.13
-uv sync --project tools/kokoro-voice --locked
-ollama pull phi4-mini:latest
-ollama pull qwen3-embedding:0.6b-q8_0
-```
-
-Usa `npm.cmd` si PowerShell restringe los scripts. Inicia Ollama en loopback si aún no está activo. Estos son los digests SHA-256 de los modelos probados, consultables en `http://127.0.0.1:11434/api/tags`. El lanzador verifica el digest de Phi-4 Mini configurado y el catálogo coteja la identidad de los embeddings con su generación activa.
-
-| Modelo | Digest SHA-256 |
-| --- | --- |
-| `phi4-mini:latest` | `78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753` |
-| `qwen3-embedding:0.6b-q8_0` | `ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d` |
-
-Completa una vez la descarga de [pesos Docling, tokenizador Qwen3 y datos de OCR](docs/operations/local-pdf-rag.md#preparar-los-artefactos-de-ingesta).
-
-### Descargar y verificar Kokoro
-
-Descarga ambos archivos en `runtime/voices/kokoro/`. Estos comandos usan `curl` y `sha256sum` en Linux. En PowerShell, crea el directorio con `New-Item -ItemType Directory -Force runtime/voices/kokoro`, usa `curl.exe` y calcula los hashes con `Get-FileHash runtime/voices/kokoro/* -Algorithm SHA256`. [Publicación oficial de pesos ONNX](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0)
-
-```bash
-mkdir -p runtime/voices/kokoro
-curl -fL https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx -o runtime/voices/kokoro/kokoro-v1.0.onnx
-curl -fL https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin -o runtime/voices/kokoro/voices-v1.0.bin
-sha256sum runtime/voices/kokoro/kokoro-v1.0.onnx runtime/voices/kokoro/voices-v1.0.bin
-```
-
-| Archivo | SHA-256 esperado |
-| --- | --- |
-| `kokoro-v1.0.onnx` | `7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5` |
-| `voices-v1.0.bin` | `bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d` |
-
-### Compilar e importar el corpus
-
-El prototipo conserva 38 fuentes LaTeX y su control de procedencia. Compila desde Bash, y ejecuta el manifiesto y la importación con el Python del kiosco desde la raíz del checkout.
-
-```bash
-bash .agents/skills/upv-official-rag-docs/scripts/build_and_verify.sh
-uv run --locked --offline python scripts/prepare_prototype_manifest.py
-uv run --locked --offline python -m ingestion.pdf_rag_ingest import-manifest runtime/rag-pdfs/prototype-manifest.jsonl --report runtime/prototype-import-report.json
-```
-
-El manifiesto encola el lote en `runtime/rag-operational/`. El trabajador procesa y publica las versiones elegibles al arrancar. Comprueba **Lotes** y **Documentos** en `/admin/`. Al usar un catálogo personalizado, señala el mismo directorio con `--root RUTA_CATALOGO` antes de `import-manifest`. [Procedencia y edición del corpus](docs/rag-sources/README.md)
-
-## Guías del proyecto
-
-- [Arranque, voz y personajes](docs/operations/local-kiosk.md)
-- [Ingesta PDF, OCR y administración](docs/operations/local-pdf-rag.md)
-- [Tavily opcional y privacidad](docs/operations/tavily-web-search.md)
-- [Arquitectura](docs/architecture/unified-knowledge-workflow.md) · [Pruebas](CONTRIBUTING.md) · [Roadmap](ROADMAP.md)
+Tavily permite consultar páginas públicas cuando falta información en los PDF y la búsqueda web está activada. [Ver el flujo técnico](docs/architecture/unified-knowledge-workflow.md).
