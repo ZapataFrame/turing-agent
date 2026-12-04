@@ -25,6 +25,8 @@ class SetupKioskTests(unittest.TestCase):
         run.assert_not_called()
         self.assertEqual(list(self.root.iterdir()), [])
         self.assertIn("--revision", output.getvalue())
+        self.assertIn("tools/speech-input", output.getvalue())
+        self.assertIn("runtime/voices/whisper-base/model.bin", output.getvalue())
         self.assertIn("no compilar, importar ni activar corpus", output.getvalue())
 
     def test_download_keeps_previous_file_when_hash_fails(self):

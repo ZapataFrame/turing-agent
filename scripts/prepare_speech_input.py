@@ -9,16 +9,24 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def sha256_file(path):
+    hasher = hashlib.sha256()
+    with path.open('rb') as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b''):
+            hasher.update(chunk)
+    return hasher.hexdigest()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--from-directory', type=Path, help='Reuse an existing model after checking every hash')
     parser.add_argument('--output', type=Path, default=ROOT / 'runtime/voices/whisper-base')
     args = parser.parse_args()
-    manifest = json.loads((ROOT / 'tools/speech-input/model.json').read_text())
+    manifest = json.loads((ROOT / 'tools/speech-input/model.json').read_text(encoding='utf-8'))
     args.output.mkdir(parents=True, exist_ok=True)
     for item in manifest['files']:
         target = args.output / item['name']
-        if target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest() == item['sha256']:
+        if target.is_file() and sha256_file(target) == item['sha256']:
             continue
         pending = target.with_suffix(target.suffix + '.partial')
         try:
@@ -34,7 +42,7 @@ def main():
                             break
                         output.write(data)
                         remaining -= len(data)
-            if pending.stat().st_size != item['bytes'] or hashlib.sha256(pending.read_bytes()).hexdigest() != item['sha256']:
+            if pending.stat().st_size != item['bytes'] or sha256_file(pending) != item['sha256']:
                 raise ValueError('Model size or SHA-256 mismatch: ' + item['name'])
             pending.replace(target)
         finally:

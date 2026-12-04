@@ -28,3 +28,13 @@ test('repeated Enter cannot toggle the recorder',t=>{
  const f=fixture(t);const e=new Event('keydown',{cancelable:true});Object.assign(e,{key:'Enter',repeat:true});f.button.dispatchEvent(e);
  assert.equal(e.defaultPrevented,true);assert.deepEqual(f.calls,[]);
 });
+test('blur during unrelated busy query does not cancel idle voice input',t=>{
+ const button=Object.assign(new EventTarget(),{disabled:false}),windowTarget=new EventTarget();
+ const calls=[];
+ const controls=bindVoiceInputControls({button,windowTarget,input:{focus:()=>calls.push('focus')},
+  voiceInput:{start:()=>calls.push('start'),finish:()=>calls.push('finish'),cancel:()=>calls.push('cancel')},
+  getPhase:()=>'idle',isBusy:()=>true});
+ t.after(()=>controls.destroy());
+ windowTarget.dispatchEvent(new Event('blur'));
+ assert.deepEqual(calls,[]);
+});

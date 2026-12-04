@@ -63,7 +63,7 @@ class SpeechInput:
                     if not isinstance(text, str) or not text.strip() or len(text) > 2000:
                         raise ValueError('Invalid transcript')
                     return text.strip()
-            except asyncio.CancelledError:
+            except (asyncio.CancelledError, TimeoutError):
                 await self.close()
                 raise
             except KioskError:

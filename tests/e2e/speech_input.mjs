@@ -4,10 +4,14 @@ import {once} from 'node:events';
 import {createInterface} from 'node:readline';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
-const server=spawn('.venv/bin/python',['-m','tests.e2e.fixture_server'],{env:{...process.env,KIOSK_FAKE_STT:'1'},stdio:['ignore','pipe','inherit']});
+const python=process.env.KIOSK_PYTHON||(process.platform==='win32'?'.venv/Scripts/python.exe':'.venv/bin/python');
+const server=spawn(python,['-m','tests.e2e.fixture_server'],{env:{...process.env,KIOSK_FAKE_STT:'1'},stdio:['ignore','pipe','inherit']});
 const stdout=createInterface({input:server.stdout});let browser;
 try {
- const [origin]=await once(stdout,'line');
+ const origin=await Promise.race([
+  once(stdout,'line').then(([line])=>line),
+  once(server,'exit').then(([code])=>{throw new Error('Fixture server exited: '+code);}),
+ ]);
  browser=await chromium.launch({executablePath:process.env.KIOSK_CHROMIUM,args:['--enable-unsafe-swiftshader','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
  const context=await browser.newContext({viewport:{width:1366,height:768},permissions:['microphone']});
  await context.addInitScript(()=>{

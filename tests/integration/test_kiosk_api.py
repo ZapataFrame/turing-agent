@@ -258,9 +258,9 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
     async def test_invalid_schema_and_microphone_policy(self):
         invalid = await self.send_query(text=" ")
         self.assertEqual((await invalid.json())["code"], "invalid_request")
-        for path in ("/", "/admin/"):
+        for path, policy in (("/", "microphone=(self)"), ("/admin/", "microphone=()")):
             response = await self.client.get(path)
-            self.assertIn("microphone=(self)", response.headers["Permissions-Policy"])
+            self.assertIn(policy, response.headers["Permissions-Policy"])
 
     async def test_selector_failures_are_explicit(self):
         for failure, status, code in ((OllamaTimeout(), 504, "request_timeout"),

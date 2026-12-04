@@ -88,6 +88,11 @@ test('contexto inseguro, navegador sin recorder y límite del borrador ofrecen t
   assert.equal(voiceCaptureSupport({ secure: true, media: { getUserMedia() {} }, Recorder: undefined }).ready, false);
   const f = fixture(t, { onTranscript: () => false }); await f.input.start(); await flush(); f.advance(); f.input.finish(); await flush();
   assert.match(f.states.at(-1).detail, /borrador se conservó/);
+  assert.equal(f.states.at(-1).limitExceeded, true);
+  const timedOut = fixture(t, { request: async () => { throw new DOMException('signal timed out', 'TimeoutError'); } });
+  await timedOut.input.start(); await flush();
+  assert.equal(timedOut.states.at(-1).phase, 'error');
+  assert.match(timedOut.states.at(-1).detail, /tardó demasiado/);
 });
 
 test('fin inesperado del recorder libera pistas y no aplica transcripción', async t => {

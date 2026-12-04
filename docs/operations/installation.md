@@ -43,9 +43,10 @@ Para inspeccionar pasos o recursos locales utiliza `-Plan` o `-Check` (requieren
 | Personajes propios | Git LFS y `git lfs fsck`; se conservan paquetes y atribuciones. |
 | Reproductor LivLiv | `npm ci` con el lockfile y scripts de instalación deshabilitados. |
 | Backend | Entorno Python 3.14.9 con `uv sync --locked`. |
-| Ingesta PDF y voz | Entornos separados de Python 3.13, cada uno con su lockfile. |
+| Ingesta PDF, voz y dictado | Entornos separados de Python 3.13 (`pdf-ingestion`, `kokoro-voice` y `speech-input`), cada uno con su lockfile. |
 | Phi-4 Mini y Qwen3 Embedding | Descarga mediante Ollama en loopback y comparación de los digests probados. |
 | Kokoro ONNX y voces | Descarga de la publicación `model-files-v1.0`, con SHA-256 fijados. |
+| Whisper base (dictado) | Descarga de la revisión fijada en `tools/speech-input/model.json`, con SHA-256 fijados en `runtime/voices/whisper-base/`. |
 | Tokenizador y Docling | Descargas `hf` en las tres revisiones del [procedimiento de ingesta](local-pdf-rag.md#preparar-los-artefactos-de-ingesta). |
 | OCR español y orientación | Datos oficiales Tesseract 4.1.0, `spa` y `osd`, con SHA-256 fijados. |
 

@@ -118,12 +118,23 @@ function updateSend() {
   }
 }
 
+function isPlaybackWork(work) {
+  return Boolean(work && (work.kind === "speech" || work.kind === "intro"));
+}
+
+function clearCaptureStatus() {
+  ui["capture-status"].textContent = "";
+  ui["capture-status"].dataset.tone = "info";
+  ui["capture-status"].classList.add("visually-hidden");
+}
+
 function controls() {
   rememberSession();
   const active = Boolean(state.work);
   const locked = active || state.changing;
   const capturing = state.work?.kind === "capture";
-  ui.microphone.disabled = !state.health?.stt_ready || !voiceCaptureSupport().ready || (state.changing && !captureRequested) || (capturing && ui.microphone.dataset.capturePhase === "transcribing") || (active && !capturing && state.work.kind === "query");
+  const captureSupport = voiceCaptureSupport();
+  ui.microphone.disabled = !state.health?.stt_ready || !captureSupport.ready || (state.changing && !captureRequested) || (capturing && ui.microphone.dataset.capturePhase === "transcribing") || (active && !capturing && state.work.kind === "query");
   ui.microphone.setAttribute("aria-pressed", String(Boolean(capturing)));
   const recording = capturing && ui.microphone.dataset.capturePhase === "recording";
   ui.microphone.dataset.recording = String(Boolean(recording));
@@ -133,6 +144,7 @@ function controls() {
     ui.microphone.dataset.symbol = microphoneIcon;
   }
   const microphoneLabel = !state.health?.stt_ready ? "Reconocimiento local no disponible"
+    : !captureSupport.ready ? "Micrófono no compatible en este navegador"
     : recording ? "Terminar grabación" : ui.microphone.dataset.capturePhase === "preparing" ? "Cancelar preparación"
     : ui.microphone.dataset.capturePhase === "transcribing" ? "Transcribiendo…" : "Empezar a hablar";
   ui.microphone.setAttribute("aria-label", microphoneLabel);
@@ -158,7 +170,7 @@ function controls() {
     if (!turn.view) continue;
     const replay = turn.view.replay;
     if (!replay) continue;
-    const reading = state.work && state.work.kind !== "query"
+    const reading = isPlaybackWork(state.work)
       && (state.work.turn === turn || (state.work.kind === "intro" && turn === state.current));
     replay.disabled = state.changing || (!reading && (locked || state.muted || !state.health?.voices?.length));
     const symbol = reading ? "stop" : "volume";
@@ -188,7 +200,7 @@ function controls() {
 function card(root, turn, current = false) {
   turn.view = responseCard(root, turn, { current, link, status,
     speak: (item) => {
-      const reading = state.work && state.work.kind !== "query"
+      const reading = isPlaybackWork(state.work)
         && (state.work.turn === item || (state.work.kind === "intro" && item === state.current));
       if (reading) return command("stop_response", item.view.replay);
       return speak({ turn: item, intro: Boolean(item.announcement) });
@@ -226,7 +238,7 @@ function clearAnswer() {
 }
 
 function clearQuery() {
-  ui["capture-status"].textContent = "";
+  clearCaptureStatus();
   playbackAnnouncementOwner = null;
   ui["playback-announcement"].textContent = "";
   state.last = null;
@@ -520,7 +532,7 @@ ui["external-dialog"].addEventListener("close", () => {
 });
 ui["external-cancel"].addEventListener("click", () => ui["external-dialog"].close());
 ui["external-open"].addEventListener("click", () => {
-  if (state.work && state.work.kind !== "query") void command("stop_response", externalOrigin);
+  if (isPlaybackWork(state.work)) void command("stop_response", externalOrigin);
   ui["external-dialog"].close();
 });
 
@@ -637,6 +649,7 @@ async function ask(event) {
   const preparedAudio = autoSpeech ? sound().catch(() => null) : null;
   if (!(await ensureSession())) return;
   ui.question.value = "";
+  clearCaptureStatus();
   composerSize();
   state.last = null;
   archiveTurn();
@@ -817,7 +830,7 @@ muteButton.addEventListener("click", async () => {
   hideVoiceHint();
   state.muted = !state.muted;
   controls();
-  if (state.muted && state.work && state.work.kind !== "query") await command("stop_response", ui["voice-mute"]);
+  if (state.muted && isPlaybackWork(state.work)) await command("stop_response", ui["voice-mute"]);
 });
 
 function composerSize() {
@@ -828,7 +841,10 @@ function composerSize() {
   ui.question.style.height = `${ui.question.scrollHeight + 2}px`;
   updateSend();
 }
-ui.question.addEventListener("input", composerSize);
+ui.question.addEventListener("input", () => {
+  if (ui["capture-status"].dataset.tone === "error") clearCaptureStatus();
+  composerSize();
+});
 ui.question.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey
       || event.isComposing || event.keyCode === 229) return;
@@ -905,9 +921,17 @@ for (const button of document.querySelectorAll("[data-question]")) {
     ui["query-form"].requestSubmit();
   });
 }
+function recoverCaptureSession(result) {
+  if (!["session_expired", "session_not_found", "stale_generation"].includes(result?.code)) return;
+  state.session = null;
+  captureContexts.clear();
+  resetView();
+  setExpiry(null);
+}
+
 voiceInput = createVoiceInput({
   stopSpeech: async () => {
-    if (state.work && state.work.kind !== "query") await command("stop_response");
+    if (isPlaybackWork(state.work)) await command("stop_response");
   },
   request: async (path, options) => {
     if (path.endsWith("/session")) {
@@ -921,9 +945,15 @@ voiceInput = createVoiceInput({
       }
       const data = captureContexts.get(captureId);
       if (!data) return new Response(JSON.stringify({revision:0}));
-      const response = await fetch("/api/voice/capture", {...options, body:JSON.stringify({...data, action})});
+      const response = await fetch("/api/voice/capture", {
+        ...options,
+        signal: AbortSignal.timeout(3000),
+        body: JSON.stringify({...data, action}),
+      });
       if (action === "cancel") captureContexts.delete(captureId);
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
+      if (response.ok) refreshExpiry(response);
+      else if (action !== "cancel") recoverCaptureSession(result);
       return new Response(JSON.stringify({...result, error:result.message}), {status:response.status});
     }
     const id = options.headers["X-Capture-Id"];
@@ -931,7 +961,9 @@ voiceInput = createVoiceInput({
     if (!data) throw new Error("La captura ya terminó.");
     const response = await fetch("/api/voice/transcribe", {...options,
       headers:{...options.headers, "X-Kiosk-Correlation":JSON.stringify(data)}});
-    const result = await response.json();
+    const result = await response.json().catch(() => ({}));
+    if (response.ok) refreshExpiry(response);
+    else recoverCaptureSession(result);
     return new Response(JSON.stringify({...result, error:result.message}), {status:response.status});
   },
   onTranscript: (text, {captureId}) => {
@@ -944,7 +976,7 @@ voiceInput = createVoiceInput({
     composerSize();
     return true;
   },
-  onState: ({phase, detail}) => {
+  onState: ({phase, detail, limitExceeded = false}) => {
     ui.microphone.dataset.capturePhase = phase;
     if (phase === "preparing") captureRequested = true;
     if (["ready", "idle", "error"].includes(phase)) captureRequested = false;
@@ -953,9 +985,10 @@ voiceInput = createVoiceInput({
       cancelLocal();
       if (phase === "ready") captureContexts.delete(id);
     }
+    const showError = phase === "error" || limitExceeded;
     ui["capture-status"].textContent = detail;
-    ui["capture-status"].dataset.tone = phase === "error" ? "error" : "info";
-    ui["capture-status"].classList.toggle("visually-hidden", phase !== "error");
+    ui["capture-status"].dataset.tone = showError ? "error" : "info";
+    ui["capture-status"].classList.toggle("visually-hidden", !showError);
     captureControls?.onState(phase);
     controls();
   }

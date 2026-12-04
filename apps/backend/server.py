@@ -40,6 +40,7 @@ PLAYER = ROOT / "assets/avatars/node_modules/@livliv-dev/player/dist"
 CAMPUS_ID = "upv-campus-victoria"
 CAMPUS_MAP = "https://www.google.com/maps?q=23.730110943350000,-99.076192974848000"
 PERMISSIONS = "microphone=(self), camera=(), geolocation=()"
+ADMIN_PERMISSIONS = "microphone=(), camera=(), geolocation=()"
 POLICY = (
     "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
     "font-src 'self'; img-src 'self' blob:; media-src 'self' blob:; frame-src 'self'; "
@@ -54,7 +55,7 @@ async def protect(request, handler):
         return web.Response(status=400)
     if request.path.startswith("/admin/"):
         response = await handler(request)
-        response.headers["Permissions-Policy"] = PERMISSIONS
+        response.headers["Permissions-Policy"] = ADMIN_PERMISSIONS
         return response
     origin = request.headers.get("Origin")
     if origin and origin != f"http://{request.host}":
@@ -359,10 +360,16 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
             value = validated(json.loads(header, object_pairs_hook=unique_object, parse_constant=reject_constant), 'query-status-request')
         except (ValueError, TypeError):
             raise KioskError('invalid_request', 'Falta la identificación de la captura.', 400) from None
+        sessions.require_capture(value)
         mime = request.content_type
         if mime not in {'audio/webm', 'audio/ogg', 'audio/mp4', 'audio/wav'}:
             raise KioskError('invalid_request', 'Formato de audio no admitido.', 400)
-        audio = await request.clone(client_max_size=AUDIO_LIMIT).read()
+        if request.content_length is not None and request.content_length > AUDIO_LIMIT:
+            raise KioskError('invalid_request', 'La grabación es demasiado larga.', 413)
+        try:
+            audio = await request.clone(client_max_size=AUDIO_LIMIT).read()
+        except web.HTTPRequestEntityTooLarge as exc:
+            raise KioskError('invalid_request', 'La grabación es demasiado larga.', 413) from exc
         valid = (mime == 'audio/webm' and audio.startswith(b'\x1aE\xdf\xa3')
                  or mime == 'audio/ogg' and audio.startswith(b'OggS')
                  or mime == 'audio/mp4' and audio[4:8] == b'ftyp'

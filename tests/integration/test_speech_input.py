@@ -18,10 +18,13 @@ class Engine:
         self.started = asyncio.Event()
         self.release = asyncio.Event()
         self.block = False
+        self.timeout = False
         self.cancelled = False
     async def transcribe(self, audio):
         self.started.set()
         try:
+            if self.timeout:
+                raise TimeoutError("worker timed out")
             if self.block:
                 await self.release.wait()
             return 'Ingeniería Mecatrónica'
@@ -63,8 +66,24 @@ class SpeechInputTests(unittest.IsolatedAsyncioTestCase):
         await self.record()
         self.assertEqual((await self.audio(origin='https://example.invalid')).status,403)
         self.assertEqual((await self.audio(b'not audio')).status,400)
-        self.assertEqual((await self.audio(b'x'*(2*1024*1024+1))).status,413)
+        oversized = await self.audio(b'x'*(2*1024*1024+1))
+        self.assertEqual(oversized.status, 413)
+        self.assertEqual(oversized.content_type, 'application/json')
+        self.assertEqual((await oversized.json())['code'], 'invalid_request')
+        self.assertIn('Content-Security-Policy', oversized.headers)
+        self.assertIn('Permissions-Policy', oversized.headers)
+        self.assertEqual(oversized.headers.get('Cache-Control'), 'no-store')
         self.assertEqual((await self.action('cancel')).status,200)
+    async def test_timeout_returns_504_and_playback_finish_does_not_release_capture(self):
+        await self.record()
+        finish = await self.client.post('/api/voice/finish', json=self.value)
+        self.assertEqual(finish.status, 204)
+        self.engine.timeout = True
+        response = await self.audio()
+        self.assertEqual(response.status, 504)
+        body = await response.json()
+        self.assertEqual(body['code'], 'request_timeout')
+        self.assertTrue(body['retryable'])
     async def test_session_end_cancels_transcription_and_new_session_is_clean(self):
         await self.record(); self.engine.block=True
         pending=asyncio.create_task(self.audio()); await self.engine.started.wait()

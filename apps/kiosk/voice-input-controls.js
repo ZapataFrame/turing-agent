@@ -19,7 +19,9 @@ export function bindVoiceInputControls({ button, input, voiceInput, getPhase, is
       voiceInput.cancel();
     }
   });
-  listen(windowTarget, 'blur', () => { if (isBusy() || getPhase() === 'preparing') voiceInput.cancel(); });
+  listen(windowTarget, 'blur', () => {
+    if (['preparing', 'recording', 'transcribing'].includes(getPhase())) voiceInput.cancel();
+  });
   return {
     onState(phase) { if (phase === 'ready') input.focus(); },
     destroy() { listeners.forEach(remove => remove()); },

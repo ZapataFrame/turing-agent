@@ -1,6 +1,8 @@
 const MIME_TYPES = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4'];
 export function voiceCaptureSupport({ secure = globalThis.isSecureContext, media = globalThis.navigator?.mediaDevices, Recorder = globalThis.MediaRecorder } = {}) {
-  if (!secure || !media?.getUserMedia) return { ready: false, detail: 'Abre el control en http://localhost:8765 desde el PC para usar el micrófono.' };
+  const port = globalThis.location?.port;
+  const localUrl = port ? `http://localhost:${port}` : 'http://localhost:8765';
+  if (!secure || !media?.getUserMedia) return { ready: false, detail: `Abre el control en ${localUrl} desde el PC para usar el micrófono.` };
   const mime = MIME_TYPES.find(type => Recorder?.isTypeSupported(type));
   return mime ? { ready: true, mime } : { ready: false, detail: 'Este navegador no permite esta captura. Prueba Chrome o Firefox en el PC; puedes seguir escribiendo.' };
 }
@@ -15,7 +17,7 @@ export function createVoiceInput({ request = fetch, getMedia = constraints => na
   async function notify(job, action, keepalive = false) {
     const response = await request('/api/stt/session', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ captureId: job.id, action }), signal: AbortSignal.timeout(3000), keepalive });
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'No se pudo preparar el micrófono.');
     return data;
   }
@@ -87,6 +89,7 @@ export function createVoiceInput({ request = fetch, getMedia = constraints => na
       fail(job, error.name === 'NotAllowedError' ? 'Permiso de micrófono denegado. Habilítalo en el navegador o escribe el mensaje.'
         : error.name === 'NotFoundError' ? 'No se encontró un micrófono en el PC. Puedes escribir el mensaje.'
         : error.name === 'NotReadableError' ? 'El micrófono está ocupado o no responde. Cierra la aplicación que lo usa y vuelve a pulsar.'
+        : error.name === 'TimeoutError' ? 'El servicio local tardó demasiado en responder. Vuelve a intentarlo.'
         : error.message || 'No se pudo iniciar el micrófono.');
     }
   }
@@ -110,7 +113,7 @@ export function createVoiceInput({ request = fetch, getMedia = constraints => na
       job.deadline = setTimeout(() => job.controller.abort(), timeoutMs);
       const response = await request('/api/stt', { method: 'POST', headers: { 'Content-Type': job.mime, 'X-Capture-Id': job.id },
         body: blob, signal: job.controller.signal });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
       if (current !== job) return;
       if (job.controller.signal.aborted) throw new DOMException('Tiempo agotado', 'AbortError');
       if (!response.ok) throw new Error(data.error || 'No se pudo transcribir. Puedes escribir el mensaje.');
@@ -119,9 +122,11 @@ export function createVoiceInput({ request = fetch, getMedia = constraints => na
         durationMs: data.durationMs, releaseToTextMs: now() - job.releasedAt });
       clear(job); current = undefined;
       report('ready', appended === false ? 'El texto supera 2000 caracteres. Tu borrador se conservó; acórtalo y graba de nuevo.'
-        : appended?.detail || 'Transcripción lista. Revisa el texto y pulsa Enviar cuando quieras.', { elapsedMs: data.elapsedMs });
+        : appended?.detail || 'Transcripción lista. Revisa el texto y pulsa Enviar cuando quieras.',
+        { elapsedMs: data.elapsedMs, ...(appended === false ? { limitExceeded: true } : {}) });
     } catch (error) {
-      fail(job, error.name === 'AbortError' ? 'La transcripción tardó demasiado. Puedes escribir o grabar de nuevo.' : error.message);
+      fail(job, error.name === 'AbortError' || error.name === 'TimeoutError'
+        ? 'La transcripción tardó demasiado. Puedes escribir o grabar de nuevo.' : error.message);
     }
   }
   return { start, finish, cancel,
