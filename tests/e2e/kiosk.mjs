@@ -39,7 +39,9 @@ try {
   assert.match(await page.title(), /Universidad Politécnica de Victoria/);
   assert.equal(await page.locator(".masthead").count(), 0);
   assert.equal(await page.getByRole("link", { name: "Administración" }).count(), 0);
-  assert.equal(await page.locator("input[type=checkbox],select,input[type=range],input[type=file]").count(), 0);
+  assert.equal(await page.locator("#query-form input[type=checkbox],select,input[type=range],input[type=file]").count(), 0);
+  assert.equal(await page.locator("input[type=checkbox]").count(), 1);
+  assert.equal(await page.locator("#external-dialog #external-skip").count(), 1);
   assert.equal(await page.locator(".privacy").count(), 0);
   assert.equal(await page.locator("#stop,#query-form .feedback").count(), 0);
   assert.equal(await page.locator(".status-stack #status").count(), 1);
@@ -74,7 +76,7 @@ try {
       assert.equal((await introRequest).postDataJSON().avatar_id, next.id);
       assert.equal((await introRequest).postDataJSON().voice_id, next.voice_id || "default");
       assert.equal(await page.locator("#answer-text").textContent(), next.introduction_text);
-      assert.equal(await dialog.isVisible(), false);
+      await dialog.waitFor({ state: "hidden" });
       const speakingStage = await page.locator("#avatar").boundingBox();
       const speakingCanvas = await page.locator("#character").boundingBox();
       await page.getByRole("button", { name: "Detener", exact: true }).click();

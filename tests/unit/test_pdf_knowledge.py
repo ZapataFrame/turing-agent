@@ -8,6 +8,7 @@ from unittest.mock import Mock, patch
 from apps.backend.conversation import READER_CHARS, READER_SEGMENTS, reader_passages
 from apps.backend.answer_facts import admission_facts
 from apps.backend.pdf_knowledge import PdfKnowledge, RetrievalUnavailable, asks_for_offer, offer_programs
+from ingestion.pdf_rag_ingest import OllamaEmbedder, RECIPE
 
 
 MODEL = {"name": "test-embedding", "digest": "d" * 64, "dimension": 2}
@@ -220,6 +221,35 @@ class PdfKnowledgeTests(unittest.TestCase):
         self.assertIn("Maestría en Ingeniería", programs)
         self.assertTrue(any("Doctorado en Ciencias y Tecnologías Avanzadas" in name for name in programs))
 
+    def test_cached_embedder_rejects_changed_installed_digest_before_encoding(self):
+        model = MODEL | {"recipe": RECIPE, "ollama_version": "test", "quantization": None}
+        with patch.dict(MODEL, model):
+            self.publish("guide", "Guía de taller Colibrí", "El taller Colibrí requiere identificación.")
+        state = {"digest": model["digest"], "tags": 0, "embeds": 0}
+
+        def request(_embedder, endpoint, payload=None):
+            if endpoint == "/api/tags":
+                state["tags"] += 1
+                return {"models": [{"name": model["name"], "digest": state["digest"]}]}
+            if endpoint == "/api/version":
+                return {"version": "test"}
+            self.assertEqual(endpoint, "/api/embed")
+            state["embeds"] += 1
+            return {"embeddings": [[1, 0]]}
+
+        question = "¿Qué requisitos pide el taller Colibrí?"
+        with patch.object(OllamaEmbedder, "request", request):
+            self.knowledge._retrieve(question, 5, set(), False)
+            state["digest"] = "0" * 64
+            with self.assertRaises(RetrievalUnavailable):
+                self.knowledge._retrieve(question, 5, set(), False)
+            self.assertEqual(state["tags"], 2)
+            self.assertEqual(state["embeds"], 1)
+            self.assertIsNone(self.knowledge._embedder)
+            state["digest"] = model["digest"]
+            self.assertTrue(self.knowledge._retrieve(question, 5, set(), False)[0])
+            self.assertEqual(state["embeds"], 2)
+
     def test_hybrid_reuses_embedder_instance_and_recovers_after_error(self):
         self.publish("guide", "Guía de taller Colibrí", "El taller Colibrí requiere identificación.")
         embedder = Mock(model=MODEL)
@@ -228,6 +258,7 @@ class PdfKnowledgeTests(unittest.TestCase):
             self.knowledge._retrieve("¿Qué requisitos pide el taller Colibrí?", 5, set(), False)
             self.knowledge._retrieve("¿Qué requisitos pide el taller Colibrí?", 5, set(), False)
             self.assertEqual(ctor.call_count, 1)
+            embedder.verify_model.assert_called_once_with()
             embedder.query.side_effect = OSError("restarted")
             with self.assertRaises(RetrievalUnavailable):
                 self.knowledge._retrieve("¿Qué requisitos pide el taller Colibrí?", 5, set(), False)

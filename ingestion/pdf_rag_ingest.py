@@ -93,6 +93,14 @@ class OllamaEmbedder:
                     raise ValueError("Ollama local no está disponible") from exc
             time.sleep(0.25 * 2**attempt)
 
+    def verify_model(self):
+        """Recheck the installed identity before reusing a cached query client."""
+        models = self.request("/api/tags").get("models", [])
+        installed = next((entry for entry in models if entry.get("name") == self.name), None)
+        if (installed is None or installed.get("digest") != self.model["digest"]
+                or installed.get("remote_model") or installed.get("remote_host")):
+            raise ValueError("El modelo de embeddings instalado cambió; revisa el catálogo y reindexa si corresponde")
+
     def encode(self, texts):
         if not texts or len(texts) > BATCH_SIZE or not all(isinstance(t, str) and t.strip() for t in texts):
             raise ValueError("Lote de embeddings inválido")

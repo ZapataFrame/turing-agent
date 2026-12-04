@@ -58,3 +58,9 @@ KIOSK_CHROMIUM=/ruta/a/chromium node tests/e2e/speech_input.mjs
 ```
 
 El navegador usa un dispositivo de audio sintético y un motor simulado: comprueba que se apagan las pistas, se conserva el borrador, se recupera una denegación y solo se consulta al enviar explícitamente. No abre el micrófono físico. El ensayo con Whisper real se hace con audio técnico sintético preparado explícitamente; las pruebas anteriores no acreditan precisión humana ni aceptación acústica.
+
+La preferencia de confirmación de enlaces externos se verifica sin tráfico externo real:
+
+```bash
+KIOSK_CHROMIUM=/ruta/a/chromium node tests/e2e/external_link_session.mjs
+```

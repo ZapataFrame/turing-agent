@@ -491,6 +491,7 @@ async function command(name, focus = ui.question) {
       const payload = { ...token(), command_id: crypto.randomUUID(), command: name };
       if (stopping) payload.request_id = work.data.request_id;
       const result = await (await api("/api/session-command", { json: payload })).json();
+      if (name === "new_query" || name === "end_session") skipExternalConfirm = false;
       state.session = result.state === "ended" ? null : result;
       setExpiry(state.session?.expires_at);
     }

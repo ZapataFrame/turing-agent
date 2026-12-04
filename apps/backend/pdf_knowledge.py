@@ -295,6 +295,8 @@ class PdfKnowledge:
                     raise RetrievalUnavailable("Embedding model differs from the active PDF index")
                 self._embedder = embedder
                 self._embedder_key = key
+            else:
+                embedder.verify_model()
             vector = embedder.query(question)
             return self.store.search(
                 question, vector=vector, model=model, keywords=None if filters["period"] else keywords,
