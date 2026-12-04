@@ -35,6 +35,8 @@ ASSETS = {"/": "index.html", "/kiosk.css": "kiosk.css", "/kiosk.js": "kiosk.js",
           "/avatar.js": "avatar.js", "/response-card.js": "response-card.js", "/response-text.js": "response-text.js", "/icons.js": "icons.js", "/idle-session.js": "idle-session.js",
           "/ui.css": ROOT / "apps/shared/ui.css",
           "/upv-logo.png": ROOT / "assets/brand/upv-logo.png",
+          "/favicon.ico": ROOT / "assets/brand/favicon/jaguar-chibi.ico",
+          "/favicon.png": ROOT / "assets/brand/favicon/jaguar-chibi.png",
           "/manrope-latin.woff2": ROOT / "assets/fonts/manrope-latin.woff2"}
 PLAYER = ROOT / "assets/avatars/node_modules/@livliv-dev/player/dist"
 CAMPUS_ID = "upv-campus-victoria"

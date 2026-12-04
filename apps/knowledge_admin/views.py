@@ -74,6 +74,8 @@ def layout(heading, body, *, section="", csrf="", message=""):
     <html lang="es"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{esc(heading)} · UPV</title>
+    <link rel="icon" type="image/vnd.microsoft.icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
     <link rel="stylesheet" href="/ui.css">
     <link rel="stylesheet" href="/admin/static/portal.css">
     <script defer src="/admin/static/portal.js"></script>
