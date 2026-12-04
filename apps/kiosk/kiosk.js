@@ -274,7 +274,9 @@ function resetView({ restoreAvatar = true } = {}) {
   renderAvatarCatalog(state.health?.avatars || []);
   selectedVoice = "default";
   ui["character-dialog"].close();
+  ui["character-dialog"].removeAttribute("data-closing");
   ui["external-dialog"].close();
+  ui["external-dialog"].removeAttribute("data-closing");
   avatar.frame(false);
   ui["avatar-feedback"].textContent = "";
   const primary = initialAvatar();
@@ -514,6 +516,46 @@ async function command(name, focus = ui.question) {
   }
 }
 
+let supportsDisplayTransition;
+function canTransitionDisplay() {
+  if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+  if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) return false;
+  const probe = document.createElement("div");
+  probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+  document.body.appendChild(probe);
+  getComputedStyle(probe).display;
+  probe.style.display = "none";
+  supportsDisplayTransition = getComputedStyle(probe).display === "block";
+  probe.remove();
+  return supportsDisplayTransition;
+}
+function supportsTopLayerExit() {
+  return Boolean(window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay());
+}
+function openDialog(dialog) {
+  dialog.removeAttribute("data-closing");
+  if (!dialog.open) dialog.showModal();
+}
+async function closeDialog(dialog) {
+  if (!dialog.open || dialog.hasAttribute("data-closing")) return;
+  if (!supportsTopLayerExit()) {
+    dialog.setAttribute("data-closing", "");
+    const animations = dialog.getAnimations({ subtree: true });
+    if (animations.length > 0) {
+      await Promise.race([
+        Promise.allSettled(animations.map((animation) => animation.finished)),
+        new Promise((resolve) => setTimeout(resolve, 300)),
+      ]);
+    }
+    if (!dialog.hasAttribute("data-closing")) return;
+    // Close BEFORE removing data-closing so the dialog never flashes a frame at opacity 1.
+    dialog.close();
+    dialog.removeAttribute("data-closing");
+    return;
+  }
+  dialog.close();
+}
+
 let externalOrigin = null;
 let skipExternalConfirm = false;
 function link(label, url, options) {
@@ -529,7 +571,7 @@ function link(label, url, options) {
       ui["external-domain"].textContent = new URL(anchor.href).hostname;
       ui["external-skip"].checked = false;
       ui["external-open"].href = anchor.href;
-      ui["external-dialog"].showModal();
+      openDialog(ui["external-dialog"]);
     });
   }
   return anchor;
@@ -540,12 +582,19 @@ ui["external-dialog"].addEventListener("close", () => {
   ui["external-skip"].checked = false;
   ui["external-open"].removeAttribute("href");
 });
-ui["external-cancel"].addEventListener("click", () => ui["external-dialog"].close());
+ui["external-cancel"].addEventListener("click", () => void closeDialog(ui["external-dialog"]));
 ui["external-open"].addEventListener("click", () => {
   if (ui["external-skip"].checked) skipExternalConfirm = true;
   if (isPlaybackWork(state.work)) void command("stop_response", externalOrigin);
-  ui["external-dialog"].close();
+  void closeDialog(ui["external-dialog"]);
 });
+for (const dialog of [ui["character-dialog"], ui["external-dialog"]]) {
+  dialog.addEventListener("cancel", (event) => {
+    if (supportsTopLayerExit()) return;
+    event.preventDefault();
+    void closeDialog(dialog);
+  });
+}
 if (!("closedBy" in HTMLDialogElement.prototype)) {
   const outside = (event, dialog) => {
     const rect = dialog.getBoundingClientRect();
@@ -555,7 +604,7 @@ if (!("closedBy" in HTMLDialogElement.prototype)) {
   for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
     let pressedOutside = false;
     dialog.addEventListener("pointerdown", (event) => { pressedOutside = outside(event, dialog); });
-    dialog.addEventListener("pointerup", (event) => { if (pressedOutside && outside(event, dialog)) dialog.close(); });
+    dialog.addEventListener("pointerup", (event) => { if (pressedOutside && outside(event, dialog)) void closeDialog(dialog); });
   }
 }
 
@@ -910,9 +959,9 @@ ui.end.addEventListener("click", () => command("end_session"));
 ui.retry.addEventListener("click", () => health({ retryAvatar: true }));
 ui.personalize.addEventListener("click", () => {
   hidePersonalizeHint();
-  ui["character-dialog"].showModal();
+  openDialog(ui["character-dialog"]);
 });
-ui["close-characters"].addEventListener("click", () => ui["character-dialog"].close());
+ui["close-characters"].addEventListener("click", () => void closeDialog(ui["character-dialog"]));
 ui["avatar-grid"].addEventListener("click", async (event) => {
   const card = event.target.closest("button[data-avatar-id]");
   if (!card || state.work || state.changing) return;
@@ -936,7 +985,7 @@ ui["avatar-grid"].addEventListener("click", async (event) => {
     render("Presentación", introduction, [], {
       heading: "Presentación", text: introduction, citations: [], number: null, announcement: true
     });
-    ui["character-dialog"].close();
+    void closeDialog(ui["character-dialog"]);
   } finally {
     state.changing = false;
     controls();

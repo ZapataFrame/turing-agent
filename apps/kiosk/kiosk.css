@@ -173,9 +173,21 @@ textarea { min-width: 0; min-height: 5.5rem; max-height: 10rem; resize: vertical
 #send[data-ready="true"] { background: var(--upv-primary); color: #fff; }
 #send[data-ready="true"]:hover:not(:disabled) { background: var(--upv-heading); }
 #send svg, #microphone svg { display: block; width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#microphone { background: #f4f0f6; color: #9c88a7; cursor: not-allowed; }
+#microphone { position: relative; background: #f4f0f6; color: #9c88a7; cursor: not-allowed; }
 #microphone:not(:disabled) { color: var(--upv-primary); background: #ede6f1; cursor: pointer; }
 #microphone[data-recording="true"] { background: #df4f55; color: #fff; }
+#microphone[data-recording="true"]::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  border: 2px solid #df4f55; pointer-events: none;
+  animation: mic-pulse 1.4s var(--ease-out) infinite;
+}
+@keyframes mic-pulse {
+  from { opacity: .65; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.42); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #microphone[data-recording="true"]::after { animation: none; opacity: .45; transform: scale(1.12); }
+}
 .capture-status { font-size: .8rem; margin-top: .4rem; color: var(--upv-heading); }
 .capture-status:empty { display: none; }
 .capture-status[data-tone="error"] { color: var(--upv-error); }
@@ -282,7 +294,7 @@ textarea { resize: none; overflow-y: auto; }
 #question-count { font-variant-numeric: tabular-nums; }
 #question-count[data-near-limit="true"] { font-weight: 750; color: var(--upv-heading); }
 #assistant-phase { min-width: 9rem; min-height: 2.75rem; justify-content: center; }
-#assistant-phase[data-phase="processing"]::before { width: .8rem; height: .8rem; border: 2px solid currentColor; border-right-color: transparent; background: transparent; animation: consulting 1s linear infinite; }
+#assistant-phase[data-phase="processing"]::before { width: .8rem; height: .8rem; border: 2px solid currentColor; border-right-color: transparent; background: transparent; animation: consulting 700ms linear infinite; }
 @keyframes consulting {
 to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
@@ -422,7 +434,7 @@ to { transform: rotate(360deg); } }
 .presentation .personalize-button { display: inline-grid; place-items: center; width: var(--upv-tap); height: var(--upv-tap); min-width: var(--upv-tap); padding: .6rem; border-radius: 50%; }
 /* El aviso es tipografía sobre el oscurecimiento, sin tarjeta opaca. */
 #idle { position: fixed; inset: 0; margin: auto; width: min(92vw,34rem); height: fit-content; max-height: 90svh; overflow: auto; padding: 1rem; border: 0; background: transparent; box-shadow: none; color: #fff; text-align: center; animation: idle-arrive 260ms var(--ease-out) both; }
-#idle::backdrop { background: #17061ddd; backdrop-filter: blur(3px); animation: idle-dim 240ms var(--ease-out) both; }
+#idle::backdrop { background: #17061ddd; backdrop-filter: blur(3px); animation: idle-dim 220ms var(--ease-out) both; }
 #idle h2 { color: #fff; font-size: clamp(2rem,5vw,3rem); letter-spacing: -.025em; }
 #idle-description { margin-top: 0; font-size: 1.1rem; }
 #idle-title:focus { outline: none; }
@@ -433,11 +445,84 @@ to { transform: rotate(360deg); } }
 #idle :focus-visible { outline-color: #fff; }
 #idle.is-closing { animation: idle-leave 160ms var(--ease-out) both; }
 #idle.is-closing::backdrop { animation: idle-undim 160ms var(--ease-out) both; }
-@keyframes idle-arrive { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-@keyframes idle-leave { to { opacity: 0; transform: translateY(8px) scale(.99); } }
-@keyframes idle-dim { from { opacity: 0; backdrop-filter: blur(0); } to { opacity: 1; backdrop-filter: blur(3px); } }
-@keyframes idle-undim { to { opacity: 0; backdrop-filter: blur(0); } }
-@media (prefers-reduced-motion: reduce) { #idle, #idle::backdrop, #idle.is-closing, #idle.is-closing::backdrop { animation: none; } }
+@keyframes idle-arrive { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes idle-leave { to { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes idle-dim { from { opacity: 0; } to { opacity: 1; } }
+@keyframes idle-undim { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  #idle { animation: idle-dim 120ms ease both; }
+  #idle::backdrop { animation: idle-dim 120ms ease both; }
+  #idle.is-closing, #idle.is-closing::backdrop { animation: idle-undim 100ms ease both; }
+}
+/* Transiciones sin flasheo en top-layer para modales de avatares y enlaces externos. */
+#character-dialog, #external-dialog {
+  opacity: 0;
+  transform-origin: center;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #character-dialog, #external-dialog {
+    transform: translateY(8px) scale(0.96);
+  }
+}
+#character-dialog::backdrop, #external-dialog::backdrop {
+  opacity: 0;
+  transition-property: opacity, display, overlay;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+:is(#character-dialog[open], #external-dialog[open]):where(:not([data-closing])) {
+  opacity: 1;
+  transition-duration: 220ms;
+  @starting-style {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0) scale(1);
+    @starting-style {
+      transform: translateY(8px) scale(0.96);
+    }
+  }
+}
+:is(#character-dialog[open], #external-dialog[open]):where(:not([data-closing]))::backdrop {
+  opacity: 1;
+  transition-duration: 220ms;
+  @starting-style {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #character-dialog[open]:not([data-closing]) .avatar-card {
+    animation: avatar-card-in 200ms var(--ease-out) backwards;
+  }
+  #character-dialog[open]:not([data-closing]) .avatar-card:nth-child(2) { animation-delay: 35ms; }
+  #character-dialog[open]:not([data-closing]) .avatar-card:nth-child(3) { animation-delay: 65ms; }
+  #character-dialog[open]:not([data-closing]) .avatar-card:nth-child(4) { animation-delay: 90ms; }
+  @keyframes avatar-card-in {
+    from { opacity: 0; transform: translateY(6px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  #question-bubble:not([hidden]), #answer:not([hidden]) {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #character-dialog, #external-dialog,
+  #character-dialog::backdrop, #external-dialog::backdrop {
+    transition-duration: 100ms;
+    transition-timing-function: ease;
+  }
+}
 @media (max-width: 33rem) { .chat-heading { padding-top: .1rem; } }
 
 @container (max-width: 34rem) { .chat-heading { display: flex; flex-direction: column; align-items: stretch; gap: .65rem; padding-top: .6rem; } #session-tools { align-self: flex-end; } }
