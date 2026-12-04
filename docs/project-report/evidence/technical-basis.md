@@ -104,3 +104,68 @@ aplicaron títulos de sección en el color institucional. El cuerpo mantiene
 Manrope a 11 puntos, con interlineado 1.18 y menos espacio entre párrafos.
 Las secciones ya no fuerzan páginas nuevas; las unidades de imagen, explicación
 y pie se conservan juntas. No se añadieron resultados ni atribuciones.
+
+
+## Actualización 0.8 — 2026-12-04
+
+Base de código inspeccionada: `origin/main`, commit `93c6629d7c7b17779f44b39a655a4b85818b1ebf`.
+Incluye los incrementos integrados desde `a831fb2`: PR #31 (`codex/kiosk-ui-quick-wins`),
+PR #33 (`codex/readme-installation`), entrada local por micrófono (`codex/local-microphone-input`)
+y PR #34 (`feat/kiosk-rag-voice-web-improvements`).
+
+### Fuentes revisadas en `main` (`93c6629`)
+
+| Afirmación actualizada | Archivo del proyecto inspeccionado |
+|---|---|
+| Respuestas retenidas (32) y lectura segmentada (900 caracteres) | `docs/decisions/0022-session-response-playback.md`; `docs/reviews/kiosk-ui-quick-wins.md` |
+| Fases de consulta y presencia/inactividad (150 s total, 30 s aviso «¿Sigues ahí?») | `docs/decisions/0023-query-phases-and-visitor-presence.md`; `config/kiosk.example.json` |
+| Recuperación limpia tras recargar la pestaña | `docs/decisions/0024-reload-session-recovery.md` |
+| Dictado local por micrófono con Whisper base (`faster-whisper`), 15 s captura, revisión obligatoria | `docs/decisions/0025-local-microphone-input.md`; `tools/speech-input/PROVENANCE.md`; `evaluation/reports/speech-input-2026-12-03.md` |
+| Instalador unificado Linux/Windows con hashes verificados | `docs/operations/installation.md`; `docs/reviews/readme-installation.md` |
+| Trabajador persistente Kokoro, caché de saludos, mezclas en español y normalización de texto hablado | commit `c168786`; `config/kiosk.example.json` |
+| Detección ampliada de oferta educativa, caché de comprobaciones Ollama, turnos multipregunta y validación de embeddings en caché | commits `d39195e`, `e4b8945` |
+| Preferencia de confirmación de enlaces externos por sesión y verificación CI | commits `9f0c576`, `5723259`, `e4b8945`; `.github/workflows/ci.yml` |
+| Verificaciones técnicas reales en Linux (38 PDF, OCR, 4 perfiles Kokoro; frase sintética Whisper) y pendientes | `ROADMAP.md`; `evaluation/reports/speech-input-2026-12-03.md` |
+
+### Verificación ejecutada el 4 de diciembre de 2026 sobre `93c6629`
+
+Entorno: Linux, `uv 0.13.6`, CPython 3.14.9, Node.js, Chromium (`/usr/bin/brave`).
+Logs guardados en `runtime/project-report/verification-current/`:
+
+- `uv run --locked --offline python -m unittest discover -s tests/unit`: **133 aprobadas** (0 fallidas, 0 omitidas).
+- `uv run --locked --offline python -m unittest discover -s tests/integration`: **50 aprobadas** (0 fallidas, 0 omitidas).
+- `uv run --locked --offline python -c "import apps.backend.server, apps.knowledge_admin.server, deploy.run_kiosk, ingestion.pdf_rag_ingest"`: **OK**.
+- `node --test tests/e2e/voice_input.test.mjs tests/e2e/voice_input_controls.test.mjs`: **13 aprobadas** (0 fallidas, 0 omitidas).
+- `node --check` sobre `apps/kiosk/*.js`: **OK**.
+- `KIOSK_CHROMIUM=/usr/bin/brave KIOSK_EXPECT_AVATAR=1 node tests/e2e/kiosk.mjs`: **OK** (1920×1080 y 390×844, personajes reales, historial y galería).
+- `KIOSK_CHROMIUM=/usr/bin/brave node tests/e2e/speech_input.mjs`: **OK** (dispositivo sintético, borrador revisable, pistas detenidas, recuperación tras denegación y envío explícito).
+- `KIOSK_CHROMIUM=/usr/bin/brave node tests/e2e/external_link_session.mjs`: **OK** (preferencia por sesión, reinicio en nueva consulta, sin tráfico externo).
+- `KIOSK_CHROMIUM=/usr/bin/brave node tests/e2e/knowledge_admin.mjs`: **OK** (identidad, filtros, carga múltiple, arrastre, eliminación, duplicados y vista móvil).
+
+### Recursos visuales actualizados
+
+- `assets/kiosk-architecture.svg` y `assets/kiosk-architecture.pdf` (generado con `rsvg-convert -f pdf`): añade el bloque local `Whisper · STT` conectado bidireccionalmente con `Kiosco /` en loopback.
+- `assets/kiosk-conversation.png`: actualizado a partir de `docs/media/kiosk-desktop.png` de `main` (`93c6629`), captura aportada por el usuario el 3 de diciembre de 2026 con Jaguar chibi hablando, respuesta de oferta educativa, controles de audio/copia/fuentes y caja de entrada con botón de micrófono.
+- `assets/admin-content.png`: incorporado desde `docs/media/admin-content.png` de `main` (`93c6629`), captura aportada por el usuario el 3 de diciembre de 2026 con la vista comparativa del PDF original y los bloques extraídos.
+- `assets/kiosk-local.png`: retirado por corresponder a una pantalla preliminar anterior al rediseño del compositor y sin catálogo cargado.
+- `assets/character-gallery.png`: conservado; muestra los cuatro personajes vigentes del catálogo.
+
+
+## Actualización 0.9 — 2026-12-04 (reestructuración arquitectónica)
+
+Por indicación del usuario, se reestructuró el reporte para centrarlo en la
+arquitectura web, el funcionamiento del RAG, los *guardrails*, el *system prompt*,
+las herramientas reales de este equipo y la guía de ejecución, retirando del PDF
+las secciones de conteo de pruebas unitarias/HTTP/Chromium/CI.
+
+### Evidencia adicional inspeccionada en este equipo y en `origin/main`
+
+| Afirmación incorporada | Fuente inspeccionada |
+|---|---|
+| Modelo LLM configurado en este sistema (`qwen2.5:32b` y digest SHA-256) e inactividad de 300 s | `.env` local y `ollama list` |
+| Versiones fijadas de herramientas (`aiohttp 3.14.5`, `jsonschema 4.26.0`, `uv 0.13.6`, `docling 2.139.0`, `kokoro-onnx 0.6.1`, `faster-whisper 1.2.1`, `@livliv-dev/player 0.5.1`) | `pyproject.toml`, `tools/*/pyproject.toml`, `assets/presentation/package.json` en `origin/main` |
+| Arquitectura web, rutas HTTP, CSP, `Permissions-Policy`, verificación de `Host`/`Origin` y entrega de JSON/WAV | `apps/backend/server.py`, `apps/kiosk/*` en `origin/main` |
+| *System prompt* extractivo y esquema JSON de `picks`/`status` | `prompts/answer-selection.txt`, `apps/backend/conversation.py` en `origin/main` |
+| Etapa 2 de composición con hechos inmutables (`COMPOSITION_SCHEMA`) | `apps/backend/personalities.py` en `origin/main` |
+| Guardrails de privacidad, anti-inyección, `public_query` y prevención SSRF (`public_url`) | `apps/backend/conversation.py`, `apps/backend/web_search.py`, `apps/backend/ollama.py` en `origin/main` |
+| Procedimiento de instalación y ejecución Linux/Windows | `README.md`, `docs/operations/installation.md` en `origin/main` |

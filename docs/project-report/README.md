@@ -1,37 +1,34 @@
 # Reporte de proyecto
 
-Avance técnico del kiosco conversacional UPV, versión 0.7, 1 de diciembre de
-2026. Base de código: `main`, commit `a831fb2`; rama documental
-`codex/project-report`. Todo el contenido editable está en esta carpeta.
+Documentación técnica y de arquitectura del kiosco conversacional UPV, versión
+0.9, 4 de diciembre de 2026. Base de código: `main`, commit `93c6629` junto con
+la configuración local vigente (`qwen2.5:32b`); rama documental
+`project-report`. Todo el contenido editable está en esta carpeta.
 
 ## Organización
 
 - `main.tex`: datos de portada y orden del documento.
-- `style.tex`, `cover.tex`, `assets/`: presentación y logotipos.
-- `sections/`: resumen, introducción, generalidades, problema, fundamentos,
-  metodología, diseño, resultados y conclusiones.
-- `figures/`: diagramas vectoriales editables en TikZ.
-- `evidence/`: trazabilidad del avance y guía de evidencias.
+- `style.tex`, `cover.tex`, `assets/`: presentación, capturas, diagrama y logotipos.
+- `sections/`:
+  - `00-summary.tex`: resumen ejecutivo.
+  - `01-introduction.tex`, `02-project-context.tex`, `03-problem.tex`,
+    `04-technical-foundations.tex`: contexto, objetivos y fundamentos RAG.
+  - `05-web-architecture.tex`: arquitectura de la aplicación web (`aiohttp`,
+    módulos ES, endpoints y ciclo HTTP de peticiones/respuestas/audio).
+  - `06-system-design.tex`: funcionamiento del RAG y tabla de herramientas y
+    modelos reales del sistema (`Qwen 2.5 32B`, `Qwen3 Embedding 0.6B`,
+    `Whisper base`, `Kokoro ONNX`, `Docling`, `Tesseract`, `LivLiv`).
+  - `07-guardrails-prompts.tex`: diseño del *system prompt* en dos etapas
+    (selección extractiva JSON + composición con hechos inmutables) y cuatro
+    capas de *guardrails*.
+  - `08-interface.tex`: interfaz vigente, galería de personajes y portal `/admin/`.
+  - `09-execution.tex`: guía práctica de instalación, configuración `.env` y
+    arranque en Linux y Windows.
+  - `10-status.tex`, `11-conclusions.tex`: estado actual, hallazgos, próximos
+    pasos y conclusiones.
+- `figures/`: diagramas de arquitectura general, flujo web y flujo RAG en TikZ.
+- `evidence/`: trazabilidad técnica de respaldo del documento.
 - `build.sh`: compilación local con XeLaTeX.
-
-La presentación utiliza Manrope, la familia del portal, a 11 puntos, carta,
-interlineado 1.18 y los logotipos del reporte proporcionado en Descargas/Reporte.
-La organización temática toma como referencia la tesina indicada por el usuario,
-adaptada al proyecto actual. No se copian su contenido empresarial, documentos
-digitalizados, expedientes administrativos, bibliografía ni datos de asesores.
-
-## Contenido y evidencia
-
-El documento describe el código disponible en el commit de base. Distingue
-implementación, preparación del corpus, resultados históricos y verificaciones
-nuevas. No presenta Groq ni los experimentos descartados como parte del sistema.
-Las referencias del RAG se explican como función del software; no se incorporan
-citas bibliográficas externas al reporte.
-
-La verificación del corte anterior `47757fd` registró 125 pruebas unitarias (124 aprobadas y una omitida),
-28 de integración aprobadas y artefactos M1 correctos. Logs locales en
-`runtime/project-report/verification-main/`. El detalle de sustento está en
-`evidence/technical-basis.md`. No se ejecutaron modelos reales para esta revisión.
 
 ## Compilación
 
@@ -43,32 +40,25 @@ bash docs/project-report/build.sh
 ```
 
 Salida: `docs/project-report/project-report.pdf`, junto a `build.sh`. Los auxiliares
-y registros de compilación permanecen en `runtime/project-report/`,
-fuera de Git. El script deshabilita shell escape y hace tres pasadas para resolver
-índice y referencias internas. Revisar el PDF después de editar contenido.
+y registros de compilación permanecen en `runtime/project-report/`, fuera de Git.
+El script deshabilita shell escape y ejecuta tres pasadas para resolver el índice
+y las referencias internas.
 
-El alcance de esta entrega se limita a la carpeta documental. La compilación
-no acredita aceptación del producto.
+## Cambios en versión 0.9 (4 de diciembre de 2026)
 
-## Edición de lectura simplificada
-
-La versión 0.7 reduce repeticiones, fórmulas y detalles operativos en el cuerpo.
-Conserva objetivos, funcionamiento RAG, algoritmos, modelos, resultados y límites.
-Los registros técnicos se mantienen en `evidence/`. Esta edición no añade ensayos
-del producto: se verifica la compilación y presentación del reporte.
-
-La versión 0.7 omite referencias a Git, rutas y organización del repositorio en
-el PDF. El sustento interno permanece en `evidence/`; los cinco nombres se
-presentan como integrantes, sin asignar contribuciones individuales.
-
-Las fuentes Manrope regular y negrita se incluyen en `assets/fonts/`, con su
-licencia OFL. Se derivan del archivo variable WOFF2 del portal (pesos 400/700).
-La consulta web se describe por su función, sin clasificar su activación.
-
-La maquetación utiliza secciones continuas, títulos con acento institucional,
-encabezados de logotipos reducidos y pies de figura uniformes. La portada
-jerarquiza el título y el equipo; las capturas se mantienen junto a sus pies.
-
-Los detalles visuales usan una paleta morada discreta: números de sección sobre
-fondo lavanda, cabeceras de tabla suaves y pies de figura con jerarquía de color.
-La portada incorpora una franja lateral y un motivo geométrico vectorial.
+- Se retiraron las secciones y tablas de pruebas unitarias, integración HTTP,
+  Chromium y CI del cuerpo del reporte para centrarlo en arquitectura,
+  funcionamiento y ejecución (la trazabilidad interna se conserva en `evidence/`).
+- Se añadió la sección **Arquitectura de la aplicación web** (`05-web-architecture.tex`)
+  y el diagrama `figures/web-flow.tex`, explicando la estructura cliente-servidor
+  y cómo se envían las consultas, fases, respuestas JSON con citas y audio WAV
+  segmentado.
+- Se actualizaron las herramientas y diagramas al entorno vigente del sistema,
+  incluyendo `Qwen 2.5 32B` (`qwen2.5:32b`) en Ollama en lugar de `Phi-4 Mini`,
+  junto con las versiones exactas de `aiohttp`, `Docling`, `faster-whisper`,
+  `Kokoro ONNX`, `LivLiv Player` y `uv`.
+- Se añadió la sección **Guardrails y diseño del System Prompt**
+  (`07-guardrails-prompts.tex`) detallando el prompt extractivo, el esquema JSON,
+  la composición con hechos inmutables y las cuatro capas de seguridad.
+- Se añadió la sección **Instalación y ejecución del proyecto** (`09-execution.tex`)
+  con los pasos completos para preparar, configurar y arrancar el kiosco.

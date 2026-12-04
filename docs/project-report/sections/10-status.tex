@@ -1,0 +1,59 @@
+\chapterstart{Estado actual y próximos pasos}
+\subsection{Alcance actual: qué hace y qué no hace el sistema}
+Para delimitar con claridad la arquitectura vigente frente a posibles
+extensiones futuras, la tabla siguiente contrasta las capacidades implementadas
+en el prototipo actual con aquellas que quedan fuera de su comportamiento
+actual por diseño o por etapa de desarrollo.
+
+\begin{reporttable}{L{3.0cm}L{6.4cm}L{6.4cm}}
+\rowcolor{UPVdeep}\cabecerah{Dimensión} & \cabecerah{Qué hace actualmente} & \cabecerah{Qué no hace actualmente} \\\endhead
+\textbf{Concurrencia y multihilos} & Usa un servidor asíncrono (\code{aiohttp}) que atiende consultas, seguimiento de fases y cancelación sin bloquear la interfaz, y separa en procesos dedicados la ingesta PDF, la síntesis Kokoro y la transcripción Whisper (2 hilos CPU). & Está diseñado para una sola sesión activa por kiosco: no atiende múltiples usuarios ni conversaciones paralelas multihilo de forma simultánea, ni ejecuta dictado y consulta al mismo tiempo. \\
+\rowcolor{UPVlight!60}
+\textbf{Modelos e inferencia} & Ejecuta localmente Qwen 2.5 32B y Qwen3 Embedding 0.6B en Ollama para selección extractiva en JSON, lectura directa de datos explícitos y composición de estilo con hechos inmutables. & No reentrena ni ajusta pesos (\textit{fine-tuning}) a partir de los PDF cargados, no genera respuestas factuales abiertas sin respaldo ni envía consultas a modelos LLM en la nube. \\
+\textbf{Voz y entrada por micrófono} & Permite dictado explícito por clic (máx. 15 s) con borrador editable en memoria y reproduce respuestas en voz alta mediante segmentos WAV locales (hasta 900 caracteres) con trabajador persistente Kokoro ONNX. & No opera con escucha continua ni palabra de activación (\textit{wake word}), no transcribe en vivo palabra por palabra, no envía preguntas automáticamente al hablar ni transmite audio en \textit{streaming} por WebSockets. \\
+\rowcolor{UPVlight!60}
+\textbf{Catálogo y fuentes} & Ingiere PDF por lotes con Docling y OCR Tesseract en español, gestiona versiones atómicas desde \code{/admin/}, realiza búsqueda híbrida BM25 + coseno (RRF) y ofrece respaldo web opcional con Tavily. & No incorpora páginas web al catálogo permanente, no rastrea portales externos en segundo plano ni procesa formatos distintos a PDF (como documentos Office o multimedia) desde el portal. \\
+\textbf{Privacidad y trámites} & Responde consultas públicas verificables, retiene hasta 32 respuestas en memoria durante la sesión activa y borra el historial al cerrar o expirar la inactividad. & No consulta calificaciones, matrículas ni expedientes personales, no opera cuentas en SIISU o Eclass, no realiza trámites administrativos ni guarda conversaciones o audios en disco. \\
+\rowcolor{UPVlight!60}
+\textbf{Despliegue y alcance de red} & Opera localmente en loopback (\code{127.0.0.1:8765}) con instalador automatizado, cuatro personajes LivLiv y degradación segura a texto si falla el audio o WebGL. & No funciona como servicio web público multi-inquilino expuesto a Internet ni cuenta todavía con validación final en equipo Windows dedicado o en ambiente acústico real. \\
+\arrayrulecolor{UPVgold}\bottomrule[1pt]\arrayrulecolor{UPVline}
+\end{reporttable}
+
+\subsection{Hallazgos de recuperación y elección de modelos}
+Durante el desarrollo se realizaron ejercicios acotados de recuperación y
+comparación de modelos que guiaron el diseño vigente:
+
+\begin{itemize}
+\item \textbf{Control de periodos y lectura directa:} los ensayos de búsqueda
+confirmaron que filtrar por vigencia y periodo resulta decisivo cuando coexisten
+convocatorias de distintos años, y que las rutas de lectura directa aceleran de
+forma notable consultas sobre datos explícitos (oferta educativa, duraciones,
+costos y fechas).
+\item \textbf{Modelo de embeddings:} en un piloto comparativo entre
+Qwen3 Embedding 0.6B y BGE-M3, Qwen3 recuperó la cita esperada entre los cinco
+primeros resultados en la totalidad de las consultas positivas evaluadas,
+manteniéndose como referencia operativa del catálogo.
+\item \textbf{Modelo de lenguaje local:} la migración a Qwen 2.5 32B en este
+sistema busca mayor precisión en la selección extractiva de segmentos y en el
+cumplimiento estricto del esquema JSON frente a modelos más pequeños, a cambio
+de mayores requisitos de memoria en el equipo de ejecución.
+\end{itemize}
+
+\subsection{Actividades pendientes para puesta en servicio}
+Para llevar el prototipo a operación en un kiosco institucional se identifican
+cuatro frentes de trabajo:
+
+\begin{enumerate}
+\item \textbf{Despliegue en el equipo objetivo:} completar la instalación en el
+equipo definitivo de atención (Windows o Linux dedicado) y comprobar arranque
+automático, audio, aceleración WebGL y estabilidad en jornadas continuas.
+\item \textbf{Ajuste acústico del dictado:} calibrar la captura de Whisper con
+micrófono físico, voces diversas y ruido ambiental del espacio universitario.
+\item \textbf{Curación del catálogo y evaluación con usuarios:} revisar la
+extracción de tablas, fechas e importes de los documentos institucionales
+vigentes y medir tiempos de respuesta completos con Qwen 2.5 32B, voz y
+personaje ante preguntas reales de estudiantes y aspirantes.
+\item \textbf{Orientación interior del campus:} incorporar planos y referencias
+detalladas de edificios, áreas y ubicación física del kiosco cuando se cuente
+con documentación verificada.
+\end{enumerate}

@@ -1,0 +1,21 @@
+\chapterstart{Conclusiones}
+El proyecto consolidó una arquitectura local, modular y reproducible para un
+kiosco conversacional orientado a la consulta documental de la UPV. La
+separación entre la aplicación web (\code{aiohttp} y módulos nativos en el
+navegador), la gestión de documentos en \code{/admin/}, el motor RAG en SQLite,
+la inferencia local en Ollama y los trabajadores aislados de ingesta, dictado y
+voz permite evolucionar cada pieza sin comprometer la estabilidad del conjunto.
+
+El uso de un \textit{system prompt} de selección extractiva en JSON con
+Qwen 2.5 32B, combinado con \textit{guardrails} de privacidad, validación de
+citas vigentes y composición con hechos inmutables, reduce el riesgo de
+alucinaciones y mantiene cada afirmación trazable hacia su documento y página
+original. Por su parte, la entrega desacoplada de texto y audio segmentado en
+memoria garantiza que el visitante reciba la información de inmediato y conserve
+el control de la sesión incluso si la voz o la animación no están disponibles.
+
+Con el flujo de instalación y ejecución documentado y el conjunto de capacidades
+integrado, el siguiente paso consiste en desplegar el kiosco en el equipo
+definitivo con el catálogo institucional revisado, evaluar el desempeño extremo
+a extremo con visitantes reales y ajustar el dictado por micrófono al entorno
+acústico del campus.

@@ -4,26 +4,27 @@ Victoria se distribuye entre convocatorias, reglamentos y documentos de sus
 distintas áreas. Consultarla requiere localizar la fuente correspondiente y
 distinguir los datos vigentes de los publicados en periodos anteriores.
 
-Este proyecto desarrolla un kiosco conversacional que reúne esa consulta en
-una interfaz. El sistema recibe preguntas escritas, busca información documental
-y presenta respuestas acompañadas de sus fuentes. La salida de voz y el
-personaje virtual complementan la presentación.
+Este proyecto desarrolla un kiosco conversacional que reúne esa consulta en una
+aplicación web local. El sistema recibe preguntas escritas o dictadas mediante
+micrófono con revisión previa del borrador, busca información documental y
+presenta respuestas acompañadas de sus fuentes. La salida de voz y el personaje
+virtual complementan la presentación.
 
-La solución utiliza generación aumentada por recuperación (RAG) para vincular
-las preguntas con el contenido disponible. Su propósito es facilitar el acceso
-a la información y permitir comprobar el origen de las respuestas, reconociendo
-cuando los documentos no ofrecen respaldo suficiente.
+La solución utiliza generación aumentada por recuperación (RAG) junto con reglas
+de control (\textit{guardrails}) y un \textit{system prompt} de selección
+extractiva para vincular cada respuesta con la evidencia disponible, evitar la
+invención de datos y reconocer cuándo los documentos no ofrecen respaldo
+suficiente.
 
 El conocimiento se mantiene en documentos actualizables, separado de los modelos.
-Esta organización facilita corregir el contenido y revisar cada etapa del
-proceso: extracción, búsqueda y selección de evidencia.
+Los modelos de lenguaje y embeddings se ejecutan localmente mediante Ollama
+(Qwen 2.5 32B y Qwen3 Embedding 0.6B), Whisper realiza la transcripción local
+del dictado y Kokoro ONNX sintetiza la voz en memoria bajo la coordinación de un
+servidor web unificado. La preparación inicial cuenta con un instalador
+automatizado para configurar entornos y dependencias.
 
-Los modelos se ejecutan localmente mediante Ollama y un servicio central coordina
-las consultas. La preparación inicial requiere instalar dependencias y recursos.
-La consulta de páginas públicas mediante Tavily necesita conexión a Internet;
-la operación de los componentes locales sin conexión requiere comprobación
-en el equipo de instalación.
-
-El reporte presenta el contexto, los objetivos, el funcionamiento y los
-resultados documentados. Distingue los componentes implementados, las pruebas
-de etapas anteriores y las tareas pendientes de aceptación del prototipo.
+El reporte presenta el contexto, los objetivos, los fundamentos técnicos, la
+arquitectura web y el flujo de respuestas, el funcionamiento del RAG y las
+herramientas del sistema, los \textit{guardrails} y el \textit{system prompt},
+la interfaz, las instrucciones para instalar y ejecutar el proyecto, y los
+próximos pasos previstos.

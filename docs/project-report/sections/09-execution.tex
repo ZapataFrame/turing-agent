@@ -1,0 +1,84 @@
+\chapterstart{Instalación y ejecución del proyecto}
+\subsection{Requisitos previos}
+La primera preparación requiere conexión a Internet para descargar los entornos
+aislados, modelos locales, voces y datos de OCR; el arranque cotidiano opera
+localmente sin repetir descargas.
+
+\begin{itemize}
+\item \textbf{Linux (Debian 12+/Ubuntu 24.04+ o Arch/CachyOS):} Git instalado.
+El instalador automatizado puede preparar los paquetes nativos (Git LFS,
+Python, Node.js/npm, Poppler, Tesseract en español, FFmpeg y Ollama).
+\item \textbf{Windows:} instalar previamente Git con Git LFS, Node.js/npm,
+Ollama, Poppler, Tesseract y FFmpeg con soporte \code{rubberband} disponibles en
+\code{PATH}.
+\item \textbf{Hardware recomendado para Qwen 2.5 32B:} equipo con memoria
+suficiente (GPU con VRAM adecuada o RAM suficiente para inferencia local en
+Ollama, ya que el modelo ocupa alrededor de 19 GB).
+\end{itemize}
+
+\subsection{Instalación automatizada}
+Desde la raíz del proyecto, el instalador prepara los entornos Python
+(uv 0.13.6), el reproductor LivLiv, los personajes en Git LFS, las voces de
+Kokoro ONNX, Whisper base, los modelos de Docling y los datos de OCR,
+comprobando hashes SHA-256 sin sobreescribir configuraciones ni catálogos
+existentes.
+
+\textbf{En Linux:}
+\begin{lstlisting}[numbers=none]
+git clone https://github.com/ZapataFrame/turing-agent.git
+cd turing-agent
+./setup-kiosk.sh --system
+\end{lstlisting}
+
+Si los paquetes del sistema ya están instalados, basta con ejecutar
+\code{./setup-kiosk.sh}. Para revisar el estado de dependencias y artefactos
+sin descargar archivos se dispone de \code{./setup-kiosk.sh --check}.
+
+\textbf{En Windows (PowerShell):}
+\begin{lstlisting}[numbers=none]
+git clone https://github.com/ZapataFrame/turing-agent.git
+cd turing-agent
+.\setup-kiosk.ps1
+\end{lstlisting}
+
+\subsection{Configuración del modelo local y parámetros}
+Para utilizar Qwen 2.5 32B como modelo de lenguaje en este sistema, se
+descarga el modelo en Ollama (\code{ollama pull qwen2.5:32b}) y se configura su
+nombre y huella SHA-256 en el archivo \code{.env} en la raíz del proyecto:
+
+\begin{lstlisting}[numbers=none]
+UPV_OLLAMA_MODEL=qwen2.5:32b
+UPV_OLLAMA_DIGEST=9f13ba1299afea09d9a956fc6a85becc99115a6d596fae201a5487a03bdc4368
+UPV_KIOSK_IDLE_TIMEOUT_SECONDS=300
+\end{lstlisting}
+
+De forma opcional, la búsqueda web en páginas públicas se habilita definiendo la
+clave de Tavily y activando la opción correspondiente en la configuración local
+(\code{runtime/kiosk.json}); las claves y contraseñas se mantienen fuera del
+control de versiones.
+
+\subsection{Arranque del kiosco y carga de documentos}
+En la primera ejecución se crea la contraseña local del portal administrativo y
+se inicia el servicio unificado:
+
+\begin{lstlisting}[numbers=none]
+# Linux (primera vez)
+./start-kiosk.sh --set-admin-password
+
+# Windows PowerShell (primera vez)
+.\start-kiosk.ps1 --set-admin-password
+\end{lstlisting}
+
+En ejecuciones posteriores basta con iniciar el lanzador sin esa bandera
+(\code{./start-kiosk.sh} o \code{.\textbackslash start-kiosk.ps1}).
+Una vez activo el servidor local:
+
+\begin{enumerate}
+\item \textbf{Cargar y activar documentos:} abrir
+\code{http://127.0.0.1:8765/admin/}, iniciar sesión con la contraseña creada,
+cargar los PDF públicos indicando tema y periodo, esperar a que termine la
+extracción con Docling y verificar el contenido extraído.
+\item \textbf{Atender consultas en el kiosco:} abrir
+\code{http://127.0.0.1:8765/}, elegir personaje y formular preguntas por texto,
+accesos rápidos o dictado por micrófono revisable antes de enviar.
+\end{enumerate}

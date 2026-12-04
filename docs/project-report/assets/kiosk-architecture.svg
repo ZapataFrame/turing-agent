@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="942" viewBox="0 0 1280 942" role="img" aria-labelledby="title description" xml:lang="es">
   <title id="title">Mapa de componentes del kiosco UPV</title>
-  <desc id="description">El visitante usa el kiosco y el operador administra PDFs desde el portal. Conversación y recuperación consultan los modelos separados Phi-4 Mini y Qwen3 Embedding en Ollama. La ingesta enlaza Docling, Tesseract y el catálogo local. Kokoro y LivLiv presentan la respuesta y Tavily consulta información pública fuera del equipo.</desc>
+  <desc id="description">El visitante usa el kiosco por texto o dictado local y el operador administra PDFs desde el portal. Whisper transcribe el micrófono en memoria. Conversación y recuperación consultan los modelos separados Qwen 2.5 32B y Qwen3 Embedding en Ollama. La ingesta enlaza Docling, Tesseract y el catálogo local. Kokoro y LivLiv presentan la respuesta y Tavily consulta información pública fuera del equipo.</desc>
   <defs>
     <linearGradient id="header"><stop stop-color="#2c123b"/><stop offset="1" stop-color="#62266c"/></linearGradient>
     <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
@@ -24,6 +24,7 @@
     <g id="avatar"><rect x="2.5" y="3.5" width="19" height="17" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M6 18c1-5 11-5 12 0"/></g>
     <g id="portal"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18m-12 0v12m4-8h4m-4 4h4"/></g>
     <g id="wave"><path d="M3 11v2m4-5v8m5-13v18m5-14v10m4-6v2"/></g>
+    <g id="mic"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-3 0h6"/></g>
     <g id="session"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></g>
     <g id="conversation"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-5l-1-1V6a2 2 0 0 1 2-2Z M7 9h10m-10 4h6"/></g>
     <g id="files"><path d="M6 2h9l4 4v15H6z M14 2v5h5 M9 11h7m-7 4h7M3 6v17h13"/></g>
@@ -85,7 +86,9 @@
     <path class="edge query" d="M669 404v68"/>
     <path class="edge query" d="M565 395h-19v60H461v17"/>
     <path class="edge query" d="M270 504h42"/>
-    <path class="edge query" d="M338 474v-16H42V269h18"/>
+    <path class="edge query" d="M338 474v-16H46V264h14"/>
+    <path d="M52 282H40" fill="none" stroke="#f6f1fa" stroke-width="5.5"/>
+    <path class="edge play" d="M60 282H34v362h26" marker-start="url(#arrow-blue)"/>
     <path class="edge query" d="M602 534v25H474v53"/>
     <path class="edge query" d="M379 614v-78"/>
     <path class="edge query" d="M683 534v78"/>
@@ -169,6 +172,12 @@
     <use href="#pin" x="17" y="18"/>
     <text class="name" x="57" y="31" font-size="17">Referencia SIC</text>
   </g>
+  <g class="node out" transform="translate(62 614)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#mic" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="16">Whisper · STT</text>
+  </g>
   <g class="node app" transform="translate(314 474)">
     <rect class="tile" width="208" height="60" rx="12"/>
     <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
@@ -191,7 +200,7 @@
     <rect class="tile" width="208" height="60" rx="12"/>
     <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
     <use href="#spark" x="17" y="18"/>
-    <text class="name" x="57" y="31" font-size="17">Phi-4 Mini</text>
+    <text class="name" x="57" y="31" font-size="16">Qwen 2.5 32B</text>
   </g>
   <g class="node inference" transform="translate(565 614)">
     <rect class="tile" width="208" height="60" rx="12"/>

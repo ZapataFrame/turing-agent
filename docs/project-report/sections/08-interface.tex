@@ -1,0 +1,59 @@
+\clearpage
+\chapterstart{Interfaz y personajes}
+\noindent\begin{minipage}{\linewidth}
+\subsection{Pantalla de consulta y respuesta con fuentes}
+La interfaz reserva un área para el personaje animado y otra para la
+conversación. Los controles superiores permiten elegir personaje, silenciar la
+voz, iniciar una nueva consulta o terminar la sesión. Cada respuesta del
+historial incluye acciones para copiar el texto, reproducir o detener su lectura
+en voz alta y desplegar las fuentes consultadas. En la parte inferior, la caja
+de entrada muestra el contador de caracteres, el botón de dictado por micrófono
+y el botón de envío. El diseño mantiene el texto y los controles disponibles
+aunque fallen la voz, el micrófono o la animación.
+
+\vspace{6pt}
+\begin{center}
+\includegraphics[width=\linewidth]{kiosk-conversation.png}
+\end{center}
+\captionof{figure}{Interfaz vigente del kiosco con Jaguar chibi hablando, respuesta sobre la oferta educativa, controles de copia y audio, fuentes desplegables y caja de entrada con contador y botón de micrófono.}
+\par
+
+\end{minipage}\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\subsection{Personajes virtuales}
+La galería ofrece cuatro personajes propios: Jaguar chibi, Jaguar UPV, Mika
+Turing y Panterita. Cada personaje cuenta con una personalidad definida, una
+mezcla de voz en español en Kokoro ONNX y un saludo en caché para agilizar el
+inicio de la interacción. La elección cambia la forma de acompañar la consulta,
+mientras que la respuesta sigue dependiendo de la evidencia disponible.
+
+\vspace{6pt}
+\begin{center}
+\includegraphics[width=\linewidth]{character-gallery.png}
+\end{center}
+\captionof{figure}{Galería de selección de los cuatro personajes del kiosco.}
+\par
+
+LivLiv presenta la animación y Kokoro ONNX genera la voz local mediante un
+trabajador persistente en memoria. Los personajes mantienen la procedencia y las
+condiciones de uso documentadas para el proyecto.
+
+\end{minipage}\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\subsection{Portal de administración documental}
+El portal administrativo separa el mantenimiento del catálogo de la atención al
+visitante y exige autenticación local. Permite cargar PDF por lotes con tema y
+periodo, buscar y filtrar documentos por disponibilidad, reemplazar versiones y
+deshabilitar archivos para que dejen de utilizarse en las respuestas. También
+ofrece una vista comparativa entre cada página del PDF original y los bloques de
+texto extraídos para verificar su calidad antes de publicar.
+
+\vspace{6pt}
+\begin{center}
+\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}%
+\fcolorbox{black!18}{white}{\includegraphics[width=\dimexpr\linewidth-1pt\relax]{admin-content.png}}
+\end{center}
+\captionof{figure}{Vista de revisión documental en el portal administrativo, comparando la página original del PDF con el contenido extraído y su estado de disponibilidad.}
+\par
+
+\end{minipage}\par

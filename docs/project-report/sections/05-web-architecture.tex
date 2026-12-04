@@ -1,0 +1,107 @@
+\chapterstart{Arquitectura de la aplicación web}
+\subsection{Capas y separación de responsabilidades}
+La aplicación web se ejecuta localmente sobre la interfaz de bucle local
+(\code{127.0.0.1:8765}) y concentra en un servidor unificado de Python
+(\code{aiohttp 3.14.5}) dos aplicaciones separadas por ruta y permisos:
+
+\begin{itemize}
+\item \textbf{Kiosco de atención (\code{/}):} interfaz pública en el equipo del
+kiosco, construida con HTML5, CSS3 y módulos JavaScript nativos (ES Modules) sin
+frameworks externos. Organiza por separado el controlador de conversación y
+sesión, la captura de micrófono, el renderizado seguro de tarjetas de respuesta,
+el seguimiento de inactividad y el adaptador WebGL del reproductor LivLiv
+(\code{@livliv-dev/player 0.5.1}).
+\item \textbf{Portal de administración documental (\code{/admin/}):} interfaz
+protegida con autenticación local y protección CSRF para cargar PDF por lotes,
+revisar el texto y los fragmentos extraídos junto al original, sustituir
+versiones y habilitar o deshabilitar documentos.
+\item \textbf{Servidor y orquestador backend:} expone los archivos estáticos,
+los recursos del personaje, los originales PDF citados y la API HTTP en JSON y
+audio binario. Valida cada entrada y salida con esquemas JSON
+(\code{jsonschema 4.26.0}) y administra el ciclo de vida de la sesión única por
+kiosco.
+\item \textbf{Trabajadores y servicios locales aislados:} para evitar conflictos
+entre bibliotecas de visión, audio y aprendizaje automático, el backend en
+Python 3.14 coordina tres entornos aislados en Python 3.13 (ingesta con Docling
+y Tesseract, síntesis de voz con Kokoro ONNX y transcripción con Whisper base),
+además del servicio local de Ollama (\code{127.0.0.1:11434}) y la base SQLite.
+\end{itemize}
+
+\input{figures/web-flow}
+
+\subsection{Ciclo HTTP de peticiones y entrega de respuestas}
+Toda la comunicación entre el navegador del kiosco y el backend sigue un flujo
+correlacionado por sesión y época de generación (\code{kiosk\_id},
+\code{session\_id}, \code{generation\_epoch} y \code{request\_id}), lo que
+permite cancelar operaciones en curso y descartar resultados tardíos si el
+visitante inicia otra consulta o termina la sesión.
+
+\begin{enumerate}
+\item \textbf{Inicio, renovación y recuperación de sesión:} al comenzar, el
+navegador crea una sesión mediante \code{POST /api/sessions}. Cada respuesta del
+servidor devuelve el vencimiento actualizado en la cabecera
+\code{X-Kiosk-Expires-At}. La actividad real del visitante (puntero, teclado,
+rueda o toque) renueva el plazo mediante \code{POST /api/session-activity}, y
+los comandos explícitos (nueva consulta, cancelar o cerrar) viajan por
+\code{POST /api/session-command}. Para evitar bloqueos por recarga accidental,
+la pestaña conserva en \code{sessionStorage} únicamente los identificadores
+mínimos de sesión (nunca preguntas, respuestas ni audio) y restablece una sesión
+limpia al volver a interactuar.
+
+\item \textbf{Dictado opcional por micrófono:} cuando el visitante pulsa el
+botón de micrófono, el navegador detiene cualquier lectura activa, reserva una
+captura mediante \code{POST /api/voice/capture} (vigente 50 segundos) y graba en
+memoria hasta 15 segundos (límite de 2 MiB). Al detener la grabación, envía el
+audio binario a \code{POST /api/voice/transcribe} con la correlación en la
+cabecera \code{X-Kiosk-Correlation}. El backend ejecuta Whisper base en memoria
+y devuelve el texto transcrito para rellenar la caja editable; la consulta solo
+se envía cuando el visitante confirma explícitamente.
+
+\item \textbf{Envío de consulta y seguimiento de fases:} al enviar la pregunta,
+el navegador realiza \code{POST /api/query} con el texto y el identificador del
+personaje activo. Mientras el servidor ejecuta la recuperación documental y la
+selección con el modelo, el cliente consulta cada 750 ms el endpoint
+\code{POST /api/query-status}, que informa únicamente la fase confirmada
+(búsqueda local, búsqueda web cuando aplica, lectura de fuentes o composición)
+sin exponer datos privados ni porcentajes estimados.
+
+\item \textbf{Entrega estructurada de la respuesta y fuentes:} al concluir, el
+servidor verifica nuevamente que todas las fuentes sigan vigentes en el catálogo,
+valida el objeto contra el esquema de respuesta y entrega un JSON con
+\code{status}, \code{text}, arreglo de \code{citations} (título, emisor,
+vigencia, página y enlace local \code{/api/documents/\{id\}/original.pdf\#page=N}
+o URL pública temporal), \code{actions} (como el mapa del campus) y marca de
+tiempo. El navegador construye la tarjeta mediante nodos DOM seguros (sin
+inyectar HTML arbitrario), conserva hasta 32 respuestas completadas en memoria
+para copiarlas o volver a escucharlas y despliega las fuentes bajo demanda.
+
+\item \textbf{Síntesis y reproducción de voz desacoplada:} la voz se solicita en
+un paso separado para no retrasar la visualización del texto. El navegador nunca
+envía texto libre para sintetizar: envía el identificador de una respuesta ya
+retenida en sesión a \code{POST /api/voice/speak} (o \code{POST /api/voice/intro}
+para el saludo del personaje). El servidor recupera el texto autorizado, divide
+las respuestas largas en segmentos de hasta 900 caracteres, verifica las fuentes
+antes y después de sintetizar y responde directamente con flujo binario
+\code{audio/wav} en memoria junto con las cabeceras
+\code{X-Kiosk-Speech-Segments} y \code{X-Kiosk-Speech-Remaining-Ms}. El cliente
+reproduce y libera cada segmento en orden sincronizado con la animación de
+LivLiv, y notifica el cierre o cancelación mediante \code{POST /api/voice/finish}.
+\end{enumerate}
+
+\subsection{Rutas principales de la API local}
+\begin{reporttable}{L{5.5cm}L{10.7cm}}
+\rowcolor{UPVdeep}\cabecerah{Ruta HTTP} & \cabecerah{Función principal} \\\endhead
+\code{GET /}, \code{GET /admin/} & Sirven la interfaz pública del kiosco y el portal administrativo autenticado. \\
+\rowcolor{UPVlight!60}
+\code{GET /api/health}, \code{GET /api/campus} & Informan disponibilidad de componentes locales y datos públicos de ubicación del campus. \\
+\code{POST /api/sessions}, \code{/api/session-command} & Crean la sesión única, cancelan trabajos activos, inician nueva consulta o cierran sesión. \\
+\rowcolor{UPVlight!60}
+\code{POST /api/session-activity}, \code{/api/reset} & Renuevan el plazo de inactividad por interacción real y permiten restablecimiento explícito. \\
+\code{POST /api/query}, \code{/api/query-status} & Procesan la consulta RAG y reportan la fase de ejecución confirmada. \\
+\rowcolor{UPVlight!60}
+\code{POST /api/voice/capture}, \code{/api/voice/transcribe} & Reservan la captura del micrófono y transcriben el audio binario con Whisper en memoria. \\
+\code{POST /api/voice/speak}, \code{/api/voice/intro}, \code{/api/voice/finish} & Sintetizan segmentos WAV de respuestas retenidas o saludos con Kokoro ONNX y liberan la reserva de audio. \\
+\rowcolor{UPVlight!60}
+\code{GET /api/documents/\{id\}/}\newline\code{original.pdf} & Permite abrir el PDF original citado directamente en la página correspondiente. \\
+\arrayrulecolor{UPVgold}\bottomrule[1pt]\arrayrulecolor{UPVline}
+\end{reporttable}
