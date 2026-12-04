@@ -223,7 +223,11 @@ class Conversation:
         if len(parts) == 2:
             return await self._answer_pair(parts, history)
         if len(parts) > 2:
-            return "needs_clarification", "Haz una o dos preguntas a la vez para que pueda verificar sus fuentes.", []
+            return (
+                "needs_clarification",
+                "Tu mensaje incluye varias preguntas a la vez. Para verificar bien las fuentes de cada una, envíame una o dos por turno y después continuamos con las demás.",
+                [],
+            )
         return await self._answer_question(text, history)
 
     async def _answer_pair(self, parts, history):
