@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv 0.13.6
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.6"
+          enable-cache: true
+
+      - name: Install Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Sync locked Python environment
+        run: uv sync --locked --python 3.14.9
+
+      - name: Run unit tests (including JSON Schema contracts)
+        run: uv run --locked --offline python -m unittest discover -s tests/unit
+
+      - name: Run HTTP integration tests
+        run: uv run --locked --offline python -m unittest discover -s tests/integration
+
+      - name: Check product imports
+        run: uv run --locked --offline python -c "import apps.backend.server, apps.knowledge_admin.server, deploy.run_kiosk, ingestion.pdf_rag_ingest"
+
+      - name: Run Node voice input and control tests
+        run: node --test tests/e2e/voice_input.test.mjs tests/e2e/voice_input_controls.test.mjs
+
+      - name: Check frontend JavaScript syntax
+        run: |
+          for file in apps/kiosk/*.js; do
+            node --check "$file"
+          done
+
+      - name: Check whitespace and conflict markers
+        run: git diff --check
