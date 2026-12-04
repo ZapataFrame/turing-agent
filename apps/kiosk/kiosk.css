@@ -136,9 +136,18 @@ body { background: radial-gradient(ellipse at 22% 48%, #792a85 0, transparent 62
 #session-tools { justify-content: flex-end; position: absolute; inset: -.8rem -.8rem auto auto; }
 #session-tools button { min-height: 2.75rem; padding: .35rem .8rem; border-radius: 2rem; font-size: .75rem; background: #ffffffa6; }
 .chat-thread {
-  min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #b4a6bd transparent; scrollbar-width: thin;
-  flex: 1; margin-bottom: -1.25rem;
-  padding: .15rem 0 1.85rem 0; scroll-padding-block: 1rem 2rem;
+  --scrollbar-thumb: #9583a3;
+  --scrollbar-track: transparent;
+  min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); scrollbar-width: thin;
+  flex: 1; margin-right: -.95rem; margin-bottom: -1.25rem;
+  padding: .15rem .95rem 1.85rem 0; scroll-padding-block: 1rem 2rem;
+}
+@supports not (scrollbar-color: auto) {
+  .chat-thread { scrollbar-width: auto; }
+  .chat-thread::-webkit-scrollbar { width: 6px; }
+  .chat-thread::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 999px; }
+  .chat-thread::-webkit-scrollbar-track { background: var(--scrollbar-track); }
 }
 .chat-welcome, .answer { background: #fff; border: 0; border-radius: 1.1rem; padding: 1.3rem; box-shadow: 0 4px 12px #2811320c; }
 .chat-welcome { display: flex; align-items: start; gap: .8rem; margin-bottom: 1rem; }
@@ -227,6 +236,7 @@ textarea { min-width: 0; min-height: 5.5rem; max-height: 10rem; resize: vertical
 }
 @media (max-width: 33rem) {
 .conversation { padding: 1rem; border-radius: 1.3rem; }
+.chat-thread { margin-right: -.55rem; padding-right: .55rem; }
 .chat-heading { padding-top: 3.1rem; padding-bottom: 1rem; }
 .chat-heading h1 { font-size: 1.7rem; }
 #session-tools { inset: -.3rem -.3rem auto auto; }
