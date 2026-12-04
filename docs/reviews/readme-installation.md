@@ -29,3 +29,11 @@ Logs y capturas locales en `runtime/readme-design/` y `runtime/readme-refinement
 No se ejecutó `--system` ni se probó una instalación completa en un equipo limpio. No se recompiló, importó o activó corpus para verificar el instalador, ni se sustituyeron credenciales, configuración o modelos del kiosco habitual. Las capturas usan personajes y Ollama reales en una instancia aislada; no certifican vigencia institucional ni voz audible. Los lanzadores PowerShell tienen revisión de código; su ejecución nativa y aceptación Windows siguen pendientes.
 
 La skill personal de README y las plantillas LaTeX de Documentos se actualizaron fuera del repositorio. No forman parte de los archivos de este PR.
+
+## Hero, funciones y capturas aportadas por el usuario
+
+- Conservados los dos textos del hero editados por el usuario; se sustituyó el icono por una adaptación vectorial de Jaguar chibi, con la cabeza elevada y predominante. SVG autónomo, sin imágenes externas ni scripts.
+- Se completó gestión del conocimiento y búsqueda web; las funciones descritas se contrastaron con el código y las guías. La entrada por micrófono aún está deshabilitada y no se anuncia como implementada.
+- Recuperadas 21 imágenes de Clipse a `~/images/kiosk-upv-clipboard-2026-12-03/`, con manifiesto de hashes y una selección documentada. Cinco copias exactas se integran en el README. No se capturó de nuevo la aplicación ni se alteró el historial.
+- GitHub GFM conserva 17 imágenes, tres tablas y dos desplegables. HTML devuelto por GitHub revisado en una vista previa con CSS local a 1280 y 390 px: imágenes cargadas, cuatro cabeceras compactas en móvil y sin desbordamiento horizontal.
+- Enlaces, anclas, XML, conservación de los textos y hashes de las capturas verificados; `git diff --check` correcto. Evidencia en `runtime/readme-hero/`. Corrección preparada para publicación directa en main por solicitud del usuario.

@@ -2,10 +2,6 @@
 
 <div align="center">
 
-# Kiosco UPV
-
-Un asistente virtual para preguntar sobre la UPV, consultar documentos y escuchar respuestas con personajes animados.
-
 [![Instalación](https://img.shields.io/badge/Instalaci%C3%B3n-610E61?style=for-the-badge&logo=gnubash&logoColor=white)](#instalar-desde-cero) [![Personajes](https://custom-icon-badges.demolab.com/badge/Personajes-824A91?style=for-the-badge&logo=people&logoColor=white)](#personajes) [![Capturas](https://custom-icon-badges.demolab.com/badge/Capturas-4B1753?style=for-the-badge&logo=image&logoColor=white)](#en-pantalla) [![Documentación](https://img.shields.io/badge/Documentaci%C3%B3n-7F438C?style=for-the-badge&logo=readthedocs&logoColor=white)](docs/operations/installation.md)
 
 </div>
@@ -13,6 +9,7 @@ Un asistente virtual para preguntar sobre la UPV, consultar documentos y escucha
 <a id="personajes"></a>
 
 ## <picture><source media="(max-width: 600px)" srcset="docs/media/readme/characters-small.svg"><img src="docs/media/readme/characters.svg" alt="Personajes" width="1280"></picture>
+Elige el personaje y su estilo de conversación desde el selector del kiosco. Cada uno cuenta con su propia voz.
 
 <table>
 <tr><th align="center">Jaguar chibi</th><th align="center">Mika Turing</th></tr>
@@ -21,12 +18,10 @@ Un asistente virtual para preguntar sobre la UPV, consultar documentos y escucha
 <td align="center"><img src="docs/media/characters/mika-turing.webp" alt="Mika Turing" width="300"></td>
 </tr>
 <tr>
-<td align="center">Cercano y juguetón.<br>Una consulta, paso a paso.</td>
-<td align="center">Orgullosa y expresiva.<br>Un favor real, con fuentes.</td>
+<td align="center">Cercano y juguetón.</td>
+<td align="center">Orgullosa y expresiva.</td>
 </tr>
 </table>
-
-También puedes elegir a **Jaguar UPV** o **Panterita**.
 
 <a id="en-pantalla"></a>
 
@@ -36,7 +31,34 @@ También puedes elegir a **Jaguar UPV** o **Panterita**.
 |---|---|
 | [![Jaguar chibi en el kiosco](docs/media/kiosk-desktop.png)](docs/media/kiosk-desktop.png) | [![Mika Turing en el kiosco](docs/media/kiosk-mika.png)](docs/media/kiosk-mika.png) |
 
-Pregunta por escrito, revisa las fuentes, copia o escucha la respuesta. Puedes silenciar la voz, detener una lectura o comenzar una nueva consulta.
+Escribe una pregunta o elige una consulta rápida. Revisa las fuentes de la respuesta y escucha su lectura con el personaje seleccionado.
+
+- **Respuestas con fuentes:** consulta las páginas de los PDF que respaldan cada respuesta.
+- **Lectura y copia:** escucha, detén o copia cualquier respuesta del historial de la sesión; también puedes silenciar la voz.
+- **Control de la sesión:** cancela una consulta, empieza otra o termina la sesión.
+
+## Gestión del conocimiento
+
+Desde el panel de administración puedes cargar PDF, revisar su procesamiento y decidir qué documentos utiliza el asistente.
+
+| Catálogo de documentos | PDF y contenido extraído |
+|---|---|
+| [![Catálogo con búsqueda y filtros por disponibilidad](docs/media/admin-documents.png)](docs/media/admin-documents.png) | [![Vista del PDF original junto al contenido extraído de cada página](docs/media/admin-content.png)](docs/media/admin-content.png) |
+
+- **Carga por lotes:** agrega varios PDF, indica su tema y periodo y sigue el progreso del procesamiento.
+- **Revisión del contenido:** busca documentos, abre el PDF original y compara sus páginas con el texto y los fragmentos extraídos.
+- **Versiones y disponibilidad:** incorpora una versión nueva o deshabilita un documento para que deje de utilizarse en las respuestas.
+
+<details>
+<summary>Ver la carga de documentos</summary>
+
+[![Carga de PDF con tema, periodo y resumen del envío](docs/media/admin-upload.png)](docs/media/admin-upload.png)
+
+</details>
+
+### Búsqueda en Internet
+
+Si activas Tavily, el asistente puede buscar en páginas públicas cuando los documentos no cubren la pregunta. La respuesta incluye enlaces a las fuentes consultadas.
 
 <a id="instalar-desde-cero"></a>
 
