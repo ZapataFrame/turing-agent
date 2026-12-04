@@ -1,9 +1,14 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es-MX">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Kiosco de orientación de la Universidad Politécnica de Victoria con respuestas respaldadas por documentos institucionales y asistente de voz local.">
+  <meta name="theme-color" content="#300c3d">
+  <meta name="color-scheme" content="light">
   <title>Kiosco UPV | Universidad Politécnica de Victoria</title>
+  <link rel="icon" type="image/png" href="/upv-logo.png">
+  <link rel="preload" href="/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/ui.css">
   <link rel="stylesheet" href="/kiosk.css">
   <script type="module" src="/kiosk.js"></script>
@@ -20,7 +25,7 @@
         <p class="eyebrow">UPV / ASISTENTE VIRTUAL</p>
         <h1 id="chat-title">¿En qué te puedo orientar?</h1>
       </header>
-      <div class="chat-thread" role="region" aria-label="Conversación">
+      <div class="chat-thread" role="region" aria-label="Conversación" tabindex="0">
       <div class="chat-welcome"><span class="welcome-mark" aria-hidden="true">✦</span><p><span id="welcome-introduction">Hola. Soy el asistente del kiosco de la UPV.</span><small>Escribe tu pregunta o elige un tema para comenzar.</small></p></div>
       <p id="playback-announcement" class="visually-hidden" role="status" aria-atomic="true"></p>
       <p id="query-phase-announcement" class="visually-hidden" role="status"></p>
@@ -46,7 +51,7 @@
         <div class="composer">
           <div class="question-field" data-locked="false">
             <span id="question-lock" class="question-lock" aria-hidden="true" hidden></span>
-            <textarea id="question" rows="2" maxlength="2000" placeholder="Escribe aquí tu pregunta…" aria-describedby="question-hint question-count" required></textarea>
+            <textarea id="question" rows="2" maxlength="2000" enterkeyhint="send" placeholder="Escribe aquí tu pregunta…" aria-describedby="question-hint question-count" required></textarea>
             <div class="field-meta">
               <span id="question-count">0/2000</span>
               <div class="composer-actions controls">
@@ -72,7 +77,7 @@
       <h2 id="presentation-title" class="visually-hidden" tabindex="-1">Asistente virtual</h2>
       <div class="presentation-tools">
         <button id="personalize" class="personalize-button" type="button" aria-label="Personalizar asistente" title="Cambiar personaje o estilo" aria-haspopup="dialog" hidden></button>
-      <div class="status-stack" aria-label="Estado del asistente">
+      <div class="status-stack">
         <p id="assistant-phase" data-phase="ready" role="status">Listo</p>
         <p id="status" class="notice feedback" role="status"></p>
         <p id="intro-status" class="notice feedback" role="status"></p>
@@ -91,19 +96,23 @@
         <span class="visually-hidden" id="voice-status" role="status"></span>
       </div>
       <div id="avatar" class="avatar" hidden>
-        <canvas id="character" aria-label="Personaje del kiosco"></canvas>
+        <canvas id="character" role="img" aria-label="Personaje animado del kiosco"></canvas>
       </div>
-      <dialog id="character-dialog" aria-labelledby="avatar-title">
+      <dialog id="character-dialog" closedby="any" aria-labelledby="avatar-title">
         <header class="dialog-heading"><h2 id="avatar-title">Elige un personaje</h2><button id="close-characters" type="button" aria-label="Cerrar personajes">✕</button></header>
         <div id="avatar-grid" class="avatar-grid" role="group" aria-labelledby="avatar-title"></div>
         <p id="avatar-feedback" class="avatar-feedback" role="status"></p>
       </dialog>
       <p id="credit" hidden></p>
     </aside>
-    <dialog id="external-dialog" aria-labelledby="external-title" aria-describedby="external-description">
+    <dialog id="external-dialog" closedby="any" aria-labelledby="external-title" aria-describedby="external-description">
       <h2 id="external-title">Abrir sitio externo</h2>
       <p id="external-description">Se abrirá un sitio externo en otra pestaña.</p>
       <p id="external-domain"></p>
+      <label class="external-remember" for="external-skip">
+        <input id="external-skip" type="checkbox">
+        <span>No volver a preguntar en esta sesión</span>
+      </label>
       <div class="controls"><button id="external-cancel" type="button" autofocus>Cancelar</button><a id="external-open" class="external-open" target="_blank" rel="noopener noreferrer">Abrir sitio</a></div>
     </dialog>
   </main>

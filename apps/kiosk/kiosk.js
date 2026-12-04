@@ -8,7 +8,7 @@ import { IdleSession } from "/idle-session.js";
 
 const byId = (id) => document.getElementById(id);
 const ui = Object.fromEntries(
-  ["playback-announcement", "query-phase-announcement", "idle-countdown", "idle-progress", "idle-progress-fill", "idle-announcement", "idle-error", "external-dialog", "external-domain", "external-open", "external-cancel", "history-limit", "voice-mute", "voice-status", "question-count", "session-tools", "new", "end", "campus", "answer",
+  ["playback-announcement", "query-phase-announcement", "idle-countdown", "idle-progress", "idle-progress-fill", "idle-announcement", "idle-error", "external-dialog", "external-domain", "external-skip", "external-open", "external-cancel", "history-limit", "voice-mute", "voice-status", "question-count", "session-tools", "new", "end", "campus", "answer",
    "query-form", "question", "question-lock", "send", "microphone", "capture-status",
    "status", "retry", "reset", "idle", "avatar", "credit",
    "personalize", "character-dialog", "close-characters",
@@ -268,6 +268,7 @@ function updateWelcome() {
 function resetView({ restoreAvatar = true } = {}) {
   clearQuery();
   state.muted = false;
+  skipExternalConfirm = false;
   renderAvatarCatalog(state.health?.avatars || []);
   selectedVoice = "default";
   ui["character-dialog"].close();
@@ -512,13 +513,19 @@ async function command(name, focus = ui.question) {
 }
 
 let externalOrigin = null;
+let skipExternalConfirm = false;
 function link(label, url, options) {
   const anchor = safeLink(label, url, options);
   if (anchor?.hasAttribute("data-external")) {
     anchor.addEventListener("click", (event) => {
+      if (skipExternalConfirm) {
+        if (isPlaybackWork(state.work)) void command("stop_response", anchor);
+        return;
+      }
       event.preventDefault();
       externalOrigin = anchor;
       ui["external-domain"].textContent = new URL(anchor.href).hostname;
+      ui["external-skip"].checked = false;
       ui["external-open"].href = anchor.href;
       ui["external-dialog"].showModal();
     });
@@ -528,13 +535,27 @@ function link(label, url, options) {
 ui["external-dialog"].addEventListener("close", () => {
   if (externalOrigin?.isConnected) externalOrigin.focus({ preventScroll: true });
   externalOrigin = null;
+  ui["external-skip"].checked = false;
   ui["external-open"].removeAttribute("href");
 });
 ui["external-cancel"].addEventListener("click", () => ui["external-dialog"].close());
 ui["external-open"].addEventListener("click", () => {
+  if (ui["external-skip"].checked) skipExternalConfirm = true;
   if (isPlaybackWork(state.work)) void command("stop_response", externalOrigin);
   ui["external-dialog"].close();
 });
+if (!("closedBy" in HTMLDialogElement.prototype)) {
+  const outside = (event, dialog) => {
+    const rect = dialog.getBoundingClientRect();
+    return event.clientX < rect.left || event.clientX > rect.right
+      || event.clientY < rect.top || event.clientY > rect.bottom;
+  };
+  for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+    let pressedOutside = false;
+    dialog.addEventListener("pointerdown", (event) => { pressedOutside = outside(event, dialog); });
+    dialog.addEventListener("pointerup", (event) => { if (pressedOutside && outside(event, dialog)) dialog.close(); });
+  }
+}
 
 function render(heading, text, citations = [], turn = null) {
   ui["query-phase-announcement"].textContent = "";
