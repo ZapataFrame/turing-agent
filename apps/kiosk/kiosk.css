@@ -137,9 +137,8 @@ body { background: radial-gradient(ellipse at 22% 48%, #792a85 0, transparent 62
 #session-tools button { min-height: 2.75rem; padding: .35rem .8rem; border-radius: 2rem; font-size: .75rem; background: #ffffffa6; }
 .chat-thread {
   min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #b4a6bd transparent; scrollbar-width: thin;
-  scrollbar-gutter: stable;
-  flex: 1; margin-right: -.75rem; margin-bottom: -1.25rem;
-  padding: .15rem .25rem 1.85rem 0; scroll-padding-block: 1rem 2rem;
+  flex: 1; margin-bottom: -1.25rem;
+  padding: .15rem 0 1.85rem 0; scroll-padding-block: 1rem 2rem;
 }
 .chat-welcome, .answer { background: #fff; border: 0; border-radius: 1.1rem; padding: 1.3rem; box-shadow: 0 4px 12px #2811320c; }
 .chat-welcome { display: flex; align-items: start; gap: .8rem; margin-bottom: 1rem; }
