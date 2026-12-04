@@ -1,0 +1,30 @@
+\section*{Resumen}
+\addcontentsline{toc}{section}{Resumen}
+El proyecto consiste en un kiosco conversacional orientado a facilitar la
+consulta de información sobre la Universidad Politécnica de Victoria (UPV). El
+sistema recibe preguntas escritas o dictadas por micrófono con revisión del
+texto antes de enviarlas, y presenta respuestas respaldadas por documentos,
+acompañadas de sus fuentes. Además, puede leer cada respuesta en voz alta y
+mostrar un personaje animado para acompañar la atención.
+
+La información utilizada como respaldo procede de una colección organizada de
+documentos administrada desde un portal dedicado. Antes de responder, el sistema
+busca los pasajes relacionados con la pregunta, aplica controles de seguridad y
+privacidad (\textit{guardrails}) y comprueba que la evidencia respalde el dato
+solicitado. Cuando el catálogo no ofrece respaldo suficiente, lo indica,
+solicita una aclaración o, si está habilitado, consulta páginas públicas
+mediante Tavily sin incorporarlas al catálogo documental. Este flujo corresponde
+al enfoque de generación aumentada por recuperación (RAG).
+
+La aplicación web opera localmente mediante un servidor unificado en Python
+(\code{aiohttp}) y una interfaz modular en HTML5, CSS3 y JavaScript sin
+frameworks externos. Integra dictado local con Whisper, ingesta de PDF con
+Docling y OCR en español, búsqueda híbrida en SQLite, inferencia local en
+Ollama con Qwen 2.5 32B y Qwen3 Embedding 0.6B, síntesis de voz local con
+Kokoro ONNX y presentación animada con cuatro personajes propios en LivLiv.
+
+Este reporte documenta el propósito, el contexto, la arquitectura de la
+aplicación web, el funcionamiento del RAG y las herramientas del sistema, el
+diseño de los \textit{guardrails} y del \textit{system prompt}, la interfaz, la
+guía de instalación y ejecución, y el estado actual del proyecto al 4 de
+diciembre de 2026.

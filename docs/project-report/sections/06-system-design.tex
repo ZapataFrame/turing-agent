@@ -1,0 +1,97 @@
+\chapterstart{Funcionamiento del RAG y herramientas del sistema}
+\subsection{Organización general}
+El sistema separa la atención al visitante del mantenimiento de documentos y
+mantiene desacopladas la extracción, la búsqueda, la inferencia con modelos y la
+presentación. Los modelos de lenguaje y de embeddings se ejecutan localmente en
+Ollama, Whisper atiende el dictado local, Kokoro ONNX sintetiza la voz y LivLiv
+anima al personaje.
+
+\input{figures/architecture}
+
+\subsection{Ingesta y preparación documental}
+El flujo documental comienza al cargar uno o varios PDF desde el portal
+administrativo junto con su título, tema, periodo y procedencia. El trabajador
+de ingesta calcula el hash SHA-256 del archivo original, extrae texto, bloques,
+listas y tablas mediante Docling 2.139.0 y aplica reconocimiento óptico con
+Tesseract en español (\code{spa}) en las páginas que no contienen capa de texto
+seleccionable.
+
+El contenido extraído se divide en fragmentos que conservan su documento,
+versión, sección, página y vigencia. Posteriormente, Qwen3 Embedding 0.6B
+genera la representación vectorial de cada fragmento y SQLite almacena el
+catálogo, el índice léxico FTS5 y los vectores asociados al modelo vigente. La
+publicación opera por generación atómica: si una sustitución falla, la versión
+anterior permanece activa sin interrumpir el servicio.
+
+\subsection{Planificación, búsqueda híbrida y lectura directa}
+Cuando llega una pregunta válida, el motor RAG ejecuta una secuencia ordenada:
+
+\begin{enumerate}
+\item \textbf{Contexto y división de preguntas:} utiliza una ventana acotada de
+hasta dos turnos previos para resolver seguimientos (por ejemplo, preguntas
+sobre una carrera mencionada en el turno anterior). Si el mensaje contiene dos
+preguntas distintas, las atiende y cita por separado; si excede dos preguntas en
+un mismo turno, solicita dividirlas para verificar bien las fuentes de cada una.
+\item \textbf{Rutas rápidas y lectura directa:} las consultas sobre la ubicación
+general del campus se responden con la ficha registrada del SIC y el enlace de
+mapa. De forma similar, consultas estructuradas con datos explícitos e
+inequívocos —como oferta educativa, duración de programas, tarifas o fechas de
+un periodo específico— pueden leerse directamente desde los fragmentos
+habilitados sin invocar al modelo de lenguaje, reduciendo latencia y variabilidad.
+\item \textbf{Recuperación híbrida (BM25 + similitud coseno + RRF):} sobre los
+documentos habilitados para el tema y periodo solicitados, el motor ejecuta en
+paralelo búsqueda léxica mediante BM25 (SQLite FTS5) y búsqueda semántica por
+similitud coseno con Qwen3 Embedding 0.6B, validando que los vectores en caché
+correspondan al catálogo y modelo activos. Ambas listas se combinan con fusión
+por rango recíproco (RRF), se eliminan duplicados de tablas o celdas combinadas
+y se selecciona un conjunto acotado de hasta 12 segmentos (máximo 2\,200
+caracteres) para la etapa de lectura.
+\item \textbf{Selección de evidencia y respaldo web opcional:} sobre los
+segmentos candidatos interviene Qwen 2.5 32B bajo un esquema cerrado de
+selección extractiva. Si el catálogo local no cubre la pregunta y Tavily está
+habilitado, el sistema consulta páginas públicas acotadas y pasa sus pasajes por
+el mismo proceso de selección y verificación, manteniendo las citas web fuera
+del catálogo PDF.
+\end{enumerate}
+
+\input{figures/retrieval}
+
+\Needspace{22\baselineskip}
+\subsection{Herramientas y modelos del sistema}
+La tabla siguiente recoge las herramientas y modelos configurados en este
+sistema. En particular, la selección estructurada y la composición emplean
+Qwen 2.5 32B en Ollama (configurable mediante variable de entorno junto con su
+huella SHA-256 verificada), sustituyendo la referencia liviana anterior.
+
+\begin{reporttable}{L{5.5cm}L{10.7cm}}
+\rowcolor{UPVdeep}\cabecerah{Herramienta / Modelo} & \cabecerah{Función en este sistema} \\\endhead
+\textbf{Qwen 2.5 32B} (\code{qwen2.5:32b}) & Modelo de lenguaje local en Ollama encargado de seleccionar segmentos de evidencia en JSON y elegir el plan de presentación. \\
+\rowcolor{UPVlight!60}
+\textbf{Qwen3 Embedding 0.6B} (\code{q8\_0}) & Modelo local de embeddings en Ollama para búsqueda semántica por similitud coseno. \\
+\textbf{Ollama} & Servicio local de inferencia en loopback (\code{127.0.0.1:11434}) con verificación de digest del modelo y bloqueo de etiquetas cloud. \\
+\rowcolor{UPVlight!60}
+\textbf{Python 3.14 + aiohttp 3.14.5} & Servidor web unificado del kiosco y portal administrativo, orquestador de sesiones y API HTTP. \\
+\textbf{jsonschema 4.26.0} & Validación estricta de solicitudes, respuestas, estados y salidas estructuradas del modelo. \\
+\rowcolor{UPVlight!60}
+\textbf{SQLite (FTS5 + vectores)} & Almacén local del catálogo PDF, generaciones activas, búsqueda léxica BM25 y vectores semánticos. \\
+\textbf{Docling 2.139.0 + Tesseract (\code{spa}) + Poppler} & Extracción de texto, bloques y tablas de PDF y OCR en español para páginas escaneadas (entorno Python 3.13 aislado). \\
+\rowcolor{UPVlight!60}
+\textbf{Whisper base} (faster-whisper 1.2.1) & Transcripción local del dictado en español sobre CPU (\code{int8}), en entorno Python 3.13 aislado y sin escribir audio a disco. \\
+\textbf{Kokoro ONNX 0.6.1 + FFmpeg} (\code{rubberband}) & Trabajador persistente de síntesis de voz local en memoria, con mezclas en español por personaje, normalización hablada, ajuste de tono y caché de saludos. \\
+\rowcolor{UPVlight!60}
+\textbf{HTML5, CSS3, ES Modules + LivLiv Player 0.5.1} & Interfaz modular sin frameworks externos y renderizado WebGL de los cuatro personajes propios. \\
+\textbf{Tavily} (opcional) & Búsqueda y extracción acotada de páginas públicas cuando los documentos locales no cubren la consulta. \\
+\rowcolor{UPVlight!60}
+\textbf{uv 0.13.6} & Gestión reproducible de entornos Python y dependencias fijadas mediante \textit{lockfiles}. \\
+\arrayrulecolor{UPVgold}\bottomrule[1pt]\arrayrulecolor{UPVline}
+\end{reporttable}
+
+\subsection{Sesiones, inactividad y controles}
+El kiosco mantiene una sesión activa por equipo. El plazo de inactividad por
+defecto es de 150 segundos (120 segundos de espera y un aviso transparente
+«¿Sigues ahí?» de 30 segundos con cuenta regresiva), configurable mediante
+entorno según las necesidades de instalación (por ejemplo, 300 segundos en la
+configuración local actual). Durante una consulta sin límite automático el
+vencimiento se suspende, y cualquier actividad real del visitante renueva la
+sesión. Ni las conversaciones ni los audios de entrada o salida se escriben en
+disco.

@@ -1,0 +1,30 @@
+\chapterstart{Fundamentos del sistema}
+\subsection{Generación aumentada por recuperación (RAG)}
+RAG es un método que conecta una pregunta con información de documentos antes
+de producir una respuesta. En este proyecto, el recorrido consiste en buscar
+pasajes útiles, seleccionar los datos que responden la consulta y mostrar sus
+fuentes. Los documentos pueden estar en el mismo equipo que ejecuta los modelos.
+
+La respuesta se construye de forma controlada. Para datos claros, como un
+horario o un importe, el programa puede leer directamente el pasaje. Cuando
+requiere la intervención del modelo, este selecciona segmentos de texto; la aplicación
+comprueba la selección y prepara la respuesta final.
+
+\subsection{Preparación del contenido documental}
+La preparación divide cada PDF en fragmentos pequeños para recuperar los
+pasajes relacionados con la consulta. Cada fragmento conserva su relación
+con la página y el documento original. El procesamiento de tablas y listas debe conservar
+la relación entre los datos y los encabezados que definen su significado.
+
+Cada fragmento conserva su título, sección y periodo. Una huella digital del
+archivo, llamada hash, permite detectar cambios e identificar la versión usada.
+
+\subsection{Búsqueda léxica y semántica}
+La búsqueda por palabras encuentra coincidencias concretas. Es útil para nombres
+de programas, trámites o plataformas. La búsqueda por significado permite
+relacionar expresiones diferentes relacionadas con un mismo tema.
+
+Para esta segunda búsqueda se utilizan embeddings: representaciones numéricas
+del texto que permiten comparar preguntas y documentos. Ambas formas se combinan
+porque cada una aporta información distinta. La semejanza entre textos ayuda
+a encontrar candidatos, pero no demuestra por sí sola que contengan la respuesta.

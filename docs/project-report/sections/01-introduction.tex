@@ -1,0 +1,30 @@
+\section{Introducción}
+La información académica y administrativa de la Universidad Politécnica de
+Victoria se distribuye entre convocatorias, reglamentos y documentos de sus
+distintas áreas. Consultarla requiere localizar la fuente correspondiente y
+distinguir los datos vigentes de los publicados en periodos anteriores.
+
+Este proyecto desarrolla un kiosco conversacional que reúne esa consulta en una
+aplicación web local. El sistema recibe preguntas escritas o dictadas mediante
+micrófono con revisión previa del borrador, busca información documental y
+presenta respuestas acompañadas de sus fuentes. La salida de voz y el personaje
+virtual complementan la presentación.
+
+La solución utiliza generación aumentada por recuperación (RAG) junto con reglas
+de control (\textit{guardrails}) y un \textit{system prompt} de selección
+extractiva para vincular cada respuesta con la evidencia disponible, evitar la
+invención de datos y reconocer cuándo los documentos no ofrecen respaldo
+suficiente.
+
+El conocimiento se mantiene en documentos actualizables, separado de los modelos.
+Los modelos de lenguaje y embeddings se ejecutan localmente mediante Ollama
+(Qwen 2.5 32B y Qwen3 Embedding 0.6B), Whisper realiza la transcripción local
+del dictado y Kokoro ONNX sintetiza la voz en memoria bajo la coordinación de un
+servidor web unificado. La preparación inicial cuenta con un instalador
+automatizado para configurar entornos y dependencias.
+
+El reporte presenta el contexto, los objetivos, los fundamentos técnicos, la
+arquitectura web y el flujo de respuestas, el funcionamiento del RAG y las
+herramientas del sistema, los \textit{guardrails} y el \textit{system prompt},
+la interfaz, las instrucciones para instalar y ejecutar el proyecto, y los
+próximos pasos previstos.
