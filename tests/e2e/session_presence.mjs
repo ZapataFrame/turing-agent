@@ -41,7 +41,7 @@ try {
   assert.equal(await page.locator('#question-state').count(),0);
   assert.equal((await page.locator('#question-count').textContent()).trim(),'0/2000');
   await page.getByRole('button',{name:'Silenciar voz',exact:true}).tap();
-  assert.equal(await page.locator('.voice-controls').evaluate(node=>getComputedStyle(node,'::after').display),'none','Touch activation must not leave a tooltip');
+  assert.equal(await page.locator('#voice-tooltip').evaluate(node=>getComputedStyle(node).visibility),'hidden','Touch activation must not leave a tooltip');
   holdQuery=true;
   const arrival=new Promise(resolve=>{queryArrived=resolve;});
   let phase='local_search';

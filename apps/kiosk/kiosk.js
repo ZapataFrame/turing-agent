@@ -8,7 +8,7 @@ import { IdleSession } from "/idle-session.js";
 
 const byId = (id) => document.getElementById(id);
 const ui = Object.fromEntries(
-  ["playback-announcement", "query-phase-announcement", "idle-countdown", "idle-progress", "idle-progress-fill", "idle-announcement", "idle-error", "external-dialog", "external-domain", "external-skip", "external-open", "external-cancel", "history-limit", "voice-mute", "voice-status", "question-count", "session-tools", "new", "end", "campus", "answer",
+  ["playback-announcement", "query-phase-announcement", "idle-countdown", "idle-progress", "idle-progress-fill", "idle-announcement", "idle-error", "external-dialog", "external-domain", "external-skip", "external-open", "external-cancel", "history-limit", "voice-mute", "voice-tooltip", "voice-status", "question-count", "session-tools", "new", "end", "campus", "answer",
    "query-form", "question", "question-lock", "send", "microphone", "capture-status",
    "status", "retry", "reset", "idle", "avatar", "credit",
    "personalize", "character-dialog", "close-characters",
@@ -191,7 +191,9 @@ function controls() {
     mute.replaceChildren(icon(symbol));
     mute.dataset.symbol = symbol;
   }
-  mute.parentElement.dataset.voiceHint = !state.health?.voices?.length ? "La voz no está disponible" : state.muted ? "Activar voz" : "Silenciar voz";
+  const voiceHint = !state.health?.voices?.length ? "La voz no está disponible" : state.muted ? "Activar voz" : "Silenciar voz";
+  mute.parentElement.dataset.voiceHint = voiceHint;
+  ui["voice-tooltip"].textContent = voiceHint;
   ui["voice-status"].textContent = !state.health?.voices?.length
     ? "La voz no está disponible. Puedes continuar por texto."
     : state.muted ? "Voz silenciada" : "";
@@ -839,14 +841,36 @@ async function speak({ intro = false, preparedAudio = null, turn = state.last } 
   }
 }
 
+let lastStageTooltipAt = 0;
+function wireStageTooltip(button) {
+  const host = button.parentElement;
+  const dismiss = () => {
+    if (!host.dataset.hintDismissed) lastStageTooltipAt = performance.now();
+    host.dataset.hintDismissed = "true";
+    delete host.dataset.instant;
+  };
+  const leave = () => {
+    lastStageTooltipAt = performance.now();
+    delete host.dataset.instant;
+    if (document.activeElement === button) host.dataset.hintDismissed = "true";
+  };
+  const allow = (event) => {
+    if (event?.type === "pointerenter" && event.pointerType === "touch") return;
+    const recent = performance.now() - lastStageTooltipAt < 350;
+    if (recent) host.dataset.instant = "true";
+    else delete host.dataset.instant;
+    delete host.dataset.hintDismissed;
+  };
+  button.addEventListener("pointerenter", allow);
+  button.addEventListener("pointerleave", leave);
+  button.addEventListener("focus", allow);
+  button.addEventListener("blur", dismiss);
+  button.addEventListener("keydown", event => { if (event.key === "Escape") dismiss(); });
+  return dismiss;
+}
 const muteButton = ui["voice-mute"];
-const hideVoiceHint = () => { muteButton.parentElement.dataset.hintDismissed = "true"; };
-const allowVoiceHint = () => { delete muteButton.parentElement.dataset.hintDismissed; };
-muteButton.addEventListener("pointerenter", allowVoiceHint);
-muteButton.addEventListener("pointerleave", hideVoiceHint);
-muteButton.addEventListener("focus", allowVoiceHint);
-muteButton.addEventListener("blur", hideVoiceHint);
-muteButton.addEventListener("keydown", event => { if (event.key === "Escape") hideVoiceHint(); });
+const hideVoiceHint = wireStageTooltip(muteButton);
+const hidePersonalizeHint = wireStageTooltip(ui.personalize);
 muteButton.addEventListener("click", async () => {
   hideVoiceHint();
   state.muted = !state.muted;
@@ -884,7 +908,10 @@ ui.send.addEventListener("click", (event) => {
 ui.new.addEventListener("click", () => command("new_query"));
 ui.end.addEventListener("click", () => command("end_session"));
 ui.retry.addEventListener("click", () => health({ retryAvatar: true }));
-ui.personalize.addEventListener("click", () => ui["character-dialog"].showModal());
+ui.personalize.addEventListener("click", () => {
+  hidePersonalizeHint();
+  ui["character-dialog"].showModal();
+});
 ui["close-characters"].addEventListener("click", () => ui["character-dialog"].close());
 ui["avatar-grid"].addEventListener("click", async (event) => {
   const card = event.target.closest("button[data-avatar-id]");

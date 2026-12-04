@@ -18,12 +18,11 @@
   <main id="main" class="upv-shell workspace" tabindex="-1">
     <section class="conversation panel" aria-labelledby="chat-title">
       <header class="chat-heading">
+        <h1 id="chat-title">¿En qué te puedo orientar?</h1>
         <nav id="session-tools" class="controls" aria-label="Controles de sesión" hidden>
           <button id="new" type="button">Nueva consulta</button>
           <button id="end" type="button">Terminar sesión</button>
         </nav>
-        <p class="eyebrow">UPV / ASISTENTE VIRTUAL</p>
-        <h1 id="chat-title">¿En qué te puedo orientar?</h1>
       </header>
       <div class="chat-thread" role="region" aria-label="Conversación" tabindex="0">
       <div class="chat-welcome"><span class="welcome-mark" aria-hidden="true">✦</span><p><span id="welcome-introduction">Hola. Soy el asistente del kiosco de la UPV.</span><small>Escribe tu pregunta o elige un tema para comenzar.</small></p></div>
@@ -76,7 +75,10 @@
     <aside class="presentation panel" aria-labelledby="presentation-title">
       <h2 id="presentation-title" class="visually-hidden" tabindex="-1">Asistente virtual</h2>
       <div class="presentation-tools">
-        <button id="personalize" class="personalize-button" type="button" aria-label="Personalizar asistente" title="Cambiar personaje o estilo" aria-haspopup="dialog" hidden></button>
+        <span class="stage-tool">
+          <button id="personalize" class="personalize-button" type="button" aria-label="Personalizar asistente" aria-describedby="personalize-tooltip" aria-haspopup="dialog" hidden></button>
+          <span id="personalize-tooltip" class="stage-tooltip" role="tooltip">Cambiar personaje</span>
+        </span>
       <div class="status-stack">
         <p id="assistant-phase" data-phase="ready" role="status">Listo</p>
         <p id="status" class="notice feedback" role="status"></p>
@@ -89,10 +91,11 @@
       </div>
 
       </div>
-      <div class="voice-controls">
-        <button id="voice-mute" type="button" aria-label="Silenciar voz" aria-pressed="false" aria-describedby="voice-status">
+      <div class="voice-controls stage-tool">
+        <button id="voice-mute" type="button" aria-label="Silenciar voz" aria-pressed="false" aria-describedby="voice-tooltip voice-status">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4V4Zm4 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
         </button>
+        <span id="voice-tooltip" class="stage-tooltip" role="tooltip">Silenciar voz</span>
         <span class="visually-hidden" id="voice-status" role="status"></span>
       </div>
       <div id="avatar" class="avatar" hidden>
