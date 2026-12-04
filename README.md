@@ -115,7 +115,7 @@ Si ya tienes configurada la contraseña, inicia sin `--set-admin-password`. Para
 [![Arquitectura del kiosco: consulta, administración PDF, modelos locales y presentación](docs/media/kiosk-architecture.svg)](docs/media/kiosk-architecture.svg)
 
 1. **Prepara los documentos.** Docling extrae texto y tablas; Tesseract reconoce las páginas escaneadas. Qwen3 Embedding convierte los fragmentos en vectores y SQLite conserva el catálogo y el índice de búsqueda.
-2. **Resuelve la consulta.** El servidor combina búsqueda por palabras y similitud de vectores. Lee campos documentados o usa Phi-4 Mini, mediante Ollama, para seleccionar pasajes; después valida las citas.
+2. **Resuelve la consulta.** Si dictas por micrófono, Whisper transcribe el audio localmente para revisar el borrador antes de enviarlo. El servidor combina búsqueda por palabras y similitud de vectores, lee campos documentados o usa Qwen 2.5 32B (u otro modelo local configurado en Ollama) para seleccionar pasajes y después valida las citas.
 3. **Presenta la respuesta.** El navegador muestra el texto y sus fuentes. Kokoro ONNX genera la voz en memoria y LivLiv anima al personaje.
 
 Tavily permite consultar páginas públicas cuando falta información en los PDF y la búsqueda web está activada. [Ver el flujo técnico](docs/architecture/unified-knowledge-workflow.md).
