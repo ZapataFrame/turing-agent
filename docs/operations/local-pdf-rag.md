@@ -16,7 +16,7 @@ Coloca `spa.traineddata` y `osd.traineddata` de Tesseract en `runtime/rag-assets
 
 ## Importar, revisar y retirar
 
-1. Compila e importa el corpus con los comandos del [README](../../README.md#compilar-e-importar-el-corpus). Abre `/admin/`, inicia sesión y comprueba el lote.
+1. Compila e importa el corpus con los comandos de la [guía manual](manual-installation.md#compilar-e-importar-el-corpus). Abre `/admin/`, inicia sesión y comprueba el lote.
 2. Para otros PDF, usa **Agregar PDF** para cargar archivos y asignar tema y periodo. **Lotes** muestra progreso, duplicados y errores. **Documentos** permite abrir el original y examinar los fragmentos de cada página.
 3. Los archivos sin procedencia quedan deshabilitados. Para registrar un original institucional, crea un manifiesto JSONL con `local_path` (relativo al manifiesto), `sha256`, `source_url`, `publisher`, `source_type: official_public` y `retrieved_at`. Incluye vigencia y periodo cuando estén respaldados. Si el original ya está cargado, usa `import-manifest RUTA --sha256 HASH` para vincular su ficha.
 4. El corpus compilado registra `synthetic_demo` y el alcance `0015-prototype-document-corpus`. La publicación requiere procedencia admitida, extracción completa y embeddings compatibles. Usa **Agregar versión** para una sustitución. Usa **Deshabilitar en el kiosco** para retirar su evidencia.
