@@ -15,7 +15,7 @@ import wave
 from apps.backend import server
 from apps.backend.kokoro_worker import prepare_spoken_text
 from apps.backend.settings import Config
-from apps.backend.voice import Voice, VoiceUnavailable
+from apps.backend.voice import KokoroWorkerPool, Voice, VoiceUnavailable
 
 
 def _make_pcm_wav(*, sample_rate: int = 24_000, frames: int = 2_400) -> bytes:
@@ -42,6 +42,59 @@ class KokoroVoiceTests(unittest.IsolatedAsyncioTestCase):
             prepare_spoken_text("Consulta los horarios en el calendario oficial."),
             "Consulta los horarios en el calendario oficial.",
         )
+
+    def test_prepare_spoken_text_normalizes_urls_emails_phones_bullets_and_acronyms(self) -> None:
+        spoken = prepare_spoken_text(
+            "Opciones UPV:\n• Consulta [Portal SIISU](https://www.upvictoria.edu.mx/siisu/) o https://www.upvictoria.edu.mx/dcta/.\n"
+            "• Correo: adm_eclass@upv.edu.mx · Tel: (834) 171 1100 · TSU y DGUTyP · $400 MXN"
+        )
+        self.assertNotIn("https://", spoken)
+        self.assertIn("U P V", spoken)
+        self.assertIn("Portal Sisu", spoken)
+        self.assertIn("el enlace mostrado.", spoken)
+        self.assertIn("adm guion bajo eclass arroba upv punto edu punto mx", spoken)
+        self.assertIn("834, 171, 11 00", spoken)
+        self.assertIn("T S U", spoken)
+        self.assertIn("D G U T y P", spoken)
+        self.assertIn("pesos mexicanos", spoken)
+
+    async def test_persistent_worker_pool_reuses_single_process_across_profiles(self) -> None:
+        wav = _make_pcm_wav()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            worker = root / "persistent_worker.py"
+            worker.write_text(
+                "import json, os, struct, sys\n"
+                "assert sys.argv[1] == '--serve'\n"
+                "pid_log = sys.argv[2] + '.pids'\n"
+                "with open(pid_log, 'a', encoding='utf-8') as f: f.write(f'{os.getpid()}\\n')\n"
+                "while True:\n"
+                "    h = sys.stdin.buffer.read(4)\n"
+                "    if not h: break\n"
+                "    n = struct.unpack('>I', h)[0]\n"
+                "    payload = json.loads(sys.stdin.buffer.read(n).decode('utf-8'))\n"
+                f"    out = {wav!r}\n"
+                "    sys.stdout.buffer.write(struct.pack('>BI', 0, len(out)) + out)\n"
+                "    sys.stdout.buffer.flush()\n",
+                encoding="utf-8",
+            )
+            k_model = root / "kokoro-v1.0.onnx"
+            k_voices = root / "voices-v1.0.bin"
+            k_model.touch()
+            k_voices.touch()
+            pool = KokoroWorkerPool()
+            try:
+                with patch("apps.backend.voice.KOKORO_WORKER", worker):
+                    first = Voice(kokoro_python=sys.executable, kokoro_model=str(k_model),
+                                  kokoro_voices=str(k_voices), kokoro_voice="ef_dora", worker_pool=pool)
+                    second = Voice(kokoro_python=sys.executable, kokoro_model=str(k_model),
+                                   kokoro_voices=str(k_voices), kokoro_voice="em_alex", worker_pool=pool)
+                    self.assertEqual(await first.synthesize("Hola"), wav)
+                    self.assertEqual(await second.synthesize("Saludos"), wav)
+            finally:
+                await pool.close()
+            pids = (root / "kokoro-v1.0.onnx.pids").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(pids), 1)
 
     async def test_kokoro_uses_one_worker_and_propagates_errors(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

@@ -24,8 +24,8 @@ from .web_search import TavilySearch
 from .sessions import CANCELLED, KioskError, Sessions
 from .speech_segments import speech_segments
 from .query_progress import report_phase
-from .voice import (MAX_TTS_DURATION_SECONDS, MAX_TTS_WAV_BYTES, Voice, VoiceInvalidInput,
-                    VoiceInvalidOutput, VoiceTimeout, VoiceUnavailable, validate_wav)
+from .voice import (KokoroWorkerPool, MAX_TTS_DURATION_SECONDS, MAX_TTS_WAV_BYTES, Voice,
+                    VoiceInvalidInput, VoiceInvalidOutput, VoiceTimeout, VoiceUnavailable, validate_wav)
 from .avatar_assets import avatar_thumbnail
 from .stt import SpeechInput, LIMIT as AUDIO_LIMIT
 
@@ -107,6 +107,8 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
     avatar_files = {key: Path(item["file"]).resolve() for key, item in avatars.items()}
     thumbnails = {}
     voice_choices = {}
+    intro_cache = {}
+    kokoro_pool = KokoroWorkerPool()
 
     def preview(key):
         path = avatar_files.get(key)
@@ -192,6 +194,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
                 "kokoro_model": config.kokoro_model,
                 "kokoro_voices": config.kokoro_voices,
                 "timeout": voice_timeout,
+                "worker_pool": kokoro_pool,
             }
             voice = voice or Voice(
                 **voice_options, kokoro_voice=config.kokoro_voice, kokoro_speed=config.kokoro_speed,
@@ -210,7 +213,9 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
                 yield
             finally:
                 sessions.close()
+                intro_cache.clear()
                 await speech_input.close()
+                await kokoro_pool.close()
 
     async def health(_request):
         try:
@@ -425,13 +430,21 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
             if value.get("avatar_id", "default") != avatar_id or voice_id != expected_voice:
                 raise KioskError("invalid_request", "La voz no corresponde a esta respuesta.", 400)
 
+        intro_key = (voice_id, value.get("avatar_id", "default"), announcement) if announcement is not None else None
+
         async def synthesize(text):
+            if intro_key is not None and intro_key in intro_cache:
+                return intro_cache[intro_key]
             audio = await engine.synthesize(text)
             try:
                 info = validate_wav(audio, max_bytes=MAX_TTS_WAV_BYTES,
                                     max_duration_seconds=MAX_TTS_DURATION_SECONDS)
             except VoiceInvalidInput as exc:
                 raise VoiceInvalidOutput("TTS produced invalid WAV output") from exc
+            if intro_key is not None:
+                if len(intro_cache) >= 16:
+                    intro_cache.clear()
+                intro_cache[intro_key] = (audio, info.duration_seconds)
             return audio, info.duration_seconds
 
         job = sessions.start_speech(value, lambda text: with_voice_errors(synthesize, text), announcement=announcement)
