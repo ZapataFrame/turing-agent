@@ -386,6 +386,34 @@ class OllamaIsolatedServerTests(unittest.IsolatedAsyncioTestCase):
             release.set()
             await runner.cleanup()
 
+    async def test_chat_caches_digest_health_within_ttl(self) -> None:
+        digest = "a" * 64
+        tags_calls = 0
+
+        async def handle_tags(_request: web.Request) -> web.Response:
+            nonlocal tags_calls
+            tags_calls += 1
+            return web.json_response({"models": [{"name": "phi4-mini:latest", "digest": digest}]})
+
+        async def handle_chat(_request: web.Request) -> web.Response:
+            return web.json_response({
+                "model": "phi4-mini",
+                "done": True,
+                "message": {"role": "assistant", "content": json.dumps({"status": "answered", "text": "ok"})},
+            })
+
+        runner, base_url = await _start_local_server(chat_handler=handle_chat, tags_handler=handle_tags)
+        try:
+            async with aiohttp.ClientSession() as session:
+                adapter = Ollama(session, base_url, "phi4-mini", 5.0, model_digest=digest, health_cache_ttl=30.0)
+                await adapter.chat(SAMPLE_MESSAGES, SAMPLE_SCHEMA)
+                await adapter.chat(SAMPLE_MESSAGES, SAMPLE_SCHEMA)
+                self.assertEqual(tags_calls, 1)
+                self.assertTrue(await adapter.health())
+                self.assertEqual(tags_calls, 2)
+        finally:
+            await runner.cleanup()
+
 
 if __name__ == "__main__":
     unittest.main()

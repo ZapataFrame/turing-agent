@@ -23,6 +23,8 @@ class Config:
     top_k: int = 5
     pdf_rag_root: str = "runtime/rag-operational"
     web_search_enabled: bool = False
+    stt_python: str | None = None
+    stt_model: str | None = None
     kokoro_python: str | None = None
     kokoro_model: str | None = None
     kokoro_voices: str | None = None
@@ -41,6 +43,11 @@ class Config:
 
     def __post_init__(self):
         from .voice import validate_kokoro_factor, validate_kokoro_voice
+
+        for name in ('stt_python', 'stt_model'):
+            value = getattr(self, name)
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f'{name} must be a local path')
 
         if type(self.web_search_enabled) is not bool:
             raise ValueError("web_search_enabled must be a boolean")
@@ -147,6 +154,8 @@ def boolean_value(value):
 
 
 ENV_FIELDS = {
+    "UPV_STT_PYTHON": ("stt_python", str),
+    "UPV_STT_MODEL": ("stt_model", str),
     "UPV_WEB_SEARCH_ENABLED": ("web_search_enabled", boolean_value),
     "UPV_KIOSK_ID": ("kiosk_id", str),
     "UPV_KIOSK_PORT": ("listen_port", int),

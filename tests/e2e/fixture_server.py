@@ -71,7 +71,13 @@ async def serve(catalogue_root):
     config = Config(idle_warning_seconds=int(os.getenv("KIOSK_FIXTURE_IDLE_WARNING", "30")), idle_timeout_seconds=int(os.getenv("KIOSK_FIXTURE_IDLE_TIMEOUT", "300")), pdf_rag_root=str(catalogue_root), avatar_file=avatar, avatar_name="Jaguar chibi",
                     avatar_personalities={"custom-1121-7264d8": "confident"} if alternate.is_file() else None,
                     avatar_choices=choices if alternate.is_file() else None)
-    app = create_app(config, model=Model(), voice=Voice())
+    class SpeechInput:
+        ready = os.getenv("KIOSK_FAKE_STT") == "1"
+        async def transcribe(self, audio):
+            return "Ingeniería Mecatrónica"
+        async def close(self):
+            pass
+    app = create_app(config, model=Model(), voice=Voice(), speech_input=SpeechInput())
     runner = web.AppRunner(app, access_log=None, handler_cancellation=True)
     await runner.setup()
     try:

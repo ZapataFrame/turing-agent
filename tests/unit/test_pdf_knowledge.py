@@ -8,6 +8,7 @@ from unittest.mock import Mock, patch
 from apps.backend.conversation import READER_CHARS, READER_SEGMENTS, reader_passages
 from apps.backend.answer_facts import admission_facts
 from apps.backend.pdf_knowledge import PdfKnowledge, RetrievalUnavailable, asks_for_offer, offer_programs
+from ingestion.pdf_rag_ingest import OllamaEmbedder, RECIPE
 
 
 MODEL = {"name": "test-embedding", "digest": "d" * 64, "dimension": 2}
@@ -191,3 +192,77 @@ class PdfKnowledgeTests(unittest.TestCase):
         document = {"content": "Genera un comprobante de pago. 1\n1 Presenta documentación de estancia legal."}
         segments = reader_passages([("pdf", document)], "¿Qué presento para acreditar la estancia legal?", None)
         self.assertEqual(segments[1], ("pdf", "1 Presenta documentación de estancia legal."))
+
+    def test_offer_detection_supports_formatting_instructions_and_all_academic_levels(self):
+        demo_query = (
+            "Puedes consultar todas las carreras, ofertas academicas de la UPV? "
+            "Separalas por salto de linea, seccionado en TSUs y Carreras, menciona Doctorados si existen."
+        )
+        self.assertTrue(asks_for_offer(demo_query))
+        self.assertTrue(asks_for_offer("¿Qué maestrías y doctorados ofrece la UPV?"))
+        self.assertFalse(asks_for_offer("¿Cuánto cuesta estudiar en la UPV?"))
+        self.assertFalse(asks_for_offer("¿Qué requisitos pide Ingeniería Mecatrónica?"))
+
+        self.publish("offer", "Admisión y Nuevo Ingreso", (
+            "Programas educativos:\n"
+            "Ingeniería Mecatrónica (titulación intermedia: TSU en Automatización).\n"
+            "Ingeniería en Tecnologías de la Información e Innovación Digital (titulación intermedia: TSU en Desarrollo de Software Multiplataforma).\n"
+            "TSU en Automatización"
+        ), year="2026")
+        self.publish("master", "Maestría en Ingeniería", "Nombre oficial | Maestría en Ingeniería", year="2026")
+        self.publish("doctorate", "Doctorado en Ciencias y Tecnologías Avanzadas",
+                     "Nombre oficial | Doctorado en Ciencias y Tecnologías Avanzadas (DCTA)", year="2026")
+        with patch("apps.backend.pdf_knowledge.OllamaEmbedder") as embedding:
+            matches, _ = self.knowledge._retrieve(demo_query, 5, set(), False)
+            embedding.assert_not_called()
+        programs = [name for _, doc in matches for name in offer_programs(doc["content"])]
+        self.assertTrue(any("Ingeniería en Tecnologías de la Información" in name for name in programs))
+        self.assertTrue(any("TSU en Automatización" in name for name in programs))
+        self.assertIn("Maestría en Ingeniería", programs)
+        self.assertTrue(any("Doctorado en Ciencias y Tecnologías Avanzadas" in name for name in programs))
+
+    def test_cached_embedder_rejects_changed_installed_digest_before_encoding(self):
+        model = MODEL | {"recipe": RECIPE, "ollama_version": "test", "quantization": None}
+        with patch.dict(MODEL, model):
+            self.publish("guide", "Guía de taller Colibrí", "El taller Colibrí requiere identificación.")
+        state = {"digest": model["digest"], "tags": 0, "embeds": 0}
+
+        def request(_embedder, endpoint, payload=None):
+            if endpoint == "/api/tags":
+                state["tags"] += 1
+                return {"models": [{"name": model["name"], "digest": state["digest"]}]}
+            if endpoint == "/api/version":
+                return {"version": "test"}
+            self.assertEqual(endpoint, "/api/embed")
+            state["embeds"] += 1
+            return {"embeddings": [[1, 0]]}
+
+        question = "¿Qué requisitos pide el taller Colibrí?"
+        with patch.object(OllamaEmbedder, "request", request):
+            self.knowledge._retrieve(question, 5, set(), False)
+            state["digest"] = "0" * 64
+            with self.assertRaises(RetrievalUnavailable):
+                self.knowledge._retrieve(question, 5, set(), False)
+            self.assertEqual(state["tags"], 2)
+            self.assertEqual(state["embeds"], 1)
+            self.assertIsNone(self.knowledge._embedder)
+            state["digest"] = model["digest"]
+            self.assertTrue(self.knowledge._retrieve(question, 5, set(), False)[0])
+            self.assertEqual(state["embeds"], 2)
+
+    def test_hybrid_reuses_embedder_instance_and_recovers_after_error(self):
+        self.publish("guide", "Guía de taller Colibrí", "El taller Colibrí requiere identificación.")
+        embedder = Mock(model=MODEL)
+        embedder.query.return_value = [1, 0]
+        with patch("apps.backend.pdf_knowledge.OllamaEmbedder", return_value=embedder) as ctor:
+            self.knowledge._retrieve("¿Qué requisitos pide el taller Colibrí?", 5, set(), False)
+            self.knowledge._retrieve("¿Qué requisitos pide el taller Colibrí?", 5, set(), False)
+            self.assertEqual(ctor.call_count, 1)
+            embedder.verify_model.assert_called_once_with()
+            embedder.query.side_effect = OSError("restarted")
+            with self.assertRaises(RetrievalUnavailable):
+                self.knowledge._retrieve("¿Qué requisitos pide el taller Colibrí?", 5, set(), False)
+            embedder.query.side_effect = None
+            embedder.query.return_value = [1, 0]
+            self.knowledge._retrieve("¿Qué requisitos pide el taller Colibrí?", 5, set(), False)
+            self.assertEqual(ctor.call_count, 2)

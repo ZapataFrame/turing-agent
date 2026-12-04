@@ -11,6 +11,10 @@
 
 La limpieza del 1 de diciembre de 2026 verificó las suites unitarias, HTTP y Chromium. En un catálogo aislado, los 38 PDF compilados quedaron activos con Docling y Qwen3. También se verificaron el OCR de un escaneo en español y los cuatro perfiles Kokoro reales. Tavily se probó con respuestas simuladas.
 
+## Entrada por micrófono — 3 de diciembre de 2026
+
+Implementada localmente la [migración STT de Cortana](docs/decisions/0025-local-microphone-input.md): inicio y fin por clic, transcripción local con Whisper, revisión del borrador y envío explícito. Pruebas de captura y HTTP con dispositivos/motores simulados y una frase sintética con Whisper real. La aceptación con micrófono humano, ruido y Windows continúa pendiente.
+
 ## Pendiente de aceptación
 
 - Instalar en el equipo Windows objetivo y verificar arranque, dispositivos de salida, voces, WebGL y uso continuo.

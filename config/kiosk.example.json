@@ -32,29 +32,28 @@
   "kokoro_model": "runtime/voices/kokoro/kokoro-v1.0.onnx",
   "kokoro_voices": "runtime/voices/kokoro/voices-v1.0.bin",
   "kokoro_voice": {
-    "ef_dora": 0.4,
-    "am_puck": 0.3,
-    "af_sky": 0.3
+    "ef_dora": 0.75,
+    "em_alex": 0.15,
+    "af_sky": 0.1
   },
-  "kokoro_speed": 1.08,
+  "kokoro_speed": 1.06,
   "kokoro_lang": "es-419",
   "voice_name": "Jaguar chibi · Kokoro",
   "voice_choices": {
     "kokoro-jaguar-upv": {
       "name": "Jaguar UPV · Kokoro",
       "voice": {
-        "em_alex": 0.3,
-        "am_onyx": 0.7
+        "em_alex": 0.75,
+        "em_santa": 0.25
       },
-      "speed": 0.92,
+      "speed": 0.94,
       "lang": "es-419"
     },
     "kokoro-mika": {
       "name": "Mika Turing · Kokoro",
       "voice": {
-        "ef_dora": 0.4,
-        "jf_gongitsune": 0.35,
-        "af_bella": 0.25
+        "ef_dora": 0.75,
+        "jf_gongitsune": 0.25
       },
       "speed": 1.05,
       "lang": "es-419"
@@ -62,9 +61,8 @@
     "kokoro-panterita": {
       "name": "Panterita · Kokoro",
       "voice": {
-        "ef_dora": 0.4,
-        "jf_nezumi": 0.35,
-        "af_heart": 0.25
+        "ef_dora": 0.75,
+        "jf_nezumi": 0.25
       },
       "speed": 1.07,
       "lang": "es-419",

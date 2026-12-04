@@ -286,6 +286,71 @@ async def _write_stdin_and_close(
             pass
 
 
+class KokoroWorkerPool:
+    """Resident Kokoro subprocess pool shared across voice profiles."""
+
+    def __init__(self) -> None:
+        self._process: asyncio.subprocess.Process | None = None
+        self._key: tuple[str, str, str] | None = None
+        self._lock = asyncio.Lock()
+
+    async def close(self) -> None:
+        process, self._process, self._key = self._process, None, None
+        if process is None:
+            return
+        if process.returncode is None:
+            try:
+                process.kill()
+            except ProcessLookupError:
+                pass
+        await process.wait()
+
+    async def synthesize(
+        self,
+        executable: str,
+        model_path: Path,
+        voices_path: Path,
+        spec: dict[str, Any],
+        text: str,
+        *,
+        max_bytes: int,
+    ) -> bytes:
+        key = (executable, str(model_path), str(voices_path))
+        payload = json.dumps({"spec": spec, "text": text}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        async with self._lock:
+            try:
+                if self._process is None or self._process.returncode is not None or self._key != key:
+                    await self.close()
+                    self._process = await asyncio.create_subprocess_exec(
+                        executable, str(KOKORO_WORKER), "--serve", str(model_path), str(voices_path),
+                        stdin=asyncio.subprocess.PIPE,
+                        stdout=asyncio.subprocess.PIPE,
+                        stderr=asyncio.subprocess.DEVNULL,
+                    )
+                    self._key = key
+                assert self._process.stdin is not None and self._process.stdout is not None
+                self._process.stdin.write(struct.pack(">I", len(payload)) + payload)
+                await self._process.stdin.drain()
+                header = await self._process.stdout.readexactly(5)
+                code, size = struct.unpack(">BI", header)
+                if size > max_bytes:
+                    await self.close()
+                    raise VoiceInvalidOutput("TTS output exceeded maximum allowed size")
+                raw = await self._process.stdout.readexactly(size)
+                if code != 0:
+                    await self.close()
+                    raise VoiceUnavailable("Persistent Kokoro worker failed to synthesize")
+                return raw
+            except (asyncio.CancelledError, TimeoutError):
+                await self.close()
+                raise
+            except (VoiceInvalidOutput, VoiceUnavailable):
+                raise
+            except (EOFError, OSError, asyncio.IncompleteReadError) as exc:
+                await self.close()
+                raise VoiceUnavailable("Persistent Kokoro worker stopped unexpectedly") from exc
+
+
 class Voice:
     """Synthesize using one configured Kokoro ONNX voice or blend."""
 
@@ -302,6 +367,7 @@ class Voice:
         timeout: float = 15.0,
         max_text_chars: int = MAX_TTS_TEXT_CHARS,
         max_tts_wav_bytes: int = MAX_TTS_WAV_BYTES,
+        worker_pool: KokoroWorkerPool | None = None,
     ) -> None:
         kokoro_inputs = (kokoro_model, kokoro_voices, kokoro_voice)
         if kokoro_python is not None or any(value is not None for value in kokoro_inputs):
@@ -336,6 +402,7 @@ class Voice:
         self._max_tts_wav_bytes = _validate_positive_int(
             "max_tts_wav_bytes", max_tts_wav_bytes, MIN_WAV_BYTES, MAX_TTS_WAV_BYTES
         )
+        self._worker_pool = worker_pool
 
     def _kokoro_executable(self):
         if self._kokoro_model and self._kokoro_voices and self._kokoro_voice is not None:
@@ -367,7 +434,14 @@ class Voice:
                    json.dumps(spec, separators=(",", ":"), sort_keys=True)]
         try:
             async with asyncio.timeout(self._timeout):
-                raw_wav = await self._run_process(command, (cleaned + "\n").encode("utf-8"))
+                if self._worker_pool is not None:
+                    assert self._kokoro_model is not None and self._kokoro_voices is not None
+                    raw_wav = await self._worker_pool.synthesize(
+                        kokoro, self._kokoro_model, self._kokoro_voices, spec, cleaned,
+                        max_bytes=self._max_tts_wav_bytes,
+                    )
+                else:
+                    raw_wav = await self._run_process(command, (cleaned + "\n").encode("utf-8"))
                 self._validate_output(raw_wav)
                 if self._kokoro_pitch is not None and abs(self._kokoro_pitch - 1.0) > 1e-4:
                     raw_wav = await self._apply_pitch_in_memory(raw_wav, self._kokoro_pitch)

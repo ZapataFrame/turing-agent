@@ -258,9 +258,9 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
     async def test_invalid_schema_and_microphone_policy(self):
         invalid = await self.send_query(text=" ")
         self.assertEqual((await invalid.json())["code"], "invalid_request")
-        for path in ("/", "/admin/"):
+        for path, policy in (("/", "microphone=(self)"), ("/admin/", "microphone=()")):
             response = await self.client.get(path)
-            self.assertIn("microphone=()", response.headers["Permissions-Policy"])
+            self.assertIn(policy, response.headers["Permissions-Policy"])
 
     async def test_selector_failures_are_explicit(self):
         for failure, status, code in ((OllamaTimeout(), 504, "request_timeout"),
@@ -273,8 +273,10 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
     async def test_intro_routes_to_selected_voice_and_rejects_unknown_id(self):
         class Engine:
             tts_available = True
+            calls = 0
 
             async def synthesize(self, text):
+                self.calls += 1
                 self.spoken = text
                 return technical_wave(1)
 
@@ -296,9 +298,18 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(await alternate.read(), technical_wave(1))
                 self.assertIn("Escribe tu pregunta para comenzar.", engine.spoken)
                 self.assertFalse(hasattr(primary, "spoken"))
-        factory.assert_called_once_with(kokoro_python="python", kokoro_model="primary.onnx",
-                                        kokoro_voices="voices.bin", kokoro_voice="ef_dora",
-                                        kokoro_speed=1.0, kokoro_lang="es-419", kokoro_pitch=None, timeout=45.0)
+                self.assertEqual((await client.post("/api/voice/finish", json=request)).status, 204)
+                cached = await client.post("/api/voice/intro", json=correlation | {"request_id": "intro-2", "voice_id": "female"})
+                self.assertEqual(cached.status, 200)
+                self.assertEqual(await cached.read(), technical_wave(1))
+                self.assertEqual(engine.calls, 1)
+        kwargs = factory.call_args.kwargs
+        self.assertIsInstance(kwargs.pop("worker_pool"), server.KokoroWorkerPool)
+        self.assertEqual(kwargs, {
+            "kokoro_python": "python", "kokoro_model": "primary.onnx",
+            "kokoro_voices": "voices.bin", "kokoro_voice": "ef_dora",
+            "kokoro_speed": 1.0, "kokoro_lang": "es-419", "kokoro_pitch": None, "timeout": 45.0,
+        })
 
     async def test_health_exposes_avatar_voice_assignment(self):
         class Engine:

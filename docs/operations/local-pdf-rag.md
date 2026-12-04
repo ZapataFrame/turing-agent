@@ -25,6 +25,7 @@ Coloca `spa.traineddata` y `osd.traineddata` de Tesseract en `runtime/rag-assets
 
 - Docling extrae bloques y tablas con sus páginas. Si Poppler detecta una capa de texto escasa, las páginas sin contenido extraído pasan por Tesseract `spa`. El lote registra OCR, páginas faltantes y extracción parcial. Verifica tablas y OCR contra el original. Si Docling supera el presupuesto por documento, puedes ejecutar el trabajador separado con `worker --document-timeout 600` tras detener la instancia anterior.
 - `/api/health` informa si existe una generación activa y si el modelo de respuesta está listo. Una consulta general necesita embeddings coherentes con nombre, digest, dimensión y configuración del catálogo. Si cambian, prepara un catálogo aislado con los originales y sus manifiestos y reindexa antes de cambiar de ruta.
+- El cliente de embeddings se reutiliza, pero comprueba el digest instalado antes de cada nueva consulta general. Un cambio de identidad invalida la caché y produce un error explícito; no activa la búsqueda web.
 - Si un dato falta, revisa si el PDF está disponible, si se extrajo su página y si el periodo coincide. Comprueba una respuesta con cita y una consulta sin evidencia.
 - `Store.backup()` guarda SQLite y sus originales juntos, verifica integridad y hashes y requiere un directorio nuevo. Para restaurar, señala la carpeta resultante como catálogo operativo.
 

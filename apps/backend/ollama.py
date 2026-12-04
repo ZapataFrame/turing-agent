@@ -6,6 +6,7 @@ import asyncio
 import json
 import math
 import re
+import time
 from typing import Any
 
 import aiohttp
@@ -173,6 +174,7 @@ class Ollama:
         model: str,
         timeout: float | None,
         model_digest: str | None = None,
+        health_cache_ttl: float = 30.0,
     ) -> None:
         if not isinstance(client, aiohttp.ClientSession):
             raise TypeError("client must be an aiohttp.ClientSession")
@@ -188,6 +190,10 @@ class Ollama:
         ):
             raise ValueError("model_digest must be a lowercase SHA-256 digest")
         self._model_digest = model_digest
+        if isinstance(health_cache_ttl, bool) or not isinstance(health_cache_ttl, (int, float)) or not math.isfinite(health_cache_ttl) or health_cache_ttl < 0:
+            raise ValueError("health_cache_ttl must be a non-negative finite number")
+        self._health_cache_ttl = float(health_cache_ttl)
+        self._digest_verified_until = 0.0
         # Presentation plans contain only enum values and indices, never facts,
         # visitor text, audio or a conversation history.
         self.presentation_plans: dict[tuple[str, str, str], dict[str, Any]] = {}
@@ -204,6 +210,13 @@ class Ollama:
     def timeout(self) -> float | None:
         return self._timeout
 
+    async def _ensure_model_digest(self) -> bool:
+        if not self._model_digest:
+            return True
+        if self._health_cache_ttl > 0 and time.monotonic() < self._digest_verified_until:
+            return True
+        return await self.health()
+
     async def chat(
         self,
         messages: list[dict[str, Any]],
@@ -212,7 +225,7 @@ class Ollama:
     ) -> dict[str, Any]:
         """Send a non-streaming structured chat request to the local Ollama instance."""
         sanitized_messages = _validate_messages(messages)
-        if self._model_digest and not await self.health():
+        if self._model_digest and not await self._ensure_model_digest():
             raise OllamaUnavailable("The configured local model digest is unavailable")
         validated_schema = _validate_output_schema(output_schema)
         payload = {
@@ -235,13 +248,17 @@ class Ollama:
                     timeout=request_timeout,
                 ) as response:
                     if 300 <= response.status < 400:
+                        self._digest_verified_until = 0.0
                         raise OllamaUnavailable("Ollama redirect response rejected")
                     if response.status != 200:
+                        self._digest_verified_until = 0.0
                         raise OllamaUnavailable(f"Ollama returned HTTP {response.status}")
                     raw_body = await _read_bounded_bytes(response, MAX_CHAT_RESPONSE_BYTES)
         except TimeoutError as exc:
+            self._digest_verified_until = 0.0
             raise OllamaTimeout("Ollama chat request timed out") from exc
         except (aiohttp.ClientError, OSError) as exc:
+            self._digest_verified_until = 0.0
             raise OllamaUnavailable("Ollama service is unavailable") from exc
 
         try:
@@ -300,9 +317,13 @@ class Ollama:
         models = payload.get("models")
         if not isinstance(models, list):
             return False
-        return any(
+        healthy = any(
             _model_matches(self._model, entry)
             and not entry.get("remote_model") and not entry.get("remote_host")
             and (self._model_digest is None or entry.get("digest") == self._model_digest)
             for entry in models
         )
+        self._digest_verified_until = (
+            time.monotonic() + self._health_cache_ttl if healthy and self._health_cache_ttl > 0 else 0.0
+        )
+        return healthy

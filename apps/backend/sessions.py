@@ -247,6 +247,79 @@ class Sessions:
             raise KioskError(*CANCELLED)
         return {**value, "phase": phase}
 
+    def capture(self, value, action):
+        session = self.require(value)
+        if action == 'reserve':
+            if session.active:
+                raise KioskError(*BUSY)
+            if (value['request_id'] in session.speech_ids
+                    or value['request_id'] in session.results
+                    or value['request_id'] in session.completed):
+                raise KioskError(*REUSE)
+            remember(session.speech_ids, value['request_id'], True)
+            work = Work(value['request_id'], key_for(value), kind='capture', phase='reserved')
+            session.active = work
+            work.media_timer = asyncio.get_running_loop().call_later(50, self.cancel_capture, session, work)
+            self.touch(session)
+            return
+        work = session.active
+        if work is None or work.kind != 'capture' or work.request_id != value['request_id']:
+            if action == 'cancel':
+                return
+            raise KioskError(*CANCELLED)
+        if action == 'cancel':
+            self.cancel_capture(session, work)
+        elif (action, work.phase) in {('start', 'reserved'), ('stop', 'recording')}:
+            work.phase = 'recording' if action == 'start' else 'recorded'
+            work.media_timer.cancel()
+            work.media_timer = asyncio.get_running_loop().call_later(50, self.cancel_capture, session, work)
+            self.touch(session)
+        else:
+            raise KioskError(*BUSY)
+
+    def require_capture(self, value):
+        session = self.require(value)
+        work = session.active
+        if work is None or work.kind != 'capture' or work.request_id != value['request_id'] or work.phase != 'recorded':
+            raise KioskError(*CANCELLED)
+        return session, work
+
+    def cancel_capture(self, session, work):
+        if session.active is not work:
+            return
+        session.active = None
+        if work.media_timer:
+            work.media_timer.cancel()
+        if work.task and not work.task.done():
+            work.task.cancel()
+        if self.session is session:
+            self.touch(session)
+
+    def transcribe(self, value, operation):
+        session, work = self.require_capture(value)
+        work.phase = 'transcribing'
+        self.touch(session)
+        async def produce():
+            try:
+                async with asyncio.timeout(42):
+                    text = await operation()
+                self.require(value)
+                if session.active is not work:
+                    raise KioskError(*CANCELLED)
+                return text
+            except asyncio.CancelledError as exc:
+                raise KioskError(*CANCELLED) from exc
+            except TimeoutError as exc:
+                raise KioskError('request_timeout', 'La transcripción tardó demasiado.', 504, retryable=True) from exc
+            finally:
+                if session.active is work:
+                    session.active = None
+                    work.media_timer.cancel()
+                    self.touch(session)
+        work.task = asyncio.create_task(produce())
+        work.task.add_done_callback(self.observe_result)
+        return work.task
+
     def start_speech(self, value, operation, *, announcement=None):
         """Synthesize a WAV and keep the session busy during playback."""
         session = self.require(value)
@@ -317,8 +390,8 @@ class Sessions:
     def finish_speech(self, value):
         session = self.require(value)
         current = session.active
-        # A late acknowledgement must never release another reading or a query.
-        if current and current.kind != "query" and current.request_id == value["request_id"]:
+        # A late acknowledgement must never release another reading, capture, or query.
+        if current and current.kind in {"speech", "intro"} and current.request_id == value["request_id"]:
             if current.task and not current.task.done():
                 current.task.cancel()
             self.release_media(session, current)
@@ -334,7 +407,7 @@ class Sessions:
         session = self.require(payload)
         command = payload["command"]
         if command == "stop_response":
-            if session.active and session.active.kind != "query":
+            if session.active and session.active.kind in {"speech", "intro"}:
                 if session.active.request_id != payload["request_id"]:
                     raise KioskError("request_conflict", "La lectura ya cambió.", 409)
                 self.finish_speech(payload)

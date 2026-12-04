@@ -8,6 +8,7 @@ const paths = {
   stop: ['M6 6h12v12H6z'],
   send: ['M5 12h14', 'm13 6 6 6-6 6'],
   microphone: ['M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0V5Z', 'M5 10v2a7 7 0 0 0 14 0v-2', 'M12 19v3m-4 0h8'],
+  recording: ['M7 10v4', 'M12 7v10', 'M17 9v6'],
   lock: ['M5 10h14v11H5z', 'M8 10V7a4 4 0 0 1 8 0v3m-4 5v2'],
 };
 export function icon(name) {

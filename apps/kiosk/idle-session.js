@@ -65,7 +65,7 @@ export class IdleSession {
     this.closeTimer = setTimeout(() => {
       this.dialog.close();
       this.dialog.classList.remove('is-closing');
-    },180);
+    }, 160);
   }
 
   clear(animate=false) {

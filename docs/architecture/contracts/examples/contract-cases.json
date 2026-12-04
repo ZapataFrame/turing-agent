@@ -626,5 +626,57 @@
       "phase": "invented"
     },
     "valid": false
+  },
+  {
+    "case_id": "capture-valid",
+    "schema_file": "capture.schema.json",
+    "valid": true,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "upv-kiosk-local",
+      "session_id": "s-1",
+      "generation_epoch": 1,
+      "request_id": "capture-1",
+      "action": "reserve"
+    }
+  },
+  {
+    "case_id": "capture-invalid",
+    "schema_file": "capture.schema.json",
+    "valid": false,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "upv-kiosk-local",
+      "session_id": "s-1",
+      "generation_epoch": 1,
+      "request_id": "capture-1",
+      "action": "execute"
+    }
+  },
+  {
+    "case_id": "transcription-valid",
+    "schema_file": "transcription.schema.json",
+    "valid": true,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "upv-kiosk-local",
+      "session_id": "s-1",
+      "generation_epoch": 1,
+      "request_id": "capture-1",
+      "text": "Ingeniería Mecatrónica"
+    }
+  },
+  {
+    "case_id": "transcription-invalid",
+    "schema_file": "transcription.schema.json",
+    "valid": false,
+    "payload": {
+      "schema_version": "1.0.0",
+      "kiosk_id": "upv-kiosk-local",
+      "session_id": "s-1",
+      "generation_epoch": 1,
+      "request_id": "capture-1",
+      "text": ""
+    }
   }
 ]

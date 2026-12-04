@@ -20,8 +20,8 @@ WINDOW_TERMS = frozenset(
 )
 QUERY_FILLER = frozenset(
     "actual actuales actualmente ahora aparece aparecen ayuda busca buscar cuales cuantas cuanto cuantos dame "
-    "datos dime encuentra exacta exacto explica hoy incluye incluyen indica indican informacion lista "
-    "menciona mencionan mencioname muestra muestrame nombres ofrece ofrecen presenta presentan saber "
+    "datos decirme dime encuentra exacta exacto explica favor hoy incluye incluyen indica indican informacion lista "
+    "menciona mencionan mencioname muestra muestrame nombres ofrece ofrecen podrias presenta presentan puedes saber "
     "tiene tienen upv upvictoria "
     "universidad politecnica victoria quisiera quiero hay puedo vigente vigentes".split()
 )
@@ -31,10 +31,39 @@ QUERY_QUALIFIERS = frozenset(
 )
 OFFER_PHRASES = ("oferta educativa", "oferta académica", "programas educativos", "programas académicos",
                  "programa educativo", "programa académico")
-OFFER_TERMS = frozenset({"carrera", "carreras", "estudiar", "oferta"})
+OFFER_TERMS = frozenset({"carrera", "carreras", "estudiar", "oferta", "ofertas"})
+OFFER_LEVEL_WORDS = frozenset({
+    "tsu", "tsus", "tecnico", "superior", "universitario",
+    "ingenieria", "ingenierias", "licenciatura", "licenciaturas",
+    "posgrado", "posgrados", "maestria", "maestrias", "doctorado", "doctorados",
+    "nivel", "niveles",
+})
+OFFER_FORMAT_WORDS = frozenset({
+    "academica", "academicas", "academico", "academicos", "agrupada", "agrupadas", "agrupado",
+    "agrupados", "categoria", "categorias", "consulta", "consultar",
+    "cuenta", "cuentan", "disponible", "disponibles", "educativa", "educativas",
+    "educativo", "educativos", "en", "existe", "existen", "formato", "guiones", "linea", "lineas",
+    "listado", "orden", "ordenado", "ordenadas", "puntos", "salto", "saltos", "seccion", "seccionado",
+    "seccionada", "seccionadas", "secciones", "separa", "separalas", "separados",
+    "separadas", "si", "todas", "todos", "ver", "vinetas",
+})
+OFFER_DISQUALIFIERS = frozenset({
+    "asignatura", "asignaturas", "beca", "becas", "calendario", "carga", "cargas",
+    "cedula", "contacto", "correo", "costo", "costos", "cuando", "cuesta", "cuota",
+    "cuotas", "donde", "docente", "docentes", "duracion", "egreso", "estadia", "fecha",
+    "fechas", "horario", "horarios", "importe", "inscripcion", "materia", "materias",
+    "pago", "pasos", "plan", "precio", "precios", "proceso", "profesor", "profesora",
+    "profesores", "reinscripcion", "requisito", "requisitos", "servicio", "telefono",
+    "titulacion", "titulo", "tramite", "tramites",
+})
 OFFER_KEYWORDS = OFFER_TERMS | frozenset(tokens(" ".join(OFFER_PHRASES)) + [
     "admision", "ciclo", "convocatoria", "estudio", "estudios", "ingreso", "nuevo", "opciones", "periodo",
 ])
+PROGRAM_PREFIXES = frozenset({"ingenieria", "licenciatura", "maestria", "doctorado", "tsu"})
+INLINE_POSTGRAD_RE = re.compile(
+    r"\b((?:Maestría|Doctorado)\s+en\s+[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ\s]{3,80}?)"
+    r"(?=[.,;()]|\s+(?:en\s+https?://|y\s+cuenta|con\s+|para\s+))"
+)
 FACULTY_KEYWORDS = frozenset({"docente", "docentes", "profesor", "profesora", "profesores", "profesoras"})
 FACULTY_PHRASES = ("directorio", "plantilla docente", "personal docente", "personal académico")
 
@@ -44,21 +73,45 @@ def _question_keywords(question):
 
 
 def asks_for_offer(question):
+    if programme(question):
+        return False
     keywords = _question_keywords(question)
-    if not keywords <= OFFER_KEYWORDS:
+    if not keywords or (keywords & OFFER_DISQUALIFIERS):
+        return False
+    if not keywords <= (OFFER_KEYWORDS | OFFER_LEVEL_WORDS | OFFER_FORMAT_WORDS):
         return False
     academic_programs = (keywords & {"programa", "programas"} and
                          keywords & {"academico", "academicos", "educativo", "educativos", "estudio", "estudios"})
-    return bool(keywords & OFFER_TERMS or academic_programs)
+    level_listing = bool(keywords & {"tsu", "tsus", "posgrado", "posgrados", "maestria", "maestrias", "doctorado", "doctorados"})
+    return bool(keywords & OFFER_TERMS or academic_programs or level_listing)
+
+
+def _is_program_line(words):
+    if not (2 <= len(words) <= 26):
+        return False
+    if words[0] in PROGRAM_PREFIXES:
+        return True
+    return len(words) >= 4 and tuple(words[:3]) == ("tecnico", "superior", "universitario")
 
 
 def offer_programs(text):
     programs = {}
-    for line in text.splitlines():
-        name = line.lstrip(" •●▪*–-\t").strip()
-        words = tokens(name)
-        if 2 <= len(words) <= 14 and words[0] in {"ingenieria", "licenciatura"}:
-            programs.setdefault(tuple(words), name)
+    for raw_line in text.splitlines():
+        candidates = [raw_line]
+        if "|" in raw_line:
+            parts = [part.strip() for part in raw_line.split("|") if part.strip()]
+            if len(parts) >= 2 and any(label in plain(parts[0]) for label in ("nombre oficial", "titulacion intermedia", "programa")):
+                candidates.append(parts[1])
+        for candidate in candidates:
+            name = candidate.lstrip(" •●▪*–-\t").strip()
+            words = tokens(name)
+            if _is_program_line(words):
+                programs.setdefault(tuple(words), name)
+        for match in INLINE_POSTGRAD_RE.finditer(raw_line):
+            name = match.group(1).strip()
+            words = tokens(name)
+            if _is_program_line(words):
+                programs.setdefault(tuple(words), name)
     return list(programs.values())
 
 
@@ -101,6 +154,8 @@ class PdfKnowledge:
         self.store = Store(root)
         self.ollama_url = ollama_url
         self._passages_cache = None
+        self._embedder = None
+        self._embedder_key = None
 
     def ready(self):
         return self.store.active_model() is not None
@@ -178,6 +233,17 @@ class PdfKnowledge:
             result = self.store.search(question, mode="lexical", keywords=OFFER_PHRASES,
                                        passage_priority=_offer_priority, one_per_version=True,
                                        neighbor_filter=_offer_neighbor, **filters)
+            postgrad_requested = bool(keywords & {"posgrado", "posgrados", "maestria", "maestrias", "doctorado", "doctorados"})
+            if postgrad_requested or not years:
+                postgrad = self.store.document_passages(
+                    lambda metadata: bool(set(tokens(metadata.get("title", ""))) & {"maestria", "doctorado"}),
+                    tuple(sorted(years)) or None, needs_current,
+                )
+                seen_versions = {hit["version_id"] for hit in result["hits"]}
+                for hit in postgrad["hits"]:
+                    if hit["version_id"] not in seen_versions and hit["page_start"] == 1 and offer_programs(hit["text"]):
+                        result["hits"].append(hit)
+                        seen_versions.add(hit["version_id"])
         elif keywords <= FACULTY_KEYWORDS:
             result = self.store.search(question, mode="lexical", keywords=FACULTY_PHRASES,
                                        passage_priority=_faculty_priority, **filters)
@@ -220,10 +286,17 @@ class PdfKnowledge:
             model = self.store.active_model()
             if model is None:
                 return self.store.search(question, **filters)
-            embedder = OllamaEmbedder(self.ollama_url, model["name"], dimension=model["dimension"],
-                                      attempts=1)
-            if embedder.model != model:
-                raise RetrievalUnavailable("Embedding model differs from the active PDF index")
+            key = (self.ollama_url, model["name"], model.get("digest"), model.get("dimension"))
+            embedder = self._embedder if self._embedder_key == key else None
+            if embedder is None:
+                embedder = OllamaEmbedder(self.ollama_url, model["name"], dimension=model["dimension"],
+                                          attempts=1)
+                if embedder.model != model:
+                    raise RetrievalUnavailable("Embedding model differs from the active PDF index")
+                self._embedder = embedder
+                self._embedder_key = key
+            else:
+                embedder.verify_model()
             vector = embedder.query(question)
             return self.store.search(
                 question, vector=vector, model=model, keywords=None if filters["period"] else keywords,
@@ -232,6 +305,8 @@ class PdfKnowledge:
                 **filters,
             )
         except (OSError, ValueError) as exc:
+            self._embedder = None
+            self._embedder_key = None
             raise RetrievalUnavailable("PDF hybrid retrieval unavailable") from exc
 
     def eligible(self, citations, generation=None):

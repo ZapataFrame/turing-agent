@@ -31,7 +31,7 @@ Elige el personaje y su estilo de conversación desde el selector del kiosco. Ca
 |---|---|
 | [![Jaguar chibi en el kiosco](docs/media/kiosk-desktop.png)](docs/media/kiosk-desktop.png) | [![Mika Turing en el kiosco](docs/media/kiosk-mika.png)](docs/media/kiosk-mika.png) |
 
-Escribe una pregunta o elige una consulta rápida. Revisa las fuentes de la respuesta y escucha su lectura con el personaje seleccionado.
+Escribe una pregunta, pulsa el micrófono para dictarla y revisar el texto antes de enviarlo, o elige una consulta rápida. Revisa las fuentes de la respuesta y escucha su lectura con el personaje seleccionado.
 
 - **Respuestas con fuentes:** consulta las páginas de los PDF que respaldan cada respuesta.
 - **Lectura y copia:** escucha, detén o copia cualquier respuesta del historial de la sesión; también puedes silenciar la voz.

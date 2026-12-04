@@ -14,7 +14,8 @@ from urllib.error import URLError
 from urllib.request import ProxyHandler, Request, build_opener, urlopen
 
 
-ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 UV_VERSION = "0.13.6"
 MODELS = {
     "phi4-mini:latest": "78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753",
@@ -150,6 +151,20 @@ def prerequisites(uv):
         raise ValueError("FFmpeg debe incluir el filtro rubberband para los perfiles de voz")
 
 
+def speech_downloads():
+    manifest = json.loads((REPO_ROOT / "tools/speech-input/model.json").read_text(encoding="utf-8"))
+    for item in manifest["files"]:
+        yield (
+            f"runtime/voices/whisper-base/{item['name']}",
+            f"https://huggingface.co/{manifest['repo']}/resolve/{manifest['revision']}/{item['name']}",
+            item["sha256"],
+        )
+
+
+def all_downloads():
+    return (*DOWNLOADS, *speech_downloads())
+
+
 def project_commands(uv):
     return [
         ["git", "lfs", "install", "--local"],
@@ -159,6 +174,7 @@ def project_commands(uv):
         [uv, "sync", "--locked", "--python", "3.14.9"],
         [uv, "sync", "--project", "tools/pdf-ingestion", "--locked", "--python", "3.13"],
         [uv, "sync", "--project", "tools/kokoro-voice", "--locked", "--python", "3.13"],
+        [uv, "sync", "--project", "tools/speech-input", "--locked", "--python", "3.13"],
     ]
 
 
@@ -173,7 +189,7 @@ def install(uv):
     prerequisites(uv)
     for command in project_commands(uv):
         run(command)
-    for relative, url, expected in DOWNLOADS:
+    for relative, url, expected in all_downloads():
         download(ROOT / relative, url, expected)
     for command in hub_commands(uv):
         run(command, env=os.environ | {"HF_HUB_OFFLINE": "0"})
@@ -202,7 +218,7 @@ def check(uv):
         prerequisites(uv)
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         errors.append(str(exc))
-    for relative, _, expected in DOWNLOADS:
+    for relative, _, expected in all_downloads():
         path = ROOT / relative
         if not path.is_file() or digest(path) != expected:
             errors.append("Falta o difiere del SHA-256 fijado: " + relative)
@@ -210,7 +226,7 @@ def check(uv):
         path = ROOT / "runtime/rag-assets" / folder
         if not ((path / filename).is_file() if filename else path.is_dir() and any(path.rglob("*.safetensors"))):
             errors.append("Faltan recursos de ingesta: " + str(path.relative_to(ROOT)))
-    for folder in (".venv", "tools/pdf-ingestion/.venv", "tools/kokoro-voice/.venv"):
+    for folder in (".venv", "tools/pdf-ingestion/.venv", "tools/kokoro-voice/.venv", "tools/speech-input/.venv"):
         if not (ROOT / folder / ("Scripts/python.exe" if os.name == "nt" else "bin/python")).is_file():
             errors.append("Falta entorno: " + folder)
     catalog = ROOT / "assets/presentation/avatars/catalog.json"
@@ -248,7 +264,7 @@ def main(argv=None):
     if args.plan:
         for command in [*project_commands(uv), *hub_commands(uv)]:
             print(" ".join(map(str, command)))
-        for relative, url, expected in DOWNLOADS:
+        for relative, url, expected in all_downloads():
             print(f"Descargar {url} -> {relative} (SHA-256 {expected})")
         for name, expected in MODELS.items():
             print(f"Ollama en loopback: descargar si falta {name}; verificar {expected}")

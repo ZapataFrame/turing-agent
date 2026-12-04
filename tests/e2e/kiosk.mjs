@@ -39,14 +39,16 @@ try {
   assert.match(await page.title(), /Universidad Politécnica de Victoria/);
   assert.equal(await page.locator(".masthead").count(), 0);
   assert.equal(await page.getByRole("link", { name: "Administración" }).count(), 0);
-  assert.equal(await page.locator("input[type=checkbox],select,input[type=range],input[type=file]").count(), 0);
+  assert.equal(await page.locator("#query-form input[type=checkbox],select,input[type=range],input[type=file]").count(), 0);
+  assert.equal(await page.locator("input[type=checkbox]").count(), 1);
+  assert.equal(await page.locator("#external-dialog #external-skip").count(), 1);
   assert.equal(await page.locator(".privacy").count(), 0);
   assert.equal(await page.locator("#stop,#query-form .feedback").count(), 0);
   assert.equal(await page.locator(".status-stack #status").count(), 1);
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--upv-primary").trim()), "#610e61");
-  assert.equal(await page.getByRole("button", { name: "Micrófono: próximamente" }).isDisabled(), true);
+  assert.equal(await page.getByRole("button", { name: "Reconocimiento local no disponible" }).isDisabled(), true);
   assert.doesNotMatch(info.introduction_text, /botón Hablar/);
-  assert.equal(await page.evaluate(async () => (await navigator.permissions.query({ name: "microphone" })).state), "denied");
+  assert.equal(await page.evaluate(async () => (await navigator.permissions.query({ name: "microphone" })).state), "prompt");
   await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
   const question = page.getByRole("textbox", { name: "Tu pregunta" });
   const mainStatus = page.locator("#status");
@@ -74,7 +76,7 @@ try {
       assert.equal((await introRequest).postDataJSON().avatar_id, next.id);
       assert.equal((await introRequest).postDataJSON().voice_id, next.voice_id || "default");
       assert.equal(await page.locator("#answer-text").textContent(), next.introduction_text);
-      assert.equal(await dialog.isVisible(), false);
+      await dialog.waitFor({ state: "hidden" });
       const speakingStage = await page.locator("#avatar").boundingBox();
       const speakingCanvas = await page.locator("#character").boundingBox();
       await page.getByRole("button", { name: "Detener", exact: true }).click();

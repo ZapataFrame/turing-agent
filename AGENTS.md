@@ -2,7 +2,7 @@
 
 ## Alcance
 
-El kiosco UPV atiende consultas escritas en `/` y administra el catálogo PDF en `/admin/`. Ollama ejecuta la selección y los embeddings, Kokoro ONNX sintetiza la voz y LivLiv presenta al personaje. Lee [README](README.md), [ROADMAP](ROADMAP.md), [CONTRIBUTING](CONTRIBUTING.md) y la [decisión del corpus](docs/decisions/0015-prototype-document-corpus.md) antes de implementar. Para PDF, consulta la [arquitectura](docs/architecture/unified-knowledge-workflow.md) y la [guía de ingesta](docs/operations/local-pdf-rag.md).
+El kiosco UPV atiende consultas escritas o dictadas con revisión del texto en `/` y administra el catálogo PDF en `/admin/`. Ollama ejecuta la selección y los embeddings, Whisper transcribe localmente, Kokoro ONNX sintetiza la voz y LivLiv presenta al personaje. El micrófono requiere acción explícita; no enviar transcripciones automáticamente. Lee [README](README.md), [ROADMAP](ROADMAP.md), [CONTRIBUTING](CONTRIBUTING.md) y la [decisión del corpus](docs/decisions/0015-prototype-document-corpus.md) antes de implementar. Para PDF, consulta la [arquitectura](docs/architecture/unified-knowledge-workflow.md) y la [guía de ingesta](docs/operations/local-pdf-rag.md).
 
 ## Conocimiento y privacidad
 
