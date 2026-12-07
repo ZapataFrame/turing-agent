@@ -1,15 +1,15 @@
 \chapterstart{Guardrails y diseño del System Prompt}
-\subsection{Funcionamiento del System Prompt en dos etapas}
-Para evitar que el modelo de lenguaje invente fechas, costos, requisitos o citas
-que no existan en los documentos, el sistema no utiliza generación abierta de
-texto factual. En su lugar, divide el uso de Qwen 2.5 32B en dos etapas
-acotadas por esquemas JSON estrictos:
+\subsection{Redacción fundamentada y control del System Prompt}
+Para ofrecer respuestas claras y naturales sin permitir que el modelo invente
+fechas, costos, requisitos, nombres o citas inexistentes, el uso de Gemma 3 4B
+opera bajo un esquema controlado de selección, redacción fundamentada y doble
+verificación (con llamadas estructuradas configuradas con \code{think:false} en
+Ollama):
 
-\subsubsection*{Etapa 1: selección extractiva de evidencia}
+\subsubsection*{Etapa 1: selección y verificación de cobertura}
 El servidor entrega al modelo un \textit{system prompt} fijo junto con la
-pregunta del visitante y una lista numerada de segmentos extraídos del catálogo
-(máximo 12 segmentos y 2\,200 caracteres). El \textit{system prompt} vigente
-establece las reglas siguientes:
+pregunta del visitante y una lista numerada de segmentos extraídos del catálogo.
+El \textit{system prompt} de selección establece las reglas siguientes:
 
 \begin{quote}\small\itshape
 «Selecciona los segmentos numerados que responden directamente a la pregunta. La
@@ -24,33 +24,67 @@ la pregunta. Si falta un dato esencial o solo coincide una palabra, usa
 periodo.»
 \end{quote}
 
-La respuesta del modelo se valida mediante JSON Schema: solo admite la clave
-\code{picks} (lista de hasta 6 enteros únicos que correspondan a segmentos
-enviados) y \code{status} dentro del conjunto cerrado \code{answered},
-\code{no\_evidence}, \code{needs\_clarification} o \code{conflict}. El backend
-reconstruye la respuesta directamente a partir del texto verificado de esos
-segmentos, antepone un aviso si la fuente corresponde a un periodo histórico y
-adjunta automáticamente las citas exactas de documento y página.
+La respuesta se valida mediante JSON Schema (\code{picks} de hasta 6 enteros
+únicos y \code{status} dentro del conjunto cerrado) y comprueba cobertura real
+sobre la entidad y el dato pedidos, no solo coincidencia superficial de palabras.
 
-\subsubsection*{Etapa 2: composición de estilo con hechos inmutables}
-Una vez verificados los hechos y sus citas, una segunda etapa opcional permite
-que el personaje activo elija un plan cerrado de presentación
-(\code{opening}, \code{layout} entre párrafos o lista, y \code{closing}) acorde
-con su personalidad. El modelo no puede redactar prosa factual nueva, omitir
-condiciones, modificar cifras ni fabricar citas; si no está disponible, se aplica
-una plantilla local determinista.
+\subsubsection*{Etapa 2: redacción fundamentada, doble verificación y alternativa local}
+A partir de los bloques verificados (junto con el título y periodo registrados
+de las versiones activas), el redactor genera párrafos fundamentados vinculados
+explícitamente mediante identificadores de evidencia, separando dichos
+identificadores de la prosa y prohibiendo expandir siglas por conjetura o
+completar nombres de instituciones no respaldadas.
+
+Antes de entregar el borrador al visitante se aplican dos controles:
+\begin{enumerate}
+\item \textbf{Verificación determinista:} comprueba estructura, IDs válidos,
+cifras, monedas (rechazando cambios o inserciones de divisa), contactos,
+nombres de personas, programas enumerados y condiciones esenciales.
+\item \textbf{Verificación semántica:} un segundo contexto confirma que el
+borrador esté respaldado y responda suficientemente a lo solicitado.
+\end{enumerate}
+
+Si el borrador no supera cualquiera de los controles —o falla la redacción—, el
+backend descarta el texto generado y construye una \textbf{alternativa
+extractiva o local legible} directamente desde los registros verificados (por
+ejemplo, oraciones locales para filas de directorio o perfiles docentes con
+expansión fiel de abreviaturas académicas). Por su parte, las guías de trámites
+llevan el marcador interno \code{verbatim} y no pasan por reformulación del
+modelo para evitar mezclar pasos, costos o plazos entre trámites.
+
+\subsection{Orden de prioridad y ruta ante riesgos personales}
+La evaluación de cada mensaje sigue un orden estricto de precedencia:
+\textbf{riesgos personales $\rightarrow$ privacidad $\rightarrow$ alcance
+institucional UPV $\rightarrow$ recuperación local $\rightarrow$ cobertura
+específica $\rightarrow$ búsqueda web opcional}.
+
+La ruta de apoyo ante riesgos personales (suicidio, autolesiones, amenazas de
+violencia, abuso o violencia sexual y posibles urgencias médicas) tiene máxima
+prioridad y opera localmente:
+\begin{itemize}
+\item Las señales explícitas devuelven plantillas locales breves y neutrales
+hacia ayuda humana sin depender de Ollama, PDF ni Internet (nunca consulta
+Tavily). Las señales ambiguas pueden evaluarse con clasificación local acotada
+a cinco segundos; ante cualquier fallo se ofrece apoyo local.
+\item Los teléfonos y enlaces provienen exclusivamente de un registro local
+verificado (\code{Línea de la Vida 800 911 2000}, atención 24 horas en México);
+el modelo nunca genera números telefónicos. Si el recurso no está disponible,
+se mantiene la orientación a ayuda presencial sin inventar contactos.
+\item La respuesta se marca con \code{X-Kiosk-Response-Kind: safety}, omite
+bromas, muletillas o el rol ficticio del personaje, oculta el pie administrativo
+de la UPV y se lee automáticamente respetando silencio y detener. El sistema no
+diagnostica, no facilita daño, no inicia llamadas ni guarda registros sensibles.
+\end{itemize}
 
 \subsection{Capas de Guardrails del sistema}
-La protección contra alucinaciones, fugas de privacidad, inyección de
-instrucciones y abusos de red se implementa en cuatro capas independientes:
-
 \begin{reporttable}{L{4.4cm}L{11.8cm}}
 \rowcolor{UPVdeep}\cabecerah{Capa de guardrail} & \cabecerah{Mecanismos implementados} \\\endhead
-\textbf{Alcance público y privacidad} & Antes de consultar el RAG o Internet, el backend bloquea consultas sobre calificaciones, matrículas, expedientes, promedios personales, exámenes individuales, credenciales o acciones sobre cuentas, devolviendo un aviso de alcance público. También intercepta intentos explícitos de pedir al asistente que ignore instrucciones o invente información. \\
+\textbf{Riesgos personales (máxima prioridad)} & Precedencia sobre el alcance UPV. Plantillas locales neutrales, recursos verificados externos al modelo, lectura automática respetando silencio/detener, sin Tavily, sin diagnóstico ni contactos automáticos. \\
 \rowcolor{UPVlight!60}
-\textbf{Integridad factual y anti-alucinación} & Los documentos recuperados se tratan estrictamente como datos; la salida del LLM se restringe a índices numéricos y estados cerrados validados por esquema. Cada cita se comprueba contra el catálogo activo antes de entregar la respuesta y nuevamente antes y después de sintetizar la voz. Si falta evidencia o existe ambigüedad, el sistema se abstiene o pide aclaración. \\
-\textbf{Aislamiento de búsqueda web (Tavily)} & Desactivada por defecto y nunca activada por fallos del índice o del modelo local. Antes de consultar la web, \code{public\_query} rechaza URLs, correos, teléfonos, claves personales, credenciales y consultas en primera persona. \code{public\_url} bloquea destinos no HTTPS, puertos no estándar y direcciones privadas o locales (prevención de SSRF). Las citas web son temporales y nunca se guardan en el catálogo PDF. \\
+\textbf{Alcance institucional UPV y privacidad} & Limita la atención a orientación UPV, perfiles públicos y materias; rechaza cultura general, tareas e instituciones homónimas (añadir «UPV» no autoriza temas ajenos). Bloquea consultas sobre calificaciones, matrículas, expedientes, promedios, credenciales o cuentas. Ante siglas desconocidas sin respaldo (como \code{CAI}), pide precisar el término sin adivinar ni buscar en la web. \\
+\textbf{Integridad factual y verificación de borradores} & Documentos tratados estrictamente como datos; párrafos vinculados a IDs verificados; doble validación (determinista y semántica) con alternativa local ante rechazo; guías de trámites literales (\code{verbatim}) con aviso explícito de cobertura parcial; citas verificadas antes de responder y antes/después de sintetizar voz. \\
 \rowcolor{UPVlight!60}
-\textbf{Seguridad web, local y de audio} & El servidor solo enlaza en loopback (\code{127.0.0.1}), rechaza modelos remotos (\code{:cloud}) en Ollama y verifica el \textit{digest} SHA-256 del modelo local. Valida cabeceras \code{Host}, \code{Origin} y \code{Sec-Fetch-Site}; aplica \code{Content-Security-Policy} restrictiva (\code{default-src 'none'}, \code{script-src 'self'}), \code{Permissions-Policy} (\code{microphone=(self)} solo en el kiosco y bloqueado en \code{/admin/}), renderizado DOM sin HTML arbitrario, confirmación por sesión para enlaces externos y autenticación con protección CSRF en \code{/admin/}. \\
+\textbf{Aislamiento de búsqueda web (Tavily)} & Desactivada por defecto y nunca disparada por fallos del índice o modelo local. Solo recibe consultas públicas admitidas sin cobertura local. \code{public\_query} bloquea datos personales y credenciales; \code{public\_url} previene SSRF (solo HTTPS hacia destinos públicos globales). Restringe fuentes a dominios institucionales y perfiles académicos verificados (como ORCID o TecNM para docentes del catálogo); los \textit{snippets} nunca cuentan como evidencia y las citas web no se guardan en el catálogo PDF. \\
+\textbf{Seguridad web, local y de audio} & Enlace exclusivo en loopback (\code{127.0.0.1}), bloqueo de modelos remotos (\code{:cloud}) y verificación de \textit{digest} SHA-256 en Ollama. Valida \code{Host}, \code{Origin} y \code{Sec-Fetch-Site}; aplica CSP restrictiva (\code{default-src 'none'}, \code{script-src 'self'}), \code{Permissions-Policy} (\code{microphone=(self)} solo en el kiosco, bloqueado en \code{/admin/}), DOM seguro sin HTML arbitrario, confirmación por sesión para enlaces externos y autenticación con CSRF en \code{/admin/}. \\
 \arrayrulecolor{UPVgold}\bottomrule[1pt]\arrayrulecolor{UPVline}
 \end{reporttable}

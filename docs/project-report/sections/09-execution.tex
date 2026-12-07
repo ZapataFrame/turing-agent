@@ -11,9 +11,9 @@ Python, Node.js/npm, Poppler, Tesseract en español, FFmpeg y Ollama).
 \item \textbf{Windows:} instalar previamente Git con Git LFS, Node.js/npm,
 Ollama, Poppler, Tesseract y FFmpeg con soporte \code{rubberband} disponibles en
 \code{PATH}.
-\item \textbf{Hardware recomendado para Qwen 2.5 32B:} equipo con memoria
-suficiente (GPU con VRAM adecuada o RAM suficiente para inferencia local en
-Ollama, ya que el modelo ocupa alrededor de 19 GB).
+\item \textbf{Hardware recomendado para Gemma 3 4B:} equipo con GPU modesta o
+CPU con memoria RAM suficiente para inferencia local en Ollama (el modelo ocupa
+alrededor de 3.4 GB y Qwen3 Embedding 0.6B alrededor de 640 MB).
 \end{itemize}
 
 \subsection{Instalación automatizada}
@@ -42,19 +42,19 @@ cd turing-agent
 \end{lstlisting}
 
 \subsection{Configuración del modelo local y parámetros}
-Para utilizar Qwen 2.5 32B como modelo de lenguaje en este sistema, se
-descarga el modelo en Ollama (\code{ollama pull qwen2.5:32b}) y se configura su
-nombre y huella SHA-256 en el archivo \code{.env} en la raíz del proyecto:
+Para utilizar Gemma 3 4B como modelo de respuesta en este sistema, se descarga
+en Ollama (\code{ollama pull gemma3:4b}) y se configura su nombre y huella
+SHA-256 en el archivo \code{.env} en la raíz del proyecto:
 
 \begin{lstlisting}[numbers=none]
-UPV_OLLAMA_MODEL=qwen2.5:32b
-UPV_OLLAMA_DIGEST=9f13ba1299afea09d9a956fc6a85becc99115a6d596fae201a5487a03bdc4368
+UPV_OLLAMA_MODEL=gemma3:4b
+UPV_OLLAMA_DIGEST=68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7
 UPV_KIOSK_IDLE_TIMEOUT_SECONDS=300
 \end{lstlisting}
 
-De forma opcional, la búsqueda web en páginas públicas se habilita definiendo la
-clave de Tavily y activando la opción correspondiente en la configuración local
-(\code{runtime/kiosk.json}); las claves y contraseñas se mantienen fuera del
+En \code{.env} también se puede habilitar de forma opcional la búsqueda web en
+páginas públicas agregando \code{UPV\_WEB\_SEARCH\_ENABLED=true} junto con
+\code{TAVILY\_API\_KEY}; las claves y contraseñas se mantienen fuera del
 control de versiones.
 
 \subsection{Arranque del kiosco y carga de documentos}

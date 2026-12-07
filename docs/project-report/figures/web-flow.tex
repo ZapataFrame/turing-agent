@@ -20,7 +20,7 @@
 
 % Columna servicios locales (alineada por filas)
 \node[worker,right=14mm of http] (stt) {\textbf{Whisper base}\\Entorno Python 3.13\\Transcripción CPU};
-\node[worker,right=14mm of orch] (rag) {\textbf{Ollama + SQLite}\\Qwen 2.5 32B, Qwen3\\y catálogo PDF};
+\node[worker,right=14mm of orch] (rag) {\textbf{Ollama + SQLite}\\Gemma 3 4B, Qwen3\\y catálogo PDF};
 \node[worker,right=14mm of ttsapi] (kokoro) {\textbf{Kokoro ONNX}\\Trabajador persistente\\Audio WAV en memoria};
 
 % Flujos cliente <-> servidor

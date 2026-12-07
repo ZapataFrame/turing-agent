@@ -169,3 +169,20 @@ las secciones de conteo de pruebas unitarias/HTTP/Chromium/CI.
 | Etapa 2 de composición con hechos inmutables (`COMPOSITION_SCHEMA`) | `apps/backend/personalities.py` en `origin/main` |
 | Guardrails de privacidad, anti-inyección, `public_query` y prevención SSRF (`public_url`) | `apps/backend/conversation.py`, `apps/backend/web_search.py`, `apps/backend/ollama.py` en `origin/main` |
 | Procedimiento de instalación y ejecución Linux/Windows | `README.md`, `docs/operations/installation.md` en `origin/main` |
+
+
+## Actualización 1.0 — 2026-12-06 (PR #36: Gemma 3 4B, redacción fundamentada, trámites y riesgos personales)
+
+Base de código inspeccionada: `origin/codex/grounded-upv-assistant` (PR #36, commit
+`7f8b9b7`) y configuración local `.env` / `ollama list` con `gemma3:4b`.
+
+### Evidencia inspeccionada en PR #36 y configuración local
+
+| Afirmación actualizada | Fuente inspeccionada |
+|---|---|
+| Modelo local vigente `gemma3:4b` (digest `68ceab7e...`, ~3.4 GB) y `qwen3-embedding:0.6b-q8_0` | `.env` local y `ollama list` |
+| Redacción fundamentada con IDs verificados, verificación determinista + semántica, alternativa local y `think:false` | `docs/decisions/0026-grounded-assistant-and-safety.md` (PR #36) |
+| Orden de precedencia, alcance UPV, perfiles docentes/materias y aclaración de siglas desconocidas (`CAI`) | `docs/decisions/0026-grounded-assistant-and-safety.md` (PR #36) |
+| Ruta local prioritaria ante riesgos personales, lectura automática respetando silencio/detener y `X-Kiosk-Response-Kind` | `docs/decisions/0026-grounded-assistant-and-safety.md`; `config/safety-resources.json` (PR #36) |
+| Guías de trámites por apartado en modo `verbatim`, separación constancia/kárdex/certificado y aviso de cobertura parcial | `docs/decisions/0027-source-bound-procedure-guides.md` (PR #36) |
+| Antecedente de latencia de redacción con Qwen 2.5 32B (~96 s en ensayo sintético) | `docs/decisions/0026-grounded-assistant-and-safety.md` (PR #36) |

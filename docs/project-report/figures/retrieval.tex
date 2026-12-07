@@ -1,14 +1,14 @@
 \begin{figure}[!ht]
 \centering
-\begin{tikzpicture}[node distance=5mm]
-\node[box,text width=12cm] (q) {Pregunta del visitante y contexto de la conversación (hasta 2 turnos)};
-\node[box,text width=12cm,below=of q] (guard) {Guardrails de entrada (alcance público, anti-inyección y división de preguntas)};
-\node[box,text width=12cm,below=of guard] (filter) {Planificación y filtrado de documentos habilitados por tema y periodo};
-\node[box,text width=5.4cm,below=of filter,xshift=-3.3cm] (lex) {Búsqueda léxica\\BM25 (SQLite FTS5)};
-\node[box,text width=5.4cm,below=of filter,xshift=3.3cm] (vec) {Búsqueda semántica\\Similitud coseno (Qwen3)};
-\node[box,text width=12cm,below=28mm of filter] (rrf) {Fusión por rango recíproco (RRF) y selección de candidatos (máx. 12 segmentos)};
-\node[box,text width=12cm,below=of rrf] (read) {Lectura directa de campos explícitos o selección JSON con Qwen 2.5 32B};
-\node[box,text width=12cm,below=of read] (out) {Validación de esquema, vigencia de citas y composición por personaje};
+\begin{tikzpicture}[node distance=4.5mm]
+\node[box,text width=12.4cm] (q) {Pregunta del visitante y contexto del turno institucional previo};
+\node[box,text width=12.4cm,below=of q] (guard) {Evaluación prioritaria: riesgos personales (local), privacidad, alcance UPV y siglas};
+\node[box,text width=12.4cm,below=of guard] (filter) {Rutas directas, guías literales de trámites o filtrado por tema y periodo};
+\node[box,text width=5.6cm,below=of filter,xshift=-3.4cm] (lex) {Búsqueda léxica\\BM25 (SQLite FTS5)};
+\node[box,text width=5.6cm,below=of filter,xshift=3.4cm] (vec) {Búsqueda semántica\\Similitud coseno (Qwen3)};
+\node[box,text width=12.4cm,below=27mm of filter] (rrf) {Fusión RRF, comprobación de cobertura por entidad/dato y respaldo web opcional};
+\node[box,text width=12.4cm,below=of rrf] (read) {Redacción fundamentada con IDs verificados (Gemma 3 4B) o guía literal};
+\node[box,text width=12.4cm,below=of read] (out) {Doble verificación del borrador (determinista + semántica) o alternativa local y citas};
 \draw[flow] (q)--(guard);
 \draw[flow] (guard)--(filter);
 \draw[flow] (filter)--(lex);
@@ -18,6 +18,6 @@
 \draw[flow] (rrf)--(read);
 \draw[flow] (read)--(out);
 \end{tikzpicture}
-\caption{Flujo del sistema RAG con guardrails de entrada, búsqueda híbrida, selección estructurada mediante Qwen 2.5 32B y validación final de citas.}
+\caption{Flujo del sistema RAG con prioridad de seguridad personal, controles de alcance UPV, búsqueda híbrida, redacción fundamentada con Gemma 3 4B y verificación final del borrador.}
 \label{fig:retrieval}
 \end{figure}

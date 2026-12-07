@@ -71,9 +71,13 @@ valida el objeto contra el esquema de respuesta y entrega un JSON con
 \code{status}, \code{text}, arreglo de \code{citations} (título, emisor,
 vigencia, página y enlace local \code{/api/documents/\{id\}/original.pdf\#page=N}
 o URL pública temporal), \code{actions} (como el mapa del campus) y marca de
-tiempo. El navegador construye la tarjeta mediante nodos DOM seguros (sin
-inyectar HTML arbitrario), conserva hasta 32 respuestas completadas en memoria
-para copiarlas o volver a escucharlas y despliega las fuentes bajo demanda.
+tiempo. Además, la cabecera \code{X-Kiosk-Response-Kind} clasifica la respuesta
+como \code{standard}, \code{out\_of\_scope} o \code{safety} para que la interfaz
+aplique presentación contextual (por ejemplo, ocultar el pie administrativo de
+la UPV en respuestas de apoyo ante riesgos personales). El navegador construye
+la tarjeta mediante nodos DOM seguros (sin inyectar HTML arbitrario), conserva
+hasta 32 respuestas completadas en memoria para copiarlas o volver a escucharlas
+y despliega las fuentes bajo demanda.
 
 \item \textbf{Síntesis y reproducción de voz desacoplada:} la voz se solicita en
 un paso separado para no retrasar la visualización del texto. El navegador nunca
@@ -83,9 +87,12 @@ para el saludo del personaje). El servidor recupera el texto autorizado, divide
 las respuestas largas en segmentos de hasta 900 caracteres, verifica las fuentes
 antes y después de sintetizar y responde directamente con flujo binario
 \code{audio/wav} en memoria junto con las cabeceras
-\code{X-Kiosk-Speech-Segments} y \code{X-Kiosk-Speech-Remaining-Ms}. El cliente
-reproduce y libera cada segmento en orden sincronizado con la animación de
-LivLiv, y notifica el cierre o cancelación mediante \code{POST /api/voice/finish}.
+\code{X-Kiosk-Speech-Segments} y \code{X-Kiosk-Speech-Remaining-Ms}. En las
+respuestas clasificadas como \code{safety}, la lectura se inicia automáticamente
+con tono neutral respetando siempre los controles de silencio y detener. El
+cliente reproduce y libera cada segmento en orden sincronizado con la animación
+de LivLiv, y notifica el cierre o cancelación mediante
+\code{POST /api/voice/finish}.
 \end{enumerate}
 
 \subsection{Rutas principales de la API local}

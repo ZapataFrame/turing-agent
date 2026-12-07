@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="942" viewBox="0 0 1280 942" role="img" aria-labelledby="title description" xml:lang="es">
   <title id="title">Mapa de componentes del kiosco UPV</title>
-  <desc id="description">El visitante usa el kiosco por texto o dictado local y el operador administra PDFs desde el portal. Whisper transcribe el micrófono en memoria. Conversación y recuperación consultan los modelos separados Qwen 2.5 32B y Qwen3 Embedding en Ollama. La ingesta enlaza Docling, Tesseract y el catálogo local. Kokoro y LivLiv presentan la respuesta y Tavily consulta información pública fuera del equipo.</desc>
+  <desc id="description">El visitante usa el kiosco por texto o dictado local y el operador administra PDFs desde el portal. Whisper transcribe el micrófono en memoria. Conversación y recuperación consultan los modelos separados Gemma 3 4B y Qwen3 Embedding en Ollama. La ingesta enlaza Docling, Tesseract y el catálogo local. Kokoro y LivLiv presentan la respuesta y Tavily consulta información pública fuera del equipo.</desc>
   <defs>
     <linearGradient id="header"><stop stop-color="#2c123b"/><stop offset="1" stop-color="#62266c"/></linearGradient>
     <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
@@ -200,7 +200,7 @@
     <rect class="tile" width="208" height="60" rx="12"/>
     <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
     <use href="#spark" x="17" y="18"/>
-    <text class="name" x="57" y="31" font-size="16">Qwen 2.5 32B</text>
+    <text class="name" x="57" y="31" font-size="16">Gemma 3 4B</text>
   </g>
   <g class="node inference" transform="translate(565 614)">
     <rect class="tile" width="208" height="60" rx="12"/>
