@@ -1,0 +1,49 @@
+\begin{figure}[!ht]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  stepbox/.style={draw=reportaccent,rounded corners=2pt,fill=white,align=center,font=\footnotesize,inner sep=6pt,text width=4.2cm,minimum height=1.55cm},
+  midbox/.style={draw=reportaccent,rounded corners=2pt,fill=white,align=center,font=\footnotesize,inner sep=6pt,text width=4.6cm,minimum height=1.55cm},
+  worker/.style={draw=reportaccent!70,rounded corners=2pt,fill=reportgray,align=center,font=\footnotesize,inner sep=6pt,text width=3.9cm,minimum height=1.55cm},
+  req/.style={-{Latex[length=2mm]},thick,color=reportaccent},
+  res/.style={-{Latex[length=2mm]},thick,dashed,color=reportmuted}
+]
+% Columna servidor (referencia central)
+\node[midbox] (http) {\textbf{Servidor HTTP (\code{aiohttp})}\\Loopback \code{127.0.0.1:8765}\\CSP, Origin, sesiones y esquemas};
+\node[midbox,below=12mm of http] (orch) {\textbf{Orquestador de sesión y RAG}\\Fases en tiempo real, validación\\de citas y composición};
+\node[midbox,below=12mm of orch] (ttsapi) {\textbf{Entrega de audio en memoria}\\Segmentos (900 car.) y cabecera\\de conteo de fragmentos};
+
+% Columna cliente (alineada por filas)
+\node[stepbox,left=40mm of http] (ui) {\textbf{Interfaz del kiosco (\code{/})}\\HTML5, CSS3, ES Modules\\y reproductor LivLiv};
+\node[stepbox,left=40mm of orch] (voicein) {\textbf{Captura de dictado}\\Grabación en memoria (máx. 15 s)\\y revisión del borrador};
+\node[stepbox,left=40mm of ttsapi] (render) {\textbf{Renderizado y voz}\\Texto seguro (DOM), citas PDF,\\historial (32) y audio segmentado};
+
+% Columna servicios locales (alineada por filas)
+\node[worker,right=14mm of http] (stt) {\textbf{Whisper base}\\Entorno Python 3.13\\Transcripción CPU};
+\node[worker,right=14mm of orch] (rag) {\textbf{Ollama + SQLite}\\Gemma 3 4B, Qwen3\\y catálogo PDF};
+\node[worker,right=14mm of ttsapi] (kokoro) {\textbf{Kokoro ONNX}\\Trabajador persistente\\Audio WAV en memoria};
+
+% Flujos cliente <-> servidor
+\draw[req] ([yshift=6pt]ui.east) -- node[above,font=\scriptsize] {\code{POST /api/query}} ([yshift=6pt]http.west);
+\draw[res] ([yshift=-6pt]http.west) -- node[below,font=\scriptsize] {Fases (\code{query-status})} ([yshift=-6pt]ui.east);
+
+\draw[req] (voicein.north east) -- node[above,sloped,font=\scriptsize] {Audio (\code{transcribe})} (http.south west);
+\draw[res] (orch.south west) -- node[below,sloped,font=\scriptsize] {JSON validado + citas} (render.north east);
+
+\draw[req] ([yshift=6pt]render.east) -- node[above,font=\scriptsize] {\code{POST /api/voice/speak}} ([yshift=6pt]ttsapi.west);
+\draw[res] ([yshift=-6pt]ttsapi.west) -- node[below,font=\scriptsize] {Flujo binario \code{WAV}} ([yshift=-6pt]render.east);
+
+% Flujos internos servidor <-> trabajadores
+\draw[req] (http.south) -- (orch.north);
+\draw[req] ([yshift=4pt]http.east) -- ([yshift=4pt]stt.west);
+\draw[res] ([yshift=-4pt]stt.west) -- ([yshift=-4pt]http.east);
+
+\draw[req] ([yshift=4pt]orch.east) -- ([yshift=4pt]rag.west);
+\draw[res] ([yshift=-4pt]rag.west) -- ([yshift=-4pt]orch.east);
+
+\draw[req] ([yshift=4pt]ttsapi.east) -- ([yshift=4pt]kokoro.west);
+\draw[res] ([yshift=-4pt]kokoro.west) -- ([yshift=-4pt]ttsapi.east);
+\end{tikzpicture}}
+\caption{Arquitectura de la aplicación web y ciclo de envío de peticiones, fases de ejecución, respuestas JSON con citas y audio WAV segmentado.}
+\label{fig:web-flow}
+\end{figure}

@@ -1,0 +1,62 @@
+\chapterstart{Estado actual y próximos pasos}
+\subsection{Alcance actual: qué hace y qué no hace el sistema}
+Para delimitar con claridad la arquitectura vigente frente a posibles
+extensiones futuras, la tabla siguiente contrasta las capacidades implementadas
+en el prototipo actual con aquellas que quedan fuera de su comportamiento
+actual por diseño o por etapa de desarrollo.
+
+\begin{reporttable}{L{3.0cm}L{6.4cm}L{6.4cm}}
+\rowcolor{UPVdeep}\cabecerah{Dimensión} & \cabecerah{Qué hace actualmente} & \cabecerah{Qué no hace actualmente} \\\endhead
+\textbf{Concurrencia y multihilos} & Usa un servidor asíncrono (\code{aiohttp}) que atiende consultas, seguimiento de fases y cancelación sin bloquear la interfaz, y separa en procesos dedicados la ingesta PDF, la síntesis Kokoro y la transcripción Whisper (2 hilos CPU). & Está diseñado para una sola sesión activa por kiosco: no atiende múltiples usuarios ni conversaciones paralelas multihilo de forma simultánea, ni ejecuta dictado y consulta al mismo tiempo. \\
+\rowcolor{UPVlight!60}
+\textbf{Modelos y redacción} & Ejecuta localmente Gemma 3 4B y Qwen3 Embedding 0.6B en Ollama; redacta párrafos fundamentados con IDs verificados, valida el borrador (determinista y semánticamente) y aplica una alternativa local si no pasa los controles. & No reentrena ni ajusta pesos (\textit{fine-tuning}) con los PDF cargados, no devuelve texto factual libre sin pasar validación, no expande siglas sin respaldo (como \code{CAI}) ni envía consultas a modelos LLM en la nube. \\
+\textbf{Seguridad y alcance UPV} & Prioriza una ruta local y neutral de apoyo ante riesgos personales con contactos verificados, limita consultas a orientación UPV, separa trámites (\code{verbatim}) y aclara docentes o materias ambiguas. & No realiza evaluación clínica, no inicia llamadas ni contactos automáticos en crisis, no responde tareas ni cultura general ajena a la UPV y no elimina la necesidad de revisión humana sobre sensibilidad y falsas alarmas. \\
+\rowcolor{UPVlight!60}
+\textbf{Voz y entrada por micrófono} & Permite dictado explícito por clic (máx. 15 s) con borrador editable en memoria y reproduce respuestas en voz alta mediante segmentos WAV locales (hasta 900 caracteres) con trabajador persistente Kokoro ONNX. & No opera con escucha continua ni palabra de activación (\textit{wake word}), no transcribe en vivo palabra por palabra, no envía preguntas automáticamente al hablar ni transmite audio en \textit{streaming} por WebSockets. \\
+\textbf{Catálogo y fuentes} & Ingiere PDF por lotes con Docling y OCR Tesseract en español, gestiona versiones atómicas desde \code{/admin/}, realiza búsqueda híbrida BM25 + coseno (RRF) y ofrece respaldo web opcional con Tavily sobre dominios admitidos. & No incorpora páginas web al catálogo permanente, no rastrea portales externos en segundo plano, no usa \textit{snippets} como evidencia ni procesa formatos distintos a PDF desde el portal. \\
+\rowcolor{UPVlight!60}
+\textbf{Privacidad, trámites y red} & Opera localmente en loopback (\code{127.0.0.1:8765}), retiene hasta 32 respuestas en memoria durante la sesión activa y borra el historial al cerrar o expirar la inactividad. & No consulta calificaciones, matrículas ni expedientes en SIISU o Eclass, no realiza trámites administrativos, no guarda conversaciones ni audios en disco y no opera como servicio web público multi-inquilino. \\
+\arrayrulecolor{UPVgold}\bottomrule[1pt]\arrayrulecolor{UPVline}
+\end{reporttable}
+
+\subsection{Hallazgos de recuperación y elección de modelos}
+Durante el desarrollo se realizaron ejercicios acotados de recuperación,
+redacción y comparación de modelos que guiaron el diseño vigente:
+
+\begin{itemize}
+\item \textbf{Selección del modelo de respuesta (Gemma 3 4B):} al incorporar
+redacción fundamentada con verificación del borrador, los ensayos sintéticos
+mostraron que modelos muy pesados (como Qwen 2.5 32B, que tardó alrededor de
+96 segundos en un primer ensayo de redacción) elevaban demasiado el tiempo de
+espera. Adoptar Gemma 3 4B (~3.4 GB) en Ollama equilibra fluidez de redacción,
+cumplimiento de controles y latencia local razonable.
+\item \textbf{Trámites literales y control de periodos:} separar guías de
+trámites por apartado en modo \code{verbatim} (distinguiendo constancia,
+kárdex y certificado) evita que el modelo mezcle requisitos, costos o plazos
+entre documentos distintos y permite avisar con claridad cuando falta
+información en los PDF.
+\item \textbf{Modelo de embeddings:} en un piloto comparativo entre
+Qwen3 Embedding 0.6B y BGE-M3, Qwen3 recuperó la cita esperada entre los cinco
+primeros resultados en la totalidad de las consultas positivas evaluadas,
+manteniéndose como referencia operativa del catálogo.
+\end{itemize}
+
+\subsection{Actividades pendientes para puesta en servicio}
+Para llevar el prototipo a operación en un kiosco institucional se identifican
+cuatro frentes de trabajo:
+
+\begin{enumerate}
+\item \textbf{Despliegue en el equipo objetivo:} completar la instalación en el
+equipo definitivo de atención (Windows o Linux dedicado) y comprobar arranque
+automático, audio, aceleración WebGL y estabilidad en jornadas continuas.
+\item \textbf{Ajuste acústico del dictado:} calibrar la captura de Whisper con
+micrófono físico, voces diversas y ruido ambiental del espacio universitario.
+\item \textbf{Curación del catálogo y revisión humana:} incorporar respaldo
+documental para siglas aún sin definición en el corpus (como \code{CAI}),
+revisar la extracción de tablas y procedimientos vigentes, validar los recursos
+de apoyo y sensibilidad de la ruta de riesgos personales, y medir tiempos
+completos con Gemma 3 4B ante preguntas reales de visitantes.
+\item \textbf{Orientación interior del campus:} incorporar planos y referencias
+detalladas de edificios, áreas y ubicación física del kiosco cuando se cuente
+con documentación verificada.
+\end{enumerate}

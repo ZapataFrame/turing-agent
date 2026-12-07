@@ -1,0 +1,248 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="942" viewBox="0 0 1280 942" role="img" aria-labelledby="title description" xml:lang="es">
+  <title id="title">Mapa de componentes del kiosco UPV</title>
+  <desc id="description">El visitante usa el kiosco por texto o dictado local y el operador administra PDFs desde el portal. Whisper transcribe el micrófono en memoria. Conversación y recuperación consultan los modelos separados Gemma 3 4B y Qwen3 Embedding en Ollama. La ingesta enlaza Docling, Tesseract y el catálogo local. Kokoro y LivLiv presentan la respuesta y Tavily consulta información pública fuera del equipo.</desc>
+  <defs>
+    <linearGradient id="header"><stop stop-color="#2c123b"/><stop offset="1" stop-color="#62266c"/></linearGradient>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".75" fill="#a59ab4" opacity=".25"/>
+    </pattern>
+    <marker id="arrow-purple" markerWidth="9" markerHeight="9" refX="7.5" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M1 1 7 4 1 7" fill="none" stroke="#776098" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-teal" markerWidth="9" markerHeight="9" refX="7.5" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M1 1 7 4 1 7" fill="none" stroke="#29776a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="9" markerHeight="9" refX="7.5" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M1 1 7 4 1 7" fill="none" stroke="#526bb3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-amber" markerWidth="9" markerHeight="9" refX="7.5" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M1 1 7 4 1 7" fill="none" stroke="#a0541b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <g id="person"><circle cx="12" cy="7" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></g>
+    <g id="operator"><path d="M12 2 5 5v6c0 5 3 8 7 11 4-3 7-6 7-11V5l-7-3Z"/><path d="m9 11 2 2 4-4"/></g>
+    <g id="screen"><rect x="2.5" y="4" width="19" height="15" rx="2"/><path d="M2.5 8h19M7 6h.1m3-.1h.1M8 13h8m-8 3h5"/></g>
+    <g id="avatar"><rect x="2.5" y="3.5" width="19" height="17" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M6 18c1-5 11-5 12 0"/></g>
+    <g id="portal"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18m-12 0v12m4-8h4m-4 4h4"/></g>
+    <g id="wave"><path d="M3 11v2m4-5v8m5-13v18m5-14v10m4-6v2"/></g>
+    <g id="mic"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-3 0h6"/></g>
+    <g id="session"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></g>
+    <g id="conversation"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-5l-1-1V6a2 2 0 0 1 2-2Z M7 9h10m-10 4h6"/></g>
+    <g id="files"><path d="M6 2h9l4 4v15H6z M14 2v5h5 M9 11h7m-7 4h7M3 6v17h13"/></g>
+    <g id="pin"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></g>
+    <g id="check"><path d="M5 3h14v18H5z m3 9 3 3 5-6"/></g>
+    <g id="search"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5m-14-8h7m-7-3h7"/></g>
+    <g id="worker"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="8" y="8" width="8" height="8" rx="2"/><path d="M9 2v2m6-2v2m-6 16v2m6-2v2M2 9h2m-2 6h2m16-6h2m-2 6h2"/></g>
+    <g id="spark"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/></g>
+    <g id="vector"><path d="M4 4v16h16M7 17l11-11m-5 0h5v5"/><circle cx="7" cy="17" r="1.3"/></g>
+    <g id="page"><path d="M5 3h10l4 4v14H5z M14 3v5h5 M8 11h8m-8 4h8m-8 3h5"/></g>
+    <g id="scan"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5m-1-4h20M8 8h8m-8 8h8"/></g>
+    <g id="database"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></g>
+    <g id="globe"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></g>
+  </defs>
+  <style>
+    text {font-family:system-ui,sans-serif}
+    .layer {fill:#725c82;font-size:13px;font-weight:750;letter-spacing:1.35px}
+    .name {fill:#24172d;font-weight:710;dominant-baseline:middle}
+    .tile {fill:#fff;stroke:#ddd2e5}
+    .chip {fill:#efe6f7}
+    .node {color:#714394}
+    .node use {fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+    .actor .tile {fill:#eee4f5;stroke:#d8c4e6}
+    .actor .chip {fill:#dfcaee}
+    .data {color:#226657} .data .chip {fill:#dff2eb}
+    .out {color:#485d9b} .out .chip {fill:#e6ebfa}
+    .inference {color:#624490} .inference .chip {fill:#ebdffb}
+    .cloud {color:#8f461a} .cloud .chip {fill:#f8e5cf} .cloud .tile {stroke:#e8c7a8}
+    .edge {fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .query {stroke:#776098;marker-end:url(#arrow-purple)}
+    .publish {stroke:#29776a;marker-end:url(#arrow-teal)}
+    .play {stroke:#526bb3;marker-end:url(#arrow-blue)}
+    .external {stroke:#a0541b;stroke-dasharray:5 5;marker-start:url(#arrow-amber);marker-end:url(#arrow-amber)}
+    .key {font-size:13px;fill:#594a62;font-weight:650}
+  </style>
+
+  <rect width="1280" height="942" rx="24" fill="#fbf8fd"/>
+  <path d="M24 0h1232a24 24 0 0 1 24 24v60H0V24A24 24 0 0 1 24 0Z" fill="url(#header)"/>
+  <path d="M1045 0v23h77v33h71v28m-26-84v22h61v40h52" fill="none" stroke="#d5a8e0" opacity=".45" stroke-width="2"/>
+  <circle cx="1122" cy="56" r="4" fill="#d5a8e0" opacity=".72"/>
+  <circle cx="1228" cy="62" r="4" fill="#d5a8e0" opacity=".72"/>
+  <text x="42" y="54" fill="#fff" font-size="39" font-weight="740" letter-spacing="-1.1">Arquitectura del kiosco UPV</text>
+
+  <rect x="24" y="192" width="1028" height="727" rx="20" fill="#f6f1fa" stroke="#dfd3e9"/>
+  <rect x="25" y="193" width="1026" height="725" rx="19" fill="url(#dots)"/>
+  <rect x="294" y="578" width="491" height="119" rx="16" fill="#ece4f8" stroke="#dbcaee"/>
+  <rect x="294" y="794" width="491" height="112" rx="16" fill="#e9f4f0" stroke="#cde5da"/>
+  <rect x="1082" y="413" width="177" height="116" rx="16" fill="#fff6e9" stroke="#d7a36d" stroke-dasharray="5 5"/>
+
+  <text class="layer" x="315" y="219">EQUIPO LOCAL · LOOPBACK</text>
+  <text class="layer" x="504" y="600">OLLAMA LOCAL</text>
+  <text class="layer" x="314" y="817" style="fill:#306356">CATÁLOGO LOCAL · FTS5 + VECTORES</text>
+  <text class="layer" x="1100" y="435" style="fill:#8f461a">INTERNET</text>
+
+  <g aria-hidden="true">
+    <path class="edge query" d="M166 167V236"/>
+    <path class="edge query" d="M247 298v20h171v24"/>
+    <path class="edge query" d="M522 374h41"/>
+    <path class="edge query" d="M669 404v68"/>
+    <path class="edge query" d="M565 395h-19v60H461v17"/>
+    <path class="edge query" d="M270 504h42"/>
+    <path class="edge query" d="M338 474v-16H46V264h14"/>
+    <path d="M52 282H40" fill="none" stroke="#f6f1fa" stroke-width="5.5"/>
+    <path class="edge play" d="M60 282H34v362h26" marker-start="url(#arrow-blue)"/>
+    <path class="edge query" d="M602 534v25H474v53"/>
+    <path class="edge query" d="M379 614v-78"/>
+    <path class="edge query" d="M683 534v78"/>
+    <path class="edge query" d="M773 516h19v344h-17" marker-start="url(#arrow-purple)"/>
+    <path class="edge play" d="M315 494h-22v-58H166v-30"/>
+    <path class="edge play" d="M142 344v-44"/>
+    <path class="edge play" d="M270 265h42"/>
+    <path class="edge publish" d="M920 167v69"/>
+    <path class="edge publish" d="M920 298v44"/>
+    <path class="edge publish" d="M920 404v68"/>
+    <path class="edge publish" d="M920 534v78"/>
+    <path d="M803 552h-63" fill="none" stroke="#f6f1fa" stroke-width="5.5"/>
+    <path class="edge publish" d="M816 530h-13v22h-63v60"/>
+    <path class="edge publish" d="M920 674v44" stroke-dasharray="4 4"/>
+    <path d="M808 842h-33" fill="none" stroke="#e9f4f0" stroke-width="5.5"/>
+    <path class="edge publish" d="M894 674v23h-86v145h-33"/>
+    <path class="edge" stroke="#29776a" d="M920 780v62H808"/>
+    <circle cx="808" cy="842" r="3" fill="#29776a"/>
+    <path class="edge publish" d="M664 674v154"/>
+    <path class="edge publish" d="M565 861h-41"/>
+    <path d="M775 373h11v61h275v45h37" fill="none" stroke="#f6f1fa" stroke-width="5.5"/>
+    <path class="edge external" d="M775 373h11v61h275v45h37"/>
+  </g>
+  <g class="node actor" transform="translate(62 107)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#person" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="17">Visitante</text>
+  </g>
+  <g class="node actor" transform="translate(816 107)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#operator" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="17">Operador</text>
+  </g>
+  <g class="node app" transform="translate(62 238)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#screen" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="17">Kiosco /</text>
+  </g>
+  <g class="node out" transform="translate(314 238)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#avatar" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="17">LivLiv Player</text>
+  </g>
+  <g class="node data" transform="translate(816 238)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#portal" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="17">Portal /admin/</text>
+  </g>
+  <g class="node out" transform="translate(62 344)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#wave" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="17">Kokoro ONNX</text>
+  </g>
+  <g class="node app" transform="translate(314 344)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#session" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="17">Sesiones</text>
+  </g>
+  <g class="node app" transform="translate(565 344)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#conversation" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="15">Conversación RAG</text>
+  </g>
+  <g class="node data" transform="translate(816 344)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#files" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="17">Gestión de PDF</text>
+  </g>
+  <g class="node app" transform="translate(62 474)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#pin" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="17">Referencia SIC</text>
+  </g>
+  <g class="node out" transform="translate(62 614)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#mic" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="16">Whisper · STT</text>
+  </g>
+  <g class="node app" transform="translate(314 474)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#check" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="14">Validación de citas</text>
+  </g>
+  <g class="node app" transform="translate(565 474)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#search" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="14">Recuperación híbrida</text>
+  </g>
+  <g class="node data" transform="translate(816 474)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#worker" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="17">Ingesta de PDF</text>
+  </g>
+  <g class="node inference" transform="translate(314 614)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#spark" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="16">Gemma 3 4B</text>
+  </g>
+  <g class="node inference" transform="translate(565 614)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#vector" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="15">Qwen3 Embedding</text>
+  </g>
+  <g class="node data" transform="translate(816 614)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#page" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="17">Docling</text>
+  </g>
+  <g class="node data" transform="translate(816 720)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#scan" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="17">Tesseract · spa</text>
+  </g>
+  <g class="node data" transform="translate(314 830)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#files" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="17">PDF originales</text>
+  </g>
+  <g class="node data" transform="translate(565 830)">
+    <rect class="tile" width="208" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#database" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="17">SQLite</text>
+  </g>
+  <g class="node cloud" transform="translate(1100 449)">
+    <rect class="tile" width="140" height="60" rx="12"/>
+    <rect class="chip" x="10" y="11" width="38" height="38" rx="9"/>
+    <use href="#globe" x="17" y="18"/>
+    <text class="name" x="57" y="31" font-size="17">Tavily</text>
+  </g>
+
+  <g aria-hidden="true">
+    <path d="M326 139h20" class="edge" stroke="#776098"/><text class="key" x="355" y="144">Consulta</text>
+    <path d="M440 139h20" class="edge" stroke="#29776a"/><text class="key" x="469" y="144">Ingesta</text>
+    <path d="M545 139h20" class="edge" stroke="#526bb3"/><text class="key" x="574" y="144">Audio</text>
+    <path d="M642 139h20" class="edge" stroke="#a0541b" stroke-dasharray="5 5"/><text class="key" x="671" y="144">Consulta web</text>
+  </g>
+</svg>

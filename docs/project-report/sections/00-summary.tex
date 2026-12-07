@@ -1,0 +1,32 @@
+\section*{Resumen}
+\addcontentsline{toc}{section}{Resumen}
+El proyecto consiste en un kiosco conversacional orientado a facilitar la
+consulta de información sobre la Universidad Politécnica de Victoria (UPV). El
+sistema recibe preguntas escritas o dictadas por micrófono con revisión del
+texto antes de enviarlas, y presenta respuestas respaldadas por documentos,
+acompañadas de sus fuentes. Además, puede leer cada respuesta en voz alta y
+mostrar un personaje animado para acompañar la atención.
+
+La información utilizada como respaldo procede de una colección organizada de
+documentos administrada desde un portal dedicado. Antes de responder, el sistema
+aplica una ruta prioritaria de apoyo local ante riesgos personales, valida la
+privacidad y el alcance institucional UPV, busca los pasajes relacionados con la
+entidad y el dato solicitados y redacta párrafos fundamentados sometidos a
+verificación automática con alternativa local en caso de rechazo. Cuando el
+catálogo no ofrece respaldo suficiente para una consulta admitida, lo indica,
+solicita una aclaración o, si está habilitado, consulta páginas públicas
+mediante Tavily sin incorporarlas al catálogo documental.
+
+La aplicación web opera localmente mediante un servidor unificado en Python
+(\code{aiohttp}) y una interfaz modular en HTML5, CSS3 y JavaScript sin
+frameworks externos. Integra dictado local con Whisper, ingesta de PDF con
+Docling y OCR en español, búsqueda híbrida en SQLite, inferencia local en
+Ollama con Gemma 3 4B y Qwen3 Embedding 0.6B, guías estructuradas de trámites,
+síntesis de voz local con Kokoro ONNX y presentación animada con cuatro
+personajes propios en LivLiv.
+
+Este reporte documenta el propósito, el contexto, la arquitectura de la
+aplicación web, el funcionamiento del RAG y las herramientas del sistema, el
+diseño de los \textit{guardrails} y del \textit{system prompt}, la interfaz, la
+guía de instalación y ejecución, y el estado actual del proyecto al 6 de
+diciembre de 2026.
