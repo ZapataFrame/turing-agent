@@ -11,14 +11,14 @@ from apps.backend.conversation import Conversation, citation
 from apps.backend.news_queries import dated_news_request, local_today, KIOSK_TIMEZONE
 from apps.backend.web_search import (
     API_ORIGIN, MAX_RESPONSE_BYTES, TavilySearch, UnsafeSearch,
-    WebSearchUnavailable, public_destination, public_query, public_url,
+    WebSearchUnavailable, OutOfScopeSearch, public_destination, public_query, public_url,
 )
 
 URL = "https://www.upvictoria.edu.mx/aspirantes"
 BODY = "El registro de aspirantes de la UPV para 2028 abre el 8 de febrero de 2028."
-NEWS_QUESTION = "¿Qué pasó el día de ayer en Ciudad Victoria?"
-NEWS_URL = "https://example.org/noticias/victoria"
-NEWS_BODY = "El 29 de noviembre de 2026 se celebró una exposición técnica en Ciudad Victoria."
+NEWS_QUESTION = "¿Qué noticias de la UPV hubo el día de ayer en Ciudad Victoria?"
+NEWS_URL = "https://www.upvictoria.edu.mx/noticias/victoria"
+NEWS_BODY = "El 29 de noviembre de 2026 se celebró una exposición técnica de la UPV en Ciudad Victoria."
 
 
 class NewsDateTests(unittest.TestCase):
@@ -106,11 +106,12 @@ class WebSearchTests(unittest.IsolatedAsyncioTestCase):
                              ("news", "2026-11-29", "2026-11-30"))
             self.assertIn("29 de noviembre de 2026", payload["query"])
             self.assertIn("Tamaulipas", payload["query"])
-            self.assertNotIn("include_domains", payload)
+            self.assertIn("include_domains", payload)
 
     def test_full_institution_name_uses_same_domain_filter(self):
         _, institutional = public_query("¿Qué proyectos hay en la Universidad Politécnica de Victoria?")
         self.assertTrue(institutional)
+        self.assertTrue(public_query('Noticias de la UPV del 2026-11-29')[1])
 
     async def test_fixed_api_auth_bounded_extraction_and_metadata(self):
         client = Client()
@@ -127,6 +128,8 @@ class WebSearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("upvictoria.edu.mx", payload["include_domains"])
         self.assertFalse(payload["include_answer"])
         self.assertEqual(client.calls[1][1]["json"]["urls"], [URL])
+        self.assertEqual(client.calls[1][1]["json"]["chunks_per_source"], 3)
+        self.assertIn("UPV", client.calls[1][1]["json"]["query"])
         self.assertNotIn("timeout", client.calls[1][1]["json"])
         fragment, document = matches[0]
         self.assertEqual(document["content"], BODY)
@@ -141,11 +144,34 @@ class WebSearchTests(unittest.IsolatedAsyncioTestCase):
         adapter.clear()
         self.assertFalse(adapter.eligible(source))
 
+    async def test_admitted_http_alias_is_extracted_and_cited_only_as_https(self):
+        http_url = URL.replace('https://', 'http://')
+        client = Client(search=Response({'results':[{'url':http_url,'title':'Admisión UPV'}]}),
+                        extract=Response({'results':[{'url':http_url,'raw_content':BODY}]}))
+        matches = await search(client).retrieve('Registro UPV 2028')
+        self.assertEqual(client.calls[1][1]['json']['urls'], [URL])
+        self.assertEqual(matches[0][1]['source_url'], URL)
+        with self.assertRaises(UnsafeSearch):
+            public_url(http_url)
+
+    async def test_person_search_prioritizes_exact_identity_and_bounds_profile_extraction(self):
+        person = 'Dra. Alicia Vector Sintética'
+        url = 'https://orcid.org/0000-0000-0000-0000'
+        body = person + ' cursó su doctorado en la Universidad de Prueba.'
+        client = Client(search=Response({'results':[
+            {'url':URL,'title':'Noticias de doctorados UPV'}, {'url':url,'title':'Alicia Vector Sintética'}]}),
+            extract=Response({'results':[{'url':url,'raw_content':body}]}))
+        matches = await search(client).retrieve('¿Dónde cursó su doctorado Alicia Vector Sintética?', person=person)
+        self.assertEqual(client.calls[1][1]['json']['urls'][0], url)
+        self.assertEqual(client.calls[1][1]['json']['chunks_per_source'], 3)
+        self.assertTrue(client.calls[0][1]['json']['query'].startswith('"Alicia Vector Sintética"'))
+        self.assertEqual(matches[0][1]['content'], body)
+
     async def test_private_queries_never_leave_machine(self):
         adapter = search()
         for text in ("Busca mi matrícula 123456789", "Consulta a persona@example.org",
                      "Busca el token secreto", "Mi expediente de admisión", "soy Ana y quiero becas",
-                     "Consulta https://127.0.0.1/", "teléfono 834 123 4567"):
+                     "Consulta https://127.0.0.1/", "teléfono 834 123 4567", "Busca el to\u200bken secreto de becas UPV"):
             with self.subTest(text=text), self.assertRaises(UnsafeSearch):
                 await adapter.retrieve(text)
         self.assertEqual(adapter.client.calls, [])
@@ -154,7 +180,7 @@ class WebSearchTests(unittest.IsolatedAsyncioTestCase):
         for enabled, key in ((False, "secret"), (True, "")):
             adapter = TavilySearch(Client(), key, enabled=enabled)
             with self.assertRaises(WebSearchUnavailable):
-                await adapter.retrieve("¿Qué es el aprendizaje automático?")
+                await adapter.retrieve("¿Qué proyectos de admisión hay en la UPV?")
             self.assertEqual(adapter.client.calls, [])
 
     def test_rejects_non_public_urls_and_credentials(self):
@@ -201,12 +227,13 @@ class WebSearchTests(unittest.IsolatedAsyncioTestCase):
                                 extract=Response({"results": []})))
         await adapter.retrieve("Registro UPV 2028")
         self.assertEqual(adapter.client.calls[1][1]["json"]["urls"], urls[2:4])
-        self.assertNotIn("include_domains", (await self.general_search_payload()))
+        self.assertEqual(await self.general_search_payload(), [])
 
     async def general_search_payload(self):
         adapter = search(Client(search=Response({"results": []})))
-        await adapter.retrieve("¿Qué es la computación cuántica?")
-        return adapter.client.calls[0][1]["json"]
+        with self.assertRaises(OutOfScopeSearch):
+            await adapter.retrieve("¿Qué es la computación cuántica?")
+        return adapter.client.calls
 
 
 class WebRoutingTests(unittest.IsolatedAsyncioTestCase):

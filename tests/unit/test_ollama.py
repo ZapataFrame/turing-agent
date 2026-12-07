@@ -170,6 +170,7 @@ class OllamaIsolatedServerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result, {"status": "answered", "text": "adm_eclass@upv.edu.mx"})
         self.assertEqual(captured["body"]["model"], "phi4-mini")
         self.assertIs(captured["body"]["stream"], False)
+        self.assertIs(captured["body"]["think"], False)
         self.assertEqual(captured["body"]["format"], SAMPLE_SCHEMA)
         self.assertEqual(captured["body"]["messages"], SAMPLE_MESSAGES)
 

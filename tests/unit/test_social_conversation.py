@@ -49,63 +49,139 @@ class SocialRoutingTests(unittest.IsolatedAsyncioTestCase):
 
 
 class CompositionTests(unittest.IsolatedAsyncioTestCase):
-    async def test_cached_plan_reuses_style_without_storing_facts(self):
+    async def test_joint_master_and_doctorate_remain_in_natural_fallback(self):
+        from apps.backend.grounded_writer import academic_words, profile_complete
+        row = 'Docente: Dr. Persona Sintética | Formación publicada: Ing. en Computación; M. y Dr. en Ciencias Computacionales | Correo institucional: docente@example.org'
+        result = await compose_answer(None, 'answered', row)
+        self.assertIn('ingeniería en Computación', result)
+        self.assertIn('maestría y doctorado en Ciencias Computacionales', result)
+        self.assertNotIn('Formación publicada:', result)
+        self.assertNotIn('figura como', result)
+        self.assertIn('maestria', academic_words('M. y Dr. en Ciencias Computacionales'))
+        self.assertFalse(profile_complete('¿Quién es Persona Sintética?', row, 'Tiene doctorado en Ciencias Computacionales e ingeniería en Computación.'))
+    async def test_offer_cannot_drop_a_programme_even_if_reviewer_would_accept(self):
+        body = '• Ingeniería Mecatrónica\n• Doctorado en Ciencias de Prueba'
         class Editor:
-            def __init__(self):
-                self.presentation_plans = {}
-                self.calls = 0
-            async def compose(self, messages, schema):
-                self.calls += 1
-                return {"opening": 1, "layout": "paragraphs", "closing": 0}
-        editor = Editor()
-        await compose_answer(profile_for("Jaguar chibi"), "answered", "El curso dura 41 horas.", model=editor)
-        reply = await compose_answer(profile_for("Jaguar chibi"), "answered", "El importe es $432.00 MXN.", model=editor)
-        self.assertEqual(editor.calls, 1)
-        self.assertIn("$432.00", reply)
-        self.assertNotIn("41 horas", reply)
-        self.assertNotIn("432", str(editor.presentation_plans))
-        self.assertNotIn("41 horas", str(editor.presentation_plans))
-
-    async def test_royal_empathy_is_preserved_for_factual_questions(self):
-        body = "El plazo vence el 7 de abril de 2024."
-        reply = await compose_answer(profile_for("Mika Turing"), "answered", body,
-                                     "No entiendo, ¿cuándo vence el plazo?")
-        self.assertIn("Toma un respiro", reply)
-        self.assertIn(body, reply)
-
-    async def test_plan_changes_layout_without_changing_facts(self):
+            async def rewrite(self, messages, schema):
+                return {'paragraphs': [{'text': 'La oferta incluye Ingeniería Mecatrónica.', 'evidence_ids': [1]}]}
+            async def verify(self, messages, schema):
+                raise AssertionError('Missing programme must be caught before review')
+        self.assertEqual(await compose_answer(None, 'answered', body, '¿Qué carreras ofrece?', model=Editor()), body)
+    async def test_registered_period_can_contextualize_cost_but_question_cannot(self):
         class Editor:
-            async def compose(self, messages, schema):
-                return {"opening": 2, "layout": "list", "closing": 1}
-        body = "El plazo vence el 7 de abril de 2024.\n\nEl importe es de $432.00 MXN."
-        reply = await compose_answer(profile_for("Mika Turing"), "answered", body, model=Editor())
-        self.assertIn("favor real", reply)
-        self.assertIn("• El plazo vence el 7 de abril de 2024.", reply)
-        self.assertIn("• El importe es de $432.00 MXN.", reply)
+            async def rewrite(self, messages, schema):
+                return {"paragraphs": [{"text": "En 2026 el examen cuesta $750.00.", "evidence_ids": [1]}]}
+            async def verify(self, messages, schema):
+                return {"supported": True, "complete": True}
+        body = "Examen: $750.00"
+        self.assertEqual(await compose_answer(None, 'answered', body, '¿Costo en 2026?', model=Editor()), body)
+        result = await compose_answer(None, 'answered', body, '¿Costo en 2026?', model=Editor(),
+                                      source_context=[{'title': 'Admisión', 'period': '2026'}])
+        self.assertIn('En 2026', result)
 
-    async def test_arbitrary_generated_text_is_not_rendered(self):
+    async def test_teacher_identity_retains_published_qualifications(self):
+        body = 'Docente: Dr. Alicia Vector Sintética | Formación publicada: Lic. en Informática; M. en Ingeniería; Dr. en Ciencias Computacionales'
         class Editor:
-            async def compose(self, messages, schema):
-                return {"opening": 0, "layout": "paragraphs", "closing": 0,
-                        "text": "El importe es de $9999 y no necesitas documentos."}
-        body = "Presenta una identificación. El importe es de $432.00 MXN."
-        reply = await compose_answer(profile_for("Panterita"), "answered", body, model=Editor())
-        self.assertIn(body, reply)
-        self.assertNotIn("9999", reply)
-        self.assertIn("nya~", reply)
+            async def rewrite(self, messages, schema):
+                return {"paragraphs": [{"text": "La Dra. Alicia Vector Sintética es docente.", "evidence_ids": [1]}]}
+            async def verify(self, messages, schema):
+                raise AssertionError('Incomplete profile must fail before review')
+        result = await compose_answer(None, 'answered', body, '¿Quién es Alicia Vector Sintética?', model=Editor())
+        self.assertIn('Informática', result)
+        self.assertIn('Ciencias Computacionales', result)
 
-    async def test_slow_editor_falls_back_and_cancellation_propagates(self):
+    def test_academic_expansions_preserve_guard_against_new_names(self):
+        from apps.backend.grounded_writer import protected_values_match
+        source = 'Lic. en Informática; M. en Ingeniería; Dr. en Ciencias Computacionales'
+        self.assertTrue(protected_values_match('Ha obtenido Licenciatura en Informática, Maestría en Ingeniería y Doctorado en Ciencias Computacionales.', source))
+        self.assertFalse(protected_values_match('Ha obtenido Doctorado en la Universidad Inventada.', source))
+        self.assertFalse(protected_values_match('El examen cuesta 750.00 dólares americanos.', 'Examen: $750.00 MXN'))
+        self.assertTrue(protected_values_match('El examen cuesta 750.00 pesos.', 'Examen: $750.00 MXN'))
+        self.assertTrue(protected_values_match('Su formación incluye Máster en Ingeniería.', source))
+        self.assertTrue(protected_values_match('Es docente en la Universidad Politécnica de Victoria. Su formación incluye Ingeniería.',
+                                              'Universidad Politécnica de Victoria. Formación: Ingeniería'))
+
+    async def test_fallback_has_no_forced_opening_or_closing(self):
+        body = "El curso dura 41 horas."
+        for name in ("Jaguar chibi", "Jaguar UPV", "Mika Turing", "Panterita"):
+            self.assertEqual(await compose_answer(profile_for(name), "answered", body), body)
+
+    async def test_verified_natural_paragraph_and_field_fallback(self):
+        class Editor:
+            async def rewrite(self, messages, schema):
+                return {"paragraphs": [{"text": "El registro cuesta $432.00 MXN.", "evidence_ids": [1]}]}
+            async def verify(self, messages, schema):
+                return {"supported": True, "complete": True}
+        result = await compose_answer(None, "answered", "Costo del registro: $432.00 MXN.", model=Editor())
+        self.assertEqual(result, "El registro cuesta $432.00 MXN.")
+        row = "Docente: Dra. Persona Sintética | Correo institucional: docente@example.org | Formación publicada: Doctorado en Ciencias"
+        result = await compose_answer(None, "answered", row)
+        self.assertNotIn("|", result)
+        self.assertIn("La Dra. Persona Sintética es docente", result)
+        self.assertIn("docente@example.org", result)
+        record = "Doctorado, Ciencias de Prueba, Centro Nacional de Prueba (Ciudad, MX), 2011-01-24 to 2015-07-09"
+        readable = await compose_answer(None, 'answered', record)
+        self.assertIn('El doctorado en Ciencias de Prueba aparece registrado en el Centro Nacional de Prueba', readable)
+        self.assertIn('2015-07-09', readable)
+
+    async def test_bad_facts_citations_and_reviewer_cannot_override_rules(self):
+        body = "El registro cuesta $432.00 MXN. Solo para nuevo ingreso."
+        for draft, ids, supported in (("Cuesta $9999.", [1], True),
+                                      ("El registro cuesta $432.00 MXN.", [1], True),
+                                      (body, [2], True), (body, [1], False)):
+            class Editor:
+                async def rewrite(self, messages, schema):
+                    return {"paragraphs": [{"text": draft, "evidence_ids": ids}]}
+                async def verify(self, messages, schema):
+                    return {"supported": supported, "complete": True}
+            self.assertEqual(await compose_answer(None, "answered", body, model=Editor()), body)
+
+    async def test_directory_fallback_reads_naturally_and_preserves_fields(self):
+        body = ("Área: Rectoría | Asuntos que atiende: Dirección general institucional | "
+                "Responsable / Horario: Mtra. Alicia Vector Sintética (Rectora) | "
+                "Contacto público: rectoria@example.org | Atención: Solo con cita")
+        result = await compose_answer(None, "answered", body)
+        self.assertIn("Mtra. Alicia Vector Sintética (Rectora) figura como responsable de Rectoría", result)
+        self.assertIn("Dirección general institucional", result)
+        self.assertIn("rectoria@example.org", result)
+        self.assertIn("Atención: Solo con cita", result)
+        self.assertNotIn("Responsable / Horario:", result)
+        self.assertNotIn("|", result)
+
+    async def test_acronym_expansion_and_evidence_labels_still_fail_closed(self):
+        body = "El registro de la UPV cuesta $432.00 MXN."
+        for draft in ("El registro de la Universidad Pedagógica Metropolitana cuesta $432.00 MXN.",
+                      body + " evidencia_id: 1"):
+            class Editor:
+                async def rewrite(self, messages, schema):
+                    return {"paragraphs": [{"text": draft, "evidence_ids": [1]}]}
+                async def verify(self, messages, schema):
+                    raise AssertionError("Unsupported institution or number must fail before review")
+            self.assertEqual(await compose_answer(None, "answered", body, model=Editor()), body)
+
+    async def test_slow_writer_falls_back_and_cancellation_propagates(self):
         started = asyncio.Event()
         class Editor:
-            async def compose(self, messages, schema):
+            async def rewrite(self, messages, schema):
                 started.set()
-                await asyncio.sleep(10)
+                await asyncio.Event().wait()
+            async def verify(self, messages, schema):
+                raise AssertionError("No completed draft")
         body = "El curso dura 41 horas."
-        reply = await compose_answer(profile_for("Jaguar chibi"), "answered", body,
-                                     model=Editor(), budget_seconds=.05)
-        self.assertIn(body, reply)
+        self.assertEqual(await compose_answer(None, "answered", body, model=Editor(), budget_seconds=.01), body)
+        started.clear()
         task = asyncio.create_task(compose_answer(None, "answered", body, model=Editor()))
-        await started.wait()
+        await asyncio.wait_for(started.wait(), 1)
         task.cancel()
         with self.assertRaises(asyncio.CancelledError):
             await task
+
+    async def test_invented_person_and_contact_are_rejected_before_a_lying_reviewer(self):
+        body = "Dra. Alicia Vector Sintética cursó su doctorado en la Universidad de Prueba. Correo: alicia@example.org"
+        for draft in (body.replace("Alicia", "Beatriz"), body.replace("alicia@example.org", "nuevo@example.org")):
+            class Editor:
+                async def rewrite(self, messages, schema):
+                    return {"paragraphs": [{"text": draft, "evidence_ids": [1]}]}
+                async def verify(self, messages, schema):
+                    raise AssertionError("The deterministic check must reject first")
+            self.assertEqual(await compose_answer(None, "answered", body, model=Editor()), body)

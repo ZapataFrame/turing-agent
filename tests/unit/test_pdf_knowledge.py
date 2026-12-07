@@ -15,6 +15,26 @@ MODEL = {"name": "test-embedding", "digest": "d" * 64, "dimension": 2}
 
 
 class PdfKnowledgeTests(unittest.TestCase):
+    def test_partial_subject_name_asks_for_specific_published_course(self):
+        self.publish('plan', 'Plan de Estudios: Ingeniería Mecatrónica',
+                     'Asignatura / Componente: Programación estructurada | Créditos: 4.5\n'
+                     'Asignatura / Componente: Programación orientada a objetos | Créditos: 6.0')
+        matches, _ = self.knowledge._retrieve('¿Cuántos créditos tiene Programación en la UPV?', 5, set(), False)
+        self.assertIn('clarification_message', matches[0][1])
+        self.assertIn('Programación estructurada', matches[0][1]['clarification_message'])
+
+    def test_programme_overview_retrieves_explanation_instead_of_internships(self):
+        self.publish('overview', 'Ingeniería Mecatrónica', ['Referencias documentales UPV.',
+                     'El egresado es un profesional competente para integrar mecánica y electrónica.'])
+        self.publish('curriculum', 'Plan de Estudios: Ingeniería Mecatrónica (2024)',
+                     'Asignatura / Componente: Estadía | Créditos: 37.50')
+        matches, _ = self.knowledge._retrieve('Explícame en qué consiste Ingeniería Mecatrónica en la UPV', 5, set(), False)
+        self.assertTrue(matches)
+        self.assertTrue(all('profesional' in doc['content'] for _,doc in matches))
+        from apps.backend.conversation import citation
+        context = self.knowledge.composition_context([citation(*matches[0])])
+        self.assertEqual(context[0]['title'], 'Ingeniería Mecatrónica')
+
     def setUp(self):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)

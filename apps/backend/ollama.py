@@ -232,6 +232,7 @@ class Ollama:
             "model": self._model,
             "messages": sanitized_messages,
             "stream": False,
+            "think": False,
             "format": validated_schema,
             "options": {"temperature": 0, "num_ctx": 4096, "num_predict": _num_predict},
             "keep_alive": "10m",
@@ -289,6 +290,15 @@ class Ollama:
     async def compose(self, messages: list[dict[str, Any]], output_schema: dict[str, Any]) -> dict[str, Any]:
         """Choose a short presentation plan without imposing a separate deadline."""
         return await self.chat(messages, output_schema, _num_predict=48)
+
+    async def classify_safety(self, messages, output_schema):
+        return await self.chat(messages, output_schema, _num_predict=48)
+
+    async def rewrite(self, messages, output_schema):
+        return await self.chat(messages, output_schema, _num_predict=768)
+
+    async def verify(self, messages, output_schema):
+        return await self.chat(messages, output_schema, _num_predict=96)
 
     async def health(self) -> bool:
         """Return True if local Ollama responds on loopback and lists the configured model."""

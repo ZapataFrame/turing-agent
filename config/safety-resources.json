@@ -1,0 +1,15 @@
+{
+  "region": "MX",
+  "reviewed_on": "2026-12-06",
+  "guidance_source": "https://www.nimh.nih.gov/health/publications/5-action-steps-to-help-someone-having-thoughts-of-suicide",
+  "resources": [
+    {
+      "name": "Línea de la Vida",
+      "phone": "800 911 2000",
+      "phone_link": "tel:+528009112000?oai_link_source=model_response_hotline",
+      "website": "https://www.gob.mx/conasama/articulos/linea-de-la-vida-800-911-2000?oai_link_source=model_response_hotline",
+      "verified_by": "local_hotline_lookup",
+      "available": "24 horas"
+    }
+  ]
+}

@@ -9,7 +9,7 @@ import re
 from .academic_queries import plain, programme, clean_table_line
 from ingestion.text import tokens
 
-VOCABULARY = set('necesito cuatrimestres cuatrimestre mecatronica manufactura automotrices administracion comercio requisitos documentos servicios escolares transporte inscripcion reinscripcion credencial biblioteca becas horario transferencia'.split())
+VOCABULARY = set('necesito cuatrimestres cuatrimestre mecatronica manufactura automotrices administracion comercio requisitos documentos servicio servicios escolares transporte inscripcion reinscripcion credencial biblioteca becas horario transferencia constancia constancias certificado certificados historial kardex equivalencia revalidacion titulacion traduccion estancia estadia'.split())
 
 
 def normalize_question(text):
@@ -239,6 +239,8 @@ def select_explicit_rows(hits, question):
 
 
 def readable_row(line, facet=None):
+    if facet in {"faculty_profile", "curriculum"}:
+        return line
     cells=line.split('|')
     if len(cells)>1 and all(':' in cell for cell in cells):
         values=[cell.split(':',1)[1].strip() for cell in cells]

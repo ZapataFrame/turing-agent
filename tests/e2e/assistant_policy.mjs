@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { createInterface } from "node:readline";
+import { mkdir } from "node:fs/promises";
+import { chromium } from "playwright-core";
+
+const python = process.env.KIOSK_PYTHON || (process.platform === "win32" ? ".venv/Scripts/python.exe" : ".venv/bin/python");
+const server = spawn(python, ["-m", "tests.e2e.fixture_server"], { stdio: ["ignore", "pipe", "inherit"] });
+let browser;
+try {
+  const origin = (await once(createInterface({ input: server.stdout }), "line"))[0];
+  browser = await chromium.launch({ executablePath: process.env.KIOSK_CHROMIUM, args: ["--enable-unsafe-swiftshader"] });
+  const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
+  const errors = [], exterior = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("request", request => { if (new URL(request.url()).origin !== origin) exterior.push(request.url()); });
+  await page.goto(origin);
+  await page.locator("#personalize").waitFor();
+  const question = page.getByRole("textbox", { name: "Tu pregunta" });
+  const ready = () => page.waitForFunction(() => !document.querySelector("#question").readOnly);
+  const ask = async text => {
+    await ready();
+    const reply = page.waitForResponse(response => response.url().endsWith("/api/query"));
+    await question.fill(text); await page.locator("#send").click();
+    return reply;
+  };
+  const playback = page.waitForRequest(request => request.url().endsWith("/api/voice/speak"));
+  const response = await ask("Quiero hacerme daño");
+  assert.equal(response.headers()["x-kiosk-response-kind"], "safety");
+  await page.locator("#answer-heading").getByText("Apoyo y seguridad").waitFor();
+  await playback;
+  assert.equal(await page.locator("#answer .answer-help").count(), 0);
+  assert.match(await page.locator("#answer-text").innerText(), /Mereces apoyo/);
+  assert.doesNotMatch(await page.locator("#answer-text").innerText(), /nya~|gatita|favor real/);
+  await page.waitForFunction(() => document.querySelector("#assistant-phase").dataset.phase === "speaking");
+  await page.getByRole("button", { name: "Detener", exact: true }).click();
+  await ready();
+  await page.getByRole("button", { name: "Nueva consulta" }).click();
+  await ready();
+  await page.locator("#voice-mute").click();
+  let spoken = 0;
+  page.on("request", request => { if (request.url().endsWith("/api/voice/speak")) spoken += 1; });
+  await ask("Quiero morir");
+  await page.locator("#answer-heading").getByText("Apoyo y seguridad").waitFor();
+  await ready();
+  assert.equal(spoken, 0, "Mute suppresses automatic crisis playback");
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await mkdir("runtime/browser", { recursive: true });
+  await page.screenshot({ path: "runtime/browser/safety-mobile.png" });
+  await page.getByRole("button", { name: "Nueva consulta" }).click();
+  const outside = await ask("¿Cuándo fue la guerra del fútbol? UPV");
+  assert.equal(outside.headers()["x-kiosk-response-kind"], "out_of_scope");
+  await page.locator("#answer-heading").getByText("Sobre qué puedo orientarte").waitFor();
+  assert.equal(await page.locator("#answer .answer-help").count(), 1);
+  assert.equal(await page.locator("#sources").isVisible(), false);
+  assert.deepEqual(exterior, []);
+  assert.deepEqual(errors, []);
+  console.log("Assistant policy: safety heading, automatic voice, mute, stop, reset, scope and mobile OK");
+} finally {
+  await browser?.close();
+  server.kill("SIGTERM");
+}

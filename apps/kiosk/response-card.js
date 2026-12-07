@@ -88,7 +88,8 @@ export function responseCard(root, turn, { current, link, speak, status }) {
   const extraActions = document.createElement("nav");
   extraActions.className = "controls answer-extra";
   extraActions.setAttribute("aria-label", "Más opciones de la respuesta");
-  root.replaceChildren(header, text, copied, speech, extraActions, sources, help);
+  root.replaceChildren(header, text, copied, speech, extraActions, sources);
+  if (turn.response_kind !== "safety") root.append(help);
   root.setAttribute("aria-busy", "false");
   delete root.dataset.pendingRequest;
   if (current) {

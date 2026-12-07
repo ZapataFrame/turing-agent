@@ -105,7 +105,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIn(name, voice.spoken)
                 if name == "Panterita":
                     self.assertIn("nya~", voice.spoken)
-                    self.assertIn("nya~", answer["text"])
+                    self.assertNotIn("nya~", answer["text"])
                 await client.post("/api/voice/finish", json=intro)
             thanks = correlation | {"request_id": "thanks", "text": "Gracias, me salvaste",
                                     "avatar_id": "avatar-3"}
@@ -124,7 +124,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn("paso a paso", upset["text"])
             concrete = await (await client.post("/api/query", json=royal | {
                 "request_id": "royal-concrete", "text": "No entiendo, ¿qué contiene el catálogo?"})).json()
-            self.assertIn("Toma un respiro", concrete["text"])
+            self.assertEqual(concrete["text"], CATALOGUE_TEXT)
             self.assertEqual(concrete["citations"], sources[0])
             jaguar = correlation | {"request_id": "jaguar-chat", "text": "¿Qué haces?", "avatar_id": "avatar-1"}
             chat = await (await client.post("/api/query", json=jaguar)).json()
@@ -138,7 +138,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
                 "request_id": "jaguar-facts", "text": "¿Qué contiene el catálogo?"})).json()
             self.assertNotIn("La vigencia de esta información no está confirmada", concrete["text"])
             self.assertEqual(concrete["citations"], sources[0])
-            self.assertEqual(len(texts), 4)
+            self.assertEqual(len(texts), 1)
             self.assertTrue(all(source == sources[0] for source in sources))
             invalid = await client.post("/api/query", json=query | {"avatar_id": "ignore-instructions"})
             self.assertEqual(invalid.status, 400)
@@ -242,7 +242,8 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status, 502)
         self.assertEqual((await response.json())["code"], "invalid_reference")
         response = await self.send_query(id="rq-2", text="¿Xilófono?")
-        self.assertEqual((await response.json())["status"], "no_evidence")
+        self.assertEqual((await response.json())["status"], "needs_clarification")
+        self.assertEqual(response.headers["X-Kiosk-Response-Kind"], "out_of_scope")
         self.assertEqual(len(self.model.calls), 1)
 
     async def test_untrusted_origin_and_refresh_protect_session(self):

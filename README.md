@@ -92,6 +92,32 @@ Crea la contraseña de administración y abre [el kiosco](http://127.0.0.1:8765/
 
 Entra a [la administración](http://127.0.0.1:8765/admin/) con tu contraseña y carga los PDF públicos que quieras consultar. Cuando termine su procesamiento, vuelve al kiosco y haz una pregunta.
 
+También puedes preparar los **38 documentos de ejemplo** incluidos en el repositorio. El instalador y el arranque del kiosco no los compilan ni los importan automáticamente.
+
+<details>
+<summary><strong>Preparar los documentos de ejemplo (corpus RAG)</strong></summary>
+
+Después de instalar el kiosco, prepara Bash, XeLaTeX, Poppler y las fuentes Open Sans y Liberation Mono. Desde la raíz del proyecto, ejecuta:
+
+```bash
+# 1. Compilar las fuentes LaTeX a PDF
+bash .agents/skills/upv-official-rag-docs/scripts/build_and_verify.sh
+
+# 2. Crear el manifiesto con hashes y procedencia
+uv run --locked --offline python scripts/prepare_prototype_manifest.py
+
+# 3. Importar los documentos al catálogo predeterminado
+uv run --locked --offline python -m ingestion.pdf_rag_ingest import-manifest runtime/rag-pdfs/prototype-manifest.jsonl --report runtime/prototype-import-report.json
+```
+
+Los PDF se generan en `runtime/rag-pdfs/` y la importación encola el lote en `runtime/rag-operational/`. Con el kiosco en ejecución, su trabajador extrae el contenido, genera los embeddings y publica las versiones elegibles. Si todavía no está abierto, ejecuta `./start-kiosk.sh`. Revisa el progreso en **Lotes** y la disponibilidad en **Documentos**, dentro de [la administración](http://127.0.0.1:8765/admin/).
+
+Esta preparación se realiza una vez o al actualizar el corpus. En los siguientes arranques se reutiliza el catálogo existente. Los ejemplos combinan fuentes públicas, aportaciones y contenido elaborado; su procedencia se conserva en el [control del corpus](docs/rag-sources/README.md).
+
+En Windows, la compilación puede hacerse desde WSL con sus dependencias instaladas. Si `uv` no está en el PATH y lo preparó el instalador, usa `runtime/bootstrap/uv/uv` en Linux o `runtime/bootstrap/uv/uv.exe` en Windows. Consulta la [guía manual](docs/operations/manual-installation.md#compilar-e-importar-el-corpus) para los requisitos y el uso de un catálogo personalizado.
+
+</details>
+
 <details>
 <summary><strong>Instalar en Windows</strong></summary>
 
@@ -106,7 +132,7 @@ Para volver a abrirlo, ejecuta `./start-kiosk.ps1`.
 
 </details>
 
-Si ya tienes configurada la contraseña, inicia sin `--set-admin-password`. Para revisar la instalación o preparar los documentos de ejemplo, consulta la [guía de instalación](docs/operations/installation.md).
+Si ya tienes configurada la contraseña, inicia sin `--set-admin-password`. Para revisar la instalación, consulta la [guía de instalación](docs/operations/installation.md).
 
 <a id="cómo-funciona"></a>
 

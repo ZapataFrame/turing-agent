@@ -1,0 +1,279 @@
+{
+  "version": "2026-12-06.1",
+  "corpus": "Prototipo del catálogo activo; no acredita vigencia institucional",
+  "cases": [
+    {
+      "id": "admision",
+      "question": "¿Cómo puedo tramitar Registro de aspirantes en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "constancia-estudios",
+      "question": "¿Cómo puedo tramitar Constancia de estudios en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "constancia-competencias",
+      "question": "¿Cómo puedo tramitar Constancia de competencias en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "kardex",
+      "question": "¿Cómo puedo tramitar Kárdex en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "historial",
+      "question": "¿Cómo puedo tramitar Historial académico en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "certificado",
+      "question": "¿Cómo puedo tramitar Certificado de estudios en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "programa-estudios",
+      "question": "¿Cómo puedo tramitar Emisión del programa de estudios en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "duplicado",
+      "question": "¿Cómo puedo tramitar Duplicado de título en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "cambio-carrera",
+      "question": "¿Cómo puedo tramitar Cambio de carrera en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "casos",
+      "question": "¿Cómo puedo tramitar Análisis de casos en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "equivalencia",
+      "question": "¿Cómo puedo tramitar Equivalencia de estudios en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "revalidacion",
+      "question": "¿Cómo puedo tramitar Revalidación de estudios en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "traduccion-titulo",
+      "question": "¿Cómo puedo tramitar Traducción de título o acta en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "traduccion-certificado",
+      "question": "¿Cómo puedo tramitar Traducción de certificado en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "traduccion-otros",
+      "question": "¿Cómo puedo tramitar Traducción de otros documentos en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "baja-temporal",
+      "question": "¿Cómo puedo tramitar Baja temporal en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "baja-definitiva",
+      "question": "¿Cómo puedo tramitar Baja definitiva en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "reactivacion",
+      "question": "¿Cómo puedo tramitar Reactivación en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "imss",
+      "question": "¿Cómo puedo tramitar Registro del IMSS en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "accidente",
+      "question": "¿Cómo puedo tramitar Seguro de accidente escolar en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "toefl",
+      "question": "¿Cómo puedo tramitar Certificación TOEFL en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "inscripcion",
+      "question": "¿Cómo puedo tramitar Inscripción de nuevo ingreso en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "reinscripcion",
+      "question": "¿Cómo puedo tramitar Reinscripción en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "continuidad",
+      "question": "¿Cómo puedo tramitar Continuidad TSU a Licenciatura en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "credencial",
+      "question": "¿Cómo puedo tramitar Credencial estudiantil en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "servicio-social",
+      "question": "¿Cómo puedo tramitar Servicio social en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "practicas",
+      "question": "¿Cómo puedo tramitar Prácticas profesionales en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "estadia",
+      "question": "¿Cómo puedo tramitar Estadía profesional en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "estancia",
+      "question": "¿Cómo puedo tramitar Estancia profesional en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "titulo",
+      "question": "¿Cómo puedo tramitar Titulación en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "cedula",
+      "question": "¿Cómo puedo tramitar Cédula profesional en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "movilidad",
+      "question": "¿Cómo puedo tramitar Movilidad académica en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "deportes",
+      "question": "¿Cómo puedo tramitar Inscripción a deportes y cultura en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "bolsa",
+      "question": "¿Cómo puedo tramitar Registro en bolsa de trabajo en la UPV?",
+      "status": "answered",
+      "partial_allowed": true
+    },
+    {
+      "id": "combined-documents",
+      "question": "Y puede decir cómo puedo sacar o tramitar una constancia de estudios y un kardex académico.",
+      "status": "answered",
+      "required": [
+        "tramites.financieros@upv.edu.mx",
+        "serviciosescolares@upv.edu.mx",
+        "dos días",
+        "24 horas"
+      ],
+      "forbidden": [
+        "diez días",
+        "Certificado de estudios"
+      ]
+    },
+    {
+      "id": "combined-questions",
+      "question": "¿Cómo tramitar una constancia de estudios y cómo solicitar un certificado de estudios?",
+      "status": "answered"
+    },
+    {
+      "id": "scholarship-clarification",
+      "question": "¿Cómo solicito una beca en la UPV?",
+      "status": "needs_clarification"
+    },
+    {
+      "id": "payment",
+      "question": "¿Cómo puedo pagar por transferencia en la UPV?",
+      "status": "answered"
+    },
+    {
+      "id": "fee-constancia",
+      "question": "¿Cuánto cuesta una constancia de estudios en la UPV?",
+      "status": "answered",
+      "required": [
+        "$120.00"
+      ],
+      "forbidden": [
+        "$180.00",
+        "$450.00"
+      ]
+    },
+    {
+      "id": "turnaround-kardex",
+      "question": "¿Cuánto tarda la entrega del kardex en la UPV?",
+      "status": "answered",
+      "required": [
+        "dos días"
+      ],
+      "forbidden": [
+        "diez días"
+      ]
+    },
+    {
+      "id": "fee-only-gap",
+      "question": "¿Cómo tramito un duplicado de título en la UPV?",
+      "status": "answered",
+      "required": [
+        "información parcial"
+      ],
+      "forbidden": [
+        "diez días"
+      ]
+    },
+    {
+      "id": "too-many",
+      "question": "Cómo tramitar constancia de estudios, kardex y certificado de estudios en la UPV",
+      "status": "needs_clarification"
+    }
+  ]
+}

@@ -32,3 +32,6 @@ La sesión incluye `idle_warning_seconds` como ventana del aviso, limitada al pl
 `POST /api/voice/capture` valida `capture.schema.json`: correlación de sesión/época/solicitud y acción `reserve`, `start`, `stop` o `cancel`. La reserva excluye otras operaciones y expira a los 50 segundos sin avance.
 
 `POST /api/voice/transcribe` recibe el audio con tipo WebM, Ogg, MP4 o WAV, máximo 2 MiB. `X-Kiosk-Correlation` contiene JSON conforme a `query-status-request.schema.json`. Requiere una captura de esa sesión previamente detenida. Devuelve `transcription.schema.json`: solo correlación y texto revisable, sin enviar consultas al RAG ni conservar el audio. Origen, firmas, tamaño, identidad y estado se validan en el backend; los errores no exponen rutas del motor.
+# Categoría de presentación de las respuestas
+
+`POST /api/query` conserva el JSON `1.0.0` y añade la cabecera `X-Kiosk-Response-Kind`: `standard`, `out_of_scope` o `safety`. Sin cabecera se interpreta `standard`. La categoría acompaña al resultado también en reintentos idempotentes y se invalida con la sesión. No es una puntuación clínica ni un dato que deba persistirse. Las respuestas de apoyo y redirección usan `needs_clarification`; pueden carecer de citas y acciones.

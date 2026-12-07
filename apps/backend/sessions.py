@@ -215,12 +215,13 @@ class Sessions:
             work.response = response
             session.latest_completed = work.request_id
             remember(session.completed, work.request_id, {"response": response,
+                     "response_kind": getattr(response, "kind", "standard"),
                      "avatar_id": payload.get("avatar_id", "default"), "fingerprint": work.fingerprint})
             question = payload["text"]
             # Store the user's resolved topic even after a non-answer, not an inferred fact.
-            question = resolve_followup(question, session.history) or question
+            question = getattr(response, "effective_question", None) or resolve_followup(question, session.history) or question
             session.history.append({"question": question, "answer": response["text"],
-                                    "status": response["status"]})
+                                    "status": response["status"], "response_kind": getattr(response, "kind", "standard")})
             del session.history[:-2]
             return response
         except asyncio.CancelledError as exc:

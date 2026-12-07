@@ -41,6 +41,21 @@ El ensayo comprueba estado, texto esperado y páginas o URLs citadas. `--case fo
 
 Registra comandos, corpus, versiones y resultados. La ejecución técnica y la aceptación humana o en Windows tienen criterios distintos.
 
+## Controles del asistente
+
+Las guías de trámites se comprueban con `uv run --locked --offline python -m unittest tests.unit.test_procedures tests.integration.test_assistant_policy`.
+Con el corpus del prototipo activo, ejecuta `uv run --locked --offline python -m evaluation.run_procedure_checks` para los casos versionados de `evaluation/datasets/procedures.json`.
+Este ensayo no usa web ni inferencia: comprueba recuperación documental y HTTP, admite avisos de cobertura parcial y guarda las respuestas en `runtime/procedure-evaluation/http.json`. No acredita vigencia institucional ni pasos ausentes del catálogo.
+
+Los controles del asistente y su voz se verifican con datos técnicos y sin tráfico web real:
+
+```bash
+uv run --locked --offline python -m unittest tests.unit.test_assistant_policy tests.unit.test_social_conversation tests.integration.test_assistant_policy
+KIOSK_CHROMIUM=/ruta/a/chromium node tests/e2e/assistant_policy.mjs
+```
+
+El conjunto versionado `evaluation/datasets/assistant-policy.json` no contiene conversaciones de visitantes. Revisar también exactitud de entidades, materias y vigencia con casos independientes. Las pruebas no acreditan evaluación clínica ni aceptación institucional; verificar los recursos de ayuda antes de instalar.
+
 ## Entregas
 
 Usa Conventional Commits cuando se soliciten commits. Mantén secretos y artefactos generados fuera del cambio. Si cambias paquetes de avatares, conserva procedencia y licencias y comprueba `git lfs fsck`. La licencia general del proyecto sigue pendiente.
