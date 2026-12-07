@@ -162,7 +162,8 @@ class PdfRagKioskTests(unittest.IsolatedAsyncioTestCase):
                          "¿Cuál era la dirección de la UPV en 2013?", "¿Dónde está Victoria?"):
             with self.subTest(question=question):
                 code, result = await self.ask(await self.payload(question))
-                self.assertEqual((code, result["status"]), (200, "no_evidence"))
+                expected = "needs_clarification" if question == "¿Dónde está Victoria?" else "no_evidence"
+                self.assertEqual((code, result["status"]), (200, expected))
                 self.assertEqual(result["citations"], [])
         self.assertEqual(self.model.calls, [])
 
@@ -252,10 +253,10 @@ class PdfRagKioskTests(unittest.IsolatedAsyncioTestCase):
         self.publish_pages("prices", "Manual de kit Colibrí", [
             "El kit Colibrí se entrega con instructivo. El kit Colibrí cuesta 300 pesos.",
         ])
-        status, result = await self.ask(await self.payload("¿Cuánto cuesta el kit Colibrí?"))
+        status, result = await self.ask(await self.payload("¿Cuánto cuesta el kit Colibrí para el taller UPV?"))
         self.assertEqual((status, result["status"], result["citations"]), (200, "no_evidence", []))
         self.model.result = {"status": "answered", "picks": [2]}
-        status, result = await self.ask(await self.payload("¿Cuánto cuesta el kit Colibrí?"))
+        status, result = await self.ask(await self.payload("¿Cuánto cuesta el kit Colibrí para el taller UPV?"))
         self.assertEqual((status, result["status"]), (200, "answered"))
         self.assertIn("300 pesos", result["text"])
 

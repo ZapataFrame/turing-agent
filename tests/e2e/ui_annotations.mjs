@@ -67,8 +67,9 @@ try {
   await field.fill('¿Qué contiene el catálogo?');await field.press('Enter');await seen;
   await page.locator('.pending-answer').waitFor();
   assert.match(await page.locator('.pending-copy').textContent(),/Estoy revisando|Estoy consultando|Estoy preparando|Estoy terminando/);
-  assert.equal(await page.locator('.typing-indicator span').count(),3);
-  assert.equal(await page.locator('.typing-indicator span').first().evaluate(node=>getComputedStyle(node).animationName),'none');
+  assert.equal(await page.locator('.typing-indicator__sprite').count(),1);
+  assert.equal(await page.locator('.typing-indicator__track').evaluate(node=>getComputedStyle(node).animationName),'none');
+  assert.equal(await page.locator('.typing-indicator__sprite').evaluate(node=>getComputedStyle(node).animationName),'none');
   assert.equal(await page.locator('#answer').getAttribute('aria-busy'),'true');
   assert.equal(await page.locator('#answer button').count(),0);
   assert.equal(await field.evaluate(node=>getComputedStyle(node).cursor),'not-allowed');

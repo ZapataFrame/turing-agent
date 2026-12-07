@@ -28,6 +28,7 @@ from .voice import (KokoroWorkerPool, MAX_TTS_DURATION_SECONDS, MAX_TTS_WAV_BYTE
                     VoiceInvalidInput, VoiceInvalidOutput, VoiceTimeout, VoiceUnavailable, validate_wav)
 from .avatar_assets import avatar_thumbnail
 from .stt import SpeechInput, LIMIT as AUDIO_LIMIT
+from .answer_types import QueryResult
 
 UI = ROOT / "apps/kiosk"
 ASSETS = {"/": "index.html", "/kiosk.css": "kiosk.css", "/kiosk.js": "kiosk.js",
@@ -37,6 +38,7 @@ ASSETS = {"/": "index.html", "/kiosk.css": "kiosk.css", "/kiosk.js": "kiosk.js",
           "/upv-logo.png": ROOT / "assets/brand/upv-logo.png",
           "/favicon.ico": ROOT / "assets/brand/favicon/jaguar-chibi.ico",
           "/favicon.png": ROOT / "assets/brand/favicon/jaguar-chibi.png",
+          "/jaguar-runner.webp": ROOT / "assets/presentation/loading/jaguar-runner.webp",
           "/manrope-latin.woff2": ROOT / "assets/fonts/manrope-latin.woff2"}
 PLAYER = ROOT / "assets/avatars/node_modules/@livliv-dev/player/dist"
 CAMPUS_ID = "upv-campus-victoria"
@@ -289,13 +291,22 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
     async def execute(value, history):
         profile = personality(value.get("avatar_id", "default"))
         name = avatars.get(value.get("avatar_id", "default"), {}).get("name", "Asistente UPV")
+        # This matcher accepts complete social utterances only. Mixed messages
+        # always enter Conversation's safety gate before any retrieval.
         social = social_reply(profile, value["text"], history, name=name)
+        kind = "standard"
+        effective_question = value["text"]
+        verbatim = False
         try:
             if social is not None:
                 status, text, citations = "needs_clarification", social, []
             else:
                 report_phase("local_search")
-                status, text, citations = await conversation.answer(value["text"], history)
+                answer = await conversation.answer(value["text"], history)
+                status, text, citations = answer
+                kind = getattr(answer, "kind", "standard")
+                verbatim = getattr(answer, 'verbatim', False)
+                effective_question = getattr(answer, "effective_question", value["text"])
         except (RetrievalUnavailable, sqlite3.Error) as exc:
             raise KioskError("evidence_unavailable", "La búsqueda en los PDF no está disponible. Revisa el modelo de embeddings y el catálogo.", 503,
                              retryable=True) from exc
@@ -310,7 +321,8 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
                              retryable=True) from exc
         except (OllamaInvalidOutput, InvalidAnswer) as exc:
             raise KioskError("invalid_output", "No pude validar la respuesta.", 502, retryable=True) from exc
-        result = {key: item for key, item in value.items() if key not in {"text", "avatar_id"}}
+        result = QueryResult({key: item for key, item in value.items() if key not in {"text", "avatar_id"}}, kind=kind)
+        result.effective_question = effective_question
         actions = []
         if status == "answered":
             source_id = campus["citation"]["citation_id"]
@@ -318,9 +330,11 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
                 actions = [{"action_id": "campus-location", "type": "display_location", "target_id": CAMPUS_ID,
                             "citation_ids": [source_id], "requires_network": False}]
         report_phase("composing")
-        if social is None:
+        if social is None and kind == "standard" and not verbatim:
+            source_context = await asyncio.to_thread(conversation.pdf_knowledge.composition_context, citations) if status == "answered" else []
             text = await compose_answer(profile, status, text, value["text"], history,
                                         model=None if actions and len(citations) == 1 else model,
+                                        source_context=source_context,
                                         budget_seconds=None)
         for source in citations:
             match = re.fullmatch(r"fragment-pdf-([1-9][0-9]*)-[0-9]+", source["fragment_id"])
@@ -351,7 +365,7 @@ def create_app(config, *, model=None, voice=None, admin_password=None, tavily_ap
         if result["citations"] and not conversation.eligible(result["citations"]):
             raise KioskError("evidence_unavailable", "Las fuentes de esta respuesta cambiaron. Inicia una consulta nueva.",
                              503, retryable=True)
-        return web.json_response(result, headers=expiry_headers(value))
+        return web.json_response(result, headers=expiry_headers(value) | {"X-Kiosk-Response-Kind": getattr(result, "kind", "standard")})
 
     async def capture(request):
         value = await payload(request, 'capture')

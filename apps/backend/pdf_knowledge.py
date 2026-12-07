@@ -156,15 +156,143 @@ class PdfKnowledge:
         self._passages_cache = None
         self._embedder = None
         self._embedder_key = None
+        self._scope_cache = None
+
+    async def scope_hint(self, question):
+        return await asyncio.to_thread(self._scope_hint, question)
+
+    def _scope_hint(self, question):
+        """Resolve published names, not visitor identities, from the active corpus."""
+        generation = self.store.current_generation()
+        if self._scope_cache is None or self._scope_cache[0] != generation:
+            result = self.store.document_passages(lambda metadata: True)
+            people, subjects = set(), set()
+            for hit in result["hits"]:
+                for line in hit["text"].splitlines():
+                    person = re.search(r"(?:Docente|Profesor(?:a)?|Nombre del docente)\s*:\s*([^|\n;]+)", line, re.I)
+                    if person:
+                        people.add(person[1].strip())
+                    subject = re.search(r"Asignatura\s*/\s*Componente\s*:\s*([^|\n]+)", line, re.I)
+                    if subject:
+                        subjects.add(subject[1].strip())
+            self._scope_cache = (result["generation"], people, subjects)
+        words = set(tokens(question))
+        ignored = {"dr", "dra", "mtro", "mtra", "lic", "ing", "docente", "profesor", "profesora"}
+        people = [name for name in self._scope_cache[1] if len((set(tokens(name)) - ignored) & words) >= 2]
+        subjects = [name for name in self._scope_cache[2] if set(tokens(name)) and set(tokens(name)) <= words]
+        if subjects:
+            longest = max(len(tokens(name)) for name in subjects)
+            subjects = [name for name in subjects if len(tokens(name)) == longest]
+        return {**({"person": people[0]} if len(people) == 1 else {}),
+                **({"subject": subjects[0]} if len(subjects) == 1 else {})}
 
     def ready(self):
         return self.store.active_model() is not None
+
+    def composition_context(self, citations):
+        """Only registered metadata from the cited active versions may contextualize prose."""
+        titles = {c['title'] for c in citations}
+        wanted = {(c['document_id'], c['document_version']) for c in citations}
+        context = {}
+        for hit in self.store.document_passages(lambda md: md.get('title') in titles)['hits']:
+            _, doc = as_evidence(hit)
+            if (doc['document_id'], doc['version']) in wanted:
+                context[doc['document_id']] = {'title': doc['title'], 'period': doc['validity']['applicable_period']}
+        return list(context.values())
 
     async def retrieve(self, question, limit, years, needs_current):
         return await asyncio.to_thread(self._retrieve, question, limit, years, needs_current)
 
     def _retrieve(self, question, limit, years, needs_current):
         name, kind = programme(question), intent(question)
+        from .answer_policy import requested_field, covers
+        field = requested_field(question)
+        from .procedures import resolve, named, intent as procedure_intent
+        if procedure_intent(question) and named(question):
+            snapshot = self.store.document_passages(lambda md: True, tuple(sorted(years)) or None, needs_current)
+            guide = resolve(snapshot['hits'], question)
+            if guide:
+                if 'clarification_message' in guide:
+                    return [('procedure-clarification', guide)], snapshot['generation']
+                return [('procedure-guide', {'procedure_guide': guide})], snapshot['generation']
+        if name and field == "programme_overview":
+            result = self.store.document_passages(
+                lambda md: programme(md.get('title', '')) == name
+                and not re.search(r'plan de estudios|programas de asignatura', plain(md.get('title', ''))),
+                tuple(sorted(years)) or None, needs_current)
+            chosen, descriptions = [], []
+            for hit in result['hits']:
+                # References and individual curriculum rows do not explain the degree.
+                if re.search(r'referencias|fuentes|metadatos', plain(hit['section'])):
+                    continue
+                lines = [line for line in hit['text'].splitlines() if covers(question, line, hit['title'])
+                         and not re.match(r'\s*vision\s*:', plain(line))]
+                if lines:
+                    key, doc = as_evidence(hit)
+                    chosen.append((key, doc | {'content': '\n'.join(lines)}))
+                    direct = [line for line in lines if re.search(
+                        r'^objetivo del plan de estudios\s*:|\begresado\b.*\b(?:profesional|competente)\b', plain(line))]
+                    if direct:
+                        descriptions.append((key, doc | {'content': '\n'.join(direct), 'explicit_facet': 'programme_overview'}))
+            return (descriptions or chosen)[:8], result['generation']
+        person = self._scope_hint(question).get("person")
+        if person:
+            ignored = {"dr", "dra", "mtro", "mtra", "lic", "ing"}
+            person_words = set(tokens(person)) - ignored
+            result = self.store.document_passages(lambda metadata: True, tuple(sorted(years)) or None, needs_current)
+            matches = []
+            for hit in result["hits"]:
+                rows = [line for line in hit["text"].splitlines()
+                        if person_words <= set(tokens(line)) and re.search(r"\bDocente\s*:", line, re.I)]
+                if rows:
+                    fragment, document = as_evidence(hit)
+                    matches.append((fragment, document | {"content": "\n".join(rows),
+                        **({"explicit_facet": "faculty_profile"} if field in {None, "education", "contact", "education_institution"} else {})}))
+            if matches:
+                return matches[:8], result["generation"]
+        if field in {"credits", "course_content"}:
+            subject = self._scope_hint(question).get("subject")
+            if not subject:
+                from .answer_policy import meaningful
+                topic = meaningful(question) - set('credito creditos materia materias asignatura asignaturas temario contenido contenidos cuantos cuantas que en la el los las del de y veremos ver tiene'.split())
+                choices = sorted(value for value in self._scope_cache[2] if topic and topic <= set(tokens(value)))
+                if choices:
+                    message = '¿Te refieres a ' + ', '.join(choices[:4]) + '? Indica la carrera o versión del plan de estudios.'
+                    return [('clarify-subject', {'clarification_message': message})], self.store.current_generation()
+            if subject:
+                result = self.store.document_passages(
+                    lambda metadata: not name or programme(metadata.get("title", "")) == name,
+                    tuple(sorted(years)) or None, needs_current)
+                chosen = []
+                all_subjects = self._scope_cache[2]
+                for hit in result["hits"]:
+                    rows = []
+                    active = plain(subject) in plain(hit["section"])
+                    for line in hit["text"].splitlines():
+                        row = re.match(r"Asignatura\s*/\s*Componente\s*:\s*([^|]+)", line, re.I)
+                        if row:
+                            if plain(row[1].strip()) == plain(subject) and field == "credits" and covers(question, line):
+                                rows.append(line)
+                            active = plain(row[1].strip()) == plain(subject)
+                            continue
+                        heading = line.strip().lstrip("0123456789. ")
+                        if plain(heading) in {plain(value) for value in all_subjects}:
+                            active = plain(heading) == plain(subject)
+                        if field == "course_content" and active:
+                            rows.append(line)
+                    body = "\n".join(rows)
+                    if body and covers(question, body, hit["title"]):
+                        fragment, doc = as_evidence(hit)
+                        chosen.append((fragment, doc | {"content": subject + ":\n" + body,
+                                                      "explicit_facet": "curriculum"}))
+                signatures = {doc["content"] for _, doc in chosen}
+                credits = {value for _, doc in chosen for value in
+                           re.findall(r"Créditos?\s*:\s*([\d.,]+)", doc["content"], re.I)}
+                versions = {(doc["document_id"], doc["version"]) for _, doc in chosen}
+                if (field == "credits" and len(credits) > 1 or
+                        field == "course_content" and len(versions) > 1 and len(signatures) > 1):
+                    return [("clarify-subject", {"clarification_message": "¿De qué carrera o versión del plan de estudios quieres consultar esa materia?"})], result["generation"]
+                return chosen[:8], result["generation"]
         if name and kind:
             def selected(metadata):
                 title = metadata.get("title", "")

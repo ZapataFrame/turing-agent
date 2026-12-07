@@ -665,7 +665,12 @@ function showPending(work) {
   const typing = document.createElement("span");
   typing.className = "typing-indicator";
   typing.setAttribute("aria-hidden", "true");
-  for (let i = 0; i < 3; i += 1) typing.append(document.createElement("span"));
+  const track = document.createElement("span");
+  track.className = "typing-indicator__track";
+  const sprite = document.createElement("span");
+  sprite.className = "typing-indicator__sprite";
+  track.append(sprite);
+  typing.append(track);
   ui.answer.replaceChildren(heading, message, typing);
   requestAnimationFrame(() => {
     if (!holds(work)) return;
@@ -741,7 +746,9 @@ async function ask(event) {
     const result = await response.json();
     if (!holds(work) || Object.keys(work.data).some((key) => result[key] !== work.data[key])) return;
     refreshExpiry(response);
-    const turn = { ...result, question: text, heading: headings[result.status],
+    const responseKind = response.headers.get("X-Kiosk-Response-Kind") || "standard";
+    const turn = { ...result, response_kind: responseKind, question: text,
+      heading: responseKind === "safety" ? "Apoyo y seguridad" : responseKind === "out_of_scope" ? "Sobre qué puedo orientarte" : headings[result.status],
       number: ++state.turnNumber, avatar_id: activeAvatar || "default", voice_id: selectedVoice };
     state.last = turn;
     state.turns.push(turn);
